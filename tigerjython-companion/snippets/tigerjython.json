@@ -1,0 +1,50 @@
+{
+  "TigerJython Turtle Starter": {
+    "prefix": "turtle",
+    "body": [
+      "from gturtle import *",
+      "",
+      "makeTurtle()",
+      "${1:setPenColor(\"${2:blue}\")}",
+      "${0:forward(100)}"
+    ],
+    "description": "Create a TigerJython gturtle starter script"
+  },
+  "TigerJython Repeat Loop": {
+    "prefix": "repeat",
+    "body": [
+      "repeat ${1:4}:",
+      "\t${0:fd(100)\n\trt(90)}"
+    ],
+    "description": "TigerJython repeat N times loop"
+  },
+  "TigerJython Infinite Repeat Loop": {
+    "prefix": "repeat-forever",
+    "body": [
+      "repeat:",
+      "\t${0:pass}"
+    ],
+    "description": "TigerJython infinite repeat loop"
+  },
+  "TigerJython GPanel Starter": {
+    "prefix": "gpanel",
+    "body": [
+      "from gpanel import *",
+      "",
+      "makeGPanel(${1:-10}, ${2:10}, ${3:-10}, ${4:10})",
+      "${0:circle(5)}"
+    ],
+    "description": "Create a TigerJython gpanel starter script"
+  },
+  "TigerJython GameGrid Starter": {
+    "prefix": "gamegrid",
+    "body": [
+      "from gamegrid import *",
+      "",
+      "makeGameGrid(${1:10}, ${2:10}, ${3:60})",
+      "show()",
+      "${0:doRun()}"
+    ],
+    "description": "Create a TigerJython gamegrid starter script"
+  }
+}

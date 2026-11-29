@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "TigerJython",
+  "scopeName": "source.tigerjython",
+  "patterns": [
+    {
+      "name": "meta.control.repeat.tigerjython",
+      "match": "^\\s*\\b(repeat)\\b(?=(?:\\s*:|\\s+(?!=)[^#\\n]*:)\\s*(?:#.*)?$)",
+      "captures": {
+        "1": {
+          "name": "keyword.control.flow.repeat.tigerjython"
+        }
+      }
+    },
+    {
+      "include": "source.python"
+    }
+  ]
+}

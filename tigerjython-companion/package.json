@@ -1,0 +1,256 @@
+{
+  "name": "tigerjython-companion",
+  "displayName": "TigerJython Companion",
+  "description": "Run TigerJython scripts seamlessly on ARM64 macOS, Linux, and Windows with direct headless execution (--hideeditor --autorun), automatic PORTABLE USB discovery, OS-specific HiDPI/Retina JVM tuning, repeat syntax support, and gturtle/gpanel/gamegrid IntelliSense.",
+  "version": "1.0.0",
+  "publisher": "tigerjython-companion",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Other"
+  ],
+  "keywords": [
+    "tigerjython",
+    "jython",
+    "python",
+    "gturtle",
+    "gpanel",
+    "gamegrid",
+    "turtle",
+    "education"
+  ],
+  "activationEvents": [
+    "onLanguage:python",
+    "onLanguage:tigerjython",
+    "onCommand:tigerjython.run",
+    "onCommand:tigerjython.runInTerminal",
+    "onCommand:tigerjython.stop",
+    "onCommand:tigerjython.configureStubs",
+    "onCommand:tigerjython.rediscover",
+    "onCommand:tigerjython.browseJar",
+    "onCommand:tigerjython.toggleLanguageMode"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "tigerjython",
+        "aliases": [
+          "TigerJython",
+          "TigerJython Python"
+        ],
+        "extensions": [
+          ".tjpy"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "tigerjython.run",
+        "title": "Run in TigerJython",
+        "category": "TigerJython",
+        "icon": "$(play)"
+      },
+      {
+        "command": "tigerjython.runInTerminal",
+        "title": "Run in Integrated Terminal",
+        "category": "TigerJython",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "tigerjython.stop",
+        "title": "Stop TigerJython",
+        "category": "TigerJython",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "tigerjython.configureStubs",
+        "title": "Configure IntelliSense Stubs",
+        "category": "TigerJython"
+      },
+      {
+        "command": "tigerjython.rediscover",
+        "title": "Rediscover Java & tigerjython2.jar",
+        "category": "TigerJython"
+      },
+      {
+        "command": "tigerjython.browseJar",
+        "title": "Browse for tigerjython2.jar...",
+        "category": "TigerJython"
+      },
+      {
+        "command": "tigerjython.toggleLanguageMode",
+        "title": "Toggle TigerJython Language Mode",
+        "category": "TigerJython"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "tigerjython.run",
+          "when": "editorLangId == python || editorLangId == tigerjython || resourceExtname == .py || resourceExtname == .tjpy",
+          "group": "navigation@1"
+        },
+        {
+          "command": "tigerjython.stop",
+          "when": "(editorLangId == python || editorLangId == tigerjython || resourceExtname == .py || resourceExtname == .tjpy) && tigerjython.isRunning",
+          "group": "navigation@2"
+        }
+      ],
+      "editor/title/run": [
+        {
+          "command": "tigerjython.run",
+          "when": "editorLangId == python || editorLangId == tigerjython || resourceExtname == .py || resourceExtname == .tjpy",
+          "group": "1_tigerjython"
+        },
+        {
+          "command": "tigerjython.runInTerminal",
+          "when": "editorLangId == python || editorLangId == tigerjython || resourceExtname == .py || resourceExtname == .tjpy",
+          "group": "1_tigerjython"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "tigerjython.run",
+        "key": "ctrl+shift+r",
+        "mac": "cmd+shift+r",
+        "when": "editorTextFocus && (editorLangId == python || editorLangId == tigerjython || resourceExtname == .py || resourceExtname == .tjpy)"
+      },
+      {
+        "command": "tigerjython.stop",
+        "key": "ctrl+shift+q",
+        "mac": "cmd+shift+q",
+        "when": "tigerjython.isRunning"
+      }
+    ],
+    "configuration": {
+      "title": "TigerJython Companion",
+      "properties": {
+        "tigerjython.jarPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional explicit path to tigerjython2.jar. Leave empty to use automatic workspace, bundled, and PORTABLE USB drive discovery."
+        },
+        "tigerjython.javaPath": {
+          "type": "string",
+          "default": "",
+          "description": "Optional explicit path to the java executable. Leave empty to use automatic PORTABLE JRE, Homebrew, JAVA_HOME, and PATH discovery."
+        },
+        "tigerjython.launchMode": {
+          "type": "string",
+          "enum": [
+            "direct",
+            "ide"
+          ],
+          "default": "direct",
+          "enumDescriptions": [
+            "Run scripts directly from VS Code without opening the TigerJython IDE editor window (--hideeditor --autorun).",
+            "Open and auto-run the script inside the TigerJython IDE window (--autorun)."
+          ],
+          "description": "Controls whether scripts run directly from VS Code or inside the TigerJython IDE window."
+        },
+        "tigerjython.autoDetectLanguage": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically switch .py files using gturtle/gpanel/gamegrid or TigerJython repeat loops into TigerJython language mode to eliminate false Pylance syntax errors while providing full TigerJython IntelliSense."
+        },
+        "tigerjython.uiScale": {
+          "type": "string",
+          "default": "auto",
+          "description": "Java2D UI scale factor for Linux and Windows ('auto', '1', '1.25', '1.5', '2', etc.). Passed via -Dsun.java2d.uiScale to prevent tiny Swing/turtle windows on HiDPI displays."
+        },
+        "tigerjython.runMode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "output",
+            "terminal"
+          ],
+          "default": "auto",
+          "enumDescriptions": [
+            "Stream to the TigerJython Output panel, or automatically switch to an Integrated Terminal if the script calls input()/raw_input().",
+            "Always stream stdout/stderr to the dedicated TigerJython Output panel.",
+            "Always run scripts inside a VS Code Integrated Terminal."
+          ],
+          "description": "Controls how TigerJython script output and stdin are handled."
+        },
+        "tigerjython.extraJvmArgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Additional JVM arguments to pass to java when launching tigerjython2.jar."
+        },
+        "tigerjython.autoPromptStubs": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically prompt to add TigerJython's bundled .pyi stubs to python.analysis.extraPaths on activation."
+        }
+      }
+    },
+    "grammars": [
+      {
+        "language": "tigerjython",
+        "scopeName": "source.tigerjython",
+        "path": "./syntaxes/tigerjython-lang.tmLanguage.json"
+      },
+      {
+        "scopeName": "tigerjython.injection",
+        "path": "./syntaxes/tigerjython.tmLanguage.json",
+        "injectTo": [
+          "source.python"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "language": "python",
+        "path": "./snippets/tigerjython.json"
+      },
+      {
+        "language": "tigerjython",
+        "path": "./snippets/tigerjython.json"
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "tigerjython",
+        "label": "TigerJython Jython Traceback",
+        "owner": "tigerjython",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": [
+          {
+            "regexp": "^\\s*File \"([^\"]+)\", line (\\d+)(?:, in .*)?$",
+            "file": 1,
+            "line": 2
+          },
+          {
+            "regexp": "^(.*)$",
+            "message": 1
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "tsc -p ./ && node --test out/test/*.test.js",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.1",
+    "typescript": "^5.7.2"
+  }
+}

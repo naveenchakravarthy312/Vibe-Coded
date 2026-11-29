@@ -17,7 +17,12 @@ Ctrl + O
   • Open File: Opens a system file dialog to select and load any .txt, .md,
     or plain text file.
   • You can also drag-and-drop .txt / .md files directly into the window,
-    or launch via terminal: `./ephemeral_pad.py notes.md`
+    or launch via terminal / $EDITOR:
+      `nano new_or_existing.md`  or  `./ephemeral_pad.py +42 notes.md`
+  • When invoked via `nano` / `$EDITOR` (with `--editor` or a file path),
+    Scratchpad opens its GUI synchronously without touching your saved personal
+    draft. Files are ONLY saved when you press Ctrl + S; Escape / Ctrl + Q exits
+    immediately with no prompt.
 
 Ctrl + S
   • Save Note / File:

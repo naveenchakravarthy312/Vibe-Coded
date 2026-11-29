@@ -781,7 +781,14 @@ class EphemeralPadWindow(QMainWindow):
     zero-chrome inline prompts that vanish when not in use.
     """
 
-    def __init__(self, initial_file: str | None = None, start_frameless: bool = False) -> None:
+    def __init__(
+        self,
+        initial_file: str | Path | None = None,
+        start_frameless: bool = False,
+        editor_mode: bool = False,
+        jump_line: int | None = None,
+        jump_col: int | None = None,
+    ) -> None:
         super().__init__()
         load_bundled_fonts()
         self.repo = ScratchpadRepository()
@@ -796,6 +803,7 @@ class EphemeralPadWindow(QMainWindow):
         self._is_monospace = self.repo.get_pref("is_monospace", "1") != "0"
         self._is_dark = self.repo.get_pref("is_dark", "1") != "0"
         self._frameless = start_frameless
+        self._editor_mode: bool = editor_mode or (initial_file is not None)
         self._stat_display_mode = 0
 
         # Active note / file state
@@ -838,10 +846,16 @@ class EphemeralPadWindow(QMainWindow):
         if viewport is not None:
             viewport.installEventFilter(self)
 
-        # Load CLI file if passed, else restore draft if any
-        if initial_file and Path(initial_file).is_file():
-            self.load_file_from_path(Path(initial_file))
-        else:
+        # Load existing or new CLI file if passed; otherwise restore scratchpad draft
+        if initial_file is not None:
+            target_path = Path(initial_file).expanduser()
+            if target_path.exists():
+                self.load_file_from_path(target_path)
+            else:
+                self._init_new_file_path(target_path)
+            if jump_line is not None:
+                self._jump_to_line_col(jump_line, jump_col or 1)
+        elif not self._editor_mode:
             draft_text = self.repo.get_pref("draft_text", "")
             draft_title = self.repo.get_pref("draft_title", "Untitled")
             draft_id_str = self.repo.get_pref("draft_note_id", "")
@@ -1100,6 +1114,37 @@ class EphemeralPadWindow(QMainWindow):
         if file_path:
             self.load_file_from_path(Path(file_path))
 
+    def _init_new_file_path(self, path: Path) -> None:
+        """Bind a not-yet-existing file path cleanly without creating it until Ctrl+S."""
+        self._suppress_modified = True
+        self.editor.clear()
+        doc = self.editor.document()
+        if doc is not None:
+            doc.clearUndoRedoStacks()
+        self._suppress_modified = False
+
+        self._active_file_path = path
+        self._active_note_id = None
+        self._active_note_title = path.name
+        self._is_modified = False
+        self._return_to_editor()
+        self.show_status(f"new {path.name}")
+
+    def _jump_to_line_col(self, line: int, col: int = 1) -> None:
+        """Move cursor to 1-based line and column (supports +LINE[,COL] CLI args)."""
+        doc = self.editor.document()
+        if doc is None:
+            return
+        block_idx = max(0, min(line - 1, doc.blockCount() - 1))
+        block = doc.findBlockByNumber(block_idx)
+        if not block.isValid():
+            return
+        col_offset = max(0, min(col - 1, len(block.text())))
+        cursor = QTextCursor(block)
+        cursor.setPosition(block.position() + col_offset)
+        self.editor.setTextCursor(cursor)
+        self.editor.centerCursor()
+
     def load_file_from_path(self, path: Path) -> None:
         try:
             content = path.read_text(encoding="utf-8", errors="replace")
@@ -1153,6 +1198,7 @@ class EphemeralPadWindow(QMainWindow):
             )
 
         try:
+            target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(self.editor.toPlainText(), encoding="utf-8")
         except Exception:
             self.show_status("failed to save file")
@@ -1201,6 +1247,7 @@ class EphemeralPadWindow(QMainWindow):
         """
         if self._active_file_path is not None:
             try:
+                self._active_file_path.parent.mkdir(parents=True, exist_ok=True)
                 self._active_file_path.write_text(
                     self.editor.toPlainText(), encoding="utf-8"
                 )
@@ -1499,7 +1546,8 @@ class EphemeralPadWindow(QMainWindow):
         if not self._suppress_modified:
             self._is_modified = True
             # Debounce disk persistence to prevent fsync on every keystroke
-            self._draft_timer.start(750)
+            if not self._editor_mode:
+                self._draft_timer.start(750)
         if self._show_find_bar and not self._suppress_find_recompute:
             self._recompute_find_matches(scroll_to_active=False)
         doc = self.editor.document()
@@ -1511,12 +1559,16 @@ class EphemeralPadWindow(QMainWindow):
             self._update_word_count()
 
     def _save_draft_state(self) -> None:
-        """Immediately schedule/flush draft persistence."""
+        """Immediately schedule/flush draft persistence (disabled in CLI editor mode)."""
         self._draft_timer.stop()
+        if self._editor_mode:
+            return
         self._flush_draft_state()
 
     def _flush_draft_state(self) -> None:
         """Flushes draft state to SQLite preferences in a single transaction."""
+        if self._editor_mode:
+            return
         self.repo.set_prefs(
             {
                 "draft_text": self.editor.toPlainText(),
@@ -1823,6 +1875,48 @@ class EphemeralPadWindow(QMainWindow):
         event.accept()
 
 
+def _parse_cli_args(
+    argv: list[str],
+) -> tuple[str | None, int | None, int | None, bool, bool]:
+    """Parse CLI arguments including --editor, --frameless, +LINE[,COL], and target paths."""
+    start_frameless = False
+    editor_mode = False
+    jump_line: int | None = None
+    jump_col: int | None = None
+    initial_file: str | None = None
+    literal_files = False
+
+    for arg in argv:
+        if literal_files:
+            if initial_file is None:
+                initial_file = arg
+            continue
+
+        if arg == "--":
+            literal_files = True
+        elif arg in ("--frameless", "-f"):
+            start_frameless = True
+        elif arg in ("--editor", "-e"):
+            editor_mode = True
+        elif arg.startswith("+") and len(arg) > 1:
+            spec = arg[1:].replace(":", ",")
+            parts = spec.split(",", 1)
+            try:
+                jump_line = max(1, int(parts[0]))
+                if len(parts) == 2 and parts[1]:
+                    jump_col = max(1, int(parts[1]))
+            except ValueError:
+                pass
+        elif arg.startswith("-"):
+            # Ignore nano-style CLI flags (e.g. -w, -l, -B) when launched via wrapper
+            continue
+        else:
+            if initial_file is None:
+                initial_file = arg
+
+    return initial_file, jump_line, jump_col, start_frameless, editor_mode
+
+
 def main() -> int:
     QApplication.setDesktopSettingsAware(True)
     app = QApplication(sys.argv)
@@ -1836,14 +1930,16 @@ def main() -> int:
     app.commitDataRequest.connect(commit_data_noop)
     app.saveStateRequest.connect(lambda manager: None)
 
-    start_frameless = "--frameless" in sys.argv or "-f" in sys.argv
-    file_args = [
-        arg for arg in sys.argv[1:] if not arg.startswith("-") and Path(arg).exists()
-    ]
-    initial_file = file_args[0] if file_args else None
+    initial_file, jump_line, jump_col, start_frameless, editor_mode = _parse_cli_args(
+        sys.argv[1:]
+    )
 
     window = EphemeralPadWindow(
-        initial_file=initial_file, start_frameless=start_frameless
+        initial_file=initial_file,
+        start_frameless=start_frameless,
+        editor_mode=editor_mode,
+        jump_line=jump_line,
+        jump_col=jump_col,
     )
     window.show()
     return app.exec()
