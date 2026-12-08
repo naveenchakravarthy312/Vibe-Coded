@@ -1,0 +1,22 @@
+Type: UnityEngine.Awaitable+AwaitableAndFrameIndex
+
+Method: UnityEngine.Awaitable get_Awaitable()
+
+Disassembly:
+	0x036E3200 STP X30, X21, [X31 - 0x20]!
+	0x036E3204 STP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Move X0, [X0]
+	002 Return X0
+
+Method: System.Int32 get_FrameIndex()
+
+Disassembly:
+	0x036E3208 ADRP X21, 0x7B0000
+	0x036E320C ADRP X20, 0x53D000
+
+ISIL:
+	001 Move W0, [X0+8]
+	002 Return X0
+

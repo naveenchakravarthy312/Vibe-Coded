@@ -1,0 +1,133 @@
+Type: System.Runtime.InteropServices.Marshal+MarshalerInstanceKeyComparer
+
+Method: System.Boolean Equals(System.ValueTuple`2<System.Type, System.String> lhs, System.ValueTuple`2<System.Type, System.String> rhs)
+
+Disassembly:
+	0x02D1F500 CBNZ W8, 0x2D1F848
+	0x02D1F504 TBZ X21, 0x0, 0x2D1F5A0
+	0x02D1F508 MOV X22, X20
+	0x02D1F50C LDR X8, [X22 + 0x38]!
+	0x02D1F510 CBNZ X8, 0x2D1F5A0
+	0x02D1F514 ADRP X23, 0xEC4000
+	0x02D1F518 LDR X23, [X23 + 0x780]
+	0x02D1F51C LDR X0, [X23]
+	0x02D1F520 LDR W8, [X0 + 0xE4]
+	0x02D1F524 CBNZ W8, 0x2D1F52C
+	0x02D1F528 BL 0x19C5D4C
+	0x02D1F52C ADRP X24, 0x116E000
+	0x02D1F530 LDRB W8, [X24 + 0xA5F]
+	0x02D1F534 CBNZ W8, 0x2D1F54C
+	0x02D1F538 ADRP X0, 0xEC4000
+	0x02D1F53C LDR X0, [X0 + 0x780]
+	0x02D1F540 BL 0x19C5C00
+	0x02D1F544 MOVZ W8, 0x1
+	0x02D1F548 STRB W8, [X24 + 0xA5F]
+	0x02D1F54C LDR X0, [X23]
+	0x02D1F550 LDR W8, [X0 + 0xE4]
+	0x02D1F554 CBNZ W8, 0x2D1F560
+	0x02D1F558 BL 0x19C5D4C
+	0x02D1F55C LDR X0, [X23]
+	0x02D1F560 ADRP X9, 0xECB000
+	0x02D1F564 LDR X8, [X0 + 0xB8]
+	0x02D1F568 LDR X9, [X9 + 0x3E0]
+	0x02D1F56C LDR X24, [X8 + 0x18]
+	0x02D1F570 LDR X0, [X9]
+
+ISIL:
+	001 Subtract X31, X31, 64
+	002 Move [X31+16], X30
+	003 Move [X31+32], X22
+	004 Move [X31+40], X21
+	005 Move [X31+48], X20
+	006 Move [X31+56], X19
+	007 Move X19, X4
+	008 Move W8, [0x11729EE]
+	009 Move X22, [0xECF198]
+	010 Move X20, X3
+	011 Move [X31], X1
+	012 Move [X31+8], X2
+	013 Move TEMP, X8
+	014 And TEMP, TEMP, 1
+	015 Compare TEMP, 1
+	016 JumpIfEqual {21}
+	017 Move X0, [0xECF198]
+	018 Call 0x19C9C00
+	019 Move W8, 1
+	020 Move [X21+2542], W8
+	021 Move X3, [X22]
+	022 Add X0, X31, 0
+	023 Move X1, X20
+	024 Move X2, X19
+	025 Call ValueTuple`2<Object, Object>.CompareTo, X0, X1
+	026 Move X20, [X31+48]
+	027 Move X19, [X31+56]
+	028 NotImplemented "Instruction CMP not yet implemented."
+	029 Move X22, [X31+32]
+	030 Move X21, [X31+40]
+	031 NotImplemented "Instruction CSET not yet implemented."
+	032 Move X30, [X31+16]
+	033 Add X31, X31, 64
+	034 Return X0
+
+Method: System.Int32 GetHashCode(System.ValueTuple`2<System.Type, System.String> key)
+
+Disassembly:
+	0x02D1F574 BL 0x19C5E68
+	0x02D1F578 ADRP X8, 0xECB000
+	0x02D1F57C MOV X23, X0
+	0x02D1F580 LDR X8, [X8 + 0x3D8]
+	0x02D1F584 LDR X2, [X8]
+	0x02D1F588 MOV X1, X24
+	0x02D1F58C BL 0x22CD150
+	0x02D1F590 STR X23, [X22]
+	0x02D1F594 MOV X0, X22
+	0x02D1F598 MOV X1, X23
+	0x02D1F59C BL 0x19C5BAC
+	0x02D1F5A0 LDR X0, [X20 + 0x30]
+	0x02D1F5A4 CBZ X0, 0x2D1F624
+	0x02D1F5A8 BL 0x2D20220
+	0x02D1F5AC MOV X22, X0
+	0x02D1F5B0 CBZ X0, 0x2D1F9D8
+	0x02D1F5B4 ADRP X24, 0xECB000
+	0x02D1F5B8 ADRP X26, 0xEB5000
+	0x02D1F5BC LDR X24, [X24 + 0x410]
+	0x02D1F5C0 LDR X26, [X26 + 0xE38]
+	0x02D1F5C4 MOV X0, X22
+
+ISIL:
+	001 Subtract X31, X31, 48
+	002 Move [X31+16], X30
+	003 Move [X31+32], X20
+	004 Move [X31+40], X19
+	005 Move W8, [0x11729EF]
+	006 Move X20, [0xECF1A0]
+	007 Move [X31], X1
+	008 Move [X31+8], X2
+	009 Move TEMP, X8
+	010 And TEMP, TEMP, 1
+	011 Compare TEMP, 1
+	012 JumpIfEqual {17}
+	013 Move X0, [0xECF1A0]
+	014 Call 0x19C9C00
+	015 Move W8, 1
+	016 Move [X19+2543], W8
+	017 Move X1, [X20]
+	018 Add X0, X31, 0
+	019 Call ValueTuple`2<Object, Object>.GetHashCode, X0
+	020 Move X20, [X31+32]
+	021 Move X19, [X31+40]
+	022 Move X30, [X31+16]
+	023 Add X31, X31, 48
+	024 Return X0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02D1F5C8 BL 0x2D20348
+	0x02D1F5CC TBZ X0, 0x0, 0x2D1F840
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+

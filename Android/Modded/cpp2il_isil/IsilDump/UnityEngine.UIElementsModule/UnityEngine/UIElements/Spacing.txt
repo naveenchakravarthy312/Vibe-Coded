@@ -1,0 +1,74 @@
+Type: UnityEngine.UIElements.Spacing
+
+Method: System.Single get_horizontal()
+
+Disassembly:
+	0x0396D364 LDR X0, [X19 + 0x20]
+	0x0396D368 CBZ X0, 0x396D3C0
+	0x0396D36C MOV X1, X31
+	0x0396D370 BL 0x37F7AF0
+
+ISIL:
+	001 Move S0, [X0]
+	002 Move S1, [X0+8]
+	003 Add S0, S0, S1
+	004 Return V0
+
+Method: System.Single get_vertical()
+
+Disassembly:
+	0x0396D374 LDR X8, [X19 + 0x20]
+	0x0396D378 CBZ X8, 0x396D3C0
+	0x0396D37C MOV X19, X0
+	0x0396D380 MOV X0, X8
+
+ISIL:
+	001 Move S0, [X0+4]
+	002 Move S1, [X0+12]
+	003 Add S0, S0, S1
+	004 Return V0
+
+Method: System.Void .ctor(System.Single left, System.Single top, System.Single right, System.Single bottom)
+
+Disassembly:
+	0x0396D384 MOV X1, X31
+	0x0396D388 BL 0x37F7920
+	0x0396D38C MOV X1, X31
+
+ISIL:
+	001 Move [X0], S0
+	002 Move [X0+8], S1
+	003 Move [X0+8], S2
+	004 Move [X0+16], S3
+	005 Return 
+
+Method: UnityEngine.Rect op_Subtraction(UnityEngine.Rect r, UnityEngine.UIElements.Spacing a)
+
+Disassembly:
+	0x0396D390 BL 0x394A090
+	0x0396D394 MOV W1, W0
+	0x0396D398 MOV X0, X19
+	0x0396D39C MOV X2, X31
+	0x0396D3A0 LDP X20, X19, [X31 + 0x20]
+	0x0396D3A4 LDP X22, X21, [X31 + 0x10]
+	0x0396D3A8 LDR X30, [X31], #0x30
+	0x0396D3AC B 0x388E7A8
+	0x0396D3B0 LDP X20, X19, [X31 + 0x20]
+	0x0396D3B4 LDP X22, X21, [X31 + 0x10]
+	0x0396D3B8 LDR X30, [X31], #0x30
+	0x0396D3BC RET
+
+ISIL:
+	001 Add S6, S4, S6
+	002 Add S7, S5, S7
+	003 Add S0, S0, S4
+	004 Add S1, S1, S5
+	005 Subtract S2, S2, S6
+	006 NotImplemented "Instruction MOVI not yet implemented."
+	007 Subtract S3, S3, S7
+	008 NotImplemented "Instruction FCMP not yet implemented."
+	009 NotImplemented "Instruction FCSEL not yet implemented."
+	010 NotImplemented "Instruction FCMP not yet implemented."
+	011 NotImplemented "Instruction FCSEL not yet implemented."
+	012 Return X0
+

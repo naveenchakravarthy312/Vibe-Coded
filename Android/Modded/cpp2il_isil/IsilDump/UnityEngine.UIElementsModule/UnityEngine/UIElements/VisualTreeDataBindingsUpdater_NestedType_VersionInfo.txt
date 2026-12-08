@@ -1,0 +1,30 @@
+Type: UnityEngine.UIElements.VisualTreeDataBindingsUpdater+VersionInfo
+
+Method: System.Void .ctor(System.Object source, System.Int64 version)
+
+Disassembly:
+	0x037D9D44 BL 0x39BAC20
+	0x037D9D48 LDR X8, [X31 + 0x8]
+	0x037D9D4C B 0x37D9C04
+	0x037D9D50 MOV X20, X0
+	0x037D9D54 ADD X0, X31, 0x0
+	0x037D9D58 BL 0x17A20B0
+	0x037D9D5C MOV X0, X20
+	0x037D9D60 BL 0x1AB470C
+	0x037D9D64 BL 0x177D140
+	0x037D9D68 STR X30, [X31 - 0x20]!
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X2
+	005 Move X20, X0
+	006 Move [X0], X1
+	007 Call 0x19C9BAC
+	008 Move [X20+8], X19
+	009 Move X20, [X31+16]
+	010 Move X19, [X31+24]
+	011 Move X30, [X31+32]
+	012 Return 
+

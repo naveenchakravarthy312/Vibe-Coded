@@ -1,0 +1,148 @@
+Type: CloudOnce.CloudRequestResult`1
+
+Method: System.Void .ctor(T result)
+
+Disassembly:
+	0x021BCBF4 MOV X0, X8
+	0x021BCBF8 BL 0x19FEE18
+	0x021BCBFC LDR X8, [X19 + 0x20]
+	0x021BCC00 ADD X9, X8, 0x135
+	0x021BCC04 LDRH W9, [X9]
+	0x021BCC08 B 0x21BCC10
+	0x021BCC0C MOV X0, X8
+	0x021BCC10 LDR X10, [X0 + 0xC0]
+	0x021BCC14 LDR X22, [X10 + 0x58]
+	0x021BCC18 TBNZ X9, 0x0, 0x21BCC28
+	0x021BCC1C MOV X0, X8
+	0x021BCC20 BL 0x19FEE18
+	0x021BCC24 MOV X8, X0
+	0x021BCC28 LDR X8, [X8 + 0xC0]
+	0x021BCC2C MOV X0, X20
+	0x021BCC30 MOV X1, X21
+	0x021BCC34 MOV X2, X22
+	0x021BCC38 LDR X3, [X8 + 0x68]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W19, W1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move X8, [0x1A1CE38]
+	009 Move X8, [X8+144]
+	010 Move X8, [X8+184]
+	011 Move X1, [X8]
+	012 Move [X20+16], X1
+	013 Move X0, X20
+	014 Call 0x19C9BAC
+	015 Move [X20+8], W19
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X30, [X31+32]
+	019 Return 
+
+Method: System.Void .ctor(T result, System.String error)
+
+Disassembly:
+	0x021BCC3C BL 0x254E93C
+	0x021BCC40 LDR X0, [X19 + 0x20]
+	0x021BCC44 ADD X8, X0, 0x135
+	0x021BCC48 LDRH W8, [X8]
+	0x021BCC4C TBNZ X8, 0x0, 0x21BCC54
+	0x021BCC50 BL 0x19FEE18
+	0x021BCC54 LDR X8, [X0 + 0xC0]
+	0x021BCC58 LDR X0, [X8 + 0x50]
+	0x021BCC5C ADD X8, X0, 0x135
+	0x021BCC60 LDRH W8, [X8]
+	0x021BCC64 TBNZ X8, 0x0, 0x21BCC6C
+	0x021BCC68 BL 0x19FEE18
+	0x021BCC6C LDR X8, [X19 + 0x20]
+	0x021BCC70 LDR X9, [X0 + 0xB8]
+	0x021BCC74 ADD X10, X8, 0x135
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W20, W1
+	006 Move X1, X31
+	007 Move X19, X2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move [X21+16], X19
+	011 Move X0, X21
+	012 Move X1, X19
+	013 Call 0x19C9BAC
+	014 Move [X21+8], W20
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move X30, [X31+32]
+	018 Move X21, [X31+40]
+	019 Return 
+
+Method: System.String get_Error()
+
+Disassembly:
+	0x021BCC78 LDR X22, [X9]
+	0x021BCC7C LDRH W10, [X10]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_Error(System.String value)
+
+Disassembly:
+	0x021BCC80 TBNZ X10, 0x0, 0x21BCC90
+	0x021BCC84 MOV X0, X8
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: T get_Result()
+
+Disassembly:
+	0x021BCC88 BL 0x19FEE18
+	0x021BCC8C MOV X8, X0
+
+ISIL:
+	001 Move W0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_Result(T value)
+
+Disassembly:
+	0x021BCC90 LDR X8, [X8 + 0xC0]
+	0x021BCC94 LDR X0, [X8 + 0x78]
+
+ISIL:
+	001 Move [X0+24], W1
+	002 Return 
+
+Method: System.Boolean get_HasError()
+
+Disassembly:
+	0x021BCC98 ADD X8, X0, 0x135
+	0x021BCC9C LDRH W8, [X8]
+	0x021BCCA0 TBNZ X8, 0x0, 0x21BCCA8
+	0x021BCCA4 BL 0x19FEE18
+	0x021BCCA8 BL 0x19C5E68
+	0x021BCCAC LDR X8, [X19 + 0x20]
+	0x021BCCB0 MOV X21, X0
+	0x021BCCB4 ADD X9, X8, 0x135
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X0, [X0+16]
+	003 Move X1, X31
+	004 Call String.IsNullOrEmpty, X0
+	005 Move W8, 1
+	006 NotImplemented "Instruction BIC not yet implemented."
+	007 Move X30, [X31+16]
+	008 Return X0
+

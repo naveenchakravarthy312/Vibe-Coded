@@ -25,6 +25,11 @@ SERVICE_FILE = SYSTEMD_USER_DIR / "vibewatch.service"
 DESKTOP_FILE = APPLICATIONS_DIR / "vibewatch.desktop"
 
 
+def _quote_desktop_arg(path: Path) -> str:
+    raw = str(path).replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{raw}"' if any(c in raw for c in (' ', '\t', '$', '`', '"', '\\')) else raw
+
+
 def render_systemd_unit(app_dir: Path = APP_DIR, python_exec: Optional[Path] = None) -> str:
     py = python_exec or (app_dir / ".venv" / "bin" / "python")
     daemon = app_dir / "daemon.py"
@@ -36,8 +41,8 @@ def render_systemd_unit(app_dir: Path = APP_DIR, python_exec: Optional[Path] = N
         "\n"
         "[Service]\n"
         "Type=simple\n"
-        f"WorkingDirectory={app_dir}\n"
-        f"ExecStart={py} {daemon}\n"
+        f"WorkingDirectory={_quote_desktop_arg(app_dir)}\n"
+        f"ExecStart={_quote_desktop_arg(py)} {_quote_desktop_arg(daemon)}\n"
         "Restart=on-failure\n"
         "RestartSec=3\n"
         "Environment=PYTHONUNBUFFERED=1\n"
@@ -59,7 +64,7 @@ def render_desktop_entry(app_dir: Path = APP_DIR, python_exec: Optional[Path] = 
         "Name=VibeWatch\n"
         "GenericName=Activity & Screen-Time Tracker\n"
         "Comment=Zero-chrome native activity and screen-time viewer for KDE Plasma 6\n"
-        f"Exec={py} {dashboard}\n"
+        f"Exec={_quote_desktop_arg(py)} {_quote_desktop_arg(dashboard)}\n"
         f"Path={app_dir}\n"
         "Icon=utilities-system-monitor\n"
         "Terminal=false\n"

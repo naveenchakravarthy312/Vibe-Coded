@@ -1,0 +1,186 @@
+Type: UnityEngine.U2D.Common.InternalEngineBridge
+
+Method: System.Void SetLocalAABB(UnityEngine.SpriteRenderer spriteRenderer, UnityEngine.Bounds aabb)
+
+Disassembly:
+	0x03520094 FMOV D1, 1
+	0x03520098 ANDS W31, W0, 0x1
+	0x0352009C FCSEL D0, D1, D0, NE
+	0x035200A0 FMOV D1, D0
+	0x035200A4 FMOV D2, D0
+	0x035200A8 RET
+	0x035200AC MOVI D2, 0x0
+	0x035200B0 FMOV D3, 1
+	0x035200B4 ANDS X31, X0, 0x1
+	0x035200B8 FCSEL D0, D2, D3, EQ
+	0x035200BC ANDS X31, X0, 0x1FF
+	0x035200C0 FCSEL D1, D2, D3, EQ
+
+ISIL:
+	001 Subtract X31, X31, 48
+	002 Move [X31+32], X30
+	003 Move V0, [X1]
+	004 Move X8, [X1+16]
+	005 Add X1, X31, 0
+	006 Move X2, X31
+	007 Move [X31], V0
+	008 Move [X31+16], X8
+	009 Call SpriteRendererDataAccessExtensions.SetLocalAABB, X0, X1
+	010 Move X30, [X31+32]
+	011 Add X31, X31, 48
+	012 Return 
+
+Method: System.Void SetDeformableBuffer(UnityEngine.SpriteRenderer spriteRenderer, Unity.Collections.NativeArray`1<System.Byte> src)
+
+Disassembly:
+	0x035200C4 ANDS X31, X0, 0x1FFFF
+	0x035200C8 FCSEL D2, D2, D3, EQ
+
+ISIL:
+	001 Move X3, X31
+	002 Call SpriteRendererDataAccessExtensions.SetDeformableBuffer, X0, X1
+	003 Return 
+
+Method: System.Void SetBoneTransforms(UnityEngine.SpriteRenderer spriteRenderer, Unity.Collections.NativeArray`1<UnityEngine.Matrix4x4> src)
+
+Disassembly:
+	0x035200CC RET
+	0x035200D0 SCVTF D0, W0
+
+ISIL:
+	001 Move X3, X31
+	002 Call SpriteRendererDataAccessExtensions.SetBoneTransforms, X0, X1
+	003 Return 
+
+Method: System.Boolean IsUsingDeformableBuffer(UnityEngine.SpriteRenderer spriteRenderer, System.IntPtr buffer)
+
+Disassembly:
+	0x035200D4 FMOV D1, D0
+	0x035200D8 FMOV D2, D0
+
+ISIL:
+	001 Move X2, X31
+	002 Call SpriteRendererDataAccessExtensions.IsUsingDeformableBuffer, X0, X1
+	003 Return X0
+
+Method: System.Void SetupMaterialProperties(UnityEngine.SpriteRenderer spriteRenderer)
+
+Disassembly:
+	0x035200DC RET
+	0x035200E0 UBFM X8, X0, 0x20, 0x3F
+
+ISIL:
+	001 Move X1, X31
+	002 Call SpriteRendererDataAccessExtensions.SetupMaterialProperties, X0
+	003 Return 
+
+Method: UnityEngine.Vector2 GUIUnclip(UnityEngine.Vector2 v)
+
+Disassembly:
+	0x035200E4 SCVTF D0, W0
+	0x035200E8 SCVTF D2, W1
+
+ISIL:
+	001 Move X0, X31
+	002 Call GUIClip.Unclip, X0
+	003 Return X0
+
+Method: UnityEngine.Rect GetGUIClipTopMostRect()
+
+Disassembly:
+	0x035200EC SCVTF D1, W8
+	0x035200F0 RET
+
+ISIL:
+	001 Move X0, X31
+	002 Call GUIClip.get_topmostRect
+	003 Return X0
+
+Method: UnityEngine.Rect GetGUIClipTopRect()
+
+Disassembly:
+	0x035200F4 UCVTF D0, W0
+	0x035200F8 FMOV D1, D0
+
+ISIL:
+	001 Move X0, X31
+	002 Call GUIClip.GetTopRect
+	003 Return X0
+
+Method: UnityEngine.Rect GetGUIClipVisibleRect()
+
+Disassembly:
+	0x035200FC FMOV D2, D0
+	0x03520100 RET
+
+ISIL:
+	001 Move X0, X31
+	002 Call GUIClip.get_visibleRect
+	003 Return X0
+
+Method: System.Boolean IsGPUSkinningEnabled()
+
+Disassembly:
+	0x03520104 UBFM X8, X0, 0x20, 0x3F
+	0x03520108 UCVTF D0, W0
+
+ISIL:
+	001 Move X0, X31
+	002 Call SpriteRendererDataAccessExtensions.IsGPUSkinningEnabled
+	003 Return X0
+
+Method: System.Boolean IsSRPBatchingEnabled(UnityEngine.SpriteRenderer spriteRenderer)
+
+Disassembly:
+	0x0352010C UCVTF D2, W1
+	0x03520110 UCVTF D1, W8
+
+ISIL:
+	001 Move X1, X31
+	002 Call SpriteRendererDataAccessExtensions.IsSRPBatchingEnabled, X0
+	003 Return X0
+
+Method: System.Void SetBatchDeformableBufferAndLocalAABBArray(UnityEngine.SpriteRenderer[] spriteRenderers, Unity.Collections.NativeArray`1<System.IntPtr> buffers, Unity.Collections.NativeArray`1<System.Int32> bufferSizes, Unity.Collections.NativeArray`1<UnityEngine.Bounds> bounds)
+
+Disassembly:
+	0x03520114 RET
+	0x03520118 MOVZ W8, 0xF800000
+
+ISIL:
+	001 Move X7, X31
+	002 Call SpriteRendererDataAccessExtensions.SetBatchDeformableBufferAndLocalAABBArray, X0, X1, X2, X3
+	003 Return 
+
+Method: System.Void SetBatchBoneTransformsAABBArray(UnityEngine.SpriteRenderer[] spriteRenderers, Unity.Collections.NativeArray`1<System.IntPtr> buffers, Unity.Collections.NativeArray`1<System.Int32> bufferSizes, Unity.Collections.NativeArray`1<UnityEngine.Bounds> bounds)
+
+Disassembly:
+	0x0352011C AND W9, W0, 0xFFFF
+	0x03520120 MOVZ W13, 0xB8800000
+
+ISIL:
+	001 Move X7, X31
+	002 Call SpriteRendererDataAccessExtensions.SetBoneTransformsArray, X0, X1, X2, X3
+	003 Return 
+
+Method: System.Int32 ConvertFloatToInt(System.Single f)
+
+Disassembly:
+	0x03520124 ANDS W10, W8, W9, 0xD
+	0x03520128 UBFM W11, W9, 0x13, 0x12
+
+ISIL:
+	001 Move X0, X31
+	002 Call DiscreteEvaluationAttributeUtilities.ConvertFloatToDiscreteInt, V0
+	003 Return X0
+
+Method: System.Single ConvertIntToFloat(System.Int32 i)
+
+Disassembly:
+	0x0352012C FMOV S1, W13
+	0x03520130 CMP W10, W8
+
+ISIL:
+	001 Move X1, X31
+	002 Call DiscreteEvaluationAttributeUtilities.ConvertDiscreteIntToFloat, X0
+	003 Return V0
+

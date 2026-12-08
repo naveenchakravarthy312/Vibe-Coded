@@ -1,0 +1,47 @@
+Type: Newtonsoft.Json.Converters.DiscriminatedUnionConverter+Union
+
+Method: System.Void .ctor(Newtonsoft.Json.Utilities.FSharpFunction tagReader, System.Collections.Generic.List`1<Newtonsoft.Json.Converters.DiscriminatedUnionConverter+UnionCase> cases)
+
+Disassembly:
+	0x02FF5658 MOV X0, X8
+	0x02FF565C BL 0x19C5E68
+	0x02FF5660 MOV X1, X19
+	0x02FF5664 MOV W2, W20
+	0x02FF5668 MOV X3, X31
+	0x02FF566C MOV X21, X0
+	0x02FF5670 BL 0x33EC9F8
+	0x02FF5674 MOV X0, X21
+	0x02FF5678 LDP X20, X19, [X31 + 0x20]
+	0x02FF567C LDP X22, X21, [X31 + 0x10]
+	0x02FF5680 LDR X30, [X31], #0x30
+	0x02FF5684 RET
+	0x02FF5688 ADRP X0, 0xC06000
+	0x02FF568C LDR X0, [X0 + 0xFE0]
+	0x02FF5690 BL 0x19C5C14
+	0x02FF5694 MOV X1, X0
+	0x02FF5698 MOV X0, X19
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X1, X31
+	007 Move X19, X2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move X0, X21
+	011 Move X1, X20
+	012 Move [X0+16], X20
+	013 Call 0x19C9BAC
+	014 Move [X21+24], X19
+	015 Move X1, X19
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X0, X21
+	019 Move X30, [X31+32]
+	020 Move X21, [X31+40]
+	021 Call 0x19C9BAC
+	022 Return 
+

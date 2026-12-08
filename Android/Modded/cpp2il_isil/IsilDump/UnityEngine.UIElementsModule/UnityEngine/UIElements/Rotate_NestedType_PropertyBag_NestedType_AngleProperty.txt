@@ -1,0 +1,111 @@
+Type: UnityEngine.UIElements.Rotate+PropertyBag+AngleProperty
+
+Method: System.String get_Name()
+
+Disassembly:
+	0x03820D38 MOV X0, X19
+	0x03820D3C STRB W31, [X19 + 0x20]
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Boolean get_IsReadOnly()
+
+Disassembly:
+	0x03820D40 LDP X20, X19, [X31 + 0x20]
+	0x03820D44 LDP X22, X21, [X31 + 0x10]
+
+ISIL:
+	001 Move W0, [X0+32]
+	002 Return X0
+
+Method: UnityEngine.UIElements.Angle GetValue(ref UnityEngine.UIElements.Rotate container)
+
+Disassembly:
+	0x03820D48 LDR X30, [X31], #0x30
+	0x03820D4C B 0x2927648
+
+ISIL:
+	001 Move X0, [X1]
+	002 Return X0
+
+Method: System.Void SetValue(ref UnityEngine.UIElements.Rotate container, UnityEngine.UIElements.Angle value)
+
+Disassembly:
+	0x03820D50 STR X30, [X31 - 0x30]!
+	0x03820D54 STP X22, X21, [X31 + 0x10]
+
+ISIL:
+	001 Move [X1], X2
+	002 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x03820C48 LDR W8, [X0 + 0xE4]
+	0x03820C4C LDR X21, [X21 + 0x980]
+	0x03820C50 CBNZ W8, 0x3820C58
+	0x03820C54 BL 0x19C5D4C
+	0x03820C58 LDR X1, [X26]
+	0x03820C5C MOV X0, X19
+	0x03820C60 BL 0x2228220
+	0x03820C64 LDR X0, [X25]
+	0x03820C68 BL 0x19C5E68
+	0x03820C6C MOV X20, X0
+	0x03820C70 BL 0x3820CD8
+	0x03820C74 LDR X2, [X23]
+	0x03820C78 MOV X0, X19
+	0x03820C7C MOV X1, X20
+	0x03820C80 BL 0x1DFFA98
+	0x03820C84 LDR X0, [X24]
+	0x03820C88 BL 0x19C5E68
+	0x03820C8C MOV X20, X0
+	0x03820C90 BL 0x3820D50
+	0x03820C94 LDR X2, [X23]
+	0x03820C98 MOV X0, X19
+	0x03820C9C MOV X1, X20
+	0x03820CA0 BL 0x1DFFA98
+	0x03820CA4 LDR X0, [X22]
+	0x03820CA8 BL 0x19C5E68
+	0x03820CAC MOV X20, X0
+	0x03820CB0 BL 0x3820DC8
+	0x03820CB4 LDR X2, [X21]
+	0x03820CB8 MOV X0, X19
+	0x03820CBC MOV X1, X20
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move W8, [0x679F67]
+	007 Move X22, [0x3E1758]
+	008 Move X20, [0x40D768]
+	009 Move X19, X0
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {20}
+	014 Move X0, [0x40D768]
+	015 Call 0x19C9C00
+	016 Move X0, [0x3E1758]
+	017 Call 0x19C9C00
+	018 Move W8, 1
+	019 Move [X21+3943], W8
+	020 Move X1, [X22]
+	021 Move X0, X19
+	022 Move [X0+24], X1
+	023 Call 0x19C9BAC
+	024 Move X1, [X20]
+	025 Move X0, X19
+	026 Move [X19+32], W31
+	027 Move X20, [X31+32]
+	028 Move X19, [X31+40]
+	029 Move X22, [X31+16]
+	030 Move X21, [X31+24]
+	031 Move X30, [X31+48]
+	032 Call Property`2<Rotate, Angle>..ctor, X0
+	033 Return 
+

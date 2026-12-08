@@ -1,0 +1,47 @@
+Type: UnityEngine.Purchasing.GooglePlayStoreFetchProductsService+<>c__DisplayClass6_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0363AE78 LDP X20, X19, [X31 + 0x10]
+	0x0363AE7C LDP X30, X21, [X31], #0x20
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Boolean <MakePurchasesIntoProducts>b__0(UnityEngine.Purchasing.Extension.ProductDescription product)
+
+Disassembly:
+	0x0363AE88 STP X20, X19, [X31 + 0x10]
+	0x0363AE8C ADRP X20, 0x858000
+	0x0363AE90 MOV X19, X0
+	0x0363AE94 LDRB W8, [X20 + 0xE0]
+	0x0363AE98 TBNZ X8, 0x0, 0x363AED4
+	0x0363AE9C ADRP X0, 0x5E0000
+	0x0363AEA0 LDR X0, [X0 + 0xBA0]
+	0x0363AEA4 BL 0x19C5C00
+	0x0363AEA8 ADRP X0, 0x5E2000
+	0x0363AEAC LDR X0, [X0 + 0x9E0]
+	0x0363AEB0 BL 0x19C5C00
+	0x0363AEB4 ADRP X0, 0x5E2000
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Compare X1, 0
+	003 JumpIfEqual {16}
+	004 Move X8, [X0+16]
+	005 Compare X8, 0
+	006 JumpIfEqual {16}
+	007 Move X8, [X8+16]
+	008 Compare X8, 0
+	009 JumpIfEqual {16}
+	010 Move X0, [X1+16]
+	011 Move X1, [X8+24]
+	012 Move X2, X31
+	013 Move X30, [X31+16]
+	014 Call String.op_Equality, X0, X1
+	015 Return X0
+	016 Call 0x19C9E78
+

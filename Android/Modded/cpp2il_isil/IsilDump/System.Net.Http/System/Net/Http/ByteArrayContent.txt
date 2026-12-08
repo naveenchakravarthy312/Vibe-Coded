@@ -1,0 +1,117 @@
+Type: System.Net.Http.ByteArrayContent
+
+Method: System.Void .ctor(System.Byte[] content)
+
+Disassembly:
+	0x031F45FC LDR X0, [X0 + 0x450]
+	0x031F4600 BL 0x19C5C00
+	0x031F4604 ADRP X0, 0x9E2000
+	0x031F4608 LDR X0, [X0 + 0x460]
+	0x031F460C BL 0x19C5C00
+	0x031F4610 MOVZ W8, 0x1
+	0x031F4614 STRB W8, [X20 + 0x3B3]
+	0x031F4618 LDR X20, [X19 + 0x18]!
+	0x031F461C CBNZ X20, 0x31F4654
+	0x031F4620 ADRP X8, 0x9E2000
+	0x031F4624 LDR X8, [X8 + 0x460]
+	0x031F4628 LDR X0, [X8]
+	0x031F462C BL 0x19C5E68
+	0x031F4630 ADRP X8, 0x9E2000
+	0x031F4634 MOV X20, X0
+	0x031F4638 LDR X8, [X8 + 0x450]
+	0x031F463C LDR X1, [X8]
+	0x031F4640 BL 0x26D8A68
+	0x031F4644 MOV X0, X19
+	0x031F4648 MOV X1, X20
+	0x031F464C STR X20, [X19]
+	0x031F4650 BL 0x19C5BAC
+	0x031F4654 MOV X0, X20
+	0x031F4658 LDP X20, X19, [X31 + 0x10]
+	0x031F465C LDR X30, [X31], #0x20
+	0x031F4660 RET
+	0x031F4664 LDRB W0, [X0 + 0x62]
+	0x031F4668 RET
+	0x031F466C STRB W1, [X0 + 0x62]
+	0x031F4670 RET
+	0x031F4674 LDRB W0, [X0 + 0x63]
+	0x031F4678 RET
+	0x031F467C STRB W1, [X0 + 0x63]
+	0x031F4680 RET
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X20, X1
+	005 Move X1, X31
+	006 Move X19, X0
+	007 Call Object..ctor, X0
+	008 Compare X20, 0
+	009 Invalid "Jump target not found in method."
+	010 Move [X19+40], X20
+	011 Move X0, X19
+	012 Move X1, X20
+	013 Call 0x19C9BAC
+	014 Move X8, [X20+24]
+	015 Move [X19+12], W8
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X30, [X31+32]
+	019 Return 
+	020 Move X0, [0x9EB268]
+	021 Call 0x19C9C14
+	022 Call 0x19C9E68
+	023 Move X19, X0
+	024 Move X0, [0x9EB0F0]
+	025 Call 0x19C9C14
+	026 Move X1, X0
+	027 Move X0, X19
+	028 Move X2, X31
+	029 Call ArgumentNullException..ctor, X0, X1
+	030 Move X0, [0xA16998]
+	031 Call 0x19C9C14
+	032 Move X1, X0
+	033 Move X0, X19
+	034 Call 0x19C9D3C
+
+Method: System.Threading.Tasks.Task SerializeToStreamAsync(System.IO.Stream stream, System.Net.TransportContext context)
+
+Disassembly:
+	0x031F468C STRB W1, [X0 + 0x64]
+	0x031F4690 RET
+	0x031F4694 LDRB W0, [X0 + 0x65]
+	0x031F4698 RET
+	0x031F469C STRB W1, [X0 + 0x65]
+	0x031F46A0 RET
+	0x031F46A4 STR X30, [X31 - 0x20]!
+	0x031F46A8 STP X20, X19, [X31 + 0x10]
+	0x031F46AC ADRP X20, 0xC9C000
+
+ISIL:
+	001 Compare X1, 0
+	002 JumpIfEqual {11}
+	003 Move X8, [X0+40]
+	004 Move X4, X31
+	005 Move W2, [X0+48]
+	006 Move W3, [X0+52]
+	007 Move X0, X1
+	008 Move X1, X8
+	009 Call Stream.WriteAsync, X0, X1, X2, X3
+	010 Return X0
+	011 Move [X31-16], X30
+	012 Call 0x19C9E78
+
+Method: System.Boolean TryComputeLength(out System.Int64 length)
+
+Disassembly:
+	0x031F46B0 MOV X19, X0
+	0x031F46B4 LDRB W8, [X20 + 0x3B4]
+	0x031F46B8 TBNZ X8, 0x0, 0x31F46DC
+	0x031F46BC ADRP X0, 0x9E2000
+
+ISIL:
+	001 NotImplemented "Instruction LDRSW not yet implemented."
+	002 Move W0, 1
+	003 Move [X1], X8
+	004 Return X0
+

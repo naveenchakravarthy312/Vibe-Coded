@@ -1,0 +1,166 @@
+Type: UnityEngine.Pool.GenericPool`1+<>c
+
+Method: System.Void .cctor()
+
+Disassembly:
+	0x020D03C8 LDP X20, X19, [X31 + 0x40]
+	0x020D03CC LDR X25, [X31 + 0x10]
+	0x020D03D0 LDP X22, X21, [X31 + 0x30]
+	0x020D03D4 LDP X24, X23, [X31 + 0x20]
+	0x020D03D8 LDP X29, X30, [X31], #0x50
+	0x020D03DC B 0x2E09AC8
+	0x020D03E0 LDR X8, [X21 + 0x20]
+	0x020D03E4 MOV X0, X19
+	0x020D03E8 LDR X8, [X8 + 0xC0]
+	0x020D03EC LDR X8, [X8 + 0x18]
+	0x020D03F0 LDR X8, [X8 + 0x80]
+	0x020D03F4 ADD X1, X8, 0x20
+	0x020D03F8 BL 0x19C5C24
+	0x020D03FC LDR X22, [X0]
+	0x020D0400 CBZ X22, 0x20D03AC
+	0x020D0404 LDR X8, [X21 + 0x20]
+	0x020D0408 MOV X0, X19
+	0x020D040C MOV X2, X31
+	0x020D0410 LDR X8, [X8 + 0xC0]
+	0x020D0414 LDR X8, [X8 + 0x18]
+	0x020D0418 LDR X8, [X8 + 0x80]
+	0x020D041C ADD X1, X8, 0x20
+	0x020D0420 BL 0x1789E3C
+	0x020D0424 LDR X8, [X21 + 0x20]
+	0x020D0428 MOV X0, X19
+	0x020D042C LDR X8, [X8 + 0xC0]
+	0x020D0430 LDR X8, [X8 + 0x18]
+	0x020D0434 LDR X8, [X8 + 0x80]
+	0x020D0438 ADD X1, X8, 0x40
+	0x020D043C BL 0x19C5C24
+	0x020D0440 LDR X8, [X21 + 0x20]
+	0x020D0444 LDRH W23, [X0]
+	0x020D0448 LDR X8, [X8 + 0xC0]
+	0x020D044C LDR X1, [X8 + 0x20]
+	0x020D0450 ADD X8, X1, 0x135
+	0x020D0454 LDRH W8, [X8]
+	0x020D0458 TBNZ X8, 0x0, 0x20D0468
+	0x020D045C MOV X0, X1
+	0x020D0460 BL 0x19FEE18
+	0x020D0464 MOV X1, X0
+	0x020D0468 LDR X8, [X22]
+	0x020D046C LDRH W9, [X8 + 0x12E]
+	0x020D0470 CBZ X9, 0x20D0494
+	0x020D0474 LDR X10, [X8 + 0xB0]
+	0x020D0478 ADD X10, X10, 0x8
+	0x020D047C LDUR X11, [X10 - 0x8]
+	0x020D0480 CMP X11, X1
+	0x020D0484 B.EQ 0x20D04A4
+	0x020D0488 SUBS X9, X9, 0x1
+	0x020D048C ADD X10, X10, 0x10
+	0x020D0490 B.NE 0x20D047C
+	0x020D0494 MOV X0, X22
+	0x020D0498 MOV W2, W31
+	0x020D049C BL 0x19FF14C
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move X0, [X0+32]
+	006 Add X8, X0, 309
+	007 NotImplemented "Instruction LDRH not yet implemented."
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {13}
+	012 Call 0x1A02E18
+	013 Move X8, [X0+192]
+	014 Move X0, [X8]
+	015 Add X8, X0, 309
+	016 NotImplemented "Instruction LDRH not yet implemented."
+	017 Move TEMP, X8
+	018 And TEMP, TEMP, 1
+	019 Compare TEMP, 1
+	020 JumpIfEqual {22}
+	021 Call 0x1A02E18
+	022 Call 0x19C9E68
+	023 Move X8, [X19+32]
+	024 Move X20, X0
+	025 Add X9, X8, 309
+	026 NotImplemented "Instruction LDRH not yet implemented."
+	027 Move TEMP, X9
+	028 And TEMP, TEMP, 1
+	029 Compare TEMP, 1
+	030 JumpIfEqual {33}
+	031 Move X0, X8
+	032 Call 0x1A02E18
+	033 Move X0, X20
+	034 Move X1, X31
+	035 Call Object..ctor, X0
+	036 Move X0, [X19+32]
+	037 Add X8, X0, 309
+	038 NotImplemented "Instruction LDRH not yet implemented."
+	039 Move TEMP, X8
+	040 And TEMP, TEMP, 1
+	041 Compare TEMP, 1
+	042 JumpIfEqual {44}
+	043 Call 0x1A02E18
+	044 Move X8, [X0+192]
+	045 Move X0, [X8+16]
+	046 Add X8, X0, 309
+	047 NotImplemented "Instruction LDRH not yet implemented."
+	048 Move TEMP, X8
+	049 And TEMP, TEMP, 1
+	050 Compare TEMP, 1
+	051 JumpIfEqual {53}
+	052 Call 0x1A02E18
+	053 Move X8, [X0+184]
+	054 Move X0, [X19+32]
+	055 Move [X8], X20
+	056 Add X8, X0, 309
+	057 NotImplemented "Instruction LDRH not yet implemented."
+	058 Move TEMP, X8
+	059 And TEMP, TEMP, 1
+	060 Compare TEMP, 1
+	061 JumpIfEqual {63}
+	062 Call 0x1A02E18
+	063 Move X8, [X0+192]
+	064 Move X0, [X8+16]
+	065 Add X8, X0, 309
+	066 NotImplemented "Instruction LDRH not yet implemented."
+	067 Move TEMP, X8
+	068 And TEMP, TEMP, 1
+	069 Compare TEMP, 1
+	070 JumpIfEqual {72}
+	071 Call 0x1A02E18
+	072 Move X1, X20
+	073 Move X20, [X31+16]
+	074 Move X19, [X31+24]
+	075 Move X0, [X0+184]
+	076 Move X30, [X31+32]
+	077 Call 0x19C9BAC
+	078 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x020D04A0 B 0x20D04B0
+	0x020D04A4 LDRSW X9, [X10]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: T <.cctor>b__5_0()
+
+Disassembly:
+	0x020D04A8 ADD X8, X8, X9, 0x4, LSL
+	0x020D04AC ADD X0, X8, 0x138
+	0x020D04B0 LDP X8, X2, [X0]
+	0x020D04B4 MOV X0, X22
+
+ISIL:
+	001 Move X8, [X1+32]
+	002 Move X8, [X8+192]
+	003 Move X0, [X8+24]
+	004 Call Activator.CreateInstance
+	005 Return X0
+

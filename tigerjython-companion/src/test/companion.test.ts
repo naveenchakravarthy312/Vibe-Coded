@@ -12,11 +12,15 @@ import {
 } from '../discovery';
 import {
   buildJvmArgs,
+  buildTerminalCommand,
   detectJavaMajorVersion,
+  detectDisplay,
   detectLinuxUiScale,
+  isHeadlessError,
   parseGsettingsScale,
   parseJavaMajorVersion,
   parseXrdbDpiScale,
+  quoteForShell,
   scriptUsesStdinInput,
   TracebackParser,
 } from '../executionUtils';
@@ -670,3 +674,100 @@ test('discoverRuntime prefers Java <= 25 (openjdk@21) over Java 27 (openjdk) on 
 
 
 
+
+test('detectDisplay handles Codespaces without DISPLAY, env DISPLAY, and X11 socket scan', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tj-x11-'));
+  try {
+    const none = detectDisplay('linux', { CODESPACES: 'true' }, dir);
+    assert.equal(none.available, false);
+    assert.equal(none.isCodespaces, true);
+
+    fs.writeFileSync(path.join(dir, 'X1'), '');
+    const scanned = detectDisplay('linux', {}, dir);
+    assert.equal(scanned.available, true);
+    assert.equal(scanned.discoveredDisplay, ':1');
+
+    assert.equal(detectDisplay('linux', { DISPLAY: ':0' }, dir).available, true);
+    assert.equal(detectDisplay('darwin', {}, dir).available, true);
+    assert.equal(detectDisplay('win32', {}, dir).available, true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('isHeadlessError recognizes the Codespaces HeadlessException output', () => {
+  assert.equal(isHeadlessError('java.awt.HeadlessException: \nNo X11 DISPLAY variable was set'), true);
+  assert.equal(isHeadlessError('TigerJython 2.43 ready'), false);
+});
+
+test('isTigerJythonDocument ignores keywords inside string literals and comments', () => {
+  const stdPy = [
+    'def explain():',
+    '    """repeat 4:\n    from gturtle import *\n    makeTurtle()"""',
+    '    msg = "inputInt(123) and repeat:"',
+    '    # repeat 10:',
+    '    print(msg)',
+  ].join('\n');
+  assert.equal(isTigerJythonDocument(stdPy), false);
+});
+
+test('preprocessTigerJythonSyntax skips triple-quoted strings and translates Jython 2 print statements 1-to-1', () => {
+  const script = [
+    'from gturtle import *',
+    'doc = """',
+    'repeat 4:',
+    '    print "inside docstring"',
+    '"""',
+    'print "Hello # world"  # trailing comment',
+    'print "a =", 42,',
+    'print (1 + 2) * 3',
+    'print("already valid py3")',
+    'repeat 4:',
+    '    forward(50)',
+  ].join('\n');
+
+  const translated = preprocessTigerJythonSyntax(script);
+  const lines = translated.split('\n');
+  assert.equal(lines.length, script.split('\n').length);
+  // Inside triple-quoted string remains completely untouched
+  assert.equal(lines[2], 'repeat 4:');
+  assert.equal(lines[3], '    print "inside docstring"');
+  // Legacy Jython 2 print statements converted cleanly
+  assert.equal(lines[5], 'print("Hello # world")  # trailing comment');
+  assert.equal(lines[6], 'print("a =", 42, end=" ")');
+  assert.equal(lines[7], 'print((1 + 2) * 3)');
+  assert.equal(lines[8], 'print("already valid py3")');
+  assert.equal(lines[9], 'for _tj_repeat in range(4):');
+
+  const pyRes = spawnSync('python3', ['-c', 'import ast, sys; ast.parse(sys.stdin.read())'], {
+    input: translated,
+    encoding: 'utf8',
+  });
+  if (pyRes.error === undefined) {
+    assert.equal(pyRes.status, 0, `Unexpected syntax error: ${pyRes.stderr}`);
+  }
+});
+
+test('quoteForShell and buildTerminalCommand handle Windows Git Bash, PowerShell, and cmd cleanly', () => {
+  const gitBash = 'C:\\Program Files\\Git\\bin\\bash.exe';
+  assert.equal(
+    quoteForShell("it's/path", 'win32', gitBash),
+    `'it'\\''s/path'`
+  );
+  assert.equal(
+    buildTerminalCommand('C:\\Java\\java.exe', ['-jar', 'tj.jar'], 'win32', gitBash),
+    `'C:\\Java\\java.exe' '-jar' 'tj.jar'`
+  );
+
+  const pwsh = 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe';
+  assert.equal(
+    buildTerminalCommand('C:\\Java\\java.exe', ["O'Brien.py"], 'win32', pwsh),
+    `& 'C:\\Java\\java.exe' 'O''Brien.py'`
+  );
+
+  const cmd = 'C:\\Windows\\System32\\cmd.exe';
+  assert.equal(
+    buildTerminalCommand('C:\\Java\\java.exe', ['foo bar.py'], 'win32', cmd),
+    `"C:\\Java\\java.exe" "foo bar.py"`
+  );
+});

@@ -1,0 +1,368 @@
+Type: Unity.Collections.BitField32
+
+Method: System.Void .ctor(System.UInt32 initialValue = 0)
+
+Disassembly:
+	0x034FA7E0 LDRH W22, [X19]
+	0x034FA7E4 LDR X8, [X0 + 0x38]
+
+ISIL:
+	001 Move [X0], W1
+	002 Return 
+
+Method: System.Void Clear()
+
+Disassembly:
+	0x034FA7E8 CBNZ X8, 0x34FA7F0
+	0x034FA7EC BL 0x19FEE74
+
+ISIL:
+	001 Move [X0], W31
+	002 Return 
+
+Method: System.Void SetBits(System.Int32 pos, System.Boolean value)
+
+Disassembly:
+	0x034FA7F0 LDR X0, [X23]
+	0x034FA7F4 LDR X8, [X0 + 0x38]
+	0x034FA7F8 CBNZ X8, 0x34FA800
+	0x034FA7FC BL 0x19FEE74
+	0x034FA800 ADD X0, X20, 0x2
+	0x034FA804 ADD X2, X19, 0x2
+	0x034FA808 MOV W1, W21
+	0x034FA80C MOV W3, W22
+	0x034FA810 LDP X20, X19, [X31 + 0x20]
+
+ISIL:
+	001 Move W8, 1
+	002 Move W9, [X0]
+	003 And W10, W2, 1
+	004 NotImplemented "Instruction LSLV not yet implemented."
+	005 NotImplemented "Instruction LSLV not yet implemented."
+	006 NotImplemented "Instruction BIC not yet implemented."
+	007 Or W8, W8, W10
+	008 Move [X0], W8
+	009 Return 
+
+Method: System.Void SetBits(System.Int32 pos, System.Boolean value, System.Int32 numBits)
+
+Disassembly:
+	0x034FA814 LDP X22, X21, [X31 + 0x10]
+	0x034FA818 MOV X4, X31
+	0x034FA81C LDP X30, X23, [X31], #0x30
+	0x034FA820 B 0x35108F8
+	0x034FA824 STR X30, [X31 - 0x10]!
+	0x034FA828 BL 0x34FA788
+	0x034FA82C MOVZ W8, 0x1
+	0x034FA830 BIC W0, W8, W0, 0x0
+	0x034FA834 LDR X30, [X31], #0x10
+	0x034FA838 RET
+	0x034FA83C B 0x34FA788
+	0x034FA840 STR X30, [X31 - 0x20]!
+
+ISIL:
+	001 Subtract W8, W31, W3
+	002 Move TEMP, 0
+	003 Not TEMP
+	004 Move W9, TEMP
+	005 And W31, W2, 1
+	006 NotImplemented "Instruction LSRV not yet implemented."
+	007 Move W9, [X0]
+	008 NotImplemented "Instruction LSLV not yet implemented."
+	009 NotImplemented "Instruction CSEL not yet implemented."
+	010 NotImplemented "Instruction LSLV not yet implemented."
+	011 NotImplemented "Instruction BIC not yet implemented."
+	012 Or W8, W9, W8
+	013 Move [X0], W8
+	014 Return 
+
+Method: System.UInt32 GetBits(System.Int32 pos, System.Int32 numBits = 1)
+
+Disassembly:
+	0x034FA844 STP X20, X19, [X31 + 0x10]
+	0x034FA848 MOV X19, X0
+	0x034FA84C MOV X0, X8
+	0x034FA850 MOV W1, W31
+	0x034FA854 MOVZ W2, 0x1000
+	0x034FA858 MOV X20, X8
+	0x034FA85C BL 0x39BACA0
+
+ISIL:
+	001 Move W8, [X0]
+	002 Subtract W9, W31, W2
+	003 Move TEMP, 0
+	004 Not TEMP
+	005 Move W10, TEMP
+	006 NotImplemented "Instruction LSRV not yet implemented."
+	007 NotImplemented "Instruction LSRV not yet implemented."
+	008 And W0, W8, W9
+	009 Return X0
+
+Method: System.Boolean IsSet(System.Int32 pos)
+
+Disassembly:
+	0x034FA860 MOV X0, X20
+	0x034FA864 MOV X1, X19
+	0x034FA868 LDP X20, X19, [X31 + 0x10]
+	0x034FA86C LDR X30, [X31], #0x20
+
+ISIL:
+	001 Move W8, [X0]
+	002 NotImplemented "Instruction LSRV not yet implemented."
+	003 And W0, W8, 1
+	004 Return X0
+
+Method: System.Boolean TestNone(System.Int32 pos, System.Int32 numBits = 1)
+
+Disassembly:
+	0x034FA870 B 0x34FF724
+	0x034FA874 STR X30, [X31 - 0x20]!
+	0x034FA878 STP X20, X19, [X31 + 0x10]
+	0x034FA87C MOV X19, X1
+	0x034FA880 MOV W1, W31
+	0x034FA884 MOVZ W2, 0x1000
+	0x034FA888 MOV X20, X0
+
+ISIL:
+	001 Move W8, [X0]
+	002 Subtract W9, W31, W2
+	003 NotImplemented "Instruction LSRV not yet implemented."
+	004 NotImplemented "Instruction LSLV not yet implemented."
+	005 NotImplemented "Instruction CMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 Return X0
+
+Method: System.Boolean TestAny(System.Int32 pos, System.Int32 numBits = 1)
+
+Disassembly:
+	0x034FA88C BL 0x39BACA0
+	0x034FA890 MOV X0, X20
+	0x034FA894 MOV X1, X19
+	0x034FA898 LDP X20, X19, [X31 + 0x10]
+	0x034FA89C LDR X30, [X31], #0x20
+	0x034FA8A0 B 0x34FF724
+	0x034FA8A4 SUB X31, X31, 0x80
+
+ISIL:
+	001 Move W8, [X0]
+	002 Subtract W9, W31, W2
+	003 NotImplemented "Instruction LSRV not yet implemented."
+	004 NotImplemented "Instruction LSLV not yet implemented."
+	005 NotImplemented "Instruction CMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 Return X0
+
+Method: System.Boolean TestAll(System.Int32 pos, System.Int32 numBits = 1)
+
+Disassembly:
+	0x034FA8A8 STP X30, X23, [X31 + 0x50]
+	0x034FA8AC STP X22, X21, [X31 + 0x60]
+	0x034FA8B0 STP X20, X19, [X31 + 0x70]
+	0x034FA8B4 MRS X21, 0xC000
+	0x034FA8B8 ADRP X23, 0x997000
+	0x034FA8BC ADRP X22, 0x6DB000
+	0x034FA8C0 LDR X8, [X21 + 0x28]
+	0x034FA8C4 MOV X20, X1
+
+ISIL:
+	001 Move W8, [X0]
+	002 Subtract W9, W31, W2
+	003 NotImplemented "Instruction LSRV not yet implemented."
+	004 NotImplemented "Instruction ORN not yet implemented."
+	005 NotImplemented "Instruction LSLV not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 Return X0
+
+Method: System.Int32 CountBits()
+
+Disassembly:
+	0x034FA8C8 MOV X19, X0
+	0x034FA8CC STR X8, [X31 + 0x48]
+	0x034FA8D0 LDRB W8, [X23 + 0x9D7]
+	0x034FA8D4 LDR X22, [X22 + 0x330]
+	0x034FA8D8 TBNZ X8, 0x0, 0x34FA8F0
+	0x034FA8DC ADRP X0, 0x6DB000
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move D0, X8
+	003 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	004 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	005 Move W0, S0
+	006 Return X0
+
+Method: System.Int32 CountLeadingZeros()
+
+Disassembly:
+	0x034FA8E0 LDR X0, [X0 + 0x330]
+	0x034FA8E4 BL 0x19C5C00
+	0x034FA8E8 MOVZ W8, 0x1
+	0x034FA8EC STRB W8, [X23 + 0x9D7]
+	0x034FA8F0 MOVI V0.2D, 0x0
+	0x034FA8F4 LDR X8, [X22]
+	0x034FA8F8 CMP X20, 0x0
+	0x034FA8FC ADD X0, X31, 0x0
+	0x034FA900 CSEL X1, X8, X20, EQ
+	0x034FA904 STP V0, V0, [X31]
+	0x034FA908 STP V0, V0, [X31 + 0x20]
+	0x034FA90C BL 0x34F9D98
+	0x034FA910 LDP V0, V1, [X31]
+	0x034FA914 ADD X1, X31, 0x20
+	0x034FA918 MOV X0, X19
+
+ISIL:
+	001 Move W8, [X0]
+	002 Compare W8, 0
+	003 JumpIfEqual {15}
+	004 Move X9, 0x43300000
+	005 Or X8, X8, X9
+	006 Move X9, 0xC3300000
+	007 Move D0, X8
+	008 Move D1, X9
+	009 Move W9, 1054
+	010 Add D0, D0, D1
+	011 Move X8, D0
+	012 NotImplemented "Instruction SBFM not yet implemented."
+	013 Subtract W0, W9, W8
+	014 Return X0
+	015 Move W0, 32
+	016 Return X0
+
+Method: System.Int32 CountTrailingZeros()
+
+Disassembly:
+	0x034FA91C STP V0, V1, [X31 + 0x20]
+	0x034FA920 BL 0x34FA0C8
+	0x034FA924 LDR X8, [X21 + 0x28]
+	0x034FA928 LDR X9, [X31 + 0x48]
+	0x034FA92C CMP X8, X9
+	0x034FA930 B.NE 0x34FA94C
+	0x034FA934 LDP X20, X19, [X31 + 0x70]
+	0x034FA938 AND W0, W0, 0x1
+	0x034FA93C LDP X22, X21, [X31 + 0x60]
+	0x034FA940 LDP X30, X23, [X31 + 0x50]
+	0x034FA944 ADD X31, X31, 0x80
+	0x034FA948 RET
+	0x034FA94C BL 0x39BAC80
+	0x034FA950 MOVI V0.2D, 0x0
+	0x034FA954 MOV X1, X0
+	0x034FA958 MOV X0, X8
+
+ISIL:
+	001 Move W8, [X0]
+	002 Compare W8, 0
+	003 JumpIfEqual {16}
+	004 Subtract W9, W31, W8
+	005 And X8, X8, X9
+	006 Move X9, 0x43300000
+	007 Or X8, X8, X9
+	008 Move X9, 0xC3300000
+	009 Move D0, X8
+	010 Move D1, X9
+	011 Add D0, D0, D1
+	012 Move X8, D0
+	013 NotImplemented "Instruction SBFM not yet implemented."
+	014 Subtract W0, W8, 1023
+	015 Return X0
+	016 Move W0, 32
+	017 Return X0
+
+Method: System.Void CheckArgs(System.Int32 pos, System.Int32 numBits)
+
+Disassembly:
+	0x034FA95C STP V0, V0, [X8]
+	0x034FA960 B 0x34F9D98
+	0x034FA964 SUB X31, X31, 0x70
+	0x034FA968 STR X30, [X31 + 0x50]
+	0x034FA96C STP X20, X19, [X31 + 0x60]
+	0x034FA970 MOVI V0.2D, 0x0
+	0x034FA974 MRS X20, 0xC000
+	0x034FA978 MOV X19, X0
+	0x034FA97C LDR X8, [X20 + 0x28]
+	0x034FA980 ADD X0, X31, 0x0
+	0x034FA984 STR X8, [X31 + 0x48]
+	0x034FA988 STP V0, V0, [X31]
+	0x034FA98C STP V0, V0, [X31 + 0x20]
+	0x034FA990 BL 0x34F9D98
+	0x034FA994 LDP V0, V1, [X31]
+	0x034FA998 ADD X1, X31, 0x20
+	0x034FA99C MOV X0, X19
+	0x034FA9A0 STP V0, V1, [X31 + 0x20]
+	0x034FA9A4 BL 0x34FA0C8
+	0x034FA9A8 LDR X8, [X20 + 0x28]
+	0x034FA9AC LDR X9, [X31 + 0x48]
+	0x034FA9B0 CMP X8, X9
+	0x034FA9B4 B.NE 0x34FA9D0
+	0x034FA9B8 LDP X20, X19, [X31 + 0x60]
+	0x034FA9BC EOR W8, W0, 0x1
+	0x034FA9C0 LDR X30, [X31 + 0x50]
+	0x034FA9C4 AND W0, W8, 0x1
+	0x034FA9C8 ADD X31, X31, 0x70
+	0x034FA9CC RET
+	0x034FA9D0 BL 0x39BAC80
+	0x034FA9D4 STP X30, X21, [X31 - 0x20]!
+	0x034FA9D8 STP X20, X19, [X31 + 0x10]
+	0x034FA9DC ADRP X20, 0x997000
+	0x034FA9E0 ADRP X21, 0x71F000
+	0x034FA9E4 MOV X19, X0
+	0x034FA9E8 LDRB W8, [X20 + 0x9D9]
+	0x034FA9EC LDR X21, [X21 + 0x200]
+	0x034FA9F0 TBNZ X8, 0x0, 0x34FAA08
+	0x034FA9F4 ADRP X0, 0x71F000
+	0x034FA9F8 LDR X0, [X0 + 0x200]
+	0x034FA9FC BL 0x19C5C00
+	0x034FAA00 MOVZ W8, 0x1
+	0x034FAA04 STRB W8, [X20 + 0x9D9]
+	0x034FAA08 MOV X0, X19
+	0x034FAA0C LDP X20, X19, [X31 + 0x10]
+	0x034FAA10 LDR X1, [X21]
+	0x034FAA14 LDP X30, X21, [X31], #0x20
+	0x034FAA18 B 0x1E75C48
+
+ISIL:
+	001 Add W8, W1, W0
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CMP not yet implemented."
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 Compare W1, 0
+	006 JumpIfEqual {8}
+	007 Return 
+	008 Subtract X31, X31, 48
+	009 Move [X31+16], X30
+	010 Move [X31+24], X21
+	011 Move [X31+32], X20
+	012 Move [X31+40], X19
+	013 Move W21, W1
+	014 Add X1, X31, 12
+	015 Move X20, [0x6DEE38]
+	016 Move [X31+12], W0
+	017 Move X8, [X20+72]
+	018 Move X0, X8
+	019 Call 0x19C9D54
+	020 Move X19, X0
+	021 Move X0, [X20+72]
+	022 Add X1, X31, 8
+	023 Move [X31+8], W21
+	024 Call 0x19C9D54
+	025 Move X20, X0
+	026 Move X0, [0x723098]
+	027 Call 0x19C9C14
+	028 Move X1, X19
+	029 Move X2, X20
+	030 Move X3, X31
+	031 Call String.Format, X0, X1, X2
+	032 Move X19, X0
+	033 Move X0, [0x6E0B48]
+	034 Call 0x19C9C14
+	035 Call 0x19C9E68
+	036 Move X1, X19
+	037 Move X2, X31
+	038 Move X20, X0
+	039 Call ArgumentException..ctor, X0, X1
+	040 Move X0, [0x7230A0]
+	041 Call 0x19C9C14
+	042 Move X1, X0
+	043 Move X0, X20
+	044 Call 0x19C9D3C
+

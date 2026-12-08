@@ -1,0 +1,632 @@
+Type: UnityEngine.UIElements.Experimental.StyleValues
+
+Method: System.Void set_top(System.Single value)
+
+Disassembly:
+	0x038AF048 LDUR X9, [X9 - 0x8]
+	0x038AF04C CMP X9, X8
+	0x038AF050 B.NE 0x38AF194
+
+ISIL:
+	001 Move W1, 31
+	002 NotImplemented "Instruction MOVK not yet implemented."
+
+Method: System.Void set_left(System.Single value)
+
+Disassembly:
+	0x038AF0D8 LDR X8, [X8 + 0x648]
+	0x038AF0DC LDR X1, [X8]
+	0x038AF0E0 BL 0x1FF458C
+
+ISIL:
+	001 Move W1, 16
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_width(System.Single value)
+
+Disassembly:
+	0x038AF0E4 CBZ X0, 0x38AF0F4
+	0x038AF0E8 MOV X1, X31
+	0x038AF0EC BL 0x37FE6CC
+
+ISIL:
+	001 Move W1, 32
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_height(System.Single value)
+
+Disassembly:
+	0x038AF0F0 CBNZ X0, 0x38AF108
+	0x038AF0F4 LDR X0, [X22]
+	0x038AF0F8 CBZ X0, 0x38AF194
+
+ISIL:
+	001 Move W1, 14
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_right(System.Single value)
+
+Disassembly:
+	0x038AF0FC MOV X1, X31
+	0x038AF100 BL 0x37FE6CC
+	0x038AF104 CBZ X0, 0x38AF194
+
+ISIL:
+	001 Move W1, 30
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_bottom(System.Single value)
+
+Disassembly:
+	0x038AF108 LDR X8, [X0 + 0x440]
+	0x038AF10C LDR X1, [X23]
+	0x038AF110 ADD X0, X31, 0x8
+
+ISIL:
+	001 Move W1, 7
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_color(UnityEngine.Color value)
+
+Disassembly:
+	0x038AF114 MOV X2, X31
+	0x038AF118 STR X8, [X31 + 0x8]
+
+ISIL:
+	001 Move W1, 0x10000
+
+Method: System.Void set_backgroundColor(UnityEngine.Color value)
+
+Disassembly:
+	0x038AF1B0 LDR X1, [X19 + 0x38]
+	0x038AF1B4 LDR S0, [X19 + 0x24]
+
+ISIL:
+	001 Move W1, 0x70000
+	002 Call StyleValues.SetValue, X0, X1, X2
+	003 Return 
+
+Method: System.Void set_unityBackgroundImageTintColor(UnityEngine.Color value)
+
+Disassembly:
+	0x038AF1B8 MOV X3, X31
+	0x038AF1BC LDRB W2, [X19 + 0x50]
+	0x038AF1C0 BL 0x38E4634
+
+ISIL:
+	001 Move W1, 2
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, X2
+	004 Return 
+
+Method: System.Void set_borderColor(UnityEngine.Color value)
+
+Disassembly:
+	0x038AF1C4 LDRB W8, [X19 + 0x50]
+	0x038AF1C8 CBZ W8, 0x38AF1D8
+	0x038AF1CC MOV X0, X19
+
+ISIL:
+	001 Move W1, 2
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, X2
+	004 Return 
+
+Method: System.Void set_marginLeft(System.Single value)
+
+Disassembly:
+	0x038AF1D0 LDP X30, X19, [X31], #0x10
+	0x038AF1D4 B 0x38AF44C
+	0x038AF1D8 LDP X30, X19, [X31], #0x10
+
+ISIL:
+	001 Move W1, 18
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_marginTop(System.Single value)
+
+Disassembly:
+	0x038AF1DC RET
+	0x038AF1E0 STP X30, X21, [X31 - 0x20]!
+	0x038AF1E4 STP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Move W1, 20
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_marginRight(System.Single value)
+
+Disassembly:
+	0x038AF1E8 ADRP X21, 0x5E7000
+	0x038AF1EC MOV X19, X1
+	0x038AF1F0 MOV X20, X0
+
+ISIL:
+	001 Move W1, 19
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_marginBottom(System.Single value)
+
+Disassembly:
+	0x038AF1F4 LDRB W8, [X21 + 0x613]
+	0x038AF1F8 TBNZ X8, 0x0, 0x38AF228
+	0x038AF1FC ADRP X0, 0x378000
+
+ISIL:
+	001 Move W1, 17
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_paddingLeft(System.Single value)
+
+Disassembly:
+	0x038AF200 LDR X0, [X0 + 0x800]
+	0x038AF204 BL 0x19C5C00
+	0x038AF208 ADRP X0, 0x332000
+
+ISIL:
+	001 Move W1, 26
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Single get_paddingTop()
+
+Disassembly:
+	0x038AF20C LDR X0, [X0 + 0xE98]
+	0x038AF210 BL 0x19C5C00
+	0x038AF214 ADRP X0, 0x331000
+	0x038AF218 LDR X0, [X0 + 0x908]
+	0x038AF21C BL 0x19C5C00
+	0x038AF220 MOVZ W8, 0x1
+	0x038AF224 STRB W8, [X21 + 0x613]
+	0x038AF228 LDRB W8, [X20 + 0x2C]
+	0x038AF22C CBZ W8, 0x38AF28C
+	0x038AF230 MOV X0, X20
+	0x038AF234 MOV X1, X31
+	0x038AF238 BL 0x3941CA8
+	0x038AF23C CBZ X19, 0x38AF2D8
+	0x038AF240 LDR W1, [X19 + 0x7C]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X31
+	003 Call StyleValues.Values, X0
+	004 Compare X0, 0
+	005 JumpIfEqual {16}
+	006 Move W1, 28
+	007 Move X2, X31
+	008 NotImplemented "Instruction MOVK not yet implemented."
+	009 Call StyleValueCollection.GetStyleFloat, X0, X1
+	010 Move [X31+8], X0
+	011 Add X0, X31, 8
+	012 Move X1, X31
+	013 Call StyleFloat.get_value, X0
+	014 Move X30, [X31+16]
+	015 Return V0
+	016 Call 0x19C9E78
+
+Method: System.Void set_paddingTop(System.Single value)
+
+Disassembly:
+	0x038AF2B4 LDR X1, [X20 + 0x30]
+	0x038AF2B8 BL 0x3856930
+	0x038AF2BC MOV X0, X20
+
+ISIL:
+	001 Move W1, 28
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_paddingRight(System.Single value)
+
+Disassembly:
+	0x038AF2C0 BL 0x38AF2DC
+	0x038AF2C4 MOV X0, X19
+	0x038AF2C8 LDP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Move W1, 27
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_paddingBottom(System.Single value)
+
+Disassembly:
+	0x038AF2CC MOV X1, X31
+	0x038AF2D0 LDP X30, X21, [X31], #0x20
+	0x038AF2D4 B 0x39244C0
+
+ISIL:
+	001 Move W1, 25
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_borderLeftWidth(System.Single value)
+
+Disassembly:
+	0x038AF2D8 BL 0x19C5E78
+	0x038AF2DC STP X30, X19, [X31 - 0x10]!
+	0x038AF2E0 LDRB W8, [X0 + 0x2D]
+
+ISIL:
+	001 Move W1, 4
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_borderRightWidth(System.Single value)
+
+Disassembly:
+	0x038AF2E4 CBZ W8, 0x38AF314
+	0x038AF2E8 MOV X19, X0
+	0x038AF2EC LDR X0, [X0 + 0x48]
+
+ISIL:
+	001 Move W1, 5
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_borderTopWidth(System.Single value)
+
+Disassembly:
+	0x038AF2F0 CBZ X0, 0x38AF300
+	0x038AF2F4 LDR X1, [X19 + 0x38]
+	0x038AF2F8 MOV X2, X31
+
+ISIL:
+	001 Move W1, 6
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_borderBottomWidth(System.Single value)
+
+Disassembly:
+	0x038AF2FC BL 0x38E4A70
+	0x038AF300 LDRB W8, [X19 + 0x50]
+	0x038AF304 CBZ W8, 0x38AF314
+
+ISIL:
+	001 Move W1, 3
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_borderTopLeftRadius(System.Single value)
+
+Disassembly:
+	0x038AF308 MOV X0, X19
+	0x038AF30C LDP X30, X19, [X31], #0x10
+	0x038AF310 B 0x38AF44C
+
+ISIL:
+	001 Move W1, 12
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_borderTopRightRadius(System.Single value)
+
+Disassembly:
+	0x038AF314 LDP X30, X19, [X31], #0x10
+	0x038AF318 RET
+	0x038AF31C STP X30, X21, [X31 - 0x20]!
+
+ISIL:
+	001 Move W1, 13
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_borderBottomLeftRadius(System.Single value)
+
+Disassembly:
+	0x038AF320 STP X20, X19, [X31 + 0x10]
+	0x038AF324 ADRP X21, 0x5E7000
+
+ISIL:
+	001 Or W1, W31, 0x70007
+	002 Call StyleValues.SetValue, X0, X1, V0
+	003 Return 
+
+Method: System.Void set_borderBottomRightRadius(System.Single value)
+
+Disassembly:
+	0x038AF328 MOV X19, X1
+	0x038AF32C MOV X20, X0
+	0x038AF330 LDRB W8, [X21 + 0x614]
+
+ISIL:
+	001 Move W1, 8
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_opacity(System.Single value)
+
+Disassembly:
+	0x038AF334 TBNZ X8, 0x0, 0x38AF364
+	0x038AF338 ADRP X0, 0x378000
+	0x038AF33C LDR X0, [X0 + 0x808]
+
+ISIL:
+	001 Move W1, 14
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_flexGrow(System.Single value)
+
+Disassembly:
+	0x038AF340 BL 0x19C5C00
+	0x038AF344 ADRP X0, 0x332000
+	0x038AF348 LDR X0, [X0 + 0xBC0]
+
+ISIL:
+	001 Move W1, 11
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void set_flexShrink(System.Single value)
+
+Disassembly:
+	0x038AF34C BL 0x19C5C00
+	0x038AF350 ADRP X0, 0x331000
+	0x038AF354 LDR X0, [X0 + 0x908]
+
+ISIL:
+	001 Move W1, 11
+	002 NotImplemented "Instruction MOVK not yet implemented."
+	003 Call StyleValues.SetValue, X0, X1, V0
+	004 Return 
+
+Method: System.Void SetValue(UnityEngine.UIElements.StyleSheets.StylePropertyId id, System.Single value)
+
+Disassembly:
+	0x038AF054 ADRP X8, 0x37F000
+	0x038AF058 MOV X0, X21
+	0x038AF05C LDR X8, [X8 + 0x640]
+	0x038AF060 LDR X1, [X8]
+	0x038AF064 BL 0x1FF458C
+	0x038AF068 MOV X22, X20
+	0x038AF06C MOV X1, X0
+	0x038AF070 STR X0, [X22 + 0x30]!
+	0x038AF074 MOV X0, X22
+	0x038AF078 BL 0x19C5BAC
+	0x038AF07C LDR X8, [X22 + 0x8]
+	0x038AF080 CBZ X8, 0x38AF194
+	0x038AF084 LDR X8, [X8 + 0xD0]
+	0x038AF088 CBZ X8, 0x38AF194
+	0x038AF08C LDRB W8, [X8 + 0x32]
+	0x038AF090 STRB W8, [X20 + 0x50]
+	0x038AF094 CBZ W8, 0x38AF120
+	0x038AF098 MOV X23, X20
+	0x038AF09C LDR X8, [X23 + 0x40]!
+	0x038AF0A0 CBNZ X8, 0x38AF0CC
+	0x038AF0A4 ADRP X8, 0x37F000
+	0x038AF0A8 LDR X8, [X8 + 0x650]
+	0x038AF0AC LDR X0, [X8]
+	0x038AF0B0 BL 0x19C5E68
+	0x038AF0B4 MOV X24, X0
+	0x038AF0B8 BL 0x38AE71C
+	0x038AF0BC MOV X0, X23
+	0x038AF0C0 MOV X1, X24
+	0x038AF0C4 STR X24, [X23]
+	0x038AF0C8 BL 0x19C5BAC
+	0x038AF0CC LDR X0, [X22]
+	0x038AF0D0 CBZ X0, 0x38AF194
+	0x038AF0D4 ADRP X8, 0x37F000
+
+ISIL:
+	001 Subtract X31, X31, 64
+	002 Move [X31+32], D8
+	003 Move [X31+40], X30
+	004 Move [X31+48], X20
+	005 Move [X31+56], X19
+	006 NotImplemented "Instruction MRS not yet implemented."
+	007 Move S8, S0
+	008 Move W19, W1
+	009 Move X8, [X20+40]
+	010 Move [X31+24], X8
+	011 Call StyleValues.Values, X0
+	012 Compare X0, 0
+	013 JumpIfEqual {31}
+	014 Add X1, X31, 0
+	015 Move X2, X31
+	016 Move [X31], W19
+	017 Move [X31+4], W31
+	018 Move [X31+8], S8
+	019 Move [X31+12], X31
+	020 Move [X31+20], W31
+	021 Call StyleValueCollection.SetStyleValue, X0, X1
+	022 Move X8, [X20+40]
+	023 Move X9, [X31+24]
+	024 NotImplemented "Instruction CMP not yet implemented."
+	025 Move X20, [X31+48]
+	026 Move X19, [X31+56]
+	027 Move X30, [X31+40]
+	028 Move D8, [X31+32]
+	029 Add X31, X31, 64
+	030 Return 
+	031 Move X8, [X20+40]
+	032 Move X9, [X31+24]
+	033 NotImplemented "Instruction CMP not yet implemented."
+	034 Call 0x19C9E78
+	035 Call 0x39BEC80
+
+Method: System.Void SetValue(UnityEngine.UIElements.StyleSheets.StylePropertyId id, UnityEngine.Color value)
+
+Disassembly:
+	0x038AF11C BL 0x380DA3C
+	0x038AF120 LDR X8, [X22]
+	0x038AF124 CBZ X8, 0x38AF194
+	0x038AF128 LDR X1, [X8 + 0x4E8]
+	0x038AF12C MOV X0, X20
+	0x038AF130 STR X1, [X0 + 0x48]!
+	0x038AF134 BL 0x19C5BAC
+	0x038AF138 LDP S0, S1, [X19 + 0xA0]
+	0x038AF13C MOV X0, X21
+	0x038AF140 LDR X1, [X20 + 0x30]
+	0x038AF144 MOV X2, X31
+	0x038AF148 BL 0x3856930
+	0x038AF14C MOV X0, X20
+	0x038AF150 STP S0, S1, [X20 + 0x24]
+	0x038AF154 BL 0x38AF198
+	0x038AF158 MOVZ W8, 0x1
+	0x038AF15C MOV X0, X20
+	0x038AF160 MOV X1, X31
+	0x038AF164 STRB W8, [X20 + 0x2C]
+	0x038AF168 BL 0x3941CA8
+	0x038AF16C MOV X1, X31
+	0x038AF170 BL 0x3942650
+	0x038AF174 MOV X0, X19
+	0x038AF178 MOV X1, X31
+	0x038AF17C BL 0x39244C0
+	0x038AF180 LDP X20, X19, [X31 + 0x30]
+	0x038AF184 LDP X22, X21, [X31 + 0x20]
+	0x038AF188 LDP X24, X23, [X31 + 0x10]
+	0x038AF18C LDR X30, [X31], #0x40
+	0x038AF190 RET
+	0x038AF194 BL 0x19C5E78
+	0x038AF198 STP X30, X19, [X31 - 0x10]!
+	0x038AF19C MOV X19, X0
+	0x038AF1A0 LDR X0, [X0 + 0x48]
+	0x038AF1A4 MOVZ W8, 0x1
+	0x038AF1A8 STRB W8, [X19 + 0x2D]
+	0x038AF1AC CBZ X0, 0x38AF1C4
+
+ISIL:
+	001 Subtract X31, X31, 96
+	002 Move [X31+32], D11
+	003 Move [X31+40], D10
+	004 Move [X31+48], D9
+	005 Move [X31+56], D8
+	006 Move [X31+64], X30
+	007 Move [X31+80], X20
+	008 Move [X31+88], X19
+	009 NotImplemented "Instruction MRS not yet implemented."
+	010 Move S8, S3
+	011 Move S9, S2
+	012 Move X8, [X20+40]
+	013 Move S10, S1
+	014 Move S11, S0
+	015 Move W19, W1
+	016 Move [X31+24], X8
+	017 Call StyleValues.Values, X0
+	018 Compare X0, 0
+	019 JumpIfEqual {41}
+	020 Add X1, X31, 0
+	021 Move X2, X31
+	022 Move [X31], W19
+	023 Move [X31+4], W31
+	024 Move [X31+8], S11
+	025 Move [X31+16], S10
+	026 Move [X31+16], S9
+	027 Move [X31+24], S8
+	028 Call StyleValueCollection.SetStyleValue, X0, X1
+	029 Move X8, [X20+40]
+	030 Move X9, [X31+24]
+	031 NotImplemented "Instruction CMP not yet implemented."
+	032 Move X20, [X31+80]
+	033 Move X19, [X31+88]
+	034 Move X30, [X31+64]
+	035 Move D9, [X31+48]
+	036 Move D8, [X31+56]
+	037 Move D11, [X31+32]
+	038 Move D10, [X31+40]
+	039 Add X31, X31, 96
+	040 Return 
+	041 Move X8, [X20+40]
+	042 Move X9, [X31+24]
+	043 NotImplemented "Instruction CMP not yet implemented."
+	044 Call 0x19C9E78
+	045 Call 0x39BEC80
+
+Method: UnityEngine.UIElements.StyleValueCollection Values()
+
+Disassembly:
+	0x038AF244 MOV X2, X31
+	0x038AF248 BL 0x395F430
+	0x038AF24C TBZ X0, 0x0, 0x38AF28C
+	0x038AF250 LDR X8, [X19]
+	0x038AF254 MOV X0, X19
+	0x038AF258 LDP X9, X1, [X8 + 0x1E8]
+	0x038AF25C BLR X9
+	0x038AF260 CBZ X0, 0x38AF2AC
+	0x038AF264 ADRP X8, 0x331000
+	0x038AF268 LDR X8, [X8 + 0x908]
+	0x038AF26C LDR X9, [X0]
+	0x038AF270 LDR X8, [X8]
+	0x038AF274 LDRB W11, [X9 + 0x130]
+	0x038AF278 LDRB W10, [X8 + 0x130]
+	0x038AF27C CMP W11, W10
+	0x038AF280 B.CS 0x38AF298
+	0x038AF284 MOV X0, X31
+	0x038AF288 B 0x38AF2AC
+	0x038AF28C LDP X20, X19, [X31 + 0x10]
+	0x038AF290 LDP X30, X21, [X31], #0x20
+	0x038AF294 RET
+	0x038AF298 LDR X9, [X9 + 0xC8]
+	0x038AF29C ADD X9, X9, X10, 0x3, LSL
+	0x038AF2A0 LDUR X9, [X9 - 0x8]
+	0x038AF2A4 CMP X9, X8
+	0x038AF2A8 CSEL X0, X0, X31, EQ
+	0x038AF2AC LDP S0, S1, [X19 + 0xA0]
+	0x038AF2B0 MOV X2, X31
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move W8, [0x5EB5E8]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0x383580]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X20+1512], W8
+	014 Move X0, [X19]
+	015 Compare X0, 0
+	016 JumpIfNotEqual {28}
+	017 Move X8, [0x383580]
+	018 Move X0, [X8]
+	019 Call 0x19C9E68
+	020 Move X1, X31
+	021 Move X20, X0
+	022 Call StyleValueCollection..ctor, X0
+	023 Move X0, X19
+	024 Move X1, X20
+	025 Move [X19], X20
+	026 Call 0x19C9BAC
+	027 Move X0, [X19]
+	028 Move X20, [X31+16]
+	029 Move X19, [X31+24]
+	030 Move X30, [X31+32]
+	031 Return X0
+

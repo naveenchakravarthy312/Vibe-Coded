@@ -1,0 +1,46 @@
+Type: System.Net.AutoWebProxyScriptEngine
+
+Method: System.Boolean GetProxies(System.Uri destination, out System.Collections.Generic.IList`1<System.String> proxyList)
+
+Disassembly:
+	0x0348DEE4 STP X20, X19, [X31 + 0x30]
+	0x0348DEE8 ADRP X23, 0xA04000
+	0x0348DEEC MOV X20, X3
+	0x0348DEF0 MOV X21, X2
+	0x0348DEF4 LDRB W8, [X23 + 0x704]
+	0x0348DEF8 MOV X22, X1
+	0x0348DEFC MOV X19, X0
+	0x0348DF00 TBNZ X8, 0x0, 0x348DF30
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X0, X2
+	003 Move X1, X31
+	004 Move [X2], X31
+	005 Call 0x19C9BAC
+	006 Move W0, W31
+	007 Move X30, [X31+16]
+	008 Return X0
+
+Method: System.Boolean GetProxies(System.Uri destination, out System.Collections.Generic.IList`1<System.String> proxyList, ref System.Int32 syncStatus)
+
+Disassembly:
+	0x0348E26C MOV X2, X31
+	0x0348E270 MOV X22, X0
+	0x0348E274 LDR X8, [X8 + 0x330]
+	0x0348E278 LDR X1, [X8]
+	0x0348E27C BL 0x2C7C9CC
+	0x0348E280 MOV X23, X31
+	0x0348E284 TBNZ X0, 0x0, 0x348E18C
+	0x0348E288 MOV X0, X20
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X0, X2
+	003 Move X1, X31
+	004 Move [X2], X31
+	005 Call 0x19C9BAC
+	006 Move W0, W31
+	007 Move X30, [X31+16]
+	008 Return X0
+

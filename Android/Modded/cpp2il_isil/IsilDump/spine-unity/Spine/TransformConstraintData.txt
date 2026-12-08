@@ -1,0 +1,356 @@
+Type: Spine.TransformConstraintData
+
+Method: Spine.ExposedList`1<Spine.BoneData> get_Bones()
+
+Disassembly:
+	0x0303CD8C FMUL S4, S4, S8
+	0x0303CD90 CMP W8, 0x2
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+
+Method: Spine.BoneData get_Target()
+
+Disassembly:
+	0x0303CD94 STR S1, [X22 + 0x34]
+	0x0303CD98 STP S5, S4, [X22 + 0x2C]
+
+ISIL:
+	001 Move X0, [X0+40]
+	002 Return X0
+
+Method: System.Void set_Target(Spine.BoneData value)
+
+Disassembly:
+	0x0303CD9C B.LS 0x303CF68
+	0x0303CDA0 FNMUL S2, S2, S3
+
+ISIL:
+	001 Move [X0+40], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Single get_RotateMix()
+
+Disassembly:
+	0x0303CDA4 CMP W8, 0x3
+	0x0303CDA8 STR S1, [X22 + 0x40]
+
+ISIL:
+	001 Move S0, [X0+48]
+	002 Return V0
+
+Method: System.Void set_RotateMix(System.Single value)
+
+Disassembly:
+	0x0303CDAC FMUL S2, S2, S8
+	0x0303CDB0 STP S2, S4, [X22 + 0x38]
+
+ISIL:
+	001 Move [X0+48], S0
+	002 Return 
+
+Method: System.Single get_TranslateMix()
+
+Disassembly:
+	0x0303CDB4 B.EQ 0x303CF68
+	0x0303CDB8 STP S2, S0, [X22 + 0x44]
+
+ISIL:
+	001 Move S0, [X0+52]
+	002 Return V0
+
+Method: System.Void set_TranslateMix(System.Single value)
+
+Disassembly:
+	0x0303CDBC STR S1, [X22 + 0x4C]
+	0x0303CDC0 LDP S3, S1, [X21 + 0x30]
+
+ISIL:
+	001 Move [X0+52], S0
+	002 Return 
+
+Method: System.Single get_ScaleMix()
+
+Disassembly:
+	0x0303CDC4 LDRB W8, [X21 + 0x54]
+	0x0303CDC8 LDP S0, S2, [X21 + 0x38]
+
+ISIL:
+	001 Move S0, [X0+56]
+	002 Return V0
+
+Method: System.Void set_ScaleMix(System.Single value)
+
+Disassembly:
+	0x0303CDCC CBZ W8, 0x303CE0C
+	0x0303CDD0 CBZ X23, 0x303CF6C
+
+ISIL:
+	001 Move [X0+56], S0
+	002 Return 
+
+Method: System.Single get_ShearMix()
+
+Disassembly:
+	0x0303CDD4 LDR W8, [X23 + 0x18]
+	0x0303CDD8 CBZ W8, 0x303CF68
+
+ISIL:
+	001 Move S0, [X0+60]
+	002 Return V0
+
+Method: System.Void set_ShearMix(System.Single value)
+
+Disassembly:
+	0x0303CDDC CMP W8, 0x1
+	0x0303CDE0 STP S0, S2, [X23 + 0x20]
+
+ISIL:
+	001 Move [X0+60], S0
+	002 Return 
+
+Method: System.Single get_OffsetRotation()
+
+Disassembly:
+	0x0303CDE4 B.EQ 0x303CF68
+	0x0303CDE8 CMP W8, 0x2
+
+ISIL:
+	001 Move S0, [X0+64]
+	002 Return V0
+
+Method: System.Void set_OffsetRotation(System.Single value)
+
+Disassembly:
+	0x0303CDEC STP S3, S2, [X23 + 0x28]
+	0x0303CDF0 B.LS 0x303CF68
+
+ISIL:
+	001 Move [X0+64], S0
+	002 Return 
+
+Method: System.Single get_OffsetX()
+
+Disassembly:
+	0x0303CDF4 CMP W8, 0x3
+	0x0303CDF8 STR S3, [X23 + 0x30]
+
+ISIL:
+	001 Move S0, [X0+68]
+	002 Return V0
+
+Method: System.Void set_OffsetX(System.Single value)
+
+Disassembly:
+	0x0303CDFC FMOV S2, S1
+	0x0303CE00 B 0x303CE38
+
+ISIL:
+	001 Move [X0+68], S0
+	002 Return 
+
+Method: System.Single get_OffsetY()
+
+Disassembly:
+	0x0303CE04 MOV X19, X31
+	0x0303CE08 B 0x303CF48
+
+ISIL:
+	001 Move S0, [X0+72]
+	002 Return V0
+
+Method: System.Void set_OffsetY(System.Single value)
+
+Disassembly:
+	0x0303CE0C CBZ X23, 0x303CF6C
+	0x0303CE10 LDR W8, [X23 + 0x18]
+
+ISIL:
+	001 Move [X0+72], S0
+	002 Return 
+
+Method: System.Single get_OffsetScaleX()
+
+Disassembly:
+	0x0303CE14 CBZ W8, 0x303CF68
+	0x0303CE18 CMP W8, 0x1
+
+ISIL:
+	001 Move S0, [X0+76]
+	002 Return V0
+
+Method: System.Void set_OffsetScaleX(System.Single value)
+
+Disassembly:
+	0x0303CE1C STP S3, S2, [X23 + 0x20]
+	0x0303CE20 B.EQ 0x303CF68
+
+ISIL:
+	001 Move [X0+76], S0
+	002 Return 
+
+Method: System.Single get_OffsetScaleY()
+
+Disassembly:
+	0x0303CE24 CMP W8, 0x2
+	0x0303CE28 STP S3, S1, [X23 + 0x28]
+
+ISIL:
+	001 Move S0, [X0+80]
+	002 Return V0
+
+Method: System.Void set_OffsetScaleY(System.Single value)
+
+Disassembly:
+	0x0303CE2C B.LS 0x303CF68
+	0x0303CE30 CMP W8, 0x3
+
+ISIL:
+	001 Move [X0+80], S0
+	002 Return 
+
+Method: System.Single get_OffsetShearY()
+
+Disassembly:
+	0x0303CE34 STR S0, [X23 + 0x30]
+	0x0303CE38 STR S1, [X23 + 0x34]
+
+ISIL:
+	001 Move S0, [X0+84]
+	002 Return V0
+
+Method: System.Void set_OffsetShearY(System.Single value)
+
+Disassembly:
+	0x0303CE3C B.EQ 0x303CF68
+	0x0303CE40 STP S0, S2, [X23 + 0x38]
+
+ISIL:
+	001 Move [X0+84], S0
+	002 Return 
+
+Method: System.Boolean get_Relative()
+
+Disassembly:
+	0x0303CE44 MOV W1, W31
+	0x0303CE48 LDR X0, [X26]
+
+ISIL:
+	001 Move W0, [X0+88]
+	002 Return X0
+
+Method: System.Void set_Relative(System.Boolean value)
+
+Disassembly:
+	0x0303CE4C BL 0x19C5CBC
+	0x0303CE50 CBZ X19, 0x303CF6C
+
+ISIL:
+	001 Move [X0+88], W1
+	002 Return 
+
+Method: System.Boolean get_Local()
+
+Disassembly:
+	0x0303CE54 MOV X1, X0
+	0x0303CE58 MOV X0, X19
+
+ISIL:
+	001 Move W0, [X0+89]
+	002 Return X0
+
+Method: System.Void set_Local(System.Boolean value)
+
+Disassembly:
+	0x0303CE5C MOV X2, X31
+	0x0303CE60 BL 0x36C6F30
+
+ISIL:
+	001 Move [X0+89], W1
+	002 Return 
+
+Method: System.Void .ctor(System.String name)
+
+Disassembly:
+	0x03033950 CCMP W22, 0x1, 0x8, EQ
+	0x03033954 STR V0, [X9 + 0x3]
+	0x03033958 CSET W20, LT
+	0x0303395C STR X8, [X31 + 0x100]
+	0x03033960 ADRP X8, 0xBAD000
+	0x03033964 LDR X8, [X8 + 0xFA8]
+	0x03033968 LDR X1, [X8]
+	0x0303396C ADD X0, X31, 0xF0
+	0x03033970 BL 0x23BAE6C
+	0x03033974 TBZ X0, 0x0, 0x3033B54
+	0x03033978 LDR X27, [X31 + 0x100]
+	0x0303397C CBZ X27, 0x3033C1C
+	0x03033980 ADRP X8, 0xBA2000
+	0x03033984 LDR X8, [X8 + 0x238]
+	0x03033988 LDR X1, [X8]
+	0x0303398C LDR X8, [X27]
+	0x03033990 LDRB W10, [X8 + 0x130]
+	0x03033994 LDRB W9, [X1 + 0x130]
+	0x03033998 CMP W10, W9
+	0x0303399C B.CC 0x3033C10
+	0x030339A0 LDR X8, [X8 + 0xC8]
+	0x030339A4 ADD X8, X8, X9, 0x3, LSL
+	0x030339A8 LDUR X8, [X8 - 0x8]
+	0x030339AC CMP X8, X1
+	0x030339B0 B.NE 0x3033C10
+	0x030339B4 ADRP X8, 0xBCA000
+	0x030339B8 LDR X8, [X8 + 0x730]
+	0x030339BC LDR X1, [X8]
+	0x030339C0 ADRP X8, 0xBA4000
+	0x030339C4 LDR X8, [X8 + 0xF80]
+	0x030339C8 LDR X2, [X8]
+	0x030339CC MOV X0, X27
+	0x030339D0 BL 0x22CA918
+	0x030339D4 TBZ X0, 0x0, 0x3033AA4
+	0x030339D8 ADRP X8, 0xBA2000
+	0x030339DC LDR X8, [X8 + 0x2F8]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move W8, [0xE60478]
+	008 Move X23, [0xBCDC58]
+	009 Move X21, [0xBCDC60]
+	010 Move X19, X1
+	011 Move X20, X0
+	012 Move TEMP, X8
+	013 And TEMP, TEMP, 1
+	014 Compare TEMP, 1
+	015 JumpIfEqual {22}
+	016 Move X0, [0xBCDC60]
+	017 Call 0x19C9C00
+	018 Move X0, [0xBCDC58]
+	019 Call 0x19C9C00
+	020 Move W8, 1
+	021 Move [X22+1144], W8
+	022 Move X0, [X23]
+	023 Call 0x19C9E68
+	024 Move X1, [X21]
+	025 Move X21, X0
+	026 Call ExposedList`1<Object>..ctor, X0
+	027 Move X0, X20
+	028 Move X1, X21
+	029 Move [X0+32], X21
+	030 Call 0x19C9BAC
+	031 Move X0, X20
+	032 Move X1, X19
+	033 Move X2, X31
+	034 Move X20, [X31+32]
+	035 Move X19, [X31+40]
+	036 Move X22, [X31+16]
+	037 Move X21, [X31+24]
+	038 Move X30, [X31+48]
+	039 Move X23, [X31+56]
+	040 Call ConstraintData..ctor, X0, X1
+	041 Return 
+

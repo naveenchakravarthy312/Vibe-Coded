@@ -1,0 +1,132 @@
+Type: Unity.Collections.LowLevel.Unsafe.BurstLike+SharedStatic`1
+
+Method: System.Void .ctor(System.Void* buffer)
+
+Disassembly:
+	0x02A082EC ADD X8, X0, 0x135
+	0x02A082F0 LDRH W8, [X8]
+
+ISIL:
+	001 Move [X0], X1
+	002 Return 
+
+Method: T get_Data()
+
+Disassembly:
+	0x02A082F4 TBNZ X8, 0x0, 0x2A082FC
+	0x02A082F8 BL 0x19FEE18
+	0x02A082FC ADD X0, X21, W19, 0x1, SXTW
+	0x02A08300 MOV W1, W20
+	0x02A08304 LDP X20, X19, [X31 + 0x20]
+	0x02A08308 LDP X22, X21, [X31 + 0x10]
+	0x02A0830C LDR X30, [X31], #0x30
+	0x02A08310 RET
+	0x02A08314 STP X30, X21, [X31 - 0x20]!
+	0x02A08318 STP X20, X19, [X31 + 0x10]
+	0x02A0831C MOV X19, X0
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X8, X0
+	004 Move X0, [X1+32]
+	005 Move X19, [X8]
+	006 Add X9, X0, 309
+	007 NotImplemented "Instruction LDRH not yet implemented."
+	008 Move TEMP, X9
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {13}
+	012 Call 0x1A02E18
+	013 Move X0, X19
+	014 Move X30, [X31+16]
+	015 Move X19, [X31+24]
+	016 Return X0
+
+Method: Unity.Collections.LowLevel.Unsafe.BurstLike+SharedStatic`1<T> GetOrCreate(System.UInt32 alignment = 0)
+
+Disassembly:
+	0x01E078E0 MOV X20, X0
+	0x01E078E4 CBZ X8, 0x1E07908
+	0x01E078E8 CBZ X20, 0x1E07914
+	0x01E078EC LDR X0, [X20 + 0x40]
+	0x01E078F0 LDR X2, [X20 + 0x28]
+	0x01E078F4 MOV X1, X19
+	0x01E078F8 LDR X3, [X20 + 0x18]
+	0x01E078FC LDP X20, X19, [X31 + 0x10]
+	0x01E07900 LDR X30, [X31], #0x20
+	0x01E07904 BR X3
+	0x01E07908 MOV X0, X2
+	0x01E0790C BL 0x19FEE74
+	0x01E07910 CBNZ X20, 0x1E078EC
+	0x01E07914 LDP X20, X19, [X31 + 0x10]
+	0x01E07918 LDR X30, [X31], #0x20
+	0x01E0791C RET
+	0x01E07920 STR X30, [X31 - 0x20]!
+	0x01E07924 STP X20, X19, [X31 + 0x10]
+	0x01E07928 LDR X8, [X2 + 0x38]
+	0x01E0792C MOV X19, X1
+	0x01E07930 MOV X20, X0
+	0x01E07934 CBZ X8, 0x1E07958
+	0x01E07938 CBZ X20, 0x1E07964
+	0x01E0793C LDR X0, [X20 + 0x40]
+	0x01E07940 LDR X2, [X20 + 0x28]
+	0x01E07944 MOV X1, X19
+	0x01E07948 LDR X3, [X20 + 0x18]
+	0x01E0794C LDP X20, X19, [X31 + 0x10]
+	0x01E07950 LDR X30, [X31], #0x20
+	0x01E07954 BR X3
+	0x01E07958 MOV X0, X2
+	0x01E0795C BL 0x19FEE74
+	0x01E07960 CBNZ X20, 0x1E0793C
+	0x01E07964 LDP X20, X19, [X31 + 0x10]
+	0x01E07968 LDR X30, [X31], #0x20
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X8, [X1+56]
+	006 Move X19, X1
+	007 Move W20, W0
+	008 Compare X8, 0
+	009 JumpIfNotEqual {13}
+	010 Move X0, X19
+	011 Call 0x1A02E74
+	012 Move X8, [X19+56]
+	013 Move X0, [X8]
+	014 Call 0x1E0954C
+	015 Move X8, [X19+32]
+	016 Move X21, X0
+	017 Add X9, X8, 309
+	018 NotImplemented "Instruction LDRH not yet implemented."
+	019 Move TEMP, X9
+	020 And TEMP, TEMP, 1
+	021 Compare TEMP, 1
+	022 JumpIfEqual {25}
+	023 Move X0, X8
+	024 Call 0x1A02E18
+	025 Move X0, X21
+	026 Move X1, X31
+	027 Move W2, 8
+	028 Move W3, W20
+	029 Move X4, X31
+	030 Call SharedStatic.GetOrCreateSharedStaticInternal, X0, X1, X2, X3
+	031 Move X8, [X19+32]
+	032 Move X19, X0
+	033 Add X9, X8, 309
+	034 NotImplemented "Instruction LDRH not yet implemented."
+	035 Move TEMP, X9
+	036 And TEMP, TEMP, 1
+	037 Compare TEMP, 1
+	038 JumpIfEqual {41}
+	039 Move X0, X8
+	040 Call 0x1A02E18
+	041 Move X0, X19
+	042 Move X20, [X31+16]
+	043 Move X19, [X31+24]
+	044 Move X30, [X31+32]
+	045 Move X21, [X31+40]
+	046 Return X0
+

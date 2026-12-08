@@ -5,10 +5,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.*
@@ -24,22 +25,37 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.terminal.AnsiTerminalParser
+import com.example.terminal.TerminalLine
 import com.example.ui.theme.ScratchpadMonoFontFamily
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+
+private class ParsedAnsiCache(private val maxEntries: Int = 2048) {
+    private val map = object : LinkedHashMap<String, AnnotatedString>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, AnnotatedString>?): Boolean {
+            return size > maxEntries
+        }
+    }
+
+    @Synchronized
+    fun getOrParse(ansiText: String, isDark: Boolean): AnnotatedString {
+        if (ansiText.isEmpty()) return AnnotatedString("")
+        return map.getOrPut(ansiText) {
+            AnsiTerminalParser.parse(ansiText, isDark)
+        }
+    }
+}
 
 @Composable
 fun TerminalCanvas(
-    rawTextFlow: StateFlow<String>,
+    linesFlow: StateFlow<List<TerminalLine>>,
     fontSizeSp: Int,
     autoScrollEnabled: Boolean,
     onTerminalSizeChanged: (cols: Int, rows: Int, widthPx: Int, heightPx: Int) -> Unit = { _, _, _, _ -> },
     modifier: Modifier = Modifier
 ) {
-    val scrollState = rememberScrollState()
+    val lines by linesFlow.collectAsState()
+    val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
@@ -47,30 +63,45 @@ fun TerminalCanvas(
     // Determine if terminal should treat as dark background
     val isDark = MaterialTheme.colorScheme.background.red < 0.5f
 
-    // Parse ANSI codes off the main thread, cancelling superseded parses during rapid stream bursts
-    val annotatedOutput by produceState(initialValue = AnnotatedString(""), rawTextFlow, isDark) {
-        rawTextFlow.collectLatest { raw ->
-            value = withContext(Dispatchers.Default) {
-                AnsiTerminalParser.parse(raw, isDark)
+    // Per-theme LRU cache so unchanged scrollback lines are never re-parsed on network bursts
+    val parsedCache = remember(isDark) { ParsedAnsiCache(maxEntries = 2048) }
+
+    val isAtBottom by remember {
+        derivedStateOf {
+            val layoutInfo = listState.layoutInfo
+            val total = layoutInfo.totalItemsCount
+            if (total == 0) {
+                true
+            } else {
+                val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()
+                lastVisible != null && lastVisible.index >= total - 2
             }
         }
     }
 
-    // Auto-scroll logic when new output arrives (use scrollTo to avoid cancelling animations on rapid output)
-    var previousLength by remember { mutableIntStateOf(0) }
-    LaunchedEffect(annotatedOutput, scrollState.maxValue) {
-        if (autoScrollEnabled && annotatedOutput.isNotEmpty()) {
-            val isNearBottom = (scrollState.maxValue - scrollState.value) < 150
-            if (isNearBottom || previousLength == 0) {
-                scrollState.scrollTo(scrollState.maxValue)
+    // Track whether the user is actively following the bottom of the terminal
+    var stickToBottom by remember { mutableStateOf(true) }
+
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.isScrollInProgress to isAtBottom }
+            .collect { (inProgress, atBottom) ->
+                if (inProgress) {
+                    stickToBottom = atBottom
+                }
             }
+    }
+
+    val lastLineText = lines.lastOrNull()?.ansiText
+    // Auto-scroll when new output arrives or viewport resizes (e.g. IME opens)
+    LaunchedEffect(lines.size, lastLineText, autoScrollEnabled) {
+        if (autoScrollEnabled && stickToBottom && lines.isNotEmpty()) {
+            listState.scrollToItem(lines.lastIndex)
         }
-        previousLength = annotatedOutput.length
     }
 
     val showScrollToBottom by remember {
         derivedStateOf {
-            scrollState.maxValue > 300 && (scrollState.maxValue - scrollState.value) > 200
+            listState.layoutInfo.totalItemsCount > 5 && !isAtBottom
         }
     }
 
@@ -102,24 +133,32 @@ fun TerminalCanvas(
 
         LaunchedEffect(cols, rows, contentWidthPx, contentHeightPx) {
             onTerminalSizeChanged(cols, rows, contentWidthPx, contentHeightPx)
+            if (autoScrollEnabled && stickToBottom && lines.isNotEmpty()) {
+                listState.scrollToItem(lines.lastIndex)
+            }
         }
 
         SelectionContainer {
-            Column(
+            LazyColumn(
+                state = listState,
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 24.dp),
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(scrollState)
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
                     .testTag("terminal_text_canvas")
             ) {
-                Text(
-                    text = annotatedOutput,
-                    style = terminalTextStyle,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                // Bottom padding inside scroll view
-                Spacer(modifier = Modifier.height(16.dp))
+                items(
+                    items = lines,
+                    key = { it.id }
+                ) { line ->
+                    val annotatedLine = remember(line.ansiText, isDark) {
+                        parsedCache.getOrParse(line.ansiText, isDark)
+                    }
+                    Text(
+                        text = annotatedLine,
+                        style = terminalTextStyle,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
 
@@ -134,8 +173,11 @@ fun TerminalCanvas(
         ) {
             FloatingActionButton(
                 onClick = {
-                    coroutineScope.launch {
-                        scrollState.animateScrollTo(scrollState.maxValue)
+                    stickToBottom = true
+                    if (lines.isNotEmpty()) {
+                        coroutineScope.launch {
+                            listState.animateScrollToItem(lines.lastIndex)
+                        }
                     }
                 },
                 shape = CircleShape,

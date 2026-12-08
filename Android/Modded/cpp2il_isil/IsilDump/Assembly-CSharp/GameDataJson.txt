@@ -1,0 +1,892 @@
+Type: GameDataJson
+
+Method: System.Int32 get_currentLevelIndex()
+
+Disassembly:
+	0x01B5DF0C BL 0x1EAAD84
+	0x01B5DF10 LDR W8, [X31 + 0x30]
+
+ISIL:
+	001 Move W0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_currentLevelIndex(System.Int32 value)
+
+Disassembly:
+	0x01B5DF14 CMP W8, 0xC8
+	0x01B5DF18 B.NE 0x1B5E0CC
+
+ISIL:
+	001 Move [X0+16], W1
+	002 Return 
+
+Method: System.String get_lastXpBar()
+
+Disassembly:
+	0x01B5DF1C ADRP X8, 0x2078000
+	0x01B5DF20 MOV X2, X31
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_lastXpBar(System.String value)
+
+Disassembly:
+	0x01B5DF24 LDR X8, [X8 + 0x330]
+	0x01B5DF28 LDP X20, X19, [X31 + 0x38]
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_coinQuantity()
+
+Disassembly:
+	0x01B5DF2C LDR X1, [X8]
+	0x01B5DF30 MOV X0, X19
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+
+Method: System.Void set_coinQuantity(System.String value)
+
+Disassembly:
+	0x01B5DF34 BL 0x2C7C9CC
+	0x01B5DF38 TBZ X0, 0x0, 0x1B5DF7C
+
+ISIL:
+	001 Move [X0+32], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_totalCoinQuantity()
+
+Disassembly:
+	0x01B5DF3C ADRP X8, 0x2078000
+	0x01B5DF40 LDR X8, [X8 + 0xAF8]
+
+ISIL:
+	001 Move X0, [X0+40]
+	002 Return X0
+
+Method: System.Void set_totalCoinQuantity(System.String value)
+
+Disassembly:
+	0x01B5DF44 LDR X8, [X8]
+	0x01B5DF48 LDR X8, [X8 + 0xB8]
+
+ISIL:
+	001 Move [X0+40], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_DiamondQuantity()
+
+Disassembly:
+	0x01B5DF4C LDR X0, [X8]
+	0x01B5DF50 CBZ X0, 0x1B5E0E0
+
+ISIL:
+	001 Move X0, [X0+48]
+	002 Return X0
+
+Method: System.Void set_DiamondQuantity(System.String value)
+
+Disassembly:
+	0x01B5DF54 MOV X1, X31
+	0x01B5DF58 BL 0x1ADE788
+
+ISIL:
+	001 Move [X0+48], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_GoldQuantity()
+
+Disassembly:
+	0x01B5DF5C ADRP X8, 0x207C000
+	0x01B5DF60 MOV X1, X0
+
+ISIL:
+	001 Move X0, [X0+56]
+	002 Return X0
+
+Method: System.Void set_GoldQuantity(System.String value)
+
+Disassembly:
+	0x01B5DF64 MOV X2, X31
+	0x01B5DF68 LDR X8, [X8 + 0x30]
+
+ISIL:
+	001 Move [X0+56], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_CarInTheRaceIndexes()
+
+Disassembly:
+	0x01B5DF6C LDR X8, [X8]
+	0x01B5DF70 MOV X0, X8
+
+ISIL:
+	001 Move X0, [X0+64]
+	002 Return X0
+
+Method: System.Void set_CarInTheRaceIndexes(System.String value)
+
+Disassembly:
+	0x01B5DF74 BL 0x2C73CF8
+	0x01B5DF78 MOV X19, X0
+
+ISIL:
+	001 Move [X0+64], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_UndraggableCarsInParkingLotIndex()
+
+Disassembly:
+	0x01B5DF7C ADRP X21, 0x2077000
+	0x01B5DF80 MOVN X22, 0x0
+
+ISIL:
+	001 Move X0, [X0+72]
+	002 Return X0
+
+Method: System.Void set_UndraggableCarsInParkingLotIndex(System.String value)
+
+Disassembly:
+	0x01B5DF84 ADD X0, X31, 0x30
+	0x01B5DF88 LDR X21, [X21 + 0xB18]
+
+ISIL:
+	001 Move [X0+72], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_CarsInTheParkingLot()
+
+Disassembly:
+	0x01B5DF8C MOV X1, X31
+	0x01B5DF90 LDR X8, [X21]
+
+ISIL:
+	001 Move X0, [X0+80]
+	002 Return X0
+
+Method: System.Void set_CarsInTheParkingLot(System.String value)
+
+Disassembly:
+	0x01B5DF94 STP X8, X22, [X31 + 0x30]
+	0x01B5DF98 MOVZ W8, 0x48
+
+ISIL:
+	001 Move [X0+80], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_CarLatestCosts()
+
+Disassembly:
+	0x01B5DF9C STR W8, [X31 + 0x40]
+	0x01B5DFA0 BL 0x2E1F2B0
+
+ISIL:
+	001 Move X0, [X0+88]
+	002 Return X0
+
+Method: System.Void set_CarLatestCosts(System.String value)
+
+Disassembly:
+	0x01B5DFA4 MOV X1, X20
+	0x01B5DFA8 MOV X2, X31
+
+ISIL:
+	001 Move [X0+88], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_carBeingBaughtQuantity()
+
+Disassembly:
+	0x01B5DFAC BL 0x1B8B224
+	0x01B5DFB0 LDR X8, [X21]
+
+ISIL:
+	001 Move X0, [X0+96]
+	002 Return X0
+
+Method: System.Void set_carBeingBaughtQuantity(System.String value)
+
+Disassembly:
+	0x01B5DFB4 ADD X0, X31, 0x18
+	0x01B5DFB8 MOV X1, X31
+
+ISIL:
+	001 Move [X0+96], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_LatestCoinEstimation()
+
+Disassembly:
+	0x01B5DFBC STP X8, X22, [X31 + 0x18]
+	0x01B5DFC0 MOVZ W8, 0x14
+
+ISIL:
+	001 Move X0, [X0+104]
+	002 Return X0
+
+Method: System.Void set_LatestCoinEstimation(System.String value)
+
+Disassembly:
+	0x01B5DFC4 STR W8, [X31 + 0x28]
+	0x01B5DFC8 BL 0x2E1F2B0
+
+ISIL:
+	001 Move [X0+104], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_userName()
+
+Disassembly:
+	0x01B5DFCC MOV X1, X19
+	0x01B5DFD0 MOV X2, X31
+
+ISIL:
+	001 Move X0, [X0+112]
+	002 Return X0
+
+Method: System.Void set_userName(System.String value)
+
+Disassembly:
+	0x01B5DFD4 BL 0x1B8B224
+	0x01B5DFD8 ADRP X8, 0x2078000
+
+ISIL:
+	001 Move [X0+112], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Int32 get_ExchangeDeclinePercentage()
+
+Disassembly:
+	0x01B5DFDC LDR X8, [X8 + 0xAF8]
+	0x01B5DFE0 LDR X8, [X8]
+
+ISIL:
+	001 Move W0, [X0+120]
+	002 Return X0
+
+Method: System.Void set_ExchangeDeclinePercentage(System.Int32 value)
+
+Disassembly:
+	0x01B5DFE4 LDR X8, [X8 + 0xB8]
+	0x01B5DFE8 LDR X0, [X8]
+
+ISIL:
+	001 Move [X0+120], W1
+	002 Return 
+
+Method: System.Int32 get_AllCarsOffRate()
+
+Disassembly:
+	0x01B5DFEC CBZ X0, 0x1B5E0E0
+	0x01B5DFF0 MOV X1, X19
+
+ISIL:
+	001 Move W0, [X0+124]
+	002 Return X0
+
+Method: System.Void set_AllCarsOffRate(System.Int32 value)
+
+Disassembly:
+	0x01B5DFF4 MOV X2, X31
+	0x01B5DFF8 BL 0x1ADE738
+
+ISIL:
+	001 Move [X0+124], W1
+	002 Return 
+
+Method: System.Int32 get_AllCarsSpeedRate()
+
+Disassembly:
+	0x01B5DFFC ADRP X8, 0x2077000
+	0x01B5E000 LDR X8, [X8 + 0xA28]
+
+ISIL:
+	001 Move W0, [X0+128]
+	002 Return X0
+
+Method: System.Void set_AllCarsSpeedRate(System.Int32 value)
+
+Disassembly:
+	0x01B5E004 LDR X8, [X8]
+	0x01B5E008 LDR X8, [X8 + 0xB8]
+
+ISIL:
+	001 Move [X0+128], W1
+	002 Return 
+
+Method: System.Int32 get_EarningIncrease()
+
+Disassembly:
+	0x01B5E00C LDR X0, [X8]
+	0x01B5E010 CBZ X0, 0x1B5E0E0
+
+ISIL:
+	001 Move W0, [X0+132]
+	002 Return X0
+
+Method: System.Void set_EarningIncrease(System.Int32 value)
+
+Disassembly:
+	0x01B5E014 MOV X1, X31
+	0x01B5E018 BL 0x1B13998
+
+ISIL:
+	001 Move [X0+132], W1
+	002 Return 
+
+Method: System.Int32 get_OfflineEarningIncrease()
+
+Disassembly:
+	0x01B5E01C LDR X8, [X21]
+	0x01B5E020 MOVN X9, 0x0
+
+ISIL:
+	001 Move W0, [X0+136]
+	002 Return X0
+
+Method: System.Void set_OfflineEarningIncrease(System.Int32 value)
+
+Disassembly:
+	0x01B5E024 ADD X0, X31, 0x0
+	0x01B5E028 MOV X1, X31
+
+ISIL:
+	001 Move [X0+136], W1
+	002 Return 
+
+Method: System.Int32 get_carDiscountLastIndex()
+
+Disassembly:
+	0x01B5E02C STP X8, X9, [X31]
+	0x01B5E030 MOVZ W8, 0x58
+
+ISIL:
+	001 Move W0, [X0+140]
+	002 Return X0
+
+Method: System.Void set_carDiscountLastIndex(System.Int32 value)
+
+Disassembly:
+	0x01B5E034 STR W8, [X31 + 0x10]
+	0x01B5E038 BL 0x2E1F2B0
+
+ISIL:
+	001 Move [X0+140], W1
+	002 Return 
+
+Method: System.Int32 get_offlineEarningBoosterCurrentLevel()
+
+Disassembly:
+	0x01B5E03C ADRP X8, 0x2077000
+	0x01B5E040 LDR X8, [X8 + 0x498]
+
+ISIL:
+	001 Move W0, [X0+144]
+	002 Return X0
+
+Method: System.Void set_offlineEarningBoosterCurrentLevel(System.Int32 value)
+
+Disassembly:
+	0x01B5E044 LDR X8, [X8]
+	0x01B5E048 LDR X8, [X8 + 0xB8]
+
+ISIL:
+	001 Move [X0+144], W1
+	002 Return 
+
+Method: System.Int32 get_AllPlanesSpeedBoosterCurrentLevel()
+
+Disassembly:
+	0x01B5E04C LDR X8, [X8]
+	0x01B5E050 CBZ X8, 0x1B5E0E0
+
+ISIL:
+	001 Move W0, [X0+148]
+	002 Return X0
+
+Method: System.Void set_AllPlanesSpeedBoosterCurrentLevel(System.Int32 value)
+
+Disassembly:
+	0x01B5E054 MOV X19, X0
+	0x01B5E058 MOV X0, X8
+
+ISIL:
+	001 Move [X0+148], W1
+	002 Return 
+
+Method: System.Int32 get_ExchangeRateBoosterCurrentLevel()
+
+Disassembly:
+	0x01B5E05C MOV X1, X31
+	0x01B5E060 BL 0x1B8F31C
+
+ISIL:
+	001 Move W0, [X0+152]
+	002 Return X0
+
+Method: System.Void set_ExchangeRateBoosterCurrentLevel(System.Int32 value)
+
+Disassembly:
+	0x01B5E064 MOV W1, W0
+	0x01B5E068 MOV X0, X19
+
+ISIL:
+	001 Move [X0+152], W1
+	002 Return 
+
+Method: System.String get_BonusBoxInQueue()
+
+Disassembly:
+	0x01B5E06C MOV X2, X31
+	0x01B5E070 BL 0x1B8AD6C
+
+ISIL:
+	001 Move X0, [X0+160]
+	002 Return X0
+
+Method: System.Void set_BonusBoxInQueue(System.String value)
+
+Disassembly:
+	0x01B5E074 ADRP X20, 0x2077000
+	0x01B5E078 ADRP X8, 0x2076000
+
+ISIL:
+	001 Move [X0+160], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Int32 get_RandomBoxInQueue()
+
+Disassembly:
+	0x01B5E07C LDR X20, [X20 + 0xC58]
+	0x01B5E080 LDR X8, [X8 + 0x9C0]
+
+ISIL:
+	001 Move W0, [X0+168]
+	002 Return X0
+
+Method: System.Void set_RandomBoxInQueue(System.Int32 value)
+
+Disassembly:
+	0x01B5E084 LDR X9, [X20]
+	0x01B5E088 LDR X0, [X8]
+
+ISIL:
+	001 Move [X0+168], W1
+	002 Return 
+
+Method: System.Int32 get_LastFreeCar()
+
+Disassembly:
+	0x01B5E08C LDR X8, [X9 + 0xB8]
+	0x01B5E090 LDR W9, [X0 + 0xE4]
+
+ISIL:
+	001 Move W0, [X0+172]
+	002 Return X0
+
+Method: System.Void set_LastFreeCar(System.Int32 value)
+
+Disassembly:
+	0x01B5E094 LDR X19, [X8]
+	0x01B5E098 CBNZ W9, 0x1B5E0A0
+
+ISIL:
+	001 Move [X0+172], W1
+	002 Return 
+
+Method: System.Int32 get_ExchangeRate()
+
+Disassembly:
+	0x01B5E09C BL 0x19C5D4C
+	0x01B5E0A0 MOV X0, X19
+
+ISIL:
+	001 Move W0, [X0+176]
+	002 Return X0
+
+Method: System.Void set_ExchangeRate(System.Int32 value)
+
+Disassembly:
+	0x01B5E0A4 MOV X1, X31
+	0x01B5E0A8 MOV X2, X31
+
+ISIL:
+	001 Move [X0+176], W1
+	002 Return 
+
+Method: System.Int32 get_isFirstTime()
+
+Disassembly:
+	0x01B5E0AC BL 0x36E3C10
+	0x01B5E0B0 TBZ X0, 0x0, 0x1B5E0CC
+
+ISIL:
+	001 Move W0, [X0+180]
+	002 Return X0
+
+Method: System.Void set_isFirstTime(System.Int32 value)
+
+Disassembly:
+	0x01B5E0B4 LDR X8, [X20]
+	0x01B5E0B8 LDR X8, [X8 + 0xB8]
+
+ISIL:
+	001 Move [X0+180], W1
+	002 Return 
+
+Method: System.String get_carCount()
+
+Disassembly:
+	0x01B5E0BC LDR X0, [X8]
+	0x01B5E0C0 CBZ X0, 0x1B5E0E0
+
+ISIL:
+	001 Move X0, [X0+184]
+	002 Return X0
+
+Method: System.Void set_carCount(System.String value)
+
+Disassembly:
+	0x01B5E0C4 MOV X1, X31
+	0x01B5E0C8 BL 0x1ADE480
+
+ISIL:
+	001 Move [X0+184], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_QuestsStatus()
+
+Disassembly:
+	0x01B5E0CC LDP X20, X19, [X31 + 0x100]
+	0x01B5E0D0 LDP X22, X21, [X31 + 0xF0]
+
+ISIL:
+	001 Move X0, [X0+192]
+	002 Return X0
+
+Method: System.Void set_QuestsStatus(System.String value)
+
+Disassembly:
+	0x01B5E0D4 LDP X29, X30, [X31 + 0xE0]
+	0x01B5E0D8 ADD X31, X31, 0x110
+
+ISIL:
+	001 Move [X0+192], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_DailyQuestStatus()
+
+Disassembly:
+	0x01B5E0DC RET
+	0x01B5E0E0 BL 0x19C5E78
+
+ISIL:
+	001 Move X0, [X0+200]
+	002 Return X0
+
+Method: System.Void set_DailyQuestStatus(System.String value)
+
+Disassembly:
+	0x01B5E0E4 SUB X31, X31, 0xD0
+	0x01B5E0E8 STR X30, [X31 + 0xB0]
+
+ISIL:
+	001 Move [X0+200], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_CurrentGloryQuest()
+
+Disassembly:
+	0x01B5E0EC STP X20, X19, [X31 + 0xC0]
+	0x01B5E0F0 ADRP X20, 0x232A000
+
+ISIL:
+	001 Move X0, [X0+208]
+	002 Return X0
+
+Method: System.Void set_CurrentGloryQuest(System.String value)
+
+Disassembly:
+	0x01B5E0F4 MOV X19, X1
+	0x01B5E0F8 LDRB W8, [X20 + 0x803]
+
+ISIL:
+	001 Move [X0+208], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Int32 get_MergeCar()
+
+Disassembly:
+	0x01B5E0FC TBNZ X8, 0x0, 0x1B5E144
+	0x01B5E100 ADRP X0, 0x207B000
+
+ISIL:
+	001 Move W0, [X0+216]
+	002 Return X0
+
+Method: System.Void set_MergeCar(System.Int32 value)
+
+Disassembly:
+	0x01B5E104 LDR X0, [X0 + 0x18]
+	0x01B5E108 BL 0x19C5C00
+
+ISIL:
+	001 Move [X0+216], W1
+	002 Return 
+
+Method: System.Int32 get_WatchAds()
+
+Disassembly:
+	0x01B5E10C ADRP X0, 0x207B000
+	0x01B5E110 LDR X0, [X0 + 0x20]
+
+ISIL:
+	001 Move W0, [X0+220]
+	002 Return X0
+
+Method: System.Void set_WatchAds(System.Int32 value)
+
+Disassembly:
+	0x01B5E114 BL 0x19C5C00
+	0x01B5E118 ADRP X0, 0x2076000
+
+ISIL:
+	001 Move [X0+220], W1
+	002 Return 
+
+Method: System.Int32 get_LastDailyTime()
+
+Disassembly:
+	0x01B5E11C LDR X0, [X0 + 0xB18]
+	0x01B5E120 BL 0x19C5C00
+
+ISIL:
+	001 Move W0, [X0+224]
+	002 Return X0
+
+Method: System.Void set_LastDailyTime(System.Int32 value)
+
+Disassembly:
+	0x01B5E124 ADRP X0, 0x207B000
+	0x01B5E128 LDR X0, [X0 + 0x28]
+
+ISIL:
+	001 Move [X0+224], W1
+	002 Return 
+
+Method: System.Int32 get_SignMemberShip()
+
+Disassembly:
+	0x01B5E12C BL 0x19C5C00
+	0x01B5E130 ADRP X0, 0x2077000
+
+ISIL:
+	001 Move W0, [X0+228]
+	002 Return X0
+
+Method: System.Void set_SignMemberShip(System.Int32 value)
+
+Disassembly:
+	0x01B5E134 LDR X0, [X0 + 0x600]
+	0x01B5E138 BL 0x19C5C00
+
+ISIL:
+	001 Move [X0+228], W1
+	002 Return 
+
+Method: System.String get_LastChargeChance()
+
+Disassembly:
+	0x01B5E13C MOVZ W8, 0x1
+	0x01B5E140 STRB W8, [X20 + 0x803]
+
+ISIL:
+	001 Move X0, [X0+232]
+	002 Return X0
+
+Method: System.Void set_LastChargeChance(System.String value)
+
+Disassembly:
+	0x01B5E144 CBZ X19, 0x1B5E208
+	0x01B5E148 ADRP X8, 0x207B000
+
+ISIL:
+	001 Move [X0+232], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Int32 get_LastTime()
+
+Disassembly:
+	0x01B5E14C MOV X0, X19
+	0x01B5E150 MOVZ W1, 0x1
+
+ISIL:
+	001 Move W0, [X0+240]
+	002 Return X0
+
+Method: System.Void set_LastTime(System.Int32 value)
+
+Disassembly:
+	0x01B5E154 LDR X8, [X8 + 0x18]
+	0x01B5E158 LDR X2, [X8]
+
+ISIL:
+	001 Move [X0+240], W1
+	002 Return 
+
+Method: System.String get_Token()
+
+Disassembly:
+	0x01B5E15C BL 0x226F6B8
+	0x01B5E160 TBZ X0, 0x0, 0x1B5E1F8
+
+ISIL:
+	001 Move X0, [X0+248]
+	002 Return X0
+
+Method: System.Void set_Token(System.String value)
+
+Disassembly:
+	0x01B5E164 ADRP X8, 0x207B000
+	0x01B5E168 MOV X0, X19
+
+ISIL:
+	001 Move [X0+248], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Int32 get_DeviceInfoRegistered()
+
+Disassembly:
+	0x01B5E16C MOVZ W1, 0x1
+	0x01B5E170 LDR X8, [X8 + 0x20]
+
+ISIL:
+	001 Move W0, [X0+256]
+	002 Return X0
+
+Method: System.Void set_DeviceInfoRegistered(System.Int32 value)
+
+Disassembly:
+	0x01B5E174 LDR X2, [X8]
+	0x01B5E178 BL 0x226F424
+
+ISIL:
+	001 Move [X0+256], W1
+	002 Return 
+
+Method: System.Int32 get_CurrentTutorialState()
+
+Disassembly:
+	0x01B5E17C ADRP X8, 0x2077000
+	0x01B5E180 MOV X19, X0
+
+ISIL:
+	001 Move W0, [X0+260]
+	002 Return X0
+
+Method: System.Void set_CurrentTutorialState(System.Int32 value)
+
+Disassembly:
+	0x01B5E184 LDR X8, [X8 + 0x600]
+	0x01B5E188 LDR X8, [X8]
+
+ISIL:
+	001 Move [X0+260], W1
+	002 Return 
+
+Method: System.Int32 get_ProfileId()
+
+Disassembly:
+	0x01B5E18C LDR W9, [X8 + 0xE4]
+	0x01B5E190 CBNZ W9, 0x1B5E19C
+
+ISIL:
+	001 Move W0, [X0+264]
+	002 Return X0
+
+Method: System.Void set_ProfileId(System.Int32 value)
+
+Disassembly:
+	0x01B5E194 MOV X0, X8
+	0x01B5E198 BL 0x19C5D4C
+
+ISIL:
+	001 Move [X0+264], W1
+	002 Return 
+
+Method: System.Int32 get_RateFlag()
+
+Disassembly:
+	0x01B5E19C ADRP X8, 0x207B000
+	0x01B5E1A0 MOV X0, X19
+
+ISIL:
+	001 Move W0, [X0+268]
+	002 Return X0
+
+Method: System.Void set_RateFlag(System.Int32 value)
+
+Disassembly:
+	0x01B5E1A4 LDR X8, [X8 + 0x28]
+	0x01B5E1A8 LDR X1, [X8]
+
+ISIL:
+	001 Move [X0+268], W1
+	002 Return 
+
+Method: System.Int32 get_BannerUser()
+
+Disassembly:
+	0x01B5E1AC ADD X8, X31, 0x0
+	0x01B5E1B0 BL 0x1EAAD84
+
+ISIL:
+	001 Move W0, [X0+272]
+	002 Return X0
+
+Method: System.Void set_BannerUser(System.Int32 value)
+
+Disassembly:
+	0x01B5E1B4 LDR W8, [X31]
+	0x01B5E1B8 CMP W8, 0xC8
+
+ISIL:
+	001 Move [X0+272], W1
+	002 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x01B5E1BC B.NE 0x1B5E1F8
+	0x01B5E1C0 ADRP X8, 0x2076000
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+

@@ -1,0 +1,45 @@
+Type: System.Runtime.Remoting.EnvoyInfo
+
+Method: System.Void .ctor(System.Runtime.Remoting.Messaging.IMessageSink sinks)
+
+Disassembly:
+	0x02CCDA2C MOV X1, X25
+	0x02CCDA30 MOV X2, X31
+	0x02CCDA34 MOV X26, X0
+	0x02CCDA38 BL 0x2DF8D04
+	0x02CCDA3C ADRP X0, 0xF1B000
+	0x02CCDA40 LDR X0, [X0 + 0x850]
+	0x02CCDA44 BL 0x19C5C14
+	0x02CCDA48 MOV X1, X0
+	0x02CCDA4C MOV X0, X26
+	0x02CCDA50 BL 0x19C5D3C
+	0x02CCDA54 B 0x2CCDBD4
+	0x02CCDA58 BL 0x19C5E78
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+
+Method: System.Runtime.Remoting.Messaging.IMessageSink get_EnvoySinks()
+
+Disassembly:
+	0x02CCDA5C B 0x2CCDBD4
+	0x02CCDA60 B 0x2CCDAC0
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+

@@ -1,0 +1,231 @@
+Type: System.Linq.Expressions.Interpreter.Instruction
+
+Method: System.Int32 get_ConsumedStack()
+
+Disassembly:
+	0x030ABA94 LDR X0, [X8 + 0xB8]
+	0x030ABA98 STR X19, [X0 + 0x28]!
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+
+Method: System.Int32 get_ProducedStack()
+
+Disassembly:
+	0x030ABA9C MOV X1, X19
+	0x030ABAA0 BL 0x19C5BAC
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+
+Method: System.Int32 get_ConsumedContinuations()
+
+Disassembly:
+	0x030ABAA4 MOV X0, X19
+	0x030ABAA8 LDP X20, X19, [X31 + 0x20]
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+
+Method: System.Int32 get_ProducedContinuations()
+
+Disassembly:
+	0x030ABAAC LDP X22, X21, [X31 + 0x10]
+	0x030ABAB0 LDR X30, [X31], #0x30
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+
+Method: System.Int32 get_StackBalance()
+
+Disassembly:
+	0x030ABAB4 RET
+	0x030ABAB8 MOV X0, X31
+	0x030ABABC BL 0x30DC764
+	0x030ABAC0 MOV X19, X0
+	0x030ABAC4 ADRP X0, 0xB55000
+	0x030ABAC8 LDR X0, [X0 + 0x3A8]
+	0x030ABACC BL 0x19C5C14
+	0x030ABAD0 MOV X1, X0
+	0x030ABAD4 MOV X0, X19
+	0x030ABAD8 BL 0x19C5D3C
+	0x030ABADC STP X30, X19, [X31 - 0x10]!
+	0x030ABAE0 MOV X19, X0
+	0x030ABAE4 MOV X0, X1
+	0x030ABAE8 MOV W1, W2
+	0x030ABAEC BL 0x30ABB00
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X8, [X0]
+	005 Move X19, X0
+	006 Move X9, [X8+392]
+	007 Move X1, [X8+400]
+	008 NotImplemented "Instruction BLR not yet implemented."
+	009 Move X8, [X19]
+	010 Move W20, W0
+	011 Move X0, X19
+	012 Move X9, [X8+376]
+	013 Move X1, [X8+384]
+	014 NotImplemented "Instruction BLR not yet implemented."
+	015 Subtract W0, W20, W0
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X30, [X31+32]
+	019 Return X0
+
+Method: System.Int32 get_ContinuationsBalance()
+
+Disassembly:
+	0x030ABAF0 MOV X1, X0
+	0x030ABAF4 MOV X0, X19
+	0x030ABAF8 LDP X30, X19, [X31], #0x10
+	0x030ABAFC B 0x30A8380
+	0x030ABB00 STR X30, [X31 - 0x30]!
+	0x030ABB04 STP X22, X21, [X31 + 0x10]
+	0x030ABB08 STP X20, X19, [X31 + 0x20]
+	0x030ABB0C ADRP X22, 0xDE4000
+	0x030ABB10 ADRP X21, 0xB36000
+	0x030ABB14 MOV W20, W1
+	0x030ABB18 LDRB W8, [X22 + 0x95C]
+	0x030ABB1C LDR X21, [X21 + 0xDA8]
+	0x030ABB20 MOV X19, X0
+	0x030ABB24 TBNZ X8, 0x0, 0x30ABBE4
+	0x030ABB28 ADRP X0, 0xB55000
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X8, [X0]
+	005 Move X19, X0
+	006 Move X9, [X8+424]
+	007 Move X1, [X8+432]
+	008 NotImplemented "Instruction BLR not yet implemented."
+	009 Move X8, [X19]
+	010 Move W20, W0
+	011 Move X0, X19
+	012 Move X9, [X8+408]
+	013 Move X1, [X8+416]
+	014 NotImplemented "Instruction BLR not yet implemented."
+	015 Subtract W0, W20, W0
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X30, [X31+32]
+	019 Return X0
+
+Method: System.Int32 Run(System.Linq.Expressions.Interpreter.InterpretedFrame frame)
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.String get_InstructionName()
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.String ToString()
+
+Disassembly:
+	0x030ABB2C LDR X0, [X0 + 0x3B0]
+	0x030ABB30 BL 0x19C5C00
+	0x030ABB34 ADRP X0, 0xB55000
+	0x030ABB38 LDR X0, [X0 + 0x3B8]
+	0x030ABB3C BL 0x19C5C00
+	0x030ABB40 ADRP X0, 0xB55000
+	0x030ABB44 LDR X0, [X0 + 0x3C0]
+	0x030ABB48 BL 0x19C5C00
+	0x030ABB4C ADRP X0, 0xB55000
+	0x030ABB50 LDR X0, [X0 + 0x3C8]
+	0x030ABB54 BL 0x19C5C00
+	0x030ABB58 ADRP X0, 0xB55000
+	0x030ABB5C LDR X0, [X0 + 0x3D0]
+	0x030ABB60 BL 0x19C5C00
+	0x030ABB64 ADRP X0, 0xB55000
+	0x030ABB68 LDR X0, [X0 + 0x3D8]
+	0x030ABB6C BL 0x19C5C00
+	0x030ABB70 ADRP X0, 0xB55000
+	0x030ABB74 LDR X0, [X0 + 0x3E0]
+	0x030ABB78 BL 0x19C5C00
+	0x030ABB7C ADRP X0, 0xB55000
+	0x030ABB80 LDR X0, [X0 + 0x3E8]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0xDE88E7]
+	007 Move X20, [0xB3A710]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0xB3A710]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+2279], W8
+	016 Move X8, [X19]
+	017 Move X0, X19
+	018 Move X9, [X8+456]
+	019 Move X1, [X8+464]
+	020 NotImplemented "Instruction BLR not yet implemented."
+	021 Move X1, [X20]
+	022 Move X20, [X31+16]
+	023 Move X19, [X31+24]
+	024 Move X2, X31
+	025 Move X30, [X31+32]
+	026 Move X21, [X31+40]
+	027 Call String.Concat, X0, X1
+	028 Return X0
+
+Method: System.String ToDebugString(System.Int32 instructionIndex, System.Object cookie, System.Func`2<System.Int32, System.Int32> labelIndexer, System.Collections.Generic.IReadOnlyList`1<System.Object> objects)
+
+Disassembly:
+	0x030ABB84 BL 0x19C5C00
+	0x030ABB88 ADRP X0, 0xB55000
+	0x030ABB8C LDR X0, [X0 + 0x3F0]
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move X2, [X8+360]
+	003 Move X1, [X8+368]
+	004 CallNoReturn X2
+
+Method: System.Void NullCheck(System.Object o)
+
+Disassembly:
+	0x030A8390 MOV X20, X0
+	0x030A8394 LDRB W8, [X21 + 0x8EC]
+	0x030A8398 TBNZ X8, 0x0, 0x30A83B0
+	0x030A839C ADRP X0, 0xB58000
+
+ISIL:
+	001 Compare X0, 0
+	002 JumpIfEqual {4}
+	003 Return 
+	004 Move [X31-16], X30
+	005 Call 0x19C9E78
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x030A8150 B.EQ 0x30A8174
+	0x030A8154 SUBS X10, X10, 0x1
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+

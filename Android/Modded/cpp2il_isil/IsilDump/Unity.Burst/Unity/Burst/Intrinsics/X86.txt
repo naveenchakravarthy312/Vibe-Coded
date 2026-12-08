@@ -1,0 +1,236 @@
+Type: Unity.Burst.Intrinsics.X86
+
+Method: Unity.Burst.Intrinsics.v128 GenericCSharpLoad(System.Void* ptr)
+
+Disassembly:
+	0x034E3730 RET
+	0x034E3734 STR X30, [X31 - 0x30]!
+	0x034E3738 STP X22, X21, [X31 + 0x10]
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move X1, [X0+8]
+	003 Move X0, X8
+	004 Return X0
+
+Method: System.Void GenericCSharpStore(System.Void* ptr, Unity.Burst.Intrinsics.v128 val)
+
+Disassembly:
+	0x034E373C STP X20, X19, [X31 + 0x20]
+	0x034E3740 MOV X19, X1
+
+ISIL:
+	001 Move [X0], X1
+	002 Move [X0+8], X2
+	003 Return 
+
+Method: System.SByte Saturate_To_Int8(System.Int32 val)
+
+Disassembly:
+	0x034E3744 MOV X20, X0
+	0x034E3748 LDR X0, [X0]
+	0x034E374C LDP X2, X3, [X19]
+	0x034E3750 LDR X1, [X20 + 0x8]
+	0x034E3754 MOV X4, X31
+	0x034E3758 MOV X21, X8
+	0x034E375C BL 0x34EEC94
+
+ISIL:
+	001 Move TEMP, 127
+	002 Not TEMP
+	003 Move W8, TEMP
+	004 Add W31, W0, 129
+	005 Move W9, 127
+	006 NotImplemented "Instruction CSEL not yet implemented."
+	007 NotImplemented "Instruction CMP not yet implemented."
+	008 NotImplemented "Instruction CSEL not yet implemented."
+	009 Return X0
+
+Method: System.Byte Saturate_To_UnsignedInt8(System.Int32 val)
+
+Disassembly:
+	0x034E3760 MOV X22, X0
+	0x034E3764 LDP X0, X8, [X20 + 0x10]
+	0x034E3768 LDP X2, X3, [X19 + 0x10]
+	0x034E376C MOV X19, X1
+
+ISIL:
+	001 NotImplemented "Instruction BIC not yet implemented."
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSINV not yet implemented."
+	004 Return X0
+
+Method: System.Int16 Saturate_To_Int16(System.Int32 val)
+
+Disassembly:
+	0x034E3770 MOV X4, X31
+	0x034E3774 MOV X1, X8
+	0x034E3778 BL 0x34EEC94
+	0x034E377C MOVI V0.2D, 0x0
+	0x034E3780 STP V0, V0, [X21]
+	0x034E3784 STP X22, X19, [X21]
+	0x034E3788 LDP X20, X19, [X31 + 0x20]
+	0x034E378C STP X0, X1, [X21 + 0x10]
+
+ISIL:
+	001 Move TEMP, 0x8000
+	002 Not TEMP
+	003 Move W8, TEMP
+	004 Move W9, 0x7FFF
+	005 NotImplemented "Instruction CMP not yet implemented."
+	006 Move TEMP, 0x7FFF
+	007 Not TEMP
+	008 Move W8, TEMP
+	009 NotImplemented "Instruction CSEL not yet implemented."
+	010 NotImplemented "Instruction CMP not yet implemented."
+	011 NotImplemented "Instruction CSEL not yet implemented."
+	012 Return X0
+
+Method: System.UInt16 Saturate_To_UnsignedInt16(System.Int32 val)
+
+Disassembly:
+	0x034E3790 LDP X22, X21, [X31 + 0x10]
+	0x034E3794 LDR X30, [X31], #0x30
+	0x034E3798 RET
+	0x034E379C STR X30, [X31 - 0x30]!
+
+ISIL:
+	001 NotImplemented "Instruction BIC not yet implemented."
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSINV not yet implemented."
+	004 Return X0
+
+Method: System.Boolean IsNaN(System.UInt32 v)
+
+Disassembly:
+	0x034E37A0 STP X22, X21, [X31 + 0x10]
+	0x034E37A4 STP X20, X19, [X31 + 0x20]
+	0x034E37A8 MOV X19, X1
+	0x034E37AC MOV X20, X0
+	0x034E37B0 LDR X0, [X0]
+
+ISIL:
+	001 Move W8, 0x7F800000
+	002 And W9, W0, 0x7FFFFFFF
+	003 NotImplemented "Instruction CMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 Return X0
+
+Method: System.Boolean IsNaN(System.UInt64 v)
+
+Disassembly:
+	0x034E37B4 LDP X2, X3, [X19]
+	0x034E37B8 LDR X1, [X20 + 0x8]
+	0x034E37BC MOV X4, X31
+	0x034E37C0 MOV X21, X8
+	0x034E37C4 BL 0x34EAB0C
+
+ISIL:
+	001 Move X8, 0x7FF00000
+	002 And X9, X0, 0x7FFFFFFF
+	003 NotImplemented "Instruction CMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 Return X0
+
+Method: System.Void BurstIntrinsicSetCSRFromManaged(System.Int32 _)
+
+Disassembly:
+	0x034E37C8 MOV X22, X0
+
+ISIL:
+	001 Return 
+
+Method: System.Int32 BurstIntrinsicGetCSRFromManaged()
+
+Disassembly:
+	0x034E37CC LDP X0, X8, [X20 + 0x10]
+	0x034E37D0 LDP X2, X3, [X19 + 0x10]
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+
+Method: System.Int32 getcsr_raw()
+
+Disassembly:
+	0x034E37D4 MOV X19, X1
+	0x034E37D8 MOV X4, X31
+
+ISIL:
+	001 Move X0, X31
+	002 Call DoGetCSRTrampoline_0000012A$BurstDirectCall.Invoke
+	003 Return X0
+
+Method: System.Void setcsr_raw(System.Int32 bits)
+
+Disassembly:
+	0x034E37DC MOV X1, X8
+	0x034E37E0 BL 0x34EAB0C
+
+ISIL:
+	001 Move X1, X31
+	002 Call DoSetCSRTrampoline_00000129$BurstDirectCall.Invoke, X0
+	003 Return 
+
+Method: System.Void DoSetCSRTrampoline(System.Int32 bits)
+
+Disassembly:
+	0x034E3720 LDP X22, X21, [X31 + 0x20]
+	0x034E3724 STP X0, X1, [X19 + 0x10]
+
+ISIL:
+	001 Move X1, X31
+	002 Call DoSetCSRTrampoline_00000129$BurstDirectCall.Invoke, X0
+	003 Return 
+
+Method: System.Int32 DoGetCSRTrampoline()
+
+Disassembly:
+	0x034E3728 LDP X20, X19, [X31 + 0x30]
+	0x034E372C LDP X30, X25, [X31], #0x40
+
+ISIL:
+	001 Move X0, X31
+	002 Call DoGetCSRTrampoline_0000012A$BurstDirectCall.Invoke
+	003 Return X0
+
+Method: Unity.Burst.Intrinsics.X86+MXCSRBits get_MXCSR()
+
+Disassembly:
+	0x034E37E4 MOVI V0.2D, 0x0
+	0x034E37E8 STP V0, V0, [X21]
+
+ISIL:
+	001 Move X0, X31
+	002 Call DoGetCSRTrampoline_0000012A$BurstDirectCall.Invoke
+	003 Return X0
+
+Method: System.Void set_MXCSR(Unity.Burst.Intrinsics.X86+MXCSRBits value)
+
+Disassembly:
+	0x034E37EC STP X22, X19, [X21]
+	0x034E37F0 LDP X20, X19, [X31 + 0x20]
+
+ISIL:
+	001 Move X1, X31
+	002 Call DoSetCSRTrampoline_00000129$BurstDirectCall.Invoke, X0
+	003 Return 
+
+Method: System.Void DoSetCSRTrampoline$BurstManaged(System.Int32 bits)
+
+Disassembly:
+	0x034E37F4 STP X0, X1, [X21 + 0x10]
+
+ISIL:
+	001 Return 
+
+Method: System.Int32 DoGetCSRTrampoline$BurstManaged()
+
+Disassembly:
+	0x034E3800 RET
+	0x034E3804 STR X30, [X31 - 0x30]!
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+

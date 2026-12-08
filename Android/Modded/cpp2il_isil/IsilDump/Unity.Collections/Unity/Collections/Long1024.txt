@@ -1,0 +1,63 @@
+Type: Unity.Collections.Long1024
+
+Method: System.Int32 get_Length()
+
+Disassembly:
+	0x034FB554 MOV X1, X21
+	0x034FB558 BL 0x34FB3D0
+
+ISIL:
+	001 Move W0, 1024
+	002 Return X0
+
+Method: System.Void set_Length(System.Int32 value)
+
+Disassembly:
+	0x034FB55C LDP X20, X19, [X31 + 0x40]
+
+ISIL:
+	001 Return 
+
+Method: System.Int64 ElementAt(System.Int32 index)
+
+Disassembly:
+	0x034F79DC STP W8, W31, [X19 + 0x8]
+	0x034F79E0 ADD X1, X9, W8, SXTW
+	0x034F79E4 STR X31, [X19 + 0x10]
+	0x034F79E8 BL 0x36AEFB8
+	0x034F79EC LDR W8, [X19 + 0x8]
+	0x034F79F0 ADD W8, W8, W20
+	0x034F79F4 STR W8, [X19 + 0x8]
+	0x034F79F8 LDP X20, X19, [X31 + 0x10]
+	0x034F79FC LDR X30, [X31], #0x20
+	0x034F7A00 RET
+	0x034F7A04 LDP W8, W9, [X0 + 0x8]
+	0x034F7A08 SUB W0, W8, W9, 0x3, ASR
+	0x034F7A0C RET
+	0x034F7A10 LDP W8, W9, [X0 + 0x8]
+	0x034F7A14 STR X31, [X0 + 0x10]
+	0x034F7A18 SUB W8, W8, W9, 0x3, ASR
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W19, W1
+	006 Move X20, X0
+	007 Move W8, [0x99E9B1]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x725F50]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+2481], W8
+	016 Add X0, X20, W19
+	017 Move X20, [X31+16]
+	018 Move X19, [X31+24]
+	019 Move X30, [X31+32]
+	020 Move X21, [X31+40]
+	021 Return X0
+

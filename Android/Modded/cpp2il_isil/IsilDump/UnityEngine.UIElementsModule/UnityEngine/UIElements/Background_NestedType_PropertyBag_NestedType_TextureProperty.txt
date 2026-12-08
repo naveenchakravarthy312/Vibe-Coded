@@ -1,0 +1,114 @@
+Type: UnityEngine.UIElements.Background+PropertyBag+TextureProperty
+
+Method: System.String get_Name()
+
+Disassembly:
+	0x0396E864 BL 0x19C5E78
+	0x0396E868 STR X30, [X31 - 0x10]!
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Boolean get_IsReadOnly()
+
+Disassembly:
+	0x0396E86C MOVZ W1, 0xD
+	0x0396E870 MOV X2, X31
+
+ISIL:
+	001 Move W0, [X0+32]
+	002 Return X0
+
+Method: UnityEngine.Texture2D GetValue(ref UnityEngine.UIElements.Background container)
+
+Disassembly:
+	0x0396E874 MOVK W1, 0x70000
+	0x0396E878 BL 0x381B3FC
+
+ISIL:
+	001 Move X0, [X1]
+	002 Return X0
+
+Method: System.Void SetValue(ref UnityEngine.UIElements.Background container, UnityEngine.Texture2D value)
+
+Disassembly:
+	0x0396E87C AND X1, X1, 0x0
+	0x0396E880 LDR X30, [X31], #0x10
+	0x0396E884 RET
+
+ISIL:
+	001 Move X0, X1
+	002 Move X1, X2
+	003 Call Background.set_texture, X0, X1
+	004 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0396E684 LDP X30, X19, [X31 + 0x20]
+	0x0396E688 ADD X31, X31, 0x30
+	0x0396E68C RET
+	0x0396E690 SUB X31, X31, 0x30
+	0x0396E694 STP X30, X19, [X31 + 0x20]
+	0x0396E698 LDR V0, [X1]
+	0x0396E69C LDR W8, [X1 + 0x10]
+	0x0396E6A0 MOVZ W1, 0xA
+	0x0396E6A4 ADD X2, X31, 0x0
+	0x0396E6A8 MOVK W1, 0x70000
+	0x0396E6AC MOV X19, X0
+	0x0396E6B0 STR V0, [X31]
+	0x0396E6B4 STR W8, [X31 + 0x10]
+	0x0396E6B8 BL 0x396D5AC
+	0x0396E6BC TBZ X0, 0x0, 0x396E6D4
+	0x0396E6C0 LDR X0, [X19 + 0x20]
+	0x0396E6C4 CBZ X0, 0x396E6E0
+	0x0396E6C8 MOVZ W1, 0x2020
+	0x0396E6CC MOV X2, X31
+	0x0396E6D0 BL 0x37FE270
+	0x0396E6D4 LDP X30, X19, [X31 + 0x20]
+	0x0396E6D8 ADD X31, X31, 0x30
+	0x0396E6DC RET
+	0x0396E6E0 BL 0x19C5E78
+	0x0396E6E4 MOVZ W1, 0x5
+	0x0396E6E8 MOV X2, X31
+	0x0396E6EC MOVK W1, 0x20000
+	0x0396E6F0 B 0x381B650
+	0x0396E6F4 STP X30, X19, [X31 - 0x10]!
+	0x0396E6F8 MOV X2, X1
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move W8, [0x52CE0C]
+	007 Move X22, [0x2C7050]
+	008 Move X20, [0x2C92F0]
+	009 Move X19, X0
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {20}
+	014 Move X0, [0x2C92F0]
+	015 Call 0x19C9C00
+	016 Move X0, [0x2C7050]
+	017 Call 0x19C9C00
+	018 Move W8, 1
+	019 Move [X21+3596], W8
+	020 Move X1, [X22]
+	021 Move X0, X19
+	022 Move [X0+24], X1
+	023 Call 0x19C9BAC
+	024 Move X1, [X20]
+	025 Move X0, X19
+	026 Move [X19+32], W31
+	027 Move X20, [X31+32]
+	028 Move X19, [X31+40]
+	029 Move X22, [X31+16]
+	030 Move X21, [X31+24]
+	031 Move X30, [X31+48]
+	032 Call Property`2<Background, Object>..ctor, X0
+	033 Return 
+

@@ -1,0 +1,21 @@
+Type: Locale
+
+Method: System.String GetText(System.String msg)
+
+Disassembly:
+	0x02C641F4 BL 0x19C5D4C
+
+ISIL:
+	001 Return X0
+
+Method: System.String GetText(System.String fmt, System.Object[] args)
+
+Disassembly:
+	0x02C641F8 LDR X8, [X19]
+	0x02C641FC LDR X8, [X8 + 0xB8]
+
+ISIL:
+	001 Move X2, X31
+	002 Call String.Format, X0, X1
+	003 Return X0
+

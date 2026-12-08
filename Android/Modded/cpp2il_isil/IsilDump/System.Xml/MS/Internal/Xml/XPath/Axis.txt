@@ -1,0 +1,238 @@
+Type: MS.Internal.Xml.XPath.Axis
+
+Method: System.Void .ctor(MS.Internal.Xml.XPath.Axis+AxisType axisType, MS.Internal.Xml.XPath.AstNode input, System.String prefix, System.String name, System.Xml.XPath.XPathNodeType nodetype)
+
+Disassembly:
+	0x032E8268 STR X21, [X22 + 0x18]!
+	0x032E826C MOV X0, X22
+	0x032E8270 MOV X1, X21
+	0x032E8274 BL 0x19C5BAC
+	0x032E8278 STP W20, W19, [X22 + 0x8]
+	0x032E827C LDP X20, X19, [X31 + 0x30]
+	0x032E8280 LDP X22, X21, [X31 + 0x20]
+	0x032E8284 LDP X24, X23, [X31 + 0x10]
+	0x032E8288 LDP X30, X25, [X31], #0x40
+	0x032E828C RET
+	0x032E8290 SUB X31, X31, 0x40
+	0x032E8294 STR X30, [X31 + 0x10]
+	0x032E8298 STP X22, X21, [X31 + 0x20]
+	0x032E829C STP X20, X19, [X31 + 0x30]
+	0x032E82A0 ADRP X19, 0xBA8000
+	0x032E82A4 MOV X20, X0
+	0x032E82A8 LDRB W8, [X19 + 0xA4D]
+	0x032E82AC TBNZ X8, 0x0, 0x32E82C4
+	0x032E82B0 ADRP X0, 0x8EE000
+	0x032E82B4 LDR X0, [X0 + 0x9D8]
+	0x032E82B8 BL 0x19C5C00
+	0x032E82BC MOVZ W8, 0x1
+	0x032E82C0 STRB W8, [X19 + 0xA4D]
+	0x032E82C4 LDR X8, [X20 + 0x10]
+	0x032E82C8 STR X31, [X31 + 0x18]
+	0x032E82CC STP X31, X31, [X31]
+	0x032E82D0 CBZ X8, 0x32E8478
+	0x032E82D4 LDR W9, [X20 + 0x20]
+	0x032E82D8 LDR W10, [X8 + 0x18]
+	0x032E82DC CMP W9, W10
+	0x032E82E0 B.CS 0x32E847C
+	0x032E82E4 SXTW X10, W9
+	0x032E82E8 ADD X10, X8, X10, 0x5, LSL
+	0x032E82EC LDR X19, [X10 + 0x38]
+	0x032E82F0 CBNZ X19, 0x32E8460
+	0x032E82F4 LDRSW X10, [X20 + 0x24]
+	0x032E82F8 CBZ W10, 0x32E831C
+	0x032E82FC LDR X8, [X20 + 0x18]
+	0x032E8300 CBZ X8, 0x32E8478
+
+ISIL:
+	001 Move [X31-64], X30
+	002 Move [X31+16], X24
+	003 Move [X31+24], X23
+	004 Move [X31+32], X22
+	005 Move [X31+40], X21
+	006 Move [X31+48], X20
+	007 Move [X31+56], X19
+	008 Move W24, W1
+	009 Move W19, W5
+	010 Move X8, [0x8F0E38]
+	011 Move X20, X4
+	012 Move X21, X3
+	013 Move X22, X0
+	014 Move X23, X2
+	015 Move X8, [X8+144]
+	016 Move X8, [X8+184]
+	017 Move X1, [X8]
+	018 Move [X0+56], X1
+	019 Call 0x19C9BAC
+	020 Move X0, X22
+	021 Move X1, X31
+	022 Call Object..ctor, X0
+	023 Move X0, X22
+	024 Move X1, X23
+	025 Move [X22+16], W24
+	026 Move [X0+24], X23
+	027 Call 0x19C9BAC
+	028 Move X0, X22
+	029 Move X1, X21
+	030 Move [X0+32], X21
+	031 Call 0x19C9BAC
+	032 Move [X22+40], X20
+	033 Move X0, X22
+	034 Move X1, X20
+	035 Call 0x19C9BAC
+	036 Move [X22+8], W19
+	037 Move X20, [X31+48]
+	038 Move X19, [X31+56]
+	039 Move X22, [X31+32]
+	040 Move X21, [X31+40]
+	041 Move X24, [X31+16]
+	042 Move X23, [X31+24]
+	043 Move X30, [X31+64]
+	044 Return 
+
+Method: System.Void .ctor(MS.Internal.Xml.XPath.Axis+AxisType axisType, MS.Internal.Xml.XPath.AstNode input)
+
+Disassembly:
+	0x032E8304 LDR W9, [X8 + 0x18]
+	0x032E8308 CMP W10, W9
+	0x032E830C B.CS 0x32E847C
+	0x032E8310 ADD X8, X8, X10, 0x5, LSL
+	0x032E8314 LDR X19, [X8 + 0x38]
+	0x032E8318 B 0x32E8460
+	0x032E831C ADRP X10, 0x8EC000
+	0x032E8320 ADD X0, X31, 0x8
+	0x032E8324 ADD X1, X31, 0x0
+	0x032E8328 LDR X10, [X10 + 0xE38]
+	0x032E832C STP W9, W9, [X31]
+	0x032E8330 LDR X10, [X10 + 0x90]
+	0x032E8334 LDR X10, [X10 + 0xB8]
+	0x032E8338 LDR X19, [X10]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move W5, 9
+	004 Move X19, X0
+	005 Move X8, [0x8F0E38]
+	006 Move X8, [X8+144]
+	007 Move X8, [X8+184]
+	008 Move X3, [X8]
+	009 Move X4, X3
+	010 Call Axis..ctor, X0, X1, X2, X3, X4, X5
+	011 Move W8, 1
+	012 Move [X19+52], W8
+	013 Move X30, [X31+16]
+	014 Move X19, [X31+24]
+	015 Return 
+
+Method: MS.Internal.Xml.XPath.AstNode+AstType get_Type()
+
+Disassembly:
+	0x032E833C STR X8, [X31 + 0x8]
+	0x032E8340 STR X8, [X31 + 0x18]
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+
+Method: System.Xml.XPath.XPathResultType get_ReturnType()
+
+Disassembly:
+	0x032E8344 BL 0x32E8480
+	0x032E8348 TBZ X0, 0x0, 0x32E8358
+
+ISIL:
+	001 Move W0, 3
+	002 Return X0
+
+Method: MS.Internal.Xml.XPath.AstNode get_Input()
+
+Disassembly:
+	0x032E834C LDR W21, [X31]
+	0x032E8350 LDR X2, [X31 + 0x8]
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_Input(MS.Internal.Xml.XPath.AstNode value)
+
+Disassembly:
+	0x032E8354 B 0x32E8368
+	0x032E8358 MOV X2, X31
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_Prefix()
+
+Disassembly:
+	0x032E835C MOV W21, W31
+	0x032E8360 STR X31, [X31 + 0x8]
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+
+Method: System.String get_Name()
+
+Disassembly:
+	0x032E8364 STR W31, [X31]
+	0x032E8368 ADD X0, X31, 0x18
+
+ISIL:
+	001 Move X0, [X0+40]
+	002 Return X0
+
+Method: System.Xml.XPath.XPathNodeType get_NodeType()
+
+Disassembly:
+	0x032E836C ADD X1, X31, 0x4
+	0x032E8370 MOV W3, W21
+
+ISIL:
+	001 Move W0, [X0+48]
+	002 Return X0
+
+Method: MS.Internal.Xml.XPath.Axis+AxisType get_TypeOfAxis()
+
+Disassembly:
+	0x032E8374 BL 0x32E852C
+	0x032E8378 TBZ X0, 0x0, 0x32E8460
+
+ISIL:
+	001 Move W0, [X0+16]
+	002 Return X0
+
+Method: System.Boolean get_AbbrAxis()
+
+Disassembly:
+	0x032E837C ADRP X22, 0x8EE000
+	0x032E8380 MOV X20, X31
+
+ISIL:
+	001 Move W0, [X0+52]
+	002 Return X0
+
+Method: System.String get_Urn()
+
+Disassembly:
+	0x032E8384 LDR X22, [X22 + 0x9D8]
+	0x032E8388 CBZ X19, 0x32E8478
+
+ISIL:
+	001 Move X0, [X0+56]
+	002 Return X0
+
+Method: System.Void set_Urn(System.String value)
+
+Disassembly:
+	0x032E838C LDR W8, [X19 + 0x10]
+	0x032E8390 CBNZ W8, 0x32E83D0
+
+ISIL:
+	001 Move [X0+56], X1
+	002 Call 0x19C9BAC
+	003 Return 
+

@@ -1,0 +1,88 @@
+Type: UnityEngine.Playables.PlayableBehaviour
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x036FCE80 STR X20, [X0 + 0x8]!
+	0x036FCE84 BL 0x19C5BAC
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void OnGraphStart(UnityEngine.Playables.Playable playable)
+
+Disassembly:
+	0x036FCE88 LDR X8, [X21]
+
+ISIL:
+	001 Return 
+
+Method: System.Void OnGraphStop(UnityEngine.Playables.Playable playable)
+
+Disassembly:
+	0x036FCE8C MOV X1, X19
+
+ISIL:
+	001 Return 
+
+Method: System.Void OnPlayableCreate(UnityEngine.Playables.Playable playable)
+
+Disassembly:
+	0x036FCE90 LDR X0, [X8 + 0xB8]
+
+ISIL:
+	001 Return 
+
+Method: System.Void OnPlayableDestroy(UnityEngine.Playables.Playable playable)
+
+Disassembly:
+	0x036FCE94 STR X19, [X0 + 0x18]!
+
+ISIL:
+	001 Return 
+
+Method: System.Void OnBehaviourPlay(UnityEngine.Playables.Playable playable, UnityEngine.Playables.FrameData info)
+
+Disassembly:
+	0x036FCE98 LDP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Return 
+
+Method: System.Void OnBehaviourPause(UnityEngine.Playables.Playable playable, UnityEngine.Playables.FrameData info)
+
+Disassembly:
+	0x036FCE9C LDP X30, X21, [X31], #0x20
+
+ISIL:
+	001 Return 
+
+Method: System.Void PrepareFrame(UnityEngine.Playables.Playable playable, UnityEngine.Playables.FrameData info)
+
+Disassembly:
+	0x036FCEA0 B 0x19C5BAC
+
+ISIL:
+	001 Return 
+
+Method: System.Void ProcessFrame(UnityEngine.Playables.Playable playable, UnityEngine.Playables.FrameData info, System.Object playerData)
+
+Disassembly:
+	0x036FCEA4 BL 0x19C5E78
+
+ISIL:
+	001 Return 
+
+Method: System.Object Clone()
+
+Disassembly:
+	0x036FCEA8 STR X30, [X31 - 0x20]!
+	0x036FCEAC STP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object.MemberwiseClone, X0
+	003 Return X0
+

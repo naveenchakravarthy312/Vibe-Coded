@@ -1,0 +1,28 @@
+Type: Unity.Collections.UTF8ArrayUnsafeUtility+Comparison
+
+Method: System.Void .ctor(Unity.Collections.Unicode+Rune runeA, Unity.Collections.ConversionError errorA, Unity.Collections.Unicode+Rune runeB, Unity.Collections.ConversionError errorB)
+
+Disassembly:
+	0x03518690 LDP X20, X19, [X31 + 0x10]
+	0x03518694 LDR X8, [X8 + 0xB8]
+	0x03518698 STR V0, [X8]
+	0x0351869C LDR X30, [X31], #0x20
+	0x035186A0 RET
+	0x035186A4 STR X30, [X31 - 0x30]!
+	0x035186A8 STP X22, X21, [X31 + 0x10]
+	0x035186AC STP X20, X19, [X31 + 0x20]
+	0x035186B0 LDR X8, [X2 + 0x8]
+	0x035186B4 MOV X21, X2
+
+ISIL:
+	001 NotImplemented "Instruction CMP not yet implemented."
+	002 NotImplemented "Instruction CSEL not yet implemented."
+	003 NotImplemented "Instruction CMP not yet implemented."
+	004 NotImplemented "Instruction CSEL not yet implemented."
+	005 Subtract W9, W8, W9
+	006 NotImplemented "Instruction CCMP not yet implemented."
+	007 Move [X0+4], W9
+	008 NotImplemented "Instruction CSET not yet implemented."
+	009 Move [X0], W8
+	010 Return 
+

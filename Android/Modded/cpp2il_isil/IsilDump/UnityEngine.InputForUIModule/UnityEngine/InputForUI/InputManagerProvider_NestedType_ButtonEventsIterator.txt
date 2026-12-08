@@ -1,0 +1,114 @@
+Type: UnityEngine.InputForUI.InputManagerProvider+ButtonEventsIterator
+
+Method: System.Boolean get_Current()
+
+Disassembly:
+	0x03739048 STUR D0, [X0 + 0x3C]
+	0x0373904C RET
+	0x03739050 MOVZ W8, 0xFA35
+	0x03739054 MOVK W8, 0x3C8E0000
+
+ISIL:
+	001 Move W8, [X0+4]
+	002 And W31, W8, 1
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Boolean MoveNext()
+
+Disassembly:
+	0x03739130 ADD X0, X31, 0x18
+	0x03739134 FMOV S8, S0
+	0x03739138 STR X31, [X31 + 0x8]
+	0x0373913C BL 0x19C5BAC
+	0x03739140 ADRP X19, 0x75C000
+	0x03739144 LDR X9, [X31 + 0x18]
+	0x03739148 LDR X8, [X19 + 0xE0]
+	0x0373914C STR X9, [X31 + 0x8]
+	0x03739150 CBNZ X8, 0x3739168
+	0x03739154 ADRP X0, 0xFFFFFFFFFD397000
+	0x03739158 ADD X0, X0, 0xDFD
+	0x0373915C BL 0x19C5BC4
+	0x03739160 MOV X8, X0
+
+ISIL:
+	001 Move W10, [X0]
+	002 Move W9, [X0+4]
+	003 Move X8, X0
+	004 Move W11, 1
+	005 Add W9, W9, 1
+	006 NotImplemented "Instruction LSLV not yet implemented."
+	007 NotImplemented "Instruction CMP not yet implemented."
+	008 And W12, W12, W10
+	009 Compare W12, 0
+	010 JumpIfEqual {5}
+	011 NotImplemented "Instruction CMP not yet implemented."
+	012 Move [X8+4], W9
+	013 NotImplemented "Instruction CSET not yet implemented."
+	014 Return X0
+
+Method: System.Void Reset()
+
+Disassembly:
+	0x03739C58 CBZ X8, 0x3739C60
+	0x03739C5C LDR X8, [X8 + 0x10]
+	0x03739C60 LDR X11, [X1]
+
+ISIL:
+	001 Move TEMP, 0
+	002 Not TEMP
+	003 Move W8, TEMP
+	004 Move [X0+4], W8
+	005 Return 
+
+Method: System.Object System.Collections.IEnumerator.get_Current()
+
+Disassembly:
+	0x03739C64 LDR X9, [X1 + 0x18]
+	0x03739C68 CBZ X10, 0x3739C70
+	0x03739C6C LDR X10, [X10 + 0x10]
+	0x03739C70 ADRP X20, 0x75C000
+	0x03739C74 STP X11, X8, [X31]
+	0x03739C78 LDR X8, [X20 + 0x110]
+	0x03739C7C STP X10, X9, [X31 + 0x10]
+	0x03739C80 CBNZ X8, 0x3739C98
+	0x03739C84 ADRP X0, 0xFFFFFFFFFD387000
+	0x03739C88 ADD X0, X0, 0x50
+	0x03739C8C BL 0x19C5BC4
+	0x03739C90 MOV X8, X0
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move W10, 1
+	003 Add X1, X31, 12
+	004 Move X8, [0x49FE38]
+	005 Move W9, [X0+4]
+	006 Move X0, [X8+40]
+	007 NotImplemented "Instruction BIC not yet implemented."
+	008 Move [X31+12], W9
+	009 Call 0x19C9D54
+	010 Move X30, [X31+16]
+	011 Return X0
+
+Method: UnityEngine.InputForUI.InputManagerProvider+ButtonEventsIterator FromState(System.Boolean previous, System.Boolean down, System.Boolean up, System.Boolean current)
+
+Disassembly:
+	0x03739028 ADRP X8, 0xFFFFFFFFFD367000
+	0x0373902C LDR S1, [X8 + 0xB50]
+	0x03739030 LDR W8, [X0 + 0x80]
+	0x03739034 FMUL S1, S2, S1
+	0x03739038 ORR W8, W8, 0x2
+	0x00000000 INVALID
+	0x03739040 STR W8, [X0 + 0x80]
+	0x03739044 STR S1, [X0 + 0x44]
+
+ISIL:
+	001 Move W8, 2
+	002 And W9, W3, 1
+	003 NotImplemented "Instruction BIC not yet implemented."
+	004 NotImplemented "Instruction CSEL not yet implemented."
+	005 And W31, W0, 1
+	006 NotImplemented "Instruction CSEL not yet implemented."
+	007 Or X0, X8, 0
+	008 Return X0
+

@@ -1,0 +1,416 @@
+Type: System.Numerics.NumericsHelpers
+
+Method: System.Void GetDoubleParts(System.Double dbl, out System.Int32 sign, out System.Int32 exp, out System.UInt64 man, out System.Boolean fFinite)
+
+Disassembly:
+	0x032074D8 BL 0x3204594
+	0x032074DC LDP X20, X19, [X31 + 0x20]
+	0x032074E0 CMP W0, 0x1
+	0x032074E4 LDP X30, X21, [X31 + 0x10]
+	0x032074E8 CSET W0, LT
+	0x032074EC ADD X31, X31, 0x30
+	0x032074F0 RET
+	0x032074F4 SUB X31, X31, 0x30
+	0x032074F8 STP X30, X21, [X31 + 0x10]
+	0x032074FC STP X20, X19, [X31 + 0x20]
+	0x03207500 ADRP X20, 0xC89000
+	0x03207504 ADRP X21, 0x9D9000
+	0x03207508 MOV X19, X2
+	0x0320750C LDRB W8, [X20 + 0x494]
+	0x03207510 LDR X21, [X21 + 0x648]
+	0x03207514 STP X0, X1, [X31]
+	0x03207518 TBNZ X8, 0x0, 0x3207530
+	0x0320751C ADRP X0, 0x9D9000
+	0x03207520 LDR X0, [X0 + 0x648]
+	0x03207524 BL 0x19C5C00
+	0x03207528 MOVZ W8, 0x1
+	0x0320752C STRB W8, [X20 + 0x494]
+	0x03207530 LDR X0, [X21]
+	0x03207534 LDR W8, [X0 + 0xE4]
+	0x03207538 CBNZ W8, 0x3207540
+	0x0320753C BL 0x19C5D4C
+	0x03207540 ADD X0, X31, 0x0
+	0x03207544 MOV X1, X19
+	0x03207548 BL 0x32044A8
+	0x0320754C LDP X20, X19, [X31 + 0x20]
+	0x03207550 AND W0, W0, 0x1
+
+ISIL:
+	001 Move X8, D0
+	002 Move W9, 1
+	003 Move X10, X8
+	004 ShiftRight X10, 62
+	005 And X10, X10, 0x7FFFFFFF
+	006 And X11, X8, 0xFFFFF
+	007 Move X8, X8
+	008 ShiftRight X8, 52
+	009 And X8, X8, 0x3FFFFFFF
+	010 Move [X2], X11
+	011 And W10, W10, 2
+	012 NotImplemented "Instruction CMP not yet implemented."
+	013 Subtract W9, W9, W10
+	014 Move [X0], W9
+	015 Move [X1], W8
+	016 Compare W8, 0
+	017 JumpIfNotEqual {30}
+	018 Move W8, 1
+	019 Move [X3], W8
+	020 Move X8, [X2]
+	021 Compare X8, 0
+	022 JumpIfEqual {38}
+	023 Move TEMP, 1073
+	024 Not TEMP
+	025 Move W8, TEMP
+	026 Move [X3], W31
+	027 Move TEMP, 0x80000000
+	028 Not TEMP
+	029 Move W8, TEMP
+	030 Move W8, 1
+	031 Move [X3], W8
+	032 Move X8, [X2]
+	033 Move W9, [X1]
+	034 Or X8, X8, 0x1FFFFFFFFFFFFF
+	035 Move [X2], X8
+	036 Subtract W8, W9, 1075
+	037 Move [X1], W8
+	038 Return 
+
+Method: System.Double GetDoubleFromParts(System.Int32 sign, System.Int32 exp, System.UInt64 man)
+
+Disassembly:
+	0x0320A09C ADD X31, X31, 0x10
+	0x0320A0A0 LDUR W8, [X29 - 0x74]
+	0x0320A0A4 TBZ X8, 0x0, 0x320A22C
+	0x0320A0A8 LDP X1, X2, [X29 - 0x88]
+	0x0320A0AC SUB X0, X29, 0x50
+	0x0320A0B0 LDUR X3, [X29 - 0x70]
+	0x0320A0B4 BL 0x3209A44
+	0x0320A0B8 LDP X9, X22, [X29 - 0x98]
+	0x0320A0BC MOV W8, W0
+	0x0320A0C0 AND W8, W8, 0x1
+	0x0320A0C4 MOV X0, X31
+	0x0320A0C8 STRB W8, [X9]
+	0x0320A0CC B 0x320A3BC
+	0x0320A0D0 AND W8, W27, 0xFFFF
+	0x0320A0D4 SUB W8, W8, 0x47
+	0x0320A0D8 CMP W8, 0x2B
+	0x0320A0DC B.HI 0x320A2F0
+	0x0320A0E0 MOVZ W9, 0x1
+	0x0320A0E4 LSLV X8, X9, X8
+	0x0320A0E8 MOVZ X9, 0x801
+	0x0320A0EC MOVK X9, 0x801
+	0x0320A0F0 ANDS X31, X8, X9, 0x0
+	0x0320A0F4 B.EQ 0x320A2F0
+	0x0320A0F8 LDUR W8, [X29 - 0x24]
+	0x0320A0FC CMP W8, 0x0
+	0x0320A100 B.LE 0x320A2A0
+	0x0320A104 ADRP X9, 0x9CA000
+	0x0320A108 SUB X1, X29, 0x64
+	0x0320A10C LDR X9, [X9 + 0xE38]
+	0x0320A110 STUR W8, [X29 - 0x64]
+	0x0320A114 LDR X0, [X9 + 0x48]
+	0x0320A118 BL 0x19C5D54
+	0x0320A11C ADRP X8, 0x9FD000
+	0x0320A120 MOV X1, X0
+	0x0320A124 MOV X2, X31
+	0x0320A128 LDR X8, [X8 + 0x548]
+	0x0320A12C LDR X8, [X8]
+	0x0320A130 MOV X0, X8
+	0x0320A134 BL 0x2C748D0
+	0x0320A138 MOV X28, X0
+	0x0320A13C B 0x320A2AC
+	0x0320A140 SUB W8, W21, W20
+
+ISIL:
+	001 Move [X31-48], D8
+	002 Move [X31+16], X30
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 NotImplemented "Instruction MOVI not yet implemented."
+	007 Move W19, W0
+	008 Compare X2, 0
+	009 JumpIfEqual {26}
+	010 Move X0, X2
+	011 Move X21, X2
+	012 Move W20, W1
+	013 Call NumericsHelpers.CbitHighZero, X0
+	014 Subtract W9, W0, 11
+	015 NotImplemented "Instruction LSLV not yet implemented."
+	016 Move W8, 11
+	017 Subtract W8, W8, W0
+	018 NotImplemented "Instruction LSRV not yet implemented."
+	019 Subtract W9, W20, W9
+	020 Add W10, W9, 1075
+	021 NotImplemented "Instruction CMP not yet implemented."
+	022 NotImplemented "Instruction CMP not yet implemented."
+	023 NotImplemented "Instruction BFM not yet implemented."
+	024 Move X8, 0x7FF00000
+	025 Move D8, X8
+	026 NotImplemented "Instruction FABS not yet implemented."
+	027 NotImplemented "Instruction CMP not yet implemented."
+	028 Move X20, [X31+32]
+	029 Move X19, [X31+40]
+	030 Move X30, [X31+16]
+	031 Move X21, [X31+24]
+	032 NotImplemented "Instruction FNEG not yet implemented."
+	033 NotImplemented "Instruction FCSEL not yet implemented."
+	034 Move V8, [X31+48]
+	035 Return V0
+	036 Add W10, W9, 1074
+	037 Add W31, W10, 52
+	038 Move W10, 14
+	039 Subtract W9, W10, W9
+	040 NotImplemented "Instruction LSRV not yet implemented."
+
+Method: System.Void DangerousMakeTwosComplement(System.UInt32[] d)
+
+Disassembly:
+	0x03207E04 MOV W8, W4
+	0x03207E08 MUL X8, X8, X0
+	0x03207E0C ADD X9, X9, X8, 0x20, LSR
+	0x03207E10 CMP X9, X1
+	0x03207E14 B.CS 0x3207E20
+	0x03207E18 MOV W0, W31
+	0x03207E1C RET
+	0x03207E20 B.LS 0x3207E2C
+	0x03207E24 MOVZ W0, 0x1
+	0x03207E28 RET
+	0x03207E2C AND X8, X8, 0x0
+	0x03207E30 CMP X8, W2, UXTW
+	0x03207E34 CSET W0, HI
+	0x03207E38 RET
+	0x03207E3C CMP W3, 0x1
+	0x03207E40 B.LT 0x3207E78
+	0x03207E44 MOV X8, X31
+	0x03207E48 MOV W9, W3
+	0x03207E4C LDR W10, [X2], #0x4
+	0x03207E50 NOP
+	0x03207E54 MADD X8, X10, X4, X8
+	0x03207E58 LDR W10, [X0]
+	0x03207E5C UBFM X11, X8, 0x20, 0x3F
+	0x03207E60 SUBS W10, W10, W8
+	0x03207E64 STR W10, [X0], #0x4
+	0x03207E68 CINC X8, X11, CC
+	0x03207E6C SUBS X9, X9, 0x1
+	0x03207E70 B.NE 0x3207E4C
+	0x03207E74 B 0x3207E7C
+	0x03207E78 MOV W8, W31
+	0x03207E7C MOV W0, W8
+	0x03207E80 RET
+	0x03207E84 CMP W3, 0x1
+	0x03207E88 B.LT 0x3207EB8
+	0x03207E8C MOV X8, X31
+	0x03207E90 MOV W9, W3
+	0x03207E94 LDR W10, [X0]
+	0x03207E98 LDR W11, [X2], #0x4
+	0x03207E9C SUBS X9, X9, 0x1
+	0x03207EA0 ADD X8, X8, X10
+	0x03207EA4 ADD X10, X8, X11
+	0x03207EA8 UBFM X8, X10, 0x20, 0x3F
+	0x03207EAC STR W10, [X0], #0x4
+	0x03207EB0 B.NE 0x3207E94
+	0x03207EB4 B 0x3207EBC
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Compare X0, 0
+	003 JumpIfEqual {43}
+	004 Move X8, [X0+24]
+	005 Compare X8, 0
+	006 JumpIfEqual {43}
+	007 Compare W8, 0
+	008 JumpIfEqual {45}
+	009 Move W11, [X0+32]
+	010 Move X9, W8
+	011 Subtract W10, W31, W11
+	012 NotImplemented "Instruction CMP not yet implemented."
+	013 Move [X0+32], W10
+	014 Move W10, 1
+	015 Compare W11, 0
+	016 JumpIfNotEqual {36}
+	017 And X12, X8, 0
+	018 Move X10, X31
+	019 Add X11, X0, 36
+	020 Subtract X12, X12, 1
+	021 Move X13, 1
+	022 Move X14, 1
+	023 NotImplemented "Instruction CMP not yet implemented."
+	024 Move W15, [X11]
+	025 Add X16, X10, 2
+	026 NotImplemented "Instruction CMP not yet implemented."
+	027 Subtract W15, W31, W15
+	028 Move [X11], W15
+	029 Add X10, X10, 1
+	030 Add X15, X0, X14
+	031 Add X14, X14, X13
+	032 Move W15, [X15+32]
+	033 Compare W15, 0
+	034 JumpIfEqual {23}
+	035 Add X10, X10, 1
+	036 Subtract W8, W8, W10
+	037 Add X9, X0, X10
+	038 Add X9, X9, 32
+	039 Move W10, [X9]
+	040 Subtract W8, W8, 1
+	041 NotImplemented "Instruction ORN not yet implemented."
+	042 Move [X9+4], W10
+	043 Move X30, [X31+16]
+	044 Return 
+	045 Call 0x19C9E80
+
+Method: System.UInt64 MakeUlong(System.UInt32 uHi, System.UInt32 uLo)
+
+Disassembly:
+	0x03208510 MOV X4, X25
+	0x03208514 MOV W5, W22
+	0x03208518 STUR X23, [X29 - 0x40]
+
+ISIL:
+	001 Move W8, W1
+	002 Or X0, X8, X0
+	003 Return X0
+
+Method: System.UInt32 Abs(System.Int32 a)
+
+Disassembly:
+	0x0320925C MOV W23, W4
+	0x03209260 MOV X22, X1
+	0x03209264 STUR W0, [X29 - 0x64]
+
+ISIL:
+	001 NotImplemented "Instruction CMP not yet implemented."
+	002 NotImplemented "Instruction CSNEG not yet implemented."
+	003 Return X0
+
+Method: System.UInt32 CombineHash(System.UInt32 u1, System.UInt32 u2)
+
+Disassembly:
+	0x0320E8D4 LDR X8, [X8 + 0x70]
+	0x0320E8D8 LDR X1, [X8]
+
+ISIL:
+	001 Xor W0, W1, W0
+	002 Return X0
+
+Method: System.Int32 CombineHash(System.Int32 n1, System.Int32 n2)
+
+Disassembly:
+	0x03208338 ADD X9, X4, W3, 0x2, UXTW
+	0x0320833C ADD W10, W3, 0x1
+
+ISIL:
+	001 Xor W0, W1, W0
+	002 Return X0
+
+Method: System.Int32 CbitHighZero(System.UInt32 u)
+
+Disassembly:
+	0x0320A024 ADD X14, X27, W20, 0x1, SXTW
+	0x0320A028 CMP W8, 0x9
+	0x0320A02C UBFM X12, X12, 0x23, 0x3F
+	0x0320A030 MSUB W13, W12, W11, W8
+	0x0320A034 MOV W8, W12
+	0x0320A038 ORR W13, W13, 0x30
+	0x0320A03C STRH W13, [X14 + 0x20]
+	0x0320A040 B.HI 0x320A014
+	0x0320A044 CBZ W22, 0x320A140
+	0x0320A048 SUB W28, W21, W20
+	0x0320A04C SUB X21, X31, 0x100
+	0x0320A050 ADD X31, X21, 0x0
+	0x0320A054 MOV X0, X21
+	0x0320A058 MOV W1, W31
+	0x0320A05C MOVZ W2, 0x100
+	0x0320A060 BL 0x39BACA0
+	0x0320A064 MOVZ W8, 0x80
+	0x0320A068 STP X31, X21, [X29 - 0x50]
+	0x0320A06C UBFM W3, W25, 0x1F, 0x1F
+	0x0320A070 STUR X8, [X29 - 0x40]
+	0x0320A074 SUB X0, X29, 0x50
+	0x0320A078 MOVZ W1, 0x1D
+	0x0320A07C STUR W31, [X29 - 0x38]
+	0x0320A080 MOV W2, W28
+	0x0320A084 MOV X4, X26
+	0x0320A088 MOV X5, X24
+	0x0320A08C MOV X6, X23
+	0x0320A090 MOV X7, X27
+	0x0320A094 STR W20, [X31 - 0x10]!
+	0x0320A098 BL 0x320A770
+
+ISIL:
+	001 Compare W0, 0
+	002 JumpIfEqual {46}
+	003 Move W8, W0
+	004 ShiftRight W8, 16
+	005 And W8, W8, 0x7FFF
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 NotImplemented "Instruction CSEL not yet implemented."
+	009 Move W9, W8
+	010 ShiftRight W9, 24
+	011 And W9, W9, 0x7FFFFFFF
+	012 Move W10, W8
+	013 ShiftRight W10, 24
+	014 And W10, W10, 0x7FFFFF
+	015 NotImplemented "Instruction CMP not yet implemented."
+	016 Move W9, 8
+	017 NotImplemented "Instruction CSEL not yet implemented."
+	018 Move W10, W11
+	019 ShiftRight W10, 28
+	020 And W10, W10, 0x7FFFFFF
+	021 NotImplemented "Instruction BFM not yet implemented."
+	022 Move W11, W8
+	023 ShiftRight W11, 28
+	024 And W11, W11, 0x7FFFFFFF
+	025 Move W12, W8
+	026 ShiftRight W12, 28
+	027 And W12, W12, 0x7FFFFFF
+	028 NotImplemented "Instruction CSEL not yet implemented."
+	029 NotImplemented "Instruction CMP not yet implemented."
+	030 Or W11, W9, 4
+	031 NotImplemented "Instruction CSEL not yet implemented."
+	032 NotImplemented "Instruction CSEL not yet implemented."
+	033 Move W10, W8
+	034 ShiftRight W10, 30
+	035 And W10, W10, 0x7FFFFFFF
+	036 Move W12, W8
+	037 ShiftRight W12, 30
+	038 And W12, W12, 0x1FFFFFFF
+	039 NotImplemented "Instruction CMP not yet implemented."
+	040 Or W10, W9, 2
+	041 NotImplemented "Instruction CSEL not yet implemented."
+	042 NotImplemented "Instruction CSEL not yet implemented."
+	043 NotImplemented "Instruction ORN not yet implemented."
+	044 Add W0, W9, W8
+	045 Return X0
+	046 Move W0, 32
+	047 Return X0
+
+Method: System.Int32 CbitHighZero(System.UInt64 uu)
+
+Disassembly:
+	0x0320E8B0 LDR X0, [X21]
+	0x0320E8B4 MOVZ W1, 0x4
+	0x0320E8B8 BL 0x19C5CBC
+	0x0320E8BC CBZ X0, 0x320EFF4
+	0x0320E8C0 LDR W8, [X0 + 0x18]
+	0x0320E8C4 MOV X19, X0
+	0x0320E8C8 CBZ W8, 0x320EFF0
+	0x0320E8CC ADRP X8, 0x9E2000
+	0x0320E8D0 MOV X20, X19
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Compare X8, 0
+	005 JumpIfNotEqual {11}
+	006 Move [X31-16], X30
+	007 Call NumericsHelpers.CbitHighZero, X0
+	008 Add W0, W0, 32
+	009 Move X30, [X31+16]
+	010 Return X0
+	011 Move W0, W8
+	012 Call NumericsHelpers.CbitHighZero, X0
+	013 Return X0
+

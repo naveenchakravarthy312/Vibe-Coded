@@ -1,0 +1,50 @@
+Type: System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable
+
+Method: System.Void .ctor(System.Threading.Tasks.ValueTask value)
+
+Disassembly:
+	0x02D1F9BC BL 0x19C5E78
+	0x02D1F9C0 BL 0x19C5E78
+	0x02D1F9C4 MOV X0, X22
+	0x02D1F9C8 BL 0x19C5E70
+
+ISIL:
+	001 Move X8, X1
+	002 Move X1, X31
+	003 Move [X0], X8
+	004 Move [X0+8], X2
+	005 Call 0x19C9BAC
+	006 Return 
+
+Method: System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable+ConfiguredValueTaskAwaiter GetAwaiter()
+
+Disassembly:
+	0x02D1F9CC BL 0x19C5E78
+	0x02D1F9D0 BL 0x19C5E78
+	0x02D1F9D4 BL 0x19C5E78
+	0x02D1F9D8 BL 0x19C5E78
+	0x02D1F9DC BL 0x19C5E78
+	0x02D1F9E0 BL 0x19C5E78
+	0x02D1F9E4 BL 0x19C5E78
+	0x02D1F9E8 B 0x2D1FAD0
+	0x02D1F9EC B 0x2D1FAD0
+	0x02D1F9F0 B 0x2D1FAD0
+	0x02D1F9F4 B 0x2D1FAD0
+	0x02D1F9F8 B 0x2D1FAD0
+
+ISIL:
+	001 Subtract X31, X31, 32
+	002 Move [X31+8], X31
+	003 Move [X31+16], X30
+	004 Move V0, [X0]
+	005 Add X0, X31, 0
+	006 Move X1, X31
+	007 Move [X31], X31
+	008 Move [X31], V0
+	009 Call 0x19C9BAC
+	010 Move X0, [X31]
+	011 Move X1, [X31+8]
+	012 Move X30, [X31+16]
+	013 Add X31, X31, 32
+	014 Return X0
+

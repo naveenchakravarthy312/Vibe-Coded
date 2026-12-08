@@ -1,0 +1,12 @@
+Type: System.Runtime.CompilerServices.RuntimeFeature
+
+Method: System.Boolean get_IsDynamicCodeSupported()
+
+Disassembly:
+	0x02D2017C ADRP X0, 0xEB4000
+	0x02D20180 LDR X0, [X0 + 0xD30]
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+

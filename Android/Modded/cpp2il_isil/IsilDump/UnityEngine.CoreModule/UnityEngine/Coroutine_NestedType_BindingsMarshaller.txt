@@ -1,0 +1,19 @@
+Type: UnityEngine.Coroutine+BindingsMarshaller
+
+Method: System.IntPtr ConvertToNative(UnityEngine.Coroutine coroutine)
+
+Disassembly:
+	0x036E5A9C ADRP X21, 0x7A8000
+	0x036E5AA0 LDRB W8, [X21 + 0x52D]
+	0x036E5AA4 CBNZ W8, 0x36E5ABC
+	0x036E5AA8 ADRP X0, 0x4FD000
+	0x036E5AAC LDR X0, [X0 + 0x4D8]
+
+ISIL:
+	001 Compare X0, 0
+	002 JumpIfEqual {5}
+	003 Move X0, [X0+16]
+	004 Return X0
+	005 Move [X31-16], X30
+	006 Call 0x19C9E78
+

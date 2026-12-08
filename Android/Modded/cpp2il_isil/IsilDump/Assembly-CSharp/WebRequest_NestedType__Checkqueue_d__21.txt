@@ -1,0 +1,238 @@
+Type: WebRequest+<Checkqueue>d__21
+
+Method: System.Void .ctor(System.Int32 <>1__state)
+
+Disassembly:
+	0x01B96E50 ADRP X0, 0x2043000
+	0x01B96E54 LDR X0, [X0 + 0xC20]
+	0x01B96E58 BL 0x19C5C00
+	0x01B96E5C MOVZ W8, 0x1
+	0x01B96E60 STRB W8, [X21 + 0x9C5]
+	0x01B96E64 LDR X8, [X20]
+	0x01B96E68 STR W31, [X31 + 0x8C]
+	0x01B96E6C LDR X8, [X8 + 0xB8]
+	0x01B96E70 LDR X0, [X8]
+	0x01B96E74 CBZ X0, 0x1B97274
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W19, W1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], W19
+	009 Move X20, [X31+16]
+	010 Move X19, [X31+24]
+	011 Move X30, [X31+32]
+	012 Return 
+
+Method: System.Void System.IDisposable.Dispose()
+
+Disassembly:
+	0x01B98A68 LDR X0, [X0 + 0x4B8]
+
+ISIL:
+	001 Return 
+
+Method: System.Boolean MoveNext()
+
+Disassembly:
+	0x01B98A6C BL 0x19C5C00
+	0x01B98A70 MOVZ W8, 0x1
+	0x01B98A74 STRB W8, [X23 + 0x9E2]
+	0x01B98A78 MOVI V0.2D, 0x0
+	0x01B98A7C LDR X0, [X22]
+	0x01B98A80 MOVZ W1, 0x4AC3
+	0x01B98A84 STP V0, V0, [X31]
+	0x01B98A88 BL 0x19C5CBC
+	0x01B98A8C LDR X1, [X20]
+	0x01B98A90 MOV X2, X31
+	0x01B98A94 MOV X20, X0
+	0x01B98A98 BL 0x2D1E938
+	0x01B98A9C ADD X0, X31, 0x0
+	0x01B98AA0 MOV X1, X20
+	0x01B98AA4 STR X20, [X31]
+	0x01B98AA8 ADD X23, X31, 0x0
+	0x01B98AAC BL 0x19C5BAC
+	0x01B98AB0 LDR X0, [X22]
+	0x01B98AB4 MOVZ W1, 0x2F53
+	0x01B98AB8 BL 0x19C5CBC
+	0x01B98ABC LDR X1, [X21]
+	0x01B98AC0 MOV X2, X31
+	0x01B98AC4 MOV X20, X0
+	0x01B98AC8 BL 0x2D1E938
+	0x01B98ACC ORR X0, X23, 0xF
+	0x01B98AD0 MOV X1, X20
+	0x01B98AD4 STR X20, [X31 + 0x8]
+	0x01B98AD8 BL 0x19C5BAC
+	0x01B98ADC ADRP X8, 0xFFFFFFFFFEF0A000
+	0x01B98AE0 STRB W31, [X31 + 0x18]
+	0x01B98AE4 LDR D0, [X8 + 0x4D0]
+	0x01B98AE8 LDP X22, X21, [X31 + 0x30]
+	0x01B98AEC LDP X30, X23, [X31 + 0x20]
+	0x01B98AF0 STR D0, [X31 + 0x10]
+	0x01B98AF4 LDP V0, V1, [X31]
+	0x01B98AF8 STP V0, V1, [X19]
+	0x01B98AFC LDP X20, X19, [X31 + 0x40]
+	0x01B98B00 ADD X31, X31, 0x50
+	0x01B98B04 RET
+	0x01B98B08 MOV X1, X31
+	0x01B98B0C B 0x2E2B20C
+	0x01B98B10 MOV X0, X31
+	0x01B98B14 RET
+	0x01B98B18 RET
+	0x01B98B1C MOV X0, X31
+	0x01B98B20 RET
+	0x01B98B24 RET
+	0x01B98B28 STR X30, [X31 - 0x20]!
+	0x01B98B2C STP X20, X19, [X31 + 0x10]
+	0x01B98B30 ADRP X19, 0x22F0000
+	0x01B98B34 ADRP X20, 0x203D000
+	0x01B98B38 LDRB W8, [X19 + 0x9E3]
+	0x01B98B3C LDR X20, [X20 + 0x330]
+	0x01B98B40 TBNZ X8, 0x0, 0x1B98B58
+	0x01B98B44 ADRP X0, 0x203D000
+	0x01B98B48 LDR X0, [X0 + 0x330]
+	0x01B98B4C BL 0x19C5C00
+	0x01B98B50 MOVZ W8, 0x1
+	0x01B98B54 STRB W8, [X19 + 0x9E3]
+	0x01B98B58 LDR X0, [X20]
+	0x01B98B5C LDP X20, X19, [X31 + 0x10]
+	0x01B98B60 LDR X30, [X31], #0x20
+	0x01B98B64 RET
+	0x01B98B68 RET
+	0x01B98B6C MOV W0, W31
+	0x01B98B70 RET
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X20, X0
+	007 Move W8, [0x22F49B5]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x2046260]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X19+2485], W8
+	016 Move W21, [X20+16]
+	017 Compare W21, 0
+	018 JumpIfEqual {57}
+	019 NotImplemented "Instruction CMP not yet implemented."
+	020 Move TEMP, 0
+	021 Not TEMP
+	022 Move W9, TEMP
+	023 Move X22, [0x2046260]
+	024 Move X19, [X20+32]
+	025 Move [X20+16], W9
+	026 Move X0, [X22]
+	027 Move W8, [X0+228]
+	028 Compare W8, 0
+	029 Invalid "Jump target not found in method."
+	030 Call 0x19C9D4C
+	031 Move W8, [0x22F4A5D]
+	032 Compare W8, 0
+	033 JumpIfNotEqual {38}
+	034 Move X0, [0x2046260]
+	035 Call 0x19C9C00
+	036 Move W8, 1
+	037 Move [X20+2653], W8
+	038 Move X0, [X22]
+	039 Move W8, [X0+228]
+	040 Compare W8, 0
+	041 JumpIfNotEqual {44}
+	042 Call 0x19C9D4C
+	043 Move X0, [X22]
+	044 Move X8, [X0+184]
+	045 Move X0, [X8]
+	046 Compare X0, 0
+	047 JumpIfEqual {75}
+	048 Call UnityRequestQueue.QueueSize, X0
+	049 NotImplemented "Instruction CMP not yet implemented."
+	050 Compare X19, 0
+	051 JumpIfEqual {75}
+	052 Call WebRequest.HandleQueueLastItem, X0
+	053 Move X1, X0
+	054 Move X0, X19
+	055 Move X2, X31
+	056 Call MonoBehaviour.StartCoroutine, X0, X1
+	057 Move [X20+24], X31
+	058 Move TEMP, 0
+	059 Not TEMP
+	060 Move W8, TEMP
+	061 Move X0, X20
+	062 Move X1, X31
+	063 Move [X20-8], W8
+	064 Call 0x19C9BAC
+	065 Move W8, 1
+	066 Move [X20-8], W8
+	067 NotImplemented "Instruction CMP not yet implemented."
+	068 Move X20, [X31+32]
+	069 Move X19, [X31+40]
+	070 Move X22, [X31+16]
+	071 Move X21, [X31+24]
+	072 NotImplemented "Instruction CSET not yet implemented."
+	073 Move X30, [X31+48]
+	074 Return X0
+	075 Call 0x19C9E78
+
+Method: System.Object System.Collections.Generic.IEnumerator<System.Object>.get_Current()
+
+Disassembly:
+	0x01B98B74 MOV W0, W31
+	0x01B98B78 RET
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void System.Collections.IEnumerator.Reset()
+
+Disassembly:
+	0x01B98B7C MOV W0, W31
+	0x01B98B80 RET
+	0x01B98B84 MOV W0, W31
+	0x01B98B88 RET
+	0x01B98B8C MOV W0, W31
+	0x01B98B90 RET
+	0x01B98B94 MOV W0, W31
+	0x01B98B98 RET
+	0x01B98B9C MOV W0, W31
+	0x01B98BA0 RET
+	0x01B98BA4 MOV W0, W31
+	0x01B98BA8 RET
+	0x01B98BAC RET
+	0x01B98BB0 RET
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x2040A90]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X1, X31
+	007 Move X19, X0
+	008 Call NotSupportedException..ctor, X0
+	009 Move X0, [0x2046398]
+	010 Call 0x19C9C14
+	011 Move X1, X0
+	012 Move X0, X19
+	013 Call 0x19C9D3C
+
+Method: System.Object System.Collections.IEnumerator.get_Current()
+
+Disassembly:
+	0x01B98BB4 STR X30, [X31 - 0x30]!
+	0x01B98BB8 STP X22, X21, [X31 + 0x10]
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+

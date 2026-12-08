@@ -74,10 +74,10 @@ fun HabitDetailSheet(
     onToggleDate: (dateStr: String, currentStatus: Boolean) -> Unit,
     onEditHabit: () -> Unit,
     onDeleteHabit: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    today: LocalDate = LocalDate.now()
 ) {
     val haptic = LocalHapticFeedback.current
-    val today = LocalDate.now()
     val streak = habit.currentStreak(today)
     val longest = habit.longestStreak()
     var showDeleteConfirm by remember { mutableStateOf(false) }

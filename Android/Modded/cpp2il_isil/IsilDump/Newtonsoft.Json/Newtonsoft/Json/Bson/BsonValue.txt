@@ -1,0 +1,62 @@
+Type: Newtonsoft.Json.Bson.BsonValue
+
+Method: System.Void .ctor(System.Object value, Newtonsoft.Json.Bson.BsonType type)
+
+Disassembly:
+	0x0300AE5C LDR X8, [X24 + 0x10]
+	0x0300AE60 CBZ X8, 0x300AF1C
+	0x0300AE64 LDR W9, [X8 + 0x18]
+	0x0300AE68 CMP X27, X9
+	0x0300AE6C B.CS 0x300AF20
+	0x0300AE70 ADD X8, X8, X27, 0x3, LSL
+	0x0300AE74 LDR X23, [X8 + 0x20]
+	0x0300AE78 CBZ X23, 0x300AF1C
+	0x0300AE7C LDR X8, [X23]
+	0x0300AE80 LDR X1, [X26]
+	0x0300AE84 LDRH W9, [X8 + 0x12E]
+	0x0300AE88 CBZ X9, 0x300AEAC
+	0x0300AE8C LDR X10, [X8 + 0xB0]
+	0x0300AE90 ADD X10, X10, 0x8
+	0x0300AE94 LDUR X11, [X10 - 0x8]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X1, X31
+	007 Move W19, W2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move [X21+32], X20
+	011 Move X0, X21
+	012 Move X1, X20
+	013 Call 0x19C9BAC
+	014 Move [X21+8], W19
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move X30, [X31+32]
+	018 Move X21, [X31+40]
+	019 Return 
+
+Method: System.Object get_Value()
+
+Disassembly:
+	0x0300AE98 CMP X11, X1
+	0x0300AE9C B.EQ 0x300AEBC
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+
+Method: Newtonsoft.Json.Bson.BsonType get_Type()
+
+Disassembly:
+	0x0300AEA0 SUBS X9, X9, 0x1
+	0x0300AEA4 ADD X10, X10, 0x10
+
+ISIL:
+	001 Move W0, [X0+40]
+	002 Return X0
+

@@ -1,0 +1,38 @@
+Type: GooglePlayGames.PlayGamesPlatform+<>c__DisplayClass72_0`1
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x020E555C LDRSW X9, [X10]
+	0x020E5560 ADD X8, X8, X9, 0x4, LSL
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void <InvokeCallbackOnGameThread>b__0()
+
+Disassembly:
+	0x020E5564 ADD X0, X8, 0x138
+	0x020E5568 LDP X2, X1, [X0]
+	0x020E556C MOV X0, X19
+	0x020E5570 LDP X20, X19, [X31 + 0x10]
+	0x020E5574 LDR X30, [X31], #0x20
+	0x020E5578 BR X2
+	0x020E557C LDR X0, [X0 + 0x18]
+	0x020E5580 RET
+	0x020E5584 STR X30, [X31 - 0x20]!
+
+ISIL:
+	001 Move X8, [X0+16]
+	002 Compare X8, 0
+	003 JumpIfEqual {9}
+	004 Move W1, [X0+24]
+	005 Move X0, [X8+64]
+	006 Move X2, [X8+40]
+	007 Move X3, [X8+24]
+	008 CallNoReturn X3
+	009 Move [X31-16], X30
+	010 Call 0x19C9E78
+

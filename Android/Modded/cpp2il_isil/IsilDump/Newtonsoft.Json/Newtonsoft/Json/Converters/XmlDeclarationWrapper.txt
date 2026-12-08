@@ -1,0 +1,140 @@
+Type: Newtonsoft.Json.Converters.XmlDeclarationWrapper
+
+Method: System.Void .ctor(System.Xml.XmlDeclaration declaration)
+
+Disassembly:
+	0x02FFB278 BL 0x19C5C00
+	0x02FFB27C ADRP X0, 0xC01000
+	0x02FFB280 LDR X0, [X0 + 0x218]
+	0x02FFB284 BL 0x19C5C00
+	0x02FFB288 ADRP X0, 0xC01000
+	0x02FFB28C LDR X0, [X0 + 0xE8]
+	0x02FFB290 BL 0x19C5C00
+	0x02FFB294 ADRP X0, 0xC01000
+	0x02FFB298 LDR X0, [X0 + 0xB0]
+	0x02FFB29C BL 0x19C5C00
+	0x02FFB2A0 ADRP X0, 0xC01000
+	0x02FFB2A4 LDR X0, [X0 + 0x220]
+	0x02FFB2A8 BL 0x19C5C00
+	0x02FFB2AC ADRP X0, 0xC01000
+	0x02FFB2B0 LDR X0, [X0 + 0x228]
+	0x02FFB2B4 BL 0x19C5C00
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move X0, X20
+	009 Move X1, X19
+	010 Move [X0+16], X19
+	011 Call 0x19C9BAC
+	012 Move [X20+40], X19
+	013 Move X0, X20
+	014 Move X1, X19
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move X30, [X31+32]
+	018 Call 0x19C9BAC
+	019 Return 
+
+Method: System.String get_Version()
+
+Disassembly:
+	0x02FFB8C0 MOV X22, X0
+	0x02FFB8C4 TBNZ X8, 0x0, 0x2FFB9E4
+	0x02FFB8C8 ADRP X0, 0xC01000
+	0x02FFB8CC LDR X0, [X0 + 0x208]
+	0x02FFB8D0 BL 0x19C5C00
+	0x02FFB8D4 ADRP X0, 0xC01000
+
+ISIL:
+	001 Move X8, [X0+40]
+	002 Compare X8, 0
+	003 JumpIfEqual {6}
+	004 Move X0, [X8+32]
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+
+Method: System.String get_Encoding()
+
+Disassembly:
+	0x02FFB8D8 LDR X0, [X0 + 0x210]
+	0x02FFB8DC BL 0x19C5C00
+	0x02FFB8E0 ADRP X0, 0xC01000
+	0x02FFB8E4 LDR X0, [X0 + 0x218]
+	0x02FFB8E8 BL 0x19C5C00
+	0x02FFB8EC ADRP X0, 0xC01000
+
+ISIL:
+	001 Move X8, [X0+40]
+	002 Compare X8, 0
+	003 JumpIfEqual {6}
+	004 Move X0, [X8+40]
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+
+Method: System.Void set_Encoding(System.String value)
+
+Disassembly:
+	0x02FFB8F0 LDR X0, [X0 + 0x238]
+	0x02FFB8F4 BL 0x19C5C00
+	0x02FFB8F8 ADRP X0, 0xC01000
+	0x02FFB8FC LDR X0, [X0 + 0x240]
+	0x02FFB900 BL 0x19C5C00
+	0x02FFB904 ADRP X0, 0xC01000
+
+ISIL:
+	001 Move X0, [X0+40]
+	002 Compare X0, 0
+	003 JumpIfEqual {7}
+	004 Move X2, X31
+	005 Call XmlDeclaration.set_Encoding, X0, X1
+	006 Return 
+	007 Move [X31-16], X30
+	008 Call 0x19C9E78
+
+Method: System.String get_Standalone()
+
+Disassembly:
+	0x02FFB908 LDR X0, [X0 + 0x248]
+	0x02FFB90C BL 0x19C5C00
+	0x02FFB910 ADRP X0, 0xC01000
+	0x02FFB914 LDR X0, [X0 + 0xE8]
+	0x02FFB918 BL 0x19C5C00
+	0x02FFB91C ADRP X0, 0xC01000
+
+ISIL:
+	001 Move X8, [X0+40]
+	002 Compare X8, 0
+	003 JumpIfEqual {6}
+	004 Move X0, [X8+48]
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+
+Method: System.Void set_Standalone(System.String value)
+
+Disassembly:
+	0x02FFB920 LDR X0, [X0 + 0x220]
+	0x02FFB924 BL 0x19C5C00
+	0x02FFB928 ADRP X0, 0xC01000
+	0x02FFB92C LDR X0, [X0 + 0xF8]
+	0x02FFB930 BL 0x19C5C00
+	0x02FFB934 ADRP X0, 0xC01000
+
+ISIL:
+	001 Move X0, [X0+40]
+	002 Compare X0, 0
+	003 JumpIfEqual {7}
+	004 Move X2, X31
+	005 Call XmlDeclaration.set_Standalone, X0, X1
+	006 Return 
+	007 Move [X31-16], X30
+	008 Call 0x19C9E78
+

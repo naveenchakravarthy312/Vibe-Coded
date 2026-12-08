@@ -1,0 +1,109 @@
+Type: System.Text.DecoderFallbackException
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02E7149C LDR X1, [X8 + 0x40]
+	0x02E714A0 BL 0x19C5D50
+	0x02E714A4 CBZ X0, 0x2E71590
+	0x02E714A8 LDR W8, [X20 + 0x18]
+	0x02E714AC ANDS W31, W8, 0xFFFFFFFE
+	0x02E714B0 B.EQ 0x2E7158C
+	0x02E714B4 LDR X1, [X23]
+	0x02E714B8 MOV X0, X20
+	0x02E714BC STR X1, [X0 + 0x28]!
+	0x02E714C0 BL 0x19C5BAC
+	0x02E714C4 LDR X21, [X19 + 0x30]
+	0x02E714C8 CBZ X21, 0x2E714E0
+	0x02E714CC LDR X8, [X20]
+	0x02E714D0 MOV X0, X21
+	0x02E714D4 LDR X1, [X8 + 0x40]
+	0x02E714D8 BL 0x19C5D50
+	0x02E714DC CBZ X0, 0x2E71590
+	0x02E714E0 LDR W8, [X20 + 0x18]
+	0x02E714E4 CMP W8, 0x2
+	0x02E714E8 B.LS 0x2E7158C
+	0x02E714EC MOV X0, X20
+	0x02E714F0 MOV X1, X21
+	0x02E714F4 STR X21, [X0 + 0x30]!
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0x1021693]
+	007 Move X21, [0xD7F660]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0xD7F660]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X20+1683], W8
+	016 Move X1, [X21]
+	017 Move X0, X19
+	018 Move X2, X31
+	019 Call ArgumentException..ctor, X0, X1
+	020 Move W8, 87
+	021 NotImplemented "Instruction MOVK not yet implemented."
+	022 Move [X19+96], W8
+	023 Move X20, [X31+16]
+	024 Move X19, [X31+24]
+	025 Move X30, [X31+32]
+	026 Move X21, [X31+40]
+	027 Return 
+
+Method: System.Void .ctor(System.String message, System.Byte[] bytesUnknown, System.Int32 index)
+
+Disassembly:
+	0x02E71460 MOV X0, X21
+	0x02E71464 LDR X1, [X8 + 0x40]
+	0x02E71468 BL 0x19C5D50
+	0x02E7146C CBZ X0, 0x2E71590
+	0x02E71470 LDR W8, [X20 + 0x18]
+	0x02E71474 CBZ W8, 0x2E7158C
+	0x02E71478 ADRP X23, 0xD81000
+	0x02E7147C MOV X0, X20
+	0x02E71480 MOV X1, X21
+	0x02E71484 LDR X23, [X23 + 0xE30]
+	0x02E71488 STR X21, [X0 + 0x20]!
+	0x02E7148C BL 0x19C5BAC
+	0x02E71490 LDR X0, [X23]
+	0x02E71494 CBZ X0, 0x2E714A8
+	0x02E71498 LDR X8, [X20]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X2
+	006 Move X2, X31
+	007 Move W19, W3
+	008 Move X21, X0
+	009 Call ArgumentException..ctor, X0, X1
+	010 Move [X21+152], X20
+	011 Move X0, X21
+	012 Move X1, X20
+	013 Call 0x19C9BAC
+	014 Move [X21+8], W19
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move X30, [X31+32]
+	018 Move X21, [X31+40]
+	019 Return 
+
+Method: System.Void .ctor(System.Runtime.Serialization.SerializationInfo serializationInfo, System.Runtime.Serialization.StreamingContext streamingContext)
+
+Disassembly:
+	0x02E714F8 BL 0x19C5BAC
+	0x02E714FC LDR X0, [X22]
+
+ISIL:
+	001 Move X4, X31
+	002 Call ArgumentException..ctor, X0, X1, X2
+	003 Return 
+

@@ -1,0 +1,83 @@
+Type: Unity.Collections.AllocatorManager+SharedStatics+IsInstalled
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x034F8EA8 ADD X1, X31, 0xC
+	0x034F8EAC MOVZ W2, 0x2
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void .cctor()
+
+Disassembly:
+	0x034F8EB0 BL 0x34F8CE4
+	0x034F8EB4 AND W0, W0, 0x1
+	0x034F8EB8 LDR X30, [X31], #0x10
+	0x034F8EBC RET
+	0x034F8EC0 STR X30, [X31 - 0x10]!
+	0x034F8EC4 STR W1, [X31 + 0xC]
+	0x034F8EC8 ADD X1, X31, 0xC
+	0x034F8ECC MOVZ W2, 0x4
+	0x034F8ED0 BL 0x34F8CE4
+	0x034F8ED4 AND W0, W0, 0x1
+	0x034F8ED8 LDR X30, [X31], #0x10
+	0x034F8EDC RET
+	0x034F8EE0 STR X30, [X31 - 0x10]!
+	0x034F8EE4 STR W1, [X31 + 0xC]
+	0x034F8EE8 ADD X1, X31, 0xC
+	0x034F8EEC MOVZ W2, 0x4
+	0x034F8EF0 BL 0x34F8CE4
+	0x034F8EF4 AND W0, W0, 0x1
+	0x034F8EF8 LDR X30, [X31], #0x10
+	0x034F8EFC RET
+	0x034F8F00 STP X30, X1, [X31 - 0x10]!
+	0x034F8F04 ADD X1, X31, 0x8
+	0x034F8F08 MOVZ W2, 0x8
+	0x034F8F0C BL 0x34F8CE4
+	0x034F8F10 AND W0, W0, 0x1
+	0x034F8F14 LDR X30, [X31], #0x10
+	0x034F8F18 RET
+	0x034F8F1C STP X30, X1, [X31 - 0x10]!
+	0x034F8F20 ADD X1, X31, 0x8
+	0x034F8F24 MOVZ W2, 0x8
+	0x034F8F28 BL 0x34F8CE4
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W8, [0x99D99F]
+	006 Move X21, [0x725008]
+	007 Move X19, [0x6ED290]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {18}
+	012 Move X0, [0x6ED290]
+	013 Call 0x19C9C00
+	014 Move X0, [0x725008]
+	015 Call 0x19C9C00
+	016 Move W8, 1
+	017 Move [X20+2463], W8
+	018 Move X1, 0x6653
+	019 Move X3, [X21]
+	020 Move W0, W31
+	021 NotImplemented "Instruction MOVK not yet implemented."
+	022 Move X2, X31
+	023 NotImplemented "Instruction MOVK not yet implemented."
+	024 NotImplemented "Instruction MOVK not yet implemented."
+	025 Call SharedStatic`1<Long1024>.GetOrCreateUnsafe, X0, X1, X2
+	026 Move X8, [X19]
+	027 Move X20, [X31+16]
+	028 Move X19, [X31+24]
+	029 Move X8, [X8+184]
+	030 Move [X8], X0
+	031 Move X30, [X31+32]
+	032 Move X21, [X31+40]
+	033 Return 
+

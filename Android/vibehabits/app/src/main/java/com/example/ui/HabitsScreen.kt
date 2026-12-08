@@ -1,5 +1,9 @@
 package com.example.ui
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,10 +55,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.model.Habit
 import com.example.ui.components.AddHabitSheet
@@ -70,6 +80,7 @@ import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,6 +97,39 @@ fun HabitsScreen(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    var today by remember { mutableStateOf(LocalDate.now()) }
+
+    DisposableEffect(context, lifecycleOwner) {
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_DATE_CHANGED)
+            addAction(Intent.ACTION_TIME_CHANGED)
+            addAction(Intent.ACTION_TIMEZONE_CHANGED)
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context?, intent: Intent?) {
+                val nowDate = LocalDate.now()
+                if (nowDate != today) today = nowDate
+            }
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        val lifecycleObserver = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val nowDate = LocalDate.now()
+                if (nowDate != today) today = nowDate
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(lifecycleObserver)
+        onDispose {
+            try {
+                context.unregisterReceiver(receiver)
+            } catch (_: IllegalArgumentException) {
+            }
+            lifecycleOwner.lifecycle.removeObserver(lifecycleObserver)
+        }
+    }
 
     // Bottom sheet controls
     var showAddSheet by remember { mutableStateOf(false) }
@@ -98,6 +142,10 @@ fun HabitsScreen(
     var showExportImportSheet by remember { mutableStateOf(false) }
     var exportImportInitialTab by remember { mutableStateOf(ExportImportTab.EXPORT) }
     val exportImportSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    LaunchedEffect(showExportImportSheet) {
+        viewModel.setExportSheetOpen(showExportImportSheet)
+    }
 
     LaunchedEffect(uiMessage) {
         uiMessage?.let { msg ->
@@ -397,7 +445,8 @@ fun HabitsScreen(
                             onToggleDay = { dateStr, currentStatus ->
                                 viewModel.toggleDay(habit.id, dateStr, currentStatus)
                             },
-                            onClick = { selectedHabitForDetail = habit }
+                            onClick = { selectedHabitForDetail = habit },
+                            today = today
                         )
                     }
                 }
@@ -438,6 +487,7 @@ fun HabitsScreen(
         HabitDetailSheet(
             habit = freshHabit,
             sheetState = detailSheetState,
+            today = today,
             onDismiss = {
                 scope.launch { detailSheetState.hide() }.invokeOnCompletion {
                     selectedHabitForDetail = null

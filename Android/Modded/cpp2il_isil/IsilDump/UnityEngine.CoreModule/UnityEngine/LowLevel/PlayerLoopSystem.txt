@@ -1,0 +1,24 @@
+Type: UnityEngine.LowLevel.PlayerLoopSystem
+
+Method: System.String ToString()
+
+Disassembly:
+	0x036FA398 MOV X2, X31
+	0x036FA39C BL 0x3758E78
+	0x036FA3A0 LDP X20, X19, [X31 + 0x20]
+	0x036FA3A4 LDP X22, X21, [X31 + 0x10]
+	0x036FA3A8 LDR X30, [X31], #0x30
+	0x036FA3AC B 0x36FA140
+	0x036FA3B0 BL 0x19C5E80
+
+ISIL:
+	001 Move X0, [X0]
+	002 Compare X0, 0
+	003 JumpIfEqual {8}
+	004 Move X8, [X0]
+	005 Move X2, [X8+440]
+	006 Move X1, [X8+448]
+	007 CallNoReturn X2
+	008 Move [X31-16], X30
+	009 Call 0x19C9E78
+

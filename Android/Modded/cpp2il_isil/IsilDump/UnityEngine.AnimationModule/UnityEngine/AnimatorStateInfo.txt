@@ -1,0 +1,91 @@
+Type: UnityEngine.AnimatorStateInfo
+
+Method: System.Boolean IsName(System.String name)
+
+Disassembly:
+	0x036ACFB8 MOV X0, X20
+	0x036ACFBC MOV X1, X19
+	0x036ACFC0 BL 0x1ED1918
+	0x036ACFC4 LDR X1, [X21]
+	0x036ACFC8 MOV X19, X0
+	0x036ACFCC ADD X0, X31, 0x0
+	0x036ACFD0 BL 0x285ABF0
+	0x036ACFD4 MOV W1, W0
+	0x036ACFD8 MOV X0, X19
+	0x036ACFDC BL 0x36ACF00
+	0x036ACFE0 LDP X20, X19, [X31 + 0x30]
+	0x036ACFE4 LDP X22, X21, [X31 + 0x20]
+	0x036ACFE8 LDP X30, X23, [X31 + 0x10]
+	0x036ACFEC ADD X31, X31, 0x40
+	0x036ACFF0 RET
+	0x036ACFF4 STR X30, [X31 - 0x30]!
+	0x036ACFF8 STP X22, X21, [X31 + 0x10]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move X0, X1
+	005 Call Animator.StringToHash, X0
+	006 Move W8, [X19+8]
+	007 NotImplemented "Instruction CMP not yet implemented."
+	008 Move W8, [X19]
+	009 NotImplemented "Instruction CMP not yet implemented."
+	010 Move W0, 1
+	011 Move W8, [X19+4]
+	012 NotImplemented "Instruction CMP not yet implemented."
+	013 NotImplemented "Instruction CSET not yet implemented."
+	014 Move X30, [X31+16]
+	015 Move X19, [X31+24]
+	016 Return X0
+
+Method: System.Int32 get_fullPathHash()
+
+Disassembly:
+	0x036AD16C CMP X20, X8
+	0x036AD170 CSET W0, EQ
+
+ISIL:
+	001 Move W0, [X0+8]
+	002 Return X0
+
+Method: System.Single get_normalizedTime()
+
+Disassembly:
+	0x036AD174 LDP X20, X19, [X31 + 0x10]
+	0x036AD178 LDP X30, X21, [X31], #0x20
+
+ISIL:
+	001 Move S0, [X0+12]
+	002 Return V0
+
+Method: System.Single get_length()
+
+Disassembly:
+	0x036AD17C RET
+	0x036AD180 CMP X0, X2
+
+ISIL:
+	001 Move S0, [X0+16]
+	002 Return V0
+
+Method: System.Single get_speed()
+
+Disassembly:
+	0x036AD184 CSET W0, EQ
+	0x036AD188 RET
+
+ISIL:
+	001 Move S0, [X0+20]
+	002 Return V0
+
+Method: System.Single get_speedMultiplier()
+
+Disassembly:
+	0x036AD18C MOV X1, X31
+	0x036AD190 B 0x2E06C18
+
+ISIL:
+	001 Move S0, [X0+24]
+	002 Return V0
+

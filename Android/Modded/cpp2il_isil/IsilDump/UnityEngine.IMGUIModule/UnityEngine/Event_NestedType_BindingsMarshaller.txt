@@ -1,0 +1,19 @@
+Type: UnityEngine.Event+BindingsMarshaller
+
+Method: System.IntPtr ConvertToNative(UnityEngine.Event e)
+
+Disassembly:
+	0x03716390 MOV X0, X20
+	0x03716394 FMOV S5, S9
+	0x03716398 FMOV S7, S15
+	0x0371639C BL 0x37150A4
+	0x037163A0 FMOV S9, S0
+
+ISIL:
+	001 Compare X0, 0
+	002 JumpIfEqual {5}
+	003 Move X0, [X0+16]
+	004 Return X0
+	005 Move [X31-16], X30
+	006 Call 0x19C9E78
+

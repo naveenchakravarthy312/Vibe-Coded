@@ -1,0 +1,67 @@
+Type: System.Xml.Schema.XsdSimpleValue
+
+Method: System.Void .ctor(System.Xml.Schema.XmlSchemaSimpleType st, System.Object value)
+
+Disassembly:
+	0x033857B0 LDP X20, X19, [X31 + 0x10]
+	0x033857B4 MOVZ W1, 0x4
+	0x033857B8 LDP X30, X21, [X31], #0x20
+	0x033857BC B 0x338C34C
+	0x033857C0 STP X30, X21, [X31 - 0x20]!
+	0x033857C4 STP X20, X19, [X31 + 0x10]
+	0x033857C8 ADRP X20, 0xB0B000
+	0x033857CC ADRP X21, 0x887000
+	0x033857D0 MOV X19, X0
+	0x033857D4 LDRB W8, [X20 + 0xEE0]
+	0x033857D8 LDR X21, [X21 + 0xA38]
+	0x033857DC TBNZ X8, 0x0, 0x33857F4
+	0x033857E0 ADRP X0, 0x887000
+	0x033857E4 LDR X0, [X0 + 0xA38]
+	0x033857E8 BL 0x19C5C00
+	0x033857EC MOVZ W8, 0x1
+	0x033857F0 STRB W8, [X20 + 0xEE0]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X1, X31
+	007 Move X19, X2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move X0, X21
+	011 Move X1, X20
+	012 Move [X0+16], X20
+	013 Call 0x19C9BAC
+	014 Move [X21+24], X19
+	015 Move X1, X19
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X0, X21
+	019 Move X30, [X31+32]
+	020 Move X21, [X31+40]
+	021 Call 0x19C9BAC
+	022 Return 
+
+Method: System.Xml.Schema.XmlSchemaSimpleType get_XmlType()
+
+Disassembly:
+	0x033857F4 LDR X0, [X21]
+	0x033857F8 LDR W8, [X0 + 0xE4]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Object get_TypedValue()
+
+Disassembly:
+	0x033857FC CBNZ W8, 0x3385804
+	0x03385800 BL 0x19C5D4C
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+

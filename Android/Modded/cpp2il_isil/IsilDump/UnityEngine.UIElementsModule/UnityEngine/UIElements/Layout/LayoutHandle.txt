@@ -1,0 +1,145 @@
+Type: UnityEngine.UIElements.Layout.LayoutHandle
+
+Method: UnityEngine.UIElements.Layout.LayoutHandle get_Undefined()
+
+Disassembly:
+	0x0388FD7C MOV X0, X19
+	0x0388FD80 BL 0x388ECB8
+
+ISIL:
+	001 Move X0, X31
+	002 Return X0
+
+Method: System.Void .ctor(System.Int32 index, System.Int32 version)
+
+Disassembly:
+	0x0388FDF0 MOV W1, W0
+	0x0388FDF4 MOV X0, X19
+
+ISIL:
+	001 Move [X0], W1
+	002 Move [X0+4], W2
+	003 Return 
+
+Method: System.Boolean Equals(UnityEngine.UIElements.Layout.LayoutHandle other)
+
+Disassembly:
+	0x0388FDF8 BL 0x388E8D8
+	0x0388FDFC MOV X0, X20
+	0x0388FE00 MOV X1, X31
+	0x0388FE04 BL 0x394A828
+	0x0388FE08 MOV W1, W0
+	0x0388FE0C MOV X0, X19
+	0x0388FE10 LDP X20, X19, [X31 + 0x10]
+	0x0388FE14 LDP X30, X21, [X31], #0x20
+	0x0388FE18 B 0x388E75C
+	0x0388FE1C STP X30, X21, [X31 - 0x20]!
+
+ISIL:
+	001 Move W8, [X0]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 Move X8, X1
+	004 ShiftRight X8, 32
+	005 And X8, X8, 0x7FFFFFFF
+	006 Move W9, [X0+4]
+	007 NotImplemented "Instruction CMP not yet implemented."
+	008 NotImplemented "Instruction CSET not yet implemented."
+	009 Return X0
+	010 Move W0, W31
+	011 Return X0
+
+Method: System.Boolean Equals(System.Object obj)
+
+Disassembly:
+	0x0388FE20 STP X20, X19, [X31 + 0x10]
+	0x0388FE24 ADRP X21, 0x607000
+	0x0388FE28 LDR X19, [X0 + 0x28]
+	0x0388FE2C MOV X20, X0
+	0x0388FE30 LDRB W8, [X21 + 0x569]
+	0x0388FE34 CBNZ W8, 0x388FE4C
+	0x0388FE38 ADRP X0, 0x39E000
+	0x0388FE3C LDR X0, [X0 + 0x498]
+	0x0388FE40 BL 0x19C5C00
+	0x0388FE44 MOVZ W8, 0x1
+	0x0388FE48 STRB W8, [X21 + 0x569]
+	0x0388FE4C LDR X8, [X20 + 0x10]
+	0x0388FE50 CBZ X8, 0x388FE78
+	0x0388FE54 LDR X0, [X8 + 0x18]
+	0x0388FE58 MOV W1, W19
+	0x0388FE5C BL 0x3891020
+	0x0388FE60 LDR W8, [X0 + 0x50]
+	0x0388FE64 LDP X20, X19, [X31 + 0x10]
+	0x0388FE68 ORR W8, W8, 0x4
+	0x0388FE6C STR W8, [X0 + 0x50]
+	0x0388FE70 LDP X30, X21, [X31], #0x20
+	0x0388FE74 RET
+	0x0388FE78 BL 0x19C5E78
+	0x0388FE7C LDR X8, [X1 + 0x28]
+	0x0388FE80 LDR W9, [X0 + 0x28]
+	0x0388FE84 CMP W9, W8
+	0x0388FE88 B.NE 0x388FEA0
+	0x0388FE8C UBFM X8, X8, 0x20, 0x3F
+	0x0388FE90 LDR W9, [X0 + 0x2C]
+	0x0388FE94 CMP W9, W8
+	0x0388FE98 CSET W0, EQ
+	0x0388FE9C RET
+	0x0388FEA0 MOV W0, W31
+	0x0388FEA4 RET
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X19, X0
+	007 Move W8, [0x60B4AB]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x3A2358]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+1195], W8
+	016 Compare X20, 0
+	017 JumpIfEqual {33}
+	018 Move X8, [0x3A2358]
+	019 Move X9, [X20]
+	020 Move X8, [X8]
+	021 NotImplemented "Instruction CMP not yet implemented."
+	022 Move X0, X20
+	023 Call 0x19C9D58
+	024 Move W9, [X19]
+	025 Move X8, [X0]
+	026 NotImplemented "Instruction CMP not yet implemented."
+	027 Move X8, X8
+	028 ShiftRight X8, 32
+	029 And X8, X8, 0x7FFFFFFF
+	030 Move W9, [X19+4]
+	031 NotImplemented "Instruction CMP not yet implemented."
+	032 NotImplemented "Instruction CSET not yet implemented."
+	033 Move W0, W31
+	034 Move X20, [X31+16]
+	035 Move X19, [X31+24]
+	036 Move X30, [X31+32]
+	037 Move X21, [X31+40]
+	038 Return X0
+
+Method: System.Int32 GetHashCode()
+
+Disassembly:
+	0x0388FEA8 STP X30, X21, [X31 - 0x20]!
+	0x0388FEAC STP X20, X19, [X31 + 0x10]
+	0x0388FEB0 ADRP X21, 0x607000
+	0x0388FEB4 MOV X20, X1
+	0x0388FEB8 MOV X19, X0
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W10, [X0+4]
+	003 Move W9, 397
+	004 Multiply W8, W8, W9
+	005 Xor W0, W8, W10
+	006 Return X0
+

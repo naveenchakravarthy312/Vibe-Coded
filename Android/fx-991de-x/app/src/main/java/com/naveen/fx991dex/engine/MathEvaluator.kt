@@ -193,14 +193,6 @@ object MathEvaluator {
                             left = dotProduct(left, parsePolarOrCombinatorics())
                             continue
                         }
-                        "▸" -> {
-                            // Unit conversion operator token
-                            val convText = n.text
-                            consume()
-                            val conv = ScientificCatalog.conversions.firstOrNull { it.label == convText }
-                            if (conv != null) left = SymbolicValue.ofDouble(conv.convert(left.toDouble()))
-                            continue
-                        }
                     }
                     // Check unit conversion label embedded as single token (e.g. "in ▸ cm")
                     val conv = ScientificCatalog.conversions.firstOrNull { it.label == n.text }

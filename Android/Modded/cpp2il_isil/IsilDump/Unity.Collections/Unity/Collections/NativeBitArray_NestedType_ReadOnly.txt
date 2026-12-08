@@ -1,0 +1,234 @@
+Type: Unity.Collections.NativeBitArray+ReadOnly
+
+Method: System.Boolean get_IsCreated()
+
+Disassembly:
+	0x035127A4 BL 0x2E3465C
+	0x035127A8 MOV X23, X0
+	0x035127AC MOVZ W0, 0x4
+	0x035127B0 MOV X1, X31
+
+ISIL:
+	001 Move X8, [X0]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Boolean get_IsEmpty()
+
+Disassembly:
+	0x035127C4 MOVZ W2, 0x1
+	0x035127C8 MOV X4, X22
+	0x035127CC MOVZ W5, 0x4000
+	0x035127D0 BL 0x350D9E8
+	0x035127D4 MOVN W8, 0xFC000000
+	0x035127D8 AND W9, W20, 0x1
+	0x035127DC STP X0, X22, [X23]
+	0x035127E0 CMP W19, W8
+
+ISIL:
+	001 Move X8, [X0]
+	002 Compare X8, 0
+	003 JumpIfEqual {8}
+	004 Move W8, [X0+8]
+	005 NotImplemented "Instruction CMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 Return X0
+	008 Move W0, 1
+	009 Return X0
+
+Method: System.Void .ctor(ref Unity.Collections.NativeBitArray data)
+
+Disassembly:
+	0x03512788 LDR V0, [X31]
+	0x0351278C CMP W19, 0x20000
+	0x03512790 MOVZ W8, 0x20000
+	0x03512794 MOV X1, X31
+	0x03512798 CSEL W22, W19, W8, GT
+
+ISIL:
+	001 Move X8, [X1]
+	002 Move X9, [X8]
+	003 Move W8, [X8+8]
+	004 Move [X0], X9
+	005 Move [X0+8], X8
+	006 Return 
+
+Method: System.Int32 get_Length()
+
+Disassembly:
+	0x03512814 MOV X19, X1
+	0x03512818 MOV X20, X0
+
+ISIL:
+	001 Move W0, [X0+8]
+	002 Return X0
+
+Method: System.UInt64 GetBits(System.Int32 pos, System.Int32 numBits = 1)
+
+Disassembly:
+	0x0351281C MOVZ W0, 0x4
+	0x03512820 MOV X1, X31
+	0x03512824 BL 0x34F2F20
+	0x03512828 MOV W3, W0
+	0x0351282C MOV X0, X31
+	0x03512830 MOV X1, X31
+	0x03512834 MOVZ W2, 0x1
+	0x03512838 MOV X4, X19
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move W9, [X0+8]
+	003 Move W3, W2
+	004 Move W2, W1
+	005 Move X4, X31
+	006 Move X0, X8
+	007 Move W1, W9
+	008 Call Bitwise.GetBits, X0, X1, X2, X3
+	009 Return X0
+
+Method: System.Boolean IsSet(System.Int32 pos)
+
+Disassembly:
+	0x0351285C CMP W8, 0x0
+	0x03512860 CSET W0, NE
+	0x03512864 RET
+
+ISIL:
+	001 Move X0, [X0]
+	002 Move X2, X31
+	003 Call Bitwise.IsSet, X0, X1
+	004 Return X0
+
+Method: System.Int32 Find(System.Int32 pos, System.Int32 numBits)
+
+Disassembly:
+	0x03512874 ADD W0, W8, 0x1
+	0x03512878 RET
+	0x0351287C STR X30, [X31 - 0x20]!
+	0x03512880 STP X20, X19, [X31 + 0x10]
+	0x03512884 ADRP X20, 0x97F000
+	0x03512888 MOV X19, X0
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 Move X0, [X0]
+	003 Move W3, W2
+	004 Move X4, X31
+	005 Subtract W2, W8, W1
+	006 Call Bitwise.Find, X0, X1, X2, X3
+	007 Return X0
+
+Method: System.Int32 Find(System.Int32 pos, System.Int32 count, System.Int32 numBits)
+
+Disassembly:
+	0x035128A4 STRB W8, [X20 + 0xAF9]
+	0x035128A8 LDR X0, [X19 + 0x8]
+	0x035128AC MOV X1, X31
+
+ISIL:
+	001 Move X0, [X0]
+	002 Move X4, X31
+	003 Call Bitwise.Find, X0, X1, X2, X3
+	004 Return X0
+
+Method: System.Boolean TestNone(System.Int32 pos, System.Int32 numBits = 1)
+
+Disassembly:
+	0x035128BC LDR X30, [X31], #0x20
+	0x035128C0 RET
+	0x035128C4 MOVZ W0, 0x4000000
+	0x035128C8 RET
+	0x035128CC STR X30, [X31 - 0x30]!
+	0x035128D0 STP X22, X21, [X31 + 0x10]
+	0x035128D4 STP X20, X19, [X31 + 0x20]
+	0x035128D8 ADRP X20, 0x97F000
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move W9, [X0+8]
+	003 Move W3, W2
+	004 Move W2, W1
+	005 Move X4, X31
+	006 Move X0, X8
+	007 Move W1, W9
+	008 Call Bitwise.TestNone, X0, X1, X2, X3
+	009 Return X0
+
+Method: System.Boolean TestAny(System.Int32 pos, System.Int32 numBits = 1)
+
+Disassembly:
+	0x035128FC LDR W8, [X19 + 0x18]
+	0x03512900 TBNZ X8, 0x1F, 0x351293C
+	0x03512904 MOV X20, X31
+	0x03512908 MOV W21, W31
+	0x0351290C MOVZ W22, 0x18
+	0x03512910 LDR X0, [X19 + 0x8]
+	0x03512914 MOV X1, X31
+	0x03512918 BL 0x2E3465C
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move W9, [X0+8]
+	003 Move W3, W2
+	004 Move W2, W1
+	005 Move X4, X31
+	006 Move X0, X8
+	007 Move W1, W9
+	008 Call Bitwise.TestAny, X0, X1, X2, X3
+	009 Return X0
+
+Method: System.Boolean TestAll(System.Int32 pos, System.Int32 numBits = 1)
+
+Disassembly:
+	0x0351293C MOV X20, X31
+	0x03512940 MOV X0, X20
+	0x03512944 LDP X20, X19, [X31 + 0x20]
+	0x03512948 LDP X22, X21, [X31 + 0x10]
+	0x0351294C LDR X30, [X31], #0x30
+	0x03512950 RET
+	0x03512954 STR X30, [X31 - 0x30]!
+	0x03512958 STP X22, X21, [X31 + 0x10]
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move W9, [X0+8]
+	003 Move W3, W2
+	004 Move W2, W1
+	005 Move X4, X31
+	006 Move X0, X8
+	007 Move W1, W9
+	008 Call Bitwise.TestAll, X0, X1, X2, X3
+	009 Return X0
+
+Method: System.Int32 CountBits(System.Int32 pos, System.Int32 numBits = 1)
+
+Disassembly:
+	0x0351297C MOVZ W8, 0x1
+	0x03512980 STRB W8, [X20 + 0xAFB]
+	0x03512984 MOV X0, X31
+	0x03512988 BL 0x36AD680
+	0x0351298C TBNZ X0, 0x0, 0x3512A28
+	0x03512990 ADD X0, X19, 0x4
+	0x03512994 MOV X1, X31
+	0x03512998 BL 0x34F3A20
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move W9, [X0+8]
+	003 Move W3, W2
+	004 Move W2, W1
+	005 Move X4, X31
+	006 Move X0, X8
+	007 Move W1, W9
+	008 Call Bitwise.CountBits, X0, X1, X2, X3
+	009 Return X0
+
+Method: System.Void CheckRead()
+
+Disassembly:
+	0x035129BC BL 0x2E3465C
+
+ISIL:
+	001 Return 
+

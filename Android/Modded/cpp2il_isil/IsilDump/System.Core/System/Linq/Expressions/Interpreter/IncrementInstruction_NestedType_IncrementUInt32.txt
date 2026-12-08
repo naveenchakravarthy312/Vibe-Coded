@@ -1,0 +1,90 @@
+Type: System.Linq.Expressions.Interpreter.IncrementInstruction+IncrementUInt32
+
+Method: System.Int32 Run(System.Linq.Expressions.Interpreter.InterpretedFrame frame)
+
+Disassembly:
+	0x030AB864 MOV X1, X31
+	0x030AB868 MOV X19, X0
+	0x030AB86C BL 0x2E2B20C
+	0x030AB870 MOV X0, X19
+	0x030AB874 MOV X1, X31
+	0x030AB878 STR X31, [X0 + 0x10]!
+	0x030AB87C BL 0x19C5BAC
+	0x030AB880 LDR X8, [X20]
+	0x030AB884 LDR X0, [X8 + 0xB8]
+	0x030AB888 STR X19, [X0 + 0x70]!
+	0x030AB88C B 0x30ABA9C
+	0x030AB890 ADRP X21, 0xB55000
+	0x030AB894 LDR X21, [X21 + 0x360]
+	0x030AB898 LDR X8, [X21]
+	0x030AB89C LDR X8, [X8 + 0xB8]
+	0x030AB8A0 LDR X19, [X8 + 0x18]
+	0x030AB8A4 CBNZ X19, 0x30ABAA4
+	0x030AB8A8 ADRP X19, 0xB36000
+	0x030AB8AC LDR X19, [X19 + 0xE40]
+	0x030AB8B0 LDR X0, [X19]
+	0x030AB8B4 LDR W8, [X0 + 0xE4]
+	0x030AB8B8 CBNZ W8, 0x30AB8C4
+	0x030AB8BC BL 0x19C5D4C
+	0x030AB8C0 LDR X0, [X19]
+	0x030AB8C4 ADRP X9, 0xB55000
+	0x030AB8C8 LDR X8, [X0 + 0xB8]
+	0x030AB8CC LDR X9, [X9 + 0x370]
+	0x030AB8D0 LDR X20, [X8]
+	0x030AB8D4 LDR X0, [X9]
+	0x030AB8D8 BL 0x19C5E68
+	0x030AB8DC MOV X1, X31
+	0x030AB8E0 MOV X19, X0
+	0x030AB8E4 BL 0x2E2B20C
+	0x030AB8E8 MOV X0, X19
+	0x030AB8EC MOV X1, X20
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Compare X1, 0
+	005 JumpIfEqual {35}
+	006 Move X0, X1
+	007 Move X19, X1
+	008 Call InterpretedFrame.Pop, X0
+	009 Compare X0, 0
+	010 JumpIfEqual {27}
+	011 Move X20, [0xB2DE38]
+	012 Move X8, [X0]
+	013 Move X1, [X20+80]
+	014 Move X8, [X8+64]
+	015 Move X9, [X1+64]
+	016 NotImplemented "Instruction CMP not yet implemented."
+	017 Call 0x19C9D58
+	018 Move X8, [X20+80]
+	019 Move W9, [X0]
+	020 Add X1, X31, 12
+	021 Add W9, W9, 1
+	022 Move X0, X8
+	023 Move [X31+12], W9
+	024 Call 0x19C9D54
+	025 Move X1, X0
+	026 Move X0, X19
+	027 Move X0, X19
+	028 Move X1, X31
+	029 Call InterpretedFrame.Push, X0, X1
+	030 Move X20, [X31+16]
+	031 Move X19, [X31+24]
+	032 Move W0, 1
+	033 Move X30, [X31+32]
+	034 Return X0
+	035 Call 0x19C9E78
+	036 Call 0x19CA1F8
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x030AB554 LDR X0, [X8 + 0xB8]
+	0x030AB558 STR X19, [X0 + 0x90]!
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+

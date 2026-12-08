@@ -1,0 +1,98 @@
+Type: Spine.Skin+SkinEntry
+
+Method: System.Void .ctor(System.Int32 slotIndex, System.String name, Spine.Attachment attachment)
+
+Disassembly:
+	0x03039C14 CBZ X8, 0x3039CE4
+	0x03039C18 LDR X0, [X8 + 0x50]
+	0x03039C1C CBZ X0, 0x3039CE4
+	0x03039C20 ADRP X8, 0xBC3000
+	0x03039C24 MOVZ W1, 0x1
+	0x03039C28 LDR X8, [X8 + 0x7C0]
+	0x03039C2C LDP X20, X19, [X31 + 0x10]
+	0x03039C30 LDR X2, [X8]
+	0x03039C34 LDP X30, X21, [X31], #0x20
+	0x03039C38 B 0x24EB4D8
+	0x03039C3C MOV X0, X19
+	0x03039C40 LDP X20, X19, [X31 + 0x10]
+	0x03039C44 LDP X30, X21, [X31], #0x20
+	0x03039C48 B 0x3039DB8
+	0x03039C4C CBZ X19, 0x3039CE4
+	0x03039C50 LDR X8, [X19 + 0x38]
+	0x03039C54 CBZ X8, 0x3039CE4
+	0x03039C58 LDR X8, [X8 + 0x10]
+	0x03039C5C CBZ X8, 0x3039CE4
+	0x03039C60 LDR W9, [X8 + 0x18]
+	0x03039C64 CMP W1, W9
+	0x03039C68 B.CS 0x3039CE8
+	0x03039C6C ADD X8, X8, W1, 0x3, UXTW
+	0x03039C70 LDR X8, [X8 + 0x20]
+	0x03039C74 CBZ X8, 0x3039CE4
+	0x03039C78 LDR X9, [X8 + 0x10]
+	0x03039C7C CBZ X9, 0x3039CE4
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X21, X0
+	006 Move X19, X0
+	007 Move [X0], W1
+	008 Move [X21+8], X2
+	009 Move X0, X21
+	010 Move X1, X2
+	011 Move X20, X3
+	012 Call 0x19C9BAC
+	013 Move X0, X19
+	014 Move X1, X20
+	015 Move [X0+16], X20
+	016 Call 0x19C9BAC
+	017 Move X0, [X21]
+	018 Compare X0, 0
+	019 JumpIfEqual {33}
+	020 Move X8, [X0]
+	021 Move X9, [X8+344]
+	022 Move X1, [X8+352]
+	023 NotImplemented "Instruction BLR not yet implemented."
+	024 Move W8, [X19]
+	025 Move W9, 37
+	026 NotImplemented "Instruction MADD not yet implemented."
+	027 Move [X19+24], W8
+	028 Move X20, [X31+16]
+	029 Move X19, [X31+24]
+	030 Move X30, [X31+32]
+	031 Move X21, [X31+40]
+	032 Return 
+	033 Call 0x19C9E78
+
+Method: System.Int32 get_SlotIndex()
+
+Disassembly:
+	0x0303B120 MOV X1, X31
+	0x0303B124 B 0x36E70A0
+
+ISIL:
+	001 Move W0, [X0]
+	002 Return X0
+
+Method: System.String get_Name()
+
+Disassembly:
+	0x0303B128 STP X30, X23, [X31 - 0x30]!
+	0x0303B12C STP X22, X21, [X31 + 0x10]
+
+ISIL:
+	001 Move X0, [X0+8]
+	002 Return X0
+
+Method: Spine.Attachment get_Attachment()
+
+Disassembly:
+	0x0303B130 STP X20, X19, [X31 + 0x20]
+	0x0303B134 ADRP X19, 0xE54000
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+

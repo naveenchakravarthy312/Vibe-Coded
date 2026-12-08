@@ -1,0 +1,101 @@
+Type: System.Data.Index+IndexTree
+
+Method: System.Void .ctor(System.Data.Index index)
+
+Disassembly:
+	0x0316720C TBNZ X8, 0x0, 0x3167248
+	0x03167210 ADRP X0, 0xA94000
+	0x03167214 LDR X0, [X0 + 0xD70]
+	0x03167218 BL 0x19C5C00
+	0x0316721C ADRP X0, 0xA6F000
+	0x03167220 LDR X0, [X0 + 0x6B0]
+	0x03167224 BL 0x19C5C00
+	0x03167228 ADRP X0, 0xA95000
+	0x0316722C LDR X0, [X0 + 0x250]
+	0x03167230 BL 0x19C5C00
+	0x03167234 ADRP X0, 0xA9D000
+	0x03167238 LDR X0, [X0 + 0xE18]
+	0x0316723C BL 0x19C5C00
+	0x03167240 MOVZ W8, 0x1
+	0x03167244 STRB W8, [X22 + 0xF46]
+	0x03167248 STR X31, [X31 + 0x8]
+	0x0316724C CBZ X20, 0x31673EC
+	0x03167250 LDR X8, [X20]
+	0x03167254 MOV X0, X20
+	0x03167258 LDR X9, [X8 + 0x218]
+	0x0316725C LDR X1, [X8 + 0x220]
+	0x03167260 BLR X9
+	0x03167264 MOVZ W8, 0x1
+	0x03167268 MOV X1, X20
+	0x0316726C MOV X22, X0
+	0x03167270 STP W8, W8, [X31 + 0x8]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X1
+	007 Move W8, [0xD2CF26]
+	008 Move X22, [0xAA1C68]
+	009 Move X20, X0
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {18}
+	014 Move X0, [0xAA1C68]
+	015 Call 0x19C9C00
+	016 Move W8, 1
+	017 Move [X21+3878], W8
+	018 Move X2, [X22]
+	019 Move X0, X20
+	020 Move W1, 1
+	021 Call 0x2937730, X0, X1
+	022 Move [X20+64], X19
+	023 Move X0, X20
+	024 Move X1, X19
+	025 Move X20, [X31+32]
+	026 Move X19, [X31+40]
+	027 Move X22, [X31+16]
+	028 Move X21, [X31+24]
+	029 Move X30, [X31+48]
+	030 Call 0x19C9BAC
+	031 Return 
+
+Method: System.Int32 CompareNode(System.Int32 record1, System.Int32 record2)
+
+Disassembly:
+	0x03167AE4 MOV W20, W0
+	0x03167AE8 LDR X0, [X21]
+	0x03167AEC LDR W8, [X0 + 0xE4]
+	0x03167AF0 CBNZ W8, 0x3167AFC
+	0x03167AF4 BL 0x19C5D4C
+
+ISIL:
+	001 Move X0, [X0+64]
+	002 Compare X0, 0
+	003 JumpIfEqual {6}
+	004 Call Index.CompareRecords, X0, X1, X2
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+
+Method: System.Int32 CompareSateliteTreeNode(System.Int32 record1, System.Int32 record2)
+
+Disassembly:
+	0x03167AF8 LDR X0, [X21]
+	0x03167AFC LDR X8, [X0 + 0xB8]
+	0x03167B00 LDR X8, [X8 + 0x8]
+	0x03167B04 CBZ X8, 0x3167B50
+	0x03167B08 LDR W9, [X8 + 0x18]
+
+ISIL:
+	001 Move X0, [X0+64]
+	002 Compare X0, 0
+	003 JumpIfEqual {6}
+	004 Call Index.CompareDuplicateRecords, X0, X1, X2
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+

@@ -1,0 +1,419 @@
+Type: Unity.Burst.Intrinsics.v128
+
+Method: System.Void .ctor(System.Byte b)
+
+Disassembly:
+	0x034E2FDC STRH W5, [X8 + 0xA]
+	0x034E2FE0 STRH W6, [X8 + 0xC]
+	0x034E2FE4 STRH W7, [X8 + 0xE]
+	0x034E2FE8 STRH W11, [X8 + 0x1A]
+	0x034E2FEC STRH W9, [X8 + 0x1C]
+
+ISIL:
+	001 Or X8, X31, 0x101010101010101
+	002 And X9, X1, 255
+	003 Multiply X8, X9, X8
+	004 Move [X0], X8
+	005 Move [X0+8], X8
+	006 Return 
+
+Method: System.Void .ctor(System.Byte a, System.Byte b, System.Byte c, System.Byte d, System.Byte e, System.Byte f, System.Byte g, System.Byte h, System.Byte i, System.Byte j, System.Byte k, System.Byte l, System.Byte m, System.Byte n, System.Byte o, System.Byte p)
+
+Disassembly:
+	0x034E2FF0 STRH W10, [X8 + 0x1E]
+	0x034E2FF4 RET
+	0x034E2FF8 MOVI V0.2D, 0x0
+	0x034E2FFC STP V0, V0, [X8]
+	0x034E3000 STP W0, W1, [X8]
+	0x034E3004 STP W2, W3, [X8 + 0x8]
+	0x034E3008 STP W4, W5, [X8 + 0x10]
+	0x034E300C STP W6, W7, [X8 + 0x18]
+	0x034E3010 RET
+	0x034E3014 MOVI V0.2D, 0x0
+	0x034E3018 STP V0, V0, [X8]
+	0x034E301C STP X0, X1, [X8]
+	0x034E3020 STP X2, X3, [X8 + 0x10]
+	0x034E3024 RET
+	0x034E3028 MOVI V0.2D, 0x0
+	0x034E302C STP V0, V0, [X8]
+	0x034E3030 STP X0, X1, [X8]
+	0x034E3034 STP X2, X3, [X8 + 0x10]
+	0x034E3038 RET
+	0x034E303C MOVI V0.2D, 0x0
+	0x034E3040 STP V0, V0, [X8]
+	0x034E3044 STP X0, X1, [X8]
+	0x034E3048 STP X2, X3, [X8 + 0x10]
+	0x034E304C RET
+	0x034E3050 MOVI V0.2D, 0x0
+	0x034E3054 STP V0, V0, [X8]
+	0x034E3058 STP X0, X1, [X8]
+
+ISIL:
+	001 Move W8, [X31]
+	002 Move W9, [X31+8]
+	003 Move W10, [X31+16]
+	004 Move [X0], X31
+	005 Move [X0+8], X31
+	006 Move [X0+7], W8
+	007 Move W8, [X31+24]
+	008 Move [X0+8], W9
+	009 Move W9, [X31+32]
+	010 Move [X0+9], W10
+	011 Move W10, [X31+40]
+	012 Move [X0+10], W8
+	013 Move W8, [X31+48]
+	014 Move [X0+11], W9
+	015 Move W9, [X31+56]
+	016 Move [X0+12], W10
+	017 Move W10, [X31+64]
+	018 Move [X0], W1
+	019 Move [X0+1], W2
+	020 Move [X0+2], W3
+	021 Move [X0+3], W4
+	022 Move [X0+4], W5
+	023 Move [X0+5], W6
+	024 Move [X0+6], W7
+	025 Move [X0+13], W8
+	026 Move [X0+14], W9
+	027 Move [X0+15], W10
+	028 Return 
+
+Method: System.Void .ctor(System.SByte b)
+
+Disassembly:
+	0x034E305C STP X2, X3, [X8 + 0x10]
+	0x034E3060 RET
+	0x034E3064 MOVI V1.2D, 0x0
+	0x034E3068 STP V1, V1, [X8]
+	0x034E306C STP D0, D0, [X8 + 0x10]
+
+ISIL:
+	001 Or X8, X31, 0x101010101010101
+	002 And X9, X1, 255
+	003 Multiply X8, X9, X8
+	004 Move [X0], X8
+	005 Move [X0+8], X8
+	006 Return 
+
+Method: System.Void .ctor(System.SByte a, System.SByte b, System.SByte c, System.SByte d, System.SByte e, System.SByte f, System.SByte g, System.SByte h, System.SByte i, System.SByte j, System.SByte k, System.SByte l, System.SByte m, System.SByte n, System.SByte o, System.SByte p)
+
+Disassembly:
+	0x034E3070 STP D0, D0, [X8]
+	0x034E3074 RET
+	0x034E3078 UNIMPLEMENTED
+	0x034E307C STP V0, V0, [X8]
+	0x034E3080 RET
+	0x034E3084 UNIMPLEMENTED
+	0x034E3088 STP V0, V0, [X8]
+	0x034E308C RET
+	0x034E3090 UNIMPLEMENTED
+	0x034E3094 STP V0, V0, [X8]
+	0x034E3098 RET
+	0x034E309C UNIMPLEMENTED
+	0x034E30A0 STP V0, V0, [X8]
+	0x034E30A4 RET
+	0x034E30A8 MOVI V0.2D, 0x0
+	0x034E30AC STP V0, V0, [X8]
+	0x034E30B0 STP X0, X0, [X8 + 0x10]
+	0x034E30B4 STP X0, X0, [X8]
+	0x034E30B8 RET
+	0x034E30BC LDP V0, V1, [X0]
+	0x034E30C0 STP V0, V1, [X8]
+	0x034E30C4 RET
+	0x034E30C8 LDP V0, V1, [X0]
+	0x034E30CC STP V0, V1, [X8]
+	0x034E30D0 RET
+	0x034E30D4 LDP V0, V1, [X0]
+	0x034E30D8 STP V0, V1, [X8]
+
+ISIL:
+	001 Move W8, [X31]
+	002 Move W9, [X31+8]
+	003 Move W10, [X31+16]
+	004 Move [X0], X31
+	005 Move [X0+8], X31
+	006 Move [X0+7], W8
+	007 Move W8, [X31+24]
+	008 Move [X0+8], W9
+	009 Move W9, [X31+32]
+	010 Move [X0+9], W10
+	011 Move W10, [X31+40]
+	012 Move [X0+10], W8
+	013 Move W8, [X31+48]
+	014 Move [X0+11], W9
+	015 Move W9, [X31+56]
+	016 Move [X0+12], W10
+	017 Move W10, [X31+64]
+	018 Move [X0], W1
+	019 Move [X0+1], W2
+	020 Move [X0+2], W3
+	021 Move [X0+3], W4
+	022 Move [X0+4], W5
+	023 Move [X0+5], W6
+	024 Move [X0+6], W7
+	025 Move [X0+13], W8
+	026 Move [X0+14], W9
+	027 Move [X0+15], W10
+	028 Return 
+
+Method: System.Void .ctor(System.Int16 v)
+
+Disassembly:
+	0x034E30DC RET
+	0x034E30E0 LDP V0, V1, [X0]
+	0x034E30E4 STP V0, V1, [X8]
+	0x034E30E8 RET
+
+ISIL:
+	001 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	002 Move [X0], X31
+	003 Move [X0+8], X31
+	004 Move [X0], V0
+	005 Return 
+
+Method: System.Void .ctor(System.Int16 a, System.Int16 b, System.Int16 c, System.Int16 d, System.Int16 e, System.Int16 f, System.Int16 g, System.Int16 h)
+
+Disassembly:
+	0x034E30EC LDP V0, V1, [X0]
+	0x034E30F0 STP V0, V1, [X8]
+	0x034E30F4 RET
+	0x034E30F8 LDP V0, V1, [X0]
+	0x034E30FC STP V0, V1, [X8]
+	0x034E3100 RET
+	0x034E3104 LDP X8, X1, [X0]
+	0x034E3108 MOV X0, X8
+	0x034E310C RET
+	0x034E3110 LDP X8, X1, [X0]
+	0x034E3114 MOV X0, X8
+
+ISIL:
+	001 NotImplemented "Instruction LDRH not yet implemented."
+	002 Move [X0], X31
+	003 Move [X0+8], X31
+	004 NotImplemented "Instruction STRH not yet implemented."
+	005 NotImplemented "Instruction STRH not yet implemented."
+	006 NotImplemented "Instruction STRH not yet implemented."
+	007 NotImplemented "Instruction STRH not yet implemented."
+	008 NotImplemented "Instruction STRH not yet implemented."
+	009 NotImplemented "Instruction STRH not yet implemented."
+	010 NotImplemented "Instruction STRH not yet implemented."
+	011 NotImplemented "Instruction STRH not yet implemented."
+	012 Return 
+
+Method: System.Void .ctor(System.UInt16 v)
+
+Disassembly:
+	0x034E3118 RET
+	0x034E311C LDP X8, X1, [X0]
+	0x034E3120 MOV X0, X8
+	0x034E3124 RET
+
+ISIL:
+	001 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	002 Move [X0], X31
+	003 Move [X0+8], X31
+	004 Move [X0], V0
+	005 Return 
+
+Method: System.Void .ctor(System.UInt16 a, System.UInt16 b, System.UInt16 c, System.UInt16 d, System.UInt16 e, System.UInt16 f, System.UInt16 g, System.UInt16 h)
+
+Disassembly:
+	0x034E3128 MOVI V0.2D, 0x0
+	0x034E312C STP V0, V0, [X8]
+	0x034E3130 STP X0, X1, [X8]
+	0x034E3134 STP X31, X31, [X8 + 0x10]
+	0x034E3138 RET
+	0x034E313C MOV X0, X31
+	0x034E3140 MOV X1, X31
+	0x034E3144 RET
+	0x034E3148 MOVI V0.2D, 0x0
+	0x034E314C STP V0, V0, [X8]
+	0x034E3150 STP X0, X1, [X8]
+
+ISIL:
+	001 NotImplemented "Instruction LDRH not yet implemented."
+	002 Move [X0], X31
+	003 Move [X0+8], X31
+	004 NotImplemented "Instruction STRH not yet implemented."
+	005 NotImplemented "Instruction STRH not yet implemented."
+	006 NotImplemented "Instruction STRH not yet implemented."
+	007 NotImplemented "Instruction STRH not yet implemented."
+	008 NotImplemented "Instruction STRH not yet implemented."
+	009 NotImplemented "Instruction STRH not yet implemented."
+	010 NotImplemented "Instruction STRH not yet implemented."
+	011 NotImplemented "Instruction STRH not yet implemented."
+	012 Return 
+
+Method: System.Void .ctor(System.Int32 v)
+
+Disassembly:
+	0x034E3154 STP X31, X31, [X8 + 0x10]
+	0x034E3158 RET
+	0x034E315C MOVI V0.2D, 0x0
+	0x034E3160 STP V0, V0, [X8]
+
+ISIL:
+	001 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	002 Move [X0], X31
+	003 Move [X0+8], X31
+	004 Move [X0], V0
+	005 Return 
+
+Method: System.Void .ctor(System.Int32 a, System.Int32 b, System.Int32 c, System.Int32 d)
+
+Disassembly:
+	0x034E3164 STP X0, X1, [X8]
+	0x034E3168 STP X31, X31, [X8 + 0x10]
+	0x034E316C RET
+	0x034E3170 MOV X0, X31
+
+ISIL:
+	001 Move [X0], X31
+	002 Move [X0+8], X31
+	003 Move [X0], W1
+	004 Move [X0+4], W2
+	005 Move [X0+8], W3
+	006 Move [X0+12], W4
+	007 Return 
+
+Method: System.Void .ctor(System.UInt32 v)
+
+Disassembly:
+	0x034E3174 MOV X1, X31
+	0x034E3178 RET
+	0x034E317C MOV X0, X31
+	0x034E3180 MOV X1, X31
+
+ISIL:
+	001 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	002 Move [X0], X31
+	003 Move [X0+8], X31
+	004 Move [X0], V0
+	005 Return 
+
+Method: System.Void .ctor(System.UInt32 a, System.UInt32 b, System.UInt32 c, System.UInt32 d)
+
+Disassembly:
+	0x034E3184 RET
+	0x034E3188 MOV X0, X31
+	0x034E318C MOV X1, X31
+	0x034E3190 RET
+
+ISIL:
+	001 Move [X0], X31
+	002 Move [X0+8], X31
+	003 Move [X0], W1
+	004 Move [X0+4], W2
+	005 Move [X0+8], W3
+	006 Move [X0+12], W4
+	007 Return 
+
+Method: System.Void .ctor(System.Single f)
+
+Disassembly:
+	0x034E3194 MOVI V0.2D, 0x0
+	0x034E3198 STP V0, V0, [X8]
+	0x034E319C RET
+	0x034E31A0 MOVI V0.2D, 0x0
+
+ISIL:
+	001 Move [X0], X31
+	002 Move [X0+8], X31
+	003 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	004 Move [X0], V0
+	005 Return 
+
+Method: System.Void .ctor(System.Single a, System.Single b, System.Single c, System.Single d)
+
+Disassembly:
+	0x034E31A4 STP V0, V0, [X8]
+	0x034E31A8 RET
+	0x034E31AC MOVI V0.2D, 0x0
+	0x034E31B0 STP V0, V0, [X8]
+
+ISIL:
+	001 Move [X0], X31
+	002 Move [X0+8], X31
+	003 Move [X0], S0
+	004 Move [X0+8], S1
+	005 Move [X0+8], S2
+	006 Move [X0+16], S3
+	007 Return 
+
+Method: System.Void .ctor(System.Double f)
+
+Disassembly:
+	0x034E31B4 RET
+	0x034E31B8 MOVI V0.2D, 0x0
+
+ISIL:
+	001 Move [X0], D0
+	002 Move [X0+8], D0
+	003 Return 
+
+Method: System.Void .ctor(System.Double a, System.Double b)
+
+Disassembly:
+	0x034E31BC STP V0, V0, [X8]
+	0x034E31C0 STP X0, X1, [X8]
+
+ISIL:
+	001 Move [X0], D0
+	002 Move [X0+8], D1
+	003 Return 
+
+Method: System.Void .ctor(System.Int64 f)
+
+Disassembly:
+	0x034E31C4 STP X31, X31, [X8 + 0x10]
+	0x034E31C8 RET
+
+ISIL:
+	001 Move [X0], X1
+	002 Move [X0+8], X1
+	003 Return 
+
+Method: System.Void .ctor(System.Int64 a, System.Int64 b)
+
+Disassembly:
+	0x034E31CC STP X0, X1, [X8]
+	0x034E31D0 STP X31, X31, [X8 + 0x10]
+
+ISIL:
+	001 Move [X0], X1
+	002 Move [X0+8], X2
+	003 Return 
+
+Method: System.Void .ctor(System.UInt64 f)
+
+Disassembly:
+	0x034E31D4 RET
+	0x034E31D8 STP X0, X1, [X8]
+
+ISIL:
+	001 Move [X0], X1
+	002 Move [X0+8], X1
+	003 Return 
+
+Method: System.Void .ctor(System.UInt64 a, System.UInt64 b)
+
+Disassembly:
+	0x034E31DC STP X31, X31, [X8 + 0x10]
+	0x034E31E0 RET
+
+ISIL:
+	001 Move [X0], X1
+	002 Move [X0+8], X2
+	003 Return 
+
+Method: System.Void .ctor(Unity.Burst.Intrinsics.v64 lo, Unity.Burst.Intrinsics.v64 hi)
+
+Disassembly:
+	0x034E31E4 SUB X31, X31, 0x40
+	0x034E31E8 STR X30, [X31 + 0x30]
+
+ISIL:
+	001 Move [X0], X1
+	002 Move [X0+8], X2
+	003 Return 
+

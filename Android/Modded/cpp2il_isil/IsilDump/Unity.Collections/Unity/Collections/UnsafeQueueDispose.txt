@@ -1,0 +1,17 @@
+Type: Unity.Collections.UnsafeQueueDispose
+
+Method: System.Void Dispose()
+
+Disassembly:
+	0x03518EB0 MOVZ W2, 0x2
+	0x03518EB4 BL 0x1ECF97C
+	0x03518EB8 LDR X3, [X25]
+	0x03518EBC MOV X23, X0
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move W1, [X0+8]
+	003 Move X0, X8
+	004 Call UnsafeQueueData.DeallocateQueue, X0, X1
+	005 Return 
+

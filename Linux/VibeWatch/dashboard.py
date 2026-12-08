@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
 """
 VibeWatch Native PyQt6 Dashboard (`dashboard.py`)
-Zero-chrome KDE Plasma 6 desktop viewer reading directly from `~/.local/share/vibewatch/activity.db`.
+Native KDE Plasma 6 desktop viewer styled dynamically with the KDE Plasma Breeze theme,
+reading directly from `~/.local/share/vibewatch/activity.db`.
 
-Design System (`DESKTOP-STYLE.md`):
-- Dark Mode (Default): canvas #141414, card #1B1B1D, bar_bg #242428, border #2C2C30,
-  fg #E0E0E0, meta #585858, accent_primary #88C0D0, accent_secondary #826cb6, success #98C379.
-- Light Mode (Ctrl+Shift+D): canvas #f2f2f0, card #ffffff, bar_bg #e4e4e2, border #d4d4d0,
-  fg #1e1e1e, meta #888888, accent_primary #2563EB.
-- Typography: JetBrains Mono for metrics/telemetry, Plus Jakarta Sans / Inter / Roboto for labels.
+Breeze Theme Integration:
+- Live-reads KDE Plasma 6's active Breeze color scheme, accent color (including
+  `accentColorFromWallpaper`), frame contrast, and typography from `~/.config/kdeglobals`
+  with `QApplication.palette()` fallback.
+- Hot-reloads automatically whenever `~/.config/kdeglobals` or the system palette changes.
+- Uses system KDE Breeze icons (`QIcon.fromTheme`) with clean text fallbacks.
 - Dynamic Zoom: Ctrl+= / Ctrl+- / Ctrl+0 (8pt–48pt).
 """
 
 from __future__ import annotations
 
 import argparse
+import configparser
+import os
 import sys
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
@@ -44,11 +48,14 @@ from PyQt6.QtGui import (
     QColor,
     QCursor,
     QFont,
+    QFontDatabase,
+    QIcon,
     QKeyEvent,
     QKeySequence,
     QMouseEvent,
     QPainter,
     QPainterPath,
+    QPalette,
     QPen,
     QShortcut,
     QWheelEvent,
@@ -64,58 +71,312 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QSizePolicy,
+    QStyleFactory,
     QToolTip,
     QVBoxLayout,
     QWidget,
 )
 
 
-THEMES: Dict[str, Dict[str, str]] = {
-    "dark": {
-        "canvas": "#141414",
-        "card": "#1B1B1D",
-        "bar_bg": "#242428",
-        "border": "#2C2C30",
-        "fg": "#E0E0E0",
-        "meta": "#585858",
-        "meta_soft": "#8A8A8E",
-        "accent_primary": "#88C0D0",
-        "accent_secondary": "#826cb6",
-        "success": "#98C379",
-        "hover": "#222226",
-        "afk_gap": "#1F1F23",
-    },
-    "light": {
-        "canvas": "#f2f2f0",
-        "card": "#ffffff",
-        "bar_bg": "#e4e4e2",
-        "border": "#d4d4d0",
-        "fg": "#1e1e1e",
-        "meta": "#888888",
-        "meta_soft": "#666666",
-        "accent_primary": "#2563EB",
-        "accent_secondary": "#6D28D9",
-        "success": "#16A34A",
-        "hover": "#eaeae7",
-        "afk_gap": "#dcdcd8",
-    },
-}
-
-MONO_FONT_FAMILIES = ["JetBrains Mono", "Fira Code", "Cascadia Code", "monospace"]
-SANS_FONT_FAMILIES = ["Plus Jakarta Sans", "Inter", "Roboto", "sans-serif"]
+KDEGLOBALS_PATH = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "kdeglobals"
 
 
-def make_mono_font(pt: int, bold: bool = False) -> QFont:
-    font = QFont(MONO_FONT_FAMILIES[0], pt)
+def _parse_rgb_triplet(value: Optional[str]) -> Optional[QColor]:
+    if not value:
+        return None
+    parts = [p.strip() for p in value.split(",")]
+    if len(parts) < 3:
+        return None
+    try:
+        r, g, b = int(parts[0]), int(parts[1]), int(parts[2])
+        a = int(parts[3]) if len(parts) >= 4 else 255
+        if all(0 <= c <= 255 for c in (r, g, b, a)):
+            return QColor(r, g, b, a)
+    except ValueError:
+        return None
+    return None
+
+
+def _blend_colors(fg: QColor, bg: QColor, alpha: float) -> QColor:
+    a = max(0.0, min(1.0, float(alpha)))
+    inv = 1.0 - a
+    return QColor(
+        int(round(fg.red() * a + bg.red() * inv)),
+        int(round(fg.green() * a + bg.green() * inv)),
+        int(round(fg.blue() * a + bg.blue() * inv)),
+    )
+
+
+def _relative_luminance(c: QColor) -> float:
+    def _lin(ch: float) -> float:
+        return ch / 12.92 if ch <= 0.03928 else ((ch + 0.055) / 1.055) ** 2.4
+
+    return 0.2126 * _lin(c.redF()) + 0.7152 * _lin(c.greenF()) + 0.0722 * _lin(c.blueF())
+
+
+def _contrast_ratio(c1: QColor, c2: QColor) -> float:
+    l1 = _relative_luminance(c1)
+    l2 = _relative_luminance(c2)
+    hi, lo = (l1, l2) if l1 >= l2 else (l2, l1)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _parse_kde_font_spec(spec: Optional[str]) -> Tuple[Optional[str], Optional[int]]:
+    if not spec:
+        return (None, None)
+    parts = [p.strip() for p in spec.split(",")]
+    family = parts[0] if parts and parts[0] else None
+    pt: Optional[int] = None
+    if len(parts) >= 2:
+        try:
+            val = int(round(float(parts[1])))
+            if 6 <= val <= 48:
+                pt = val
+        except ValueError:
+            pt = None
+    return (family, pt)
+
+
+@dataclass(frozen=True)
+class BreezeTheme:
+    """Resolved KDE Plasma 6 Breeze theme tokens (works seamlessly for light & dark Plasma schemes)."""
+
+    is_dark: bool
+    header_bg: str
+    window_bg: str
+    window_alt: str
+    view_bg: str
+    view_alt: str
+    button_bg: str
+    button_alt: str
+    button_hover_bg: str
+    button_pressed_bg: str
+    selection_bg: str
+    selection_fg: str
+    tooltip_bg: str
+    tooltip_fg: str
+    fg: str
+    fg_inactive: str
+    accent: str
+    accent_text: str
+    hover_ring: str
+    focus_ring: str
+    positive: str
+    negative: str
+    neutral: str
+    border: str
+    view_border: str
+    button_border: str
+    row_hover_bg: str
+    row_selected_bg: str
+    bar_track: str
+    afk_gap: str
+    ui_font_family: str
+    ui_font_pt: int
+    mono_font_family: str
+    mono_font_pt: int
+
+
+def load_breeze_theme(
+    kdeglobals_path: Path = KDEGLOBALS_PATH,
+    fallback_palette: Optional[QPalette] = None,
+) -> BreezeTheme:
+    """
+    Build a live KDE Plasma 6 Breeze theme from `~/.config/kdeglobals` merged with
+    `QApplication.palette()`. Adapts automatically to Breeze light, dark, and
+    wallpaper-tinted Plasma color schemes.
+    """
+    cfg = configparser.RawConfigParser(strict=False)
+    cfg.optionxform = str  # preserve exact KDE key casing
+    if kdeglobals_path.exists():
+        try:
+            cfg.read(kdeglobals_path, encoding="utf-8")
+        except (OSError, configparser.Error):
+            pass
+
+    def _get_color(section: str, key: str, default: QColor) -> QColor:
+        if cfg.has_option(section, key):
+            parsed = _parse_rgb_triplet(cfg.get(section, key))
+            if parsed is not None:
+                return parsed
+        return QColor(default)
+
+    pal = fallback_palette
+    if pal is None:
+        app = QApplication.instance()
+        if isinstance(app, QApplication):
+            pal = app.palette()
+
+    def _pal(role: QPalette.ColorRole, fallback_hex: str) -> QColor:
+        if pal is not None:
+            c = pal.color(role)
+            if c.isValid():
+                return QColor(c)
+        return QColor(fallback_hex)
+
+    window_bg = _get_color("Colors:Window", "BackgroundNormal", _pal(QPalette.ColorRole.Window, "#eff0f1"))
+    is_dark = window_bg.lightness() < 128
+
+    default_fg = "#fcfcfc" if is_dark else "#232629"
+    default_inactive = "#a1a9b1" if is_dark else "#7f8c8d"
+    default_view = "#1b1e20" if is_dark else "#ffffff"
+    default_view_alt = "#232629" if is_dark else "#f7f7f7"
+    default_btn = "#31363b" if is_dark else "#fcfcfc"
+    default_sel = "#3daee9"
+
+    window_alt = _get_color("Colors:Window", "BackgroundAlternate", _blend_colors(QColor(default_fg), window_bg, 0.05))
+    header_bg = _get_color("Colors:Header", "BackgroundNormal", window_bg)
+    view_bg = _get_color("Colors:View", "BackgroundNormal", _pal(QPalette.ColorRole.Base, default_view))
+    view_alt = _get_color("Colors:View", "BackgroundAlternate", _pal(QPalette.ColorRole.AlternateBase, default_view_alt))
+    button_bg = _get_color("Colors:Button", "BackgroundNormal", _pal(QPalette.ColorRole.Button, default_btn))
+    button_alt = _get_color("Colors:Button", "BackgroundAlternate", button_bg)
+    selection_bg = _get_color("Colors:Selection", "BackgroundNormal", _pal(QPalette.ColorRole.Highlight, default_sel))
+    selection_fg = _get_color("Colors:Selection", "ForegroundNormal", _pal(QPalette.ColorRole.HighlightedText, "#ffffff"))
+    tooltip_bg = _get_color("Colors:Tooltip", "BackgroundNormal", _pal(QPalette.ColorRole.ToolTipBase, view_bg.name()))
+    tooltip_fg = _get_color("Colors:Tooltip", "ForegroundNormal", _pal(QPalette.ColorRole.ToolTipText, default_fg))
+
+    fg = _get_color("Colors:Window", "ForegroundNormal", _pal(QPalette.ColorRole.WindowText, default_fg))
+    fg_inactive = _get_color("Colors:Window", "ForegroundInactive", _pal(QPalette.ColorRole.PlaceholderText, default_inactive))
+    link_fg = _get_color("Colors:Window", "ForegroundLink", selection_bg)
+
+    accent = _get_color("General", "AccentColor", _get_color("Colors:Button", "DecorationFocus", selection_bg))
+    hover_ring = _get_color("Colors:Button", "DecorationHover", accent)
+    focus_ring = _get_color("Colors:Button", "DecorationFocus", accent)
+
+    positive = _get_color("Colors:Window", "ForegroundPositive", QColor("#27ae60"))
+    negative = _get_color("Colors:Window", "ForegroundNegative", QColor("#da4453"))
+    neutral = _get_color("Colors:Window", "ForegroundNeutral", QColor("#f67400"))
+
+    frame_contrast = 0.2
+    if cfg.has_option("KDE", "frameContrast"):
+        try:
+            frame_contrast = max(0.10, min(0.45, float(cfg.get("KDE", "frameContrast"))))
+        except ValueError:
+            frame_contrast = 0.2
+
+    # Authentic KDE Breeze frame hairline calculation (KColorScheme::frameContrast)
+    border = _blend_colors(fg, window_bg, frame_contrast)
+    view_border = _blend_colors(fg, view_bg, frame_contrast)
+    button_border = _blend_colors(fg, button_bg, min(0.32, frame_contrast + 0.06))
+    button_hover_bg = _blend_colors(hover_ring, button_bg, 0.20 if is_dark else 0.14)
+    button_pressed_bg = _blend_colors(selection_bg, button_bg, 0.36 if is_dark else 0.24)
+    row_hover_bg = _blend_colors(hover_ring, view_bg, 0.16 if is_dark else 0.10)
+    row_selected_bg = _blend_colors(selection_bg, view_bg, 0.34 if is_dark else 0.20)
+
+    # Bar track recess: ensure clear visual separation from view_bg
+    if _contrast_ratio(view_alt, view_bg) < 1.15:
+        bar_track = _blend_colors(fg, view_bg, 0.10 if is_dark else 0.09)
+    else:
+        bar_track = _blend_colors(fg, view_alt, 0.06 if is_dark else 0.06)
+
+    afk_gap = _blend_colors(window_bg, view_alt, 0.55)
+
+    # Guarantee readable KPI accent text against view_bg
+    accent_text = accent
+    if _contrast_ratio(accent_text, view_bg) < 4.5:
+        accent_text = link_fg if _contrast_ratio(link_fg, view_bg) > _contrast_ratio(accent_text, view_bg) else accent_text
+    if _contrast_ratio(accent_text, view_bg) < 4.5:
+        accent_text = _blend_colors(fg, accent_text, 0.45)
+
+    # System KDE Plasma fonts from kdeglobals (falling back to Qt platform fonts)
+    ui_fam, ui_pt = _parse_kde_font_spec(cfg.get("General", "font", fallback=None))
+    mono_fam, mono_pt = _parse_kde_font_spec(cfg.get("General", "fixed", fallback=None))
+
+    if not ui_fam:
+        app = QApplication.instance()
+        ui_fam = app.font().family() if isinstance(app, QApplication) else "Noto Sans"
+    if not ui_pt:
+        app = QApplication.instance()
+        default_pt = app.font().pointSize() if isinstance(app, QApplication) else 10
+        ui_pt = default_pt if default_pt > 0 else 10
+
+    if not mono_fam:
+        app = QApplication.instance()
+        if isinstance(app, QApplication):
+            mono_fam = QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont).family() or "monospace"
+        else:
+            mono_fam = "monospace"
+    if not mono_pt:
+        mono_pt = ui_pt
+
+    return BreezeTheme(
+        is_dark=is_dark,
+        header_bg=header_bg.name(),
+        window_bg=window_bg.name(),
+        window_alt=window_alt.name(),
+        view_bg=view_bg.name(),
+        view_alt=view_alt.name(),
+        button_bg=button_bg.name(),
+        button_alt=button_alt.name(),
+        button_hover_bg=button_hover_bg.name(),
+        button_pressed_bg=button_pressed_bg.name(),
+        selection_bg=selection_bg.name(),
+        selection_fg=selection_fg.name(),
+        tooltip_bg=tooltip_bg.name(),
+        tooltip_fg=tooltip_fg.name(),
+        fg=fg.name(),
+        fg_inactive=fg_inactive.name(),
+        accent=accent.name(),
+        accent_text=accent_text.name(),
+        hover_ring=hover_ring.name(),
+        focus_ring=focus_ring.name(),
+        positive=positive.name(),
+        negative=negative.name(),
+        neutral=neutral.name(),
+        border=border.name(),
+        view_border=view_border.name(),
+        button_border=button_border.name(),
+        row_hover_bg=row_hover_bg.name(),
+        row_selected_bg=row_selected_bg.name(),
+        bar_track=bar_track.name(),
+        afk_gap=afk_gap.name(),
+        ui_font_family=ui_fam,
+        ui_font_pt=ui_pt,
+        mono_font_family=mono_fam,
+        mono_font_pt=mono_pt,
+    )
+
+
+def build_breeze_qpalette(theme: BreezeTheme) -> QPalette:
+    """Construct a complete Qt `QPalette` matching the live KDE Plasma Breeze theme."""
+    pal = QPalette()
+    pal.setColor(QPalette.ColorRole.Window, QColor(theme.window_bg))
+    pal.setColor(QPalette.ColorRole.WindowText, QColor(theme.fg))
+    pal.setColor(QPalette.ColorRole.Base, QColor(theme.view_bg))
+    pal.setColor(QPalette.ColorRole.AlternateBase, QColor(theme.view_alt))
+    pal.setColor(QPalette.ColorRole.Text, QColor(theme.fg))
+    pal.setColor(QPalette.ColorRole.Button, QColor(theme.button_bg))
+    pal.setColor(QPalette.ColorRole.ButtonText, QColor(theme.fg))
+    pal.setColor(QPalette.ColorRole.Highlight, QColor(theme.selection_bg))
+    pal.setColor(QPalette.ColorRole.HighlightedText, QColor(theme.selection_fg))
+    pal.setColor(QPalette.ColorRole.ToolTipBase, QColor(theme.tooltip_bg))
+    pal.setColor(QPalette.ColorRole.ToolTipText, QColor(theme.tooltip_fg))
+    pal.setColor(QPalette.ColorRole.PlaceholderText, QColor(theme.fg_inactive))
+    pal.setColor(QPalette.ColorRole.Mid, QColor(theme.border))
+    pal.setColor(QPalette.ColorRole.Link, QColor(theme.accent_text))
+    if hasattr(QPalette.ColorRole, "Accent"):
+        pal.setColor(QPalette.ColorRole.Accent, QColor(theme.accent))
+    pal.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText, QColor(theme.fg_inactive))
+    pal.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.WindowText, QColor(theme.fg_inactive))
+    pal.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text, QColor(theme.fg_inactive))
+    return pal
+
+
+def make_ui_font(theme: BreezeTheme, pt: int, bold: bool = False) -> QFont:
+    font = QFont(theme.ui_font_family, pt)
+    font.setBold(bold)
+    return font
+
+
+def make_mono_font(theme: BreezeTheme, pt: int, bold: bool = False) -> QFont:
+    font = QFont(theme.mono_font_family, pt)
     font.setStyleHint(QFont.StyleHint.Monospace)
     font.setBold(bold)
     return font
 
 
-def make_sans_font(pt: int, bold: bool = False) -> QFont:
-    font = QFont(SANS_FONT_FAMILIES[0], pt)
-    font.setBold(bold)
-    return font
+def _theme_icon(name: str) -> QIcon:
+    return QIcon.fromTheme(name)
 
 
 class _ElidedLabel(QLabel):
@@ -162,7 +423,7 @@ class _ElidedLabel(QLabel):
 
 
 class _ProgressBarWidget(QWidget):
-    """Zero-lag painted horizontal progress bar that always matches its container width."""
+    """Zero-lag Breeze-styled horizontal progress bar matching its container width."""
 
     def __init__(self, percent: float, bar_color: str, track_color: str, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -198,15 +459,15 @@ class ActivityTimelineWidget(QWidget):
     categoryClicked = pyqtSignal(str)
     viewChanged = pyqtSignal()
 
-    def __init__(self, parent: Optional[QWidget] = None) -> None:
+    def __init__(self, theme: BreezeTheme, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.setMouseTracking(True)
         self.setMinimumHeight(88)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self._segments: List[TimelineSegment] = []
         self._day_start_ts: float = 0.0
-        self._theme: Dict[str, str] = THEMES["dark"]
-        self._font_pt: int = 10
+        self._theme: BreezeTheme = theme
+        self._font_pt: int = theme.ui_font_pt
         self._selected_category: Optional[str] = None
         self._hovered_idx: int = -1
         self._bar_rects: List[QRectF] = []
@@ -284,7 +545,7 @@ class ActivityTimelineWidget(QWidget):
         self,
         segments: List[TimelineSegment],
         day_start_ts: float,
-        theme: Dict[str, str],
+        theme: BreezeTheme,
         font_pt: int,
         selected_category: Optional[str] = None,
     ) -> None:
@@ -327,9 +588,9 @@ class ActivityTimelineWidget(QWidget):
         track_path = QPainterPath()
         track_path.addRoundedRect(track_rect, 4.0, 4.0)
 
-        # Base timeline track
+        # Base timeline track using Breeze recessed View alternate surface
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(self._theme["bar_bg"]))
+        painter.setBrush(QColor(self._theme.bar_track))
         painter.drawPath(track_path)
 
         view_start, view_end = self.view_window_bounds()
@@ -354,7 +615,7 @@ class ActivityTimelineWidget(QWidget):
             seg_rect = QRectF(x0, track_top, seg_w, track_h)
             self._bar_rects.append(seg_rect)
 
-            color = QColor(self._theme["afk_gap"] if seg.is_afk else seg.color)
+            color = QColor(self._theme.afk_gap if seg.is_afk else seg.color)
             if (
                 self._selected_category is not None
                 and not seg.is_afk
@@ -362,16 +623,16 @@ class ActivityTimelineWidget(QWidget):
             ):
                 color.setAlpha(64)
             elif idx == self._hovered_idx:
-                color = color.lighter(118)
+                color = color.lighter(118) if self._theme.is_dark else color.darker(110)
             painter.setBrush(color)
             painter.drawRect(seg_rect)
         painter.restore()
 
         # Adaptive tick marks and HH:MM labels for the visible window
-        tick_pen = QPen(QColor(self._theme["border"]))
+        tick_pen = QPen(QColor(self._theme.view_border))
         tick_pen.setWidth(1)
-        label_pen = QPen(QColor(self._theme["meta_soft"]))
-        painter.setFont(make_mono_font(max(8, self._font_pt - 2)))
+        label_pen = QPen(QColor(self._theme.fg_inactive))
+        painter.setFont(make_mono_font(self._theme, max(8, self._font_pt - 2)))
         fm = painter.fontMetrics()
 
         step = self._tick_step_seconds()
@@ -394,8 +655,8 @@ class ActivityTimelineWidget(QWidget):
                     last_drawn_right = tx + tw
             tick_sec += step
 
-        # Outer hairline around track
-        border_pen = QPen(QColor(self._theme["border"]))
+        # Outer Breeze hairline around track
+        border_pen = QPen(QColor(self._theme.view_border))
         border_pen.setWidth(1)
         painter.setPen(border_pen)
         painter.setBrush(Qt.BrushStyle.NoBrush)
@@ -479,7 +740,9 @@ class ActivityTimelineWidget(QWidget):
                     self.categoryClicked.emit(seg.category)
                     return
             elif was_pan:
-                self.setCursor(QCursor(Qt.CursorShape.OpenHandCursor if self._span_hours < 24 else Qt.CursorShape.ArrowCursor))
+                self.setCursor(
+                    QCursor(Qt.CursorShape.OpenHandCursor if self._span_hours < 24 else Qt.CursorShape.ArrowCursor)
+                )
                 return
         super().mouseReleaseEvent(event)
 
@@ -493,7 +756,7 @@ class ActivityTimelineWidget(QWidget):
 
 
 class ProgressRowButton(QFrame):
-    """Clickable zero-chrome row with ranked horizontal progress bar."""
+    """Clickable Breeze list item with ranked horizontal progress bar."""
 
     clicked = pyqtSignal()
 
@@ -503,7 +766,7 @@ class ProgressRowButton(QFrame):
         duration_text: str,
         percent: float,
         bar_color: str,
-        theme: Dict[str, str],
+        theme: BreezeTheme,
         font_pt: int,
         selected: bool = False,
         expandable: bool = False,
@@ -518,7 +781,7 @@ class ProgressRowButton(QFrame):
         self._theme = theme
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(10, 8, 10, 8)
+        layout.setContentsMargins(10, 7, 10, 7)
         layout.setSpacing(6)
 
         top = QHBoxLayout()
@@ -527,24 +790,24 @@ class ProgressRowButton(QFrame):
 
         prefix = ("▾ " if expanded else "▸ ") if expandable else ""
         name_lbl = _ElidedLabel(f"{prefix}{label}")
-        name_lbl.setFont(make_sans_font(font_pt, bold=selected))
-        name_lbl.set_text_color(theme["fg"])
+        name_lbl.setFont(make_ui_font(theme, font_pt, bold=selected))
+        name_lbl.set_text_color(theme.fg)
         name_lbl.setStyleSheet("background: transparent; border: none;")
         top.addWidget(name_lbl, 1)
 
         meta_lbl = QLabel(f"{duration_text}  {percent:4.1f}%")
-        meta_lbl.setFont(make_mono_font(max(8, font_pt - 1)))
-        meta_lbl.setStyleSheet(f"color: {theme['meta_soft']}; background: transparent; border: none;")
+        meta_lbl.setFont(make_mono_font(theme, max(8, font_pt - 1)))
+        meta_lbl.setStyleSheet(f"color: {theme.fg_inactive}; background: transparent; border: none;")
         top.addWidget(meta_lbl, 0)
 
         layout.addLayout(top)
-        layout.addWidget(_ProgressBarWidget(percent, bar_color, theme["bar_bg"]))
+        layout.addWidget(_ProgressBarWidget(percent, bar_color, theme.bar_track))
 
-        border_color = theme["accent_primary"] if selected else "transparent"
-        bg_color = theme["hover"] if selected else "transparent"
+        border_color = theme.focus_ring if selected else "transparent"
+        bg_color = theme.row_selected_bg if selected else "transparent"
         self.setStyleSheet(
-            f"QFrame#vwRowBtn {{ background: {bg_color}; border: 1px solid {border_color}; border-radius: 6px; }}"
-            f"QFrame#vwRowBtn:hover {{ background: {theme['hover']}; }}"
+            f"QFrame#vwRowBtn {{ background: {bg_color}; border: 1px solid {border_color}; border-radius: 4px; }}"
+            f"QFrame#vwRowBtn:hover {{ background: {theme.row_hover_bg}; border: 1px solid {theme.hover_ring}; }}"
         )
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:  # noqa: N802
@@ -561,58 +824,72 @@ class ProgressRowButton(QFrame):
 
 
 class CategoryEditorDialog(QDialog):
-    """Inline `categories.json` rule editor (`Ctrl+E`) with live validation and immediate reload."""
+    """Inline `categories.json` rule editor (`Ctrl+E`) styled with the active KDE Plasma Breeze theme."""
 
-    def __init__(self, categorizer: CategoryEngine, theme: Dict[str, str], font_pt: int, parent=None) -> None:
+    def __init__(self, categorizer: CategoryEngine, theme: BreezeTheme, font_pt: int, parent=None) -> None:
         super().__init__(parent)
         self.categorizer = categorizer
         self.setWindowTitle("Edit categories.json")
-        self.resize(640, 480)
+        self.resize(660, 490)
         self.setStyleSheet(
-            f"QDialog {{ background: {theme['card']}; color: {theme['fg']}; border: 1px solid {theme['border']}; }}"
+            f"QDialog {{ background: {theme.window_bg}; color: {theme.fg}; }}"
+            f"QLabel {{ background: transparent; color: {theme.fg}; border: none; }}"
         )
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setContentsMargins(18, 16, 18, 16)
         layout.setSpacing(12)
 
-        header = QLabel(f"Categories Rules — {categorizer.path}")
-        header.setFont(make_sans_font(font_pt + 1, bold=True))
-        header.setStyleSheet(f"color: {theme['fg']};")
+        header = QLabel(f"Category Rules — {categorizer.path}")
+        header.setFont(make_ui_font(theme, font_pt + 1, bold=True))
         layout.addWidget(header)
 
         self.editor = QPlainTextEdit()
-        self.editor.setFont(make_mono_font(font_pt))
+        self.editor.setFont(make_mono_font(theme, font_pt))
         self.editor.setPlainText(categorizer.read_raw_json())
         self.editor.setStyleSheet(
-            f"QPlainTextEdit {{ background: {theme['canvas']}; color: {theme['fg']}; "
-            f"border: 1px solid {theme['border']}; border-radius: 6px; padding: 10px; }}"
+            f"QPlainTextEdit {{ background: {theme.view_bg}; color: {theme.fg}; "
+            f"border: 1px solid {theme.view_border}; border-radius: 4px; padding: 10px; "
+            f"selection-background-color: {theme.selection_bg}; selection-color: {theme.selection_fg}; }}"
+            f"QPlainTextEdit:focus {{ border: 1px solid {theme.focus_ring}; }}"
         )
         layout.addWidget(self.editor, 1)
 
         self.error_lbl = QLabel("")
-        self.error_lbl.setStyleSheet("color: #E06C75;")
+        self.error_lbl.setStyleSheet(f"color: {theme.negative}; background: transparent;")
         self.error_lbl.setWordWrap(True)
         layout.addWidget(self.error_lbl)
 
         btn_row = QHBoxLayout()
+        btn_row.setSpacing(8)
         btn_row.addStretch(1)
-        cancel_btn = QPushButton("Cancel (Esc)")
+
+        cancel_btn = QPushButton("Cancel")
+        cancel_ic = _theme_icon("dialog-cancel")
+        if not cancel_ic.isNull():
+            cancel_btn.setIcon(cancel_ic)
+
         save_btn = QPushButton("Save & Reload")
+        save_ic = _theme_icon("dialog-ok-apply")
+        if not save_ic.isNull():
+            save_btn.setIcon(save_ic)
+
         cancel_btn.clicked.connect(self.reject)
         save_btn.clicked.connect(self._on_save)
         for btn, primary in ((cancel_btn, False), (save_btn, True)):
             btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-            btn.setFont(make_sans_font(font_pt, bold=primary))
+            btn.setFont(make_ui_font(theme, font_pt, bold=primary))
             if primary:
                 btn.setStyleSheet(
-                    f"QPushButton {{ background: {theme['accent_primary']}; color: #141414; "
-                    f"border: none; border-radius: 6px; padding: 6px 14px; }}"
+                    f"QPushButton {{ background: {theme.selection_bg}; color: {theme.selection_fg}; "
+                    f"border: 1px solid {theme.focus_ring}; border-radius: 4px; padding: 6px 14px; }}"
+                    f"QPushButton:hover {{ background: {theme.accent}; }}"
                 )
             else:
                 btn.setStyleSheet(
-                    f"QPushButton {{ background: {theme['bar_bg']}; color: {theme['fg']}; "
-                    f"border: 1px solid {theme['border']}; border-radius: 6px; padding: 6px 14px; }}"
+                    f"QPushButton {{ background: {theme.button_bg}; color: {theme.fg}; "
+                    f"border: 1px solid {theme.button_border}; border-radius: 4px; padding: 6px 14px; }}"
+                    f"QPushButton:hover {{ background: {theme.button_hover_bg}; border-color: {theme.hover_ring}; }}"
                 )
         btn_row.addWidget(cancel_btn)
         btn_row.addWidget(save_btn)
@@ -627,16 +904,16 @@ class CategoryEditorDialog(QDialog):
 
 
 class ShortcutsOverlay(QDialog):
-    """Compact `F1` keyboard shortcuts overlay."""
+    """Compact `F1` keyboard shortcuts overlay using KDE Plasma Breeze tokens."""
 
     SHORTCUTS = [
         ("Left / Right", "Step backward / forward by 1 day"),
         ("T", "Jump back to Today"),
         ("1 / 2 / 3", "Switch between Day, 7 Days, and 30 Days"),
         ("A", "Toggle Include AFK"),
+        ("Scroll / Drag", "Zoom (1h–24h) and pan timeline"),
         ("Ctrl + E", "Open inline categories.json rule editor"),
-        ("Ctrl + R / F5", "Refresh data from SQLite"),
-        ("Ctrl + Shift + D", "Toggle Dark / Light theme"),
+        ("Ctrl + R / F5", "Refresh SQLite data and KDE Breeze theme"),
         ("Ctrl + = / - / 0", "Zoom UI font size (8pt–48pt)"),
         ("F11 / Ctrl+Shift+F", "Toggle frameless window mode (Alt+Drag to move)"),
         ("F1", "Toggle this shortcuts overlay"),
@@ -644,13 +921,14 @@ class ShortcutsOverlay(QDialog):
         ("Ctrl + Q", "Immediate exit"),
     ]
 
-    def __init__(self, theme: Dict[str, str], font_pt: int, parent=None) -> None:
+    def __init__(self, theme: BreezeTheme, font_pt: int, parent=None) -> None:
         super().__init__(parent)
         self.setWindowTitle("VibeWatch Shortcuts")
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.Dialog)
         self.setStyleSheet(
-            f"QDialog {{ background: {theme['card']}; color: {theme['fg']}; "
-            f"border: 1px solid {theme['border']}; border-radius: 8px; }}"
+            f"QDialog {{ background: {theme.window_bg}; color: {theme.fg}; "
+            f"border: 1px solid {theme.border}; border-radius: 6px; }}"
+            f"QLabel {{ background: transparent; border: none; }}"
         )
 
         layout = QVBoxLayout(self)
@@ -658,25 +936,26 @@ class ShortcutsOverlay(QDialog):
         layout.setSpacing(8)
 
         title = QLabel("Keyboard Shortcuts")
-        title.setFont(make_sans_font(font_pt + 2, bold=True))
+        title.setFont(make_ui_font(theme, font_pt + 2, bold=True))
+        title.setStyleSheet(f"color: {theme.fg};")
         layout.addWidget(title)
 
         for key, desc in self.SHORTCUTS:
             row = QHBoxLayout()
             k_lbl = QLabel(key)
-            k_lbl.setFont(make_mono_font(max(8, font_pt - 1), bold=True))
-            k_lbl.setStyleSheet(f"color: {theme['accent_primary']};")
-            k_lbl.setFixedWidth(160)
+            k_lbl.setFont(make_mono_font(theme, max(8, font_pt - 1), bold=True))
+            k_lbl.setStyleSheet(f"color: {theme.accent_text};")
+            k_lbl.setFixedWidth(165)
             d_lbl = QLabel(desc)
-            d_lbl.setFont(make_sans_font(max(8, font_pt - 1)))
-            d_lbl.setStyleSheet(f"color: {theme['fg']};")
+            d_lbl.setFont(make_ui_font(theme, max(8, font_pt - 1)))
+            d_lbl.setStyleSheet(f"color: {theme.fg};")
             row.addWidget(k_lbl)
             row.addWidget(d_lbl, 1)
             layout.addLayout(row)
 
         hint = QLabel("Press F1 or Escape to close")
-        hint.setFont(make_mono_font(max(8, font_pt - 2)))
-        hint.setStyleSheet(f"color: {theme['meta']}; padding-top: 6px;")
+        hint.setFont(make_mono_font(theme, max(8, font_pt - 2)))
+        hint.setStyleSheet(f"color: {theme.fg_inactive}; padding-top: 6px;")
         layout.addWidget(hint)
 
         QShortcut(QKeySequence("F1"), self, self.close)
@@ -684,9 +963,10 @@ class ShortcutsOverlay(QDialog):
 
 
 class VibeWatchWindow(QMainWindow):
-    """Main zero-chrome VibeWatch PyQt6 Dashboard Window."""
+    """Main native KDE Plasma 6 Breeze VibeWatch PyQt6 Dashboard Window."""
 
     EDGE_MARGIN = 8
+    _applying_theme: bool = True
 
     def __init__(self, db_path: Path = DEFAULT_DB_PATH) -> None:
         super().__init__()
@@ -697,10 +977,15 @@ class VibeWatchWindow(QMainWindow):
         self.db = ActivityDatabase(db_path=db_path)
         self.categorizer = CategoryEngine(DEFAULT_CATEGORIES_PATH)
 
+        # Live KDE Plasma Breeze theme state
+        self._kdeglobals_mtime: float = self._read_kdeglobals_mtime()
+        self.theme: BreezeTheme = load_breeze_theme()
+        self.font_pt: int = max(9, self.theme.ui_font_pt)
+
         # Interactive UI state
-        self.theme_name: str = "dark"
-        self.font_pt: int = 11
-        self.anchor_date: datetime = datetime.now()
+        now_dt = datetime.now()
+        self.anchor_date: datetime = now_dt
+        self._last_tick_date = now_dt.date()
         self.range_mode: str = "day"  # "day" | "7d" | "30d"
         self.include_afk: bool = False
         self.selected_category: Optional[str] = None
@@ -710,32 +995,87 @@ class VibeWatchWindow(QMainWindow):
         self._drag_pos: Optional[QPoint] = None
         self._resize_edges: Qt.Edge = Qt.Edge(0)
         self._last_event_marker: Optional[Tuple[int, float]] = None
+        self._applying_theme = False
+        self._applied_palette_theme: Optional[BreezeTheme] = None
 
         self._build_ui()
         self._register_shortcuts()
         self.apply_theme()
         self.refresh_data()
 
-        # Lightweight 5s timer to hot-reload categories.json, SQLite updates & daemon status anchor
+        # Lightweight 5s timer to hot-reload kdeglobals (Breeze), categories.json, SQLite & daemon status
         self._poll_timer = QTimer(self)
         self._poll_timer.timeout.connect(self._on_background_tick)
         self._poll_timer.start(5000)
+
+    def _read_kdeglobals_mtime(self) -> float:
+        try:
+            return KDEGLOBALS_PATH.stat().st_mtime
+        except OSError:
+            return -1.0
+
+    def reload_breeze_theme(self, force: bool = False) -> bool:
+        """Reload live KDE Plasma Breeze colors/fonts if `~/.config/kdeglobals` changed."""
+        mtime = self._read_kdeglobals_mtime()
+        if not force and mtime == self._kdeglobals_mtime:
+            return False
+        self._kdeglobals_mtime = mtime
+        new_theme = load_breeze_theme()
+        if not force and new_theme == self.theme:
+            return False
+        self.theme = new_theme
+        self.apply_theme()
+        self.refresh_data()
+        return True
+
+    def changeEvent(self, event: QEvent) -> None:  # noqa: N802
+        super().changeEvent(event)
+        if (
+            not self._applying_theme
+            and hasattr(self, "theme")
+            and event.type() == QEvent.Type.ApplicationPaletteChange
+        ):
+            new_theme = load_breeze_theme()
+            if new_theme != self.theme:
+                self.theme = new_theme
+                self.apply_theme()
+                self.refresh_data()
 
     def _build_ui(self) -> None:
         root = QWidget()
         root.setObjectName("vwRoot")
         self.setCentralWidget(root)
-        self.root_layout = QVBoxLayout(root)
-        self.root_layout.setContentsMargins(24, 24, 24, 18)
-        self.root_layout.setSpacing(16)
+        outer_layout = QVBoxLayout(root)
+        outer_layout.setContentsMargins(0, 0, 0, 0)
+        outer_layout.setSpacing(0)
 
-        # 1. Top Control Strip (date selector, range selector, Include AFK, Edit Categories)
-        top_bar = QHBoxLayout()
+        # 1. Native Plasma 6 Breeze Header Bar (date selector, range selector, Include AFK, Edit Categories)
+        self.header_bar = QFrame()
+        self.header_bar.setObjectName("vwHeaderBar")
+        top_bar = QHBoxLayout(self.header_bar)
+        top_bar.setContentsMargins(20, 12, 20, 12)
         top_bar.setSpacing(10)
 
-        self.prev_btn = QPushButton("◄")
+        self.prev_btn = QPushButton()
+        prev_ic = _theme_icon("go-previous")
+        if not prev_ic.isNull():
+            self.prev_btn.setIcon(prev_ic)
+            self.prev_btn.setIconSize(QSize(14, 14))
+        else:
+            self.prev_btn.setText("◄")
+        self.prev_btn.setToolTip("Previous day (Left Arrow)")
+
         self.date_lbl = QLabel("Today")
-        self.next_btn = QPushButton("►")
+
+        self.next_btn = QPushButton()
+        next_ic = _theme_icon("go-next")
+        if not next_ic.isNull():
+            self.next_btn.setIcon(next_ic)
+            self.next_btn.setIconSize(QSize(14, 14))
+        else:
+            self.next_btn.setText("►")
+        self.next_btn.setToolTip("Next day (Right Arrow)")
+
         self.prev_btn.clicked.connect(lambda: self.step_day(-1))
         self.next_btn.clicked.connect(lambda: self.step_day(1))
         top_bar.addWidget(self.prev_btn)
@@ -743,35 +1083,63 @@ class VibeWatchWindow(QMainWindow):
         top_bar.addWidget(self.next_btn)
         top_bar.addStretch(1)
 
+        # Breeze segmented range group (Day | 7 Days | 30 Days)
+        range_group = QWidget()
+        range_group_layout = QHBoxLayout(range_group)
+        range_group_layout.setContentsMargins(0, 0, 0, 0)
+        range_group_layout.setSpacing(0)
         self.range_btns: Dict[str, QPushButton] = {}
         for mode, text in (("day", "Day"), ("7d", "7 Days"), ("30d", "30 Days")):
             btn = QPushButton(text)
             btn.clicked.connect(lambda _checked=False, m=mode: self.set_range_mode(m))
             self.range_btns[mode] = btn
-            top_bar.addWidget(btn)
+            range_group_layout.addWidget(btn)
+        top_bar.addWidget(range_group)
 
         self.afk_btn = QPushButton("Include AFK")
+        self.afk_btn.setToolTip("Toggle Include AFK (A)")
         self.afk_btn.clicked.connect(self.toggle_afk)
         top_bar.addWidget(self.afk_btn)
 
         self.edit_cat_btn = QPushButton("Edit Categories")
+        cfg_ic = _theme_icon("configure")
+        if not cfg_ic.isNull():
+            self.edit_cat_btn.setIcon(cfg_ic)
+            self.edit_cat_btn.setIconSize(QSize(14, 14))
+        self.edit_cat_btn.setToolTip("Edit categories.json (Ctrl+E)")
         self.edit_cat_btn.clicked.connect(self.open_category_editor)
         top_bar.addWidget(self.edit_cat_btn)
-        self.root_layout.addLayout(top_bar)
+        outer_layout.addWidget(self.header_bar)
+
+        # Main content area below Breeze header bar
+        content = QWidget()
+        content.setObjectName("vwContent")
+        self.root_layout = QVBoxLayout(content)
+        self.root_layout.setContentsMargins(20, 16, 20, 14)
+        self.root_layout.setSpacing(14)
+        outer_layout.addWidget(content, 1)
 
         # Summary KPI strip (Active Time, Top Category, Top App, AFK Time)
         self.kpi_frame = QFrame()
         kpi_layout = QHBoxLayout(self.kpi_frame)
         kpi_layout.setContentsMargins(16, 12, 16, 12)
-        kpi_layout.setSpacing(24)
+        kpi_layout.setSpacing(16)
         self.kpi_values: Dict[str, QLabel] = {}
         self.kpi_labels: Dict[str, QLabel] = {}
-        for key, label in (
+        self._kpi_dividers: List[QFrame] = []
+        kpi_items = (
             ("active", "Active Time"),
             ("top_cat", "Top Category"),
             ("top_app", "Top App"),
             ("afk", "AFK Time"),
-        ):
+        )
+        for idx, (key, label) in enumerate(kpi_items):
+            if idx > 0:
+                sep = QFrame()
+                sep.setObjectName("vwKpiSep")
+                sep.setFixedWidth(1)
+                self._kpi_dividers.append(sep)
+                kpi_layout.addWidget(sep)
             col = QVBoxLayout()
             col.setSpacing(2)
             l_lbl = QLabel(label)
@@ -804,15 +1172,20 @@ class VibeWatchWindow(QMainWindow):
         tl_hdr_row.addWidget(self.tl_pan_left_btn)
         tl_hdr_row.addWidget(self.tl_pan_right_btn)
 
+        span_group = QWidget()
+        span_group_layout = QHBoxLayout(span_group)
+        span_group_layout.setContentsMargins(0, 0, 0, 0)
+        span_group_layout.setSpacing(0)
         self.tl_span_btns: Dict[int, QPushButton] = {}
         for hrs in (1, 2, 4, 12, 24):
             btn = QPushButton(f"{hrs}h")
             btn.setToolTip(f"Show {hrs}-hour timeline window (or scroll wheel on timeline)")
             btn.clicked.connect(lambda _c=False, h=hrs: self.set_timeline_span(h))
             self.tl_span_btns[hrs] = btn
-            tl_hdr_row.addWidget(btn)
+            span_group_layout.addWidget(btn)
+        tl_hdr_row.addWidget(span_group)
 
-        self.timeline_widget = ActivityTimelineWidget()
+        self.timeline_widget = ActivityTimelineWidget(self.theme)
         self.timeline_widget.categoryClicked.connect(self.toggle_category_filter)
         self.timeline_widget.viewChanged.connect(self._sync_timeline_controls)
         tl_layout.addLayout(tl_hdr_row)
@@ -821,7 +1194,7 @@ class VibeWatchWindow(QMainWindow):
 
         # 3. Two-Column Breakdown Grid (Left: Top Categories, Right: Top Applications)
         cols = QHBoxLayout()
-        cols.setSpacing(16)
+        cols.setSpacing(14)
 
         self.cat_card = QFrame()
         cat_card_layout = QVBoxLayout(self.cat_card)
@@ -835,8 +1208,8 @@ class VibeWatchWindow(QMainWindow):
         self.cat_list_host = QWidget()
         self.cat_list_host.setObjectName("vwListHost")
         self.cat_list_layout = QVBoxLayout(self.cat_list_host)
-        self.cat_list_layout.setContentsMargins(0, 0, 0, 0)
-        self.cat_list_layout.setSpacing(6)
+        self.cat_list_layout.setContentsMargins(0, 0, 4, 0)
+        self.cat_list_layout.setSpacing(4)
         self.cat_scroll.setWidget(self.cat_list_host)
         cat_card_layout.addWidget(self.cat_scroll, 1)
 
@@ -859,8 +1232,8 @@ class VibeWatchWindow(QMainWindow):
         self.app_list_host = QWidget()
         self.app_list_host.setObjectName("vwListHost")
         self.app_list_layout = QVBoxLayout(self.app_list_host)
-        self.app_list_layout.setContentsMargins(0, 0, 0, 0)
-        self.app_list_layout.setSpacing(6)
+        self.app_list_layout.setContentsMargins(0, 0, 4, 0)
+        self.app_list_layout.setSpacing(4)
         self.app_scroll.setWidget(self.app_list_host)
         app_card_layout.addWidget(self.app_scroll, 1)
 
@@ -868,8 +1241,9 @@ class VibeWatchWindow(QMainWindow):
         cols.addWidget(self.app_card, 58)
         self.root_layout.addLayout(cols, 1)
 
-        # 4. Whisper-Quiet Status Anchor (Bottom-Right in #585858)
+        # 4. Quiet Breeze Status Anchor (Bottom-Right)
         footer = QHBoxLayout()
+        footer.setContentsMargins(2, 0, 2, 0)
         footer.addStretch(1)
         self.status_anchor = QLabel("daemon: checking · active: — · F1 shortcuts")
         footer.addWidget(self.status_anchor)
@@ -885,9 +1259,8 @@ class VibeWatchWindow(QMainWindow):
             ("3", lambda: self.set_range_mode("30d")),
             ("A", self.toggle_afk),
             ("Ctrl+E", self.open_category_editor),
-            ("Ctrl+R", self.refresh_data),
-            ("F5", self.refresh_data),
-            ("Ctrl+Shift+D", self.toggle_theme),
+            ("Ctrl+R", self.manual_refresh),
+            ("F5", self.manual_refresh),
             ("Ctrl+=", lambda: self.adjust_zoom(1)),
             ("Ctrl++", lambda: self.adjust_zoom(1)),
             ("Ctrl+-", lambda: self.adjust_zoom(-1)),
@@ -902,100 +1275,161 @@ class VibeWatchWindow(QMainWindow):
             sc = QShortcut(QKeySequence(seq), self)
             sc.activated.connect(handler)
 
-    def _theme(self) -> Dict[str, str]:
-        return THEMES[self.theme_name]
+    def _theme(self) -> BreezeTheme:
+        return self.theme
 
     def apply_theme(self) -> None:
-        t = self._theme()
-        pt = self.font_pt
-        self.setStyleSheet(
-            f"QMainWindow, #vwRoot {{ background: {t['canvas']}; color: {t['fg']}; }}"
-            f"QLabel {{ background: transparent; border: none; color: {t['fg']}; }}"
-            f"QScrollArea, #vwListHost {{ background: {t['card']}; border: none; }}"
-        )
+        self._applying_theme = True
+        try:
+            t = self.theme
+            pt = self.font_pt
 
-        card_css = (
-            f"QFrame#vwCard {{ background: {t['card']}; border: 1px solid {t['border']}; border-radius: 8px; }}"
-        )
-        for frame in (self.kpi_frame, self.timeline_card, self.cat_card, self.app_card):
-            frame.setObjectName("vwCard")
-            frame.setStyleSheet(card_css)
+            app = QApplication.instance()
+            if isinstance(app, QApplication) and self._applied_palette_theme != t:
+                self._applied_palette_theme = t
+                app.setPalette(build_breeze_qpalette(t))
 
-        btn_base = (
-            f"QPushButton {{ background: {t['card']}; color: {t['fg']}; border: 1px solid {t['border']}; "
-            f"border-radius: 6px; padding: 5px 12px; }}"
-            f"QPushButton:hover {{ background: {t['hover']}; }}"
-            f"QPushButton:disabled {{ color: {t['meta']}; }}"
-        )
-        btn_active = (
-            f"QPushButton {{ background: {t['accent_primary']}; color: {'#141414' if self.theme_name == 'dark' else '#ffffff'}; "
-            f"border: 1px solid {t['accent_primary']}; border-radius: 6px; padding: 5px 12px; font-weight: 600; }}"
-        )
-
-        for btn in (self.prev_btn, self.next_btn, self.edit_cat_btn, self.clear_filter_btn):
-            btn.setFont(make_sans_font(max(8, pt - 1)))
-            btn.setStyleSheet(btn_base)
-            btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        for mode, btn in self.range_btns.items():
-            btn.setFont(make_sans_font(max(8, pt - 1), bold=(mode == self.range_mode)))
-            btn.setStyleSheet(btn_active if mode == self.range_mode else btn_base)
-            btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        self.afk_btn.setFont(make_sans_font(max(8, pt - 1), bold=self.include_afk))
-        self.afk_btn.setStyleSheet(btn_active if self.include_afk else btn_base)
-        self.afk_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-
-        for btn in (self.tl_pan_left_btn, self.tl_pan_right_btn):
-            btn.setFont(make_mono_font(max(8, pt - 2)))
-            btn.setStyleSheet(
-                f"QPushButton {{ background: {t['canvas']}; color: {t['fg']}; border: 1px solid {t['border']}; "
-                f"border-radius: 4px; padding: 2px 7px; }}"
-                f"QPushButton:hover {{ background: {t['hover']}; }}"
-                f"QPushButton:disabled {{ color: {t['meta']}; }}"
+            # Global Breeze window, tooltip, and thin scrollbar styling
+            self.setStyleSheet(
+                f"QMainWindow, #vwRoot, #vwContent {{ background: {t.window_bg}; color: {t.fg}; }}"
+                f"QFrame#vwHeaderBar {{ background: {t.header_bg}; border: none; border-bottom: 1px solid {t.border}; }}"
+                f"QFrame#vwKpiSep {{ background: {t.view_border}; border: none; }}"
+                f"QLabel {{ background: transparent; border: none; color: {t.fg}; }}"
+                f"QScrollArea, #vwListHost {{ background: {t.view_bg}; border: none; }}"
+                f"QToolTip {{ background: {t.tooltip_bg}; color: {t.tooltip_fg}; "
+                f"border: 1px solid {t.border}; border-radius: 4px; padding: 5px 8px; }}"
+                f"QScrollBar:vertical {{ background: transparent; width: 8px; margin: 2px 0; }}"
+                f"QScrollBar::handle:vertical {{ background: {t.fg_inactive}; border-radius: 4px; min-height: 28px; }}"
+                f"QScrollBar::handle:vertical:hover {{ background: {t.hover_ring}; }}"
+                f"QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0px; }}"
+                f"QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: transparent; }}"
             )
-            btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
-        self._style_timeline_span_buttons()
+            card_css = (
+                f"QFrame#vwCard {{ background: {t.view_bg}; border: 1px solid {t.view_border}; border-radius: 5px; }}"
+            )
+            for frame in (self.kpi_frame, self.timeline_card, self.cat_card, self.app_card):
+                frame.setObjectName("vwCard")
+                frame.setStyleSheet(card_css)
 
-        self.date_lbl.setFont(make_sans_font(pt + 2, bold=True))
-        self.date_lbl.setStyleSheet(f"color: {t['fg']}; background: transparent; padding: 0 8px;")
+            btn_base = (
+                f"QPushButton {{ background: {t.button_bg}; color: {t.fg}; border: 1px solid {t.button_border}; "
+                f"border-radius: 4px; padding: 5px 11px; }}"
+                f"QPushButton:hover {{ background: {t.button_hover_bg}; border-color: {t.hover_ring}; }}"
+                f"QPushButton:pressed {{ background: {t.button_pressed_bg}; }}"
+                f"QPushButton:disabled {{ color: {t.fg_inactive}; background: {t.window_alt}; border-color: {t.border}; }}"
+            )
+            btn_active = (
+                f"QPushButton {{ background: {t.selection_bg}; color: {t.selection_fg}; "
+                f"border: 1px solid {t.focus_ring}; border-radius: 4px; padding: 5px 11px; font-weight: 600; }}"
+                f"QPushButton:hover {{ background: {t.accent}; }}"
+            )
 
-        for lbl in (self.timeline_header, self.cat_header, self.app_header):
-            lbl.setFont(make_sans_font(pt, bold=True))
-            lbl.setStyleSheet(f"color: {t['fg']}; background: transparent; border: none;")
+            for btn in (self.prev_btn, self.next_btn, self.edit_cat_btn, self.clear_filter_btn):
+                btn.setFont(make_ui_font(t, max(8, pt - 1)))
+                btn.setStyleSheet(btn_base)
+                btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
-        for key, lbl in self.kpi_labels.items():
-            lbl.setFont(make_sans_font(max(8, pt - 2)))
-            lbl.setStyleSheet(f"color: {t['meta_soft']}; background: transparent; border: none;")
-        for key, val in self.kpi_values.items():
-            val.setFont(make_mono_font(pt + 4, bold=True))
-            accent = t["accent_primary"] if key == "active" else t["fg"]
-            val.setStyleSheet(f"color: {accent}; background: transparent; border: none;")
-            if isinstance(val, _ElidedLabel):
-                val.set_text_color(accent)
+            # Segmented range buttons (Day | 7 Days | 30 Days)
+            range_order = ("day", "7d", "30d")
+            for idx, mode in enumerate(range_order):
+                btn = self.range_btns[mode]
+                active = mode == self.range_mode
+                btn.setFont(make_ui_font(t, max(8, pt - 1), bold=active))
+                btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+                radius = (
+                    "border-top-left-radius: 4px; border-bottom-left-radius: 4px; border-top-right-radius: 0; border-bottom-right-radius: 0;"
+                    if idx == 0
+                    else (
+                        "border-top-right-radius: 4px; border-bottom-right-radius: 4px; border-top-left-radius: 0; border-bottom-left-radius: 0;"
+                        if idx == len(range_order) - 1
+                        else "border-radius: 0;"
+                    )
+                )
+                left_border = "" if idx == 0 else "border-left: none;"
+                if active:
+                    btn.setStyleSheet(
+                        f"QPushButton {{ background: {t.selection_bg}; color: {t.selection_fg}; "
+                        f"border: 1px solid {t.focus_ring}; {radius} padding: 5px 12px; font-weight: 600; }}"
+                        f"QPushButton:hover {{ background: {t.accent}; }}"
+                    )
+                else:
+                    btn.setStyleSheet(
+                        f"QPushButton {{ background: {t.button_bg}; color: {t.fg}; "
+                        f"border: 1px solid {t.button_border}; {left_border} {radius} padding: 5px 12px; }}"
+                        f"QPushButton:hover {{ background: {t.button_hover_bg}; border-color: {t.hover_ring}; }}"
+                    )
 
-        self.status_anchor.setFont(make_mono_font(max(8, pt - 2)))
-        self.status_anchor.setStyleSheet(f"color: {t['meta']}; background: transparent;")
+            self.afk_btn.setFont(make_ui_font(t, max(8, pt - 1), bold=self.include_afk))
+            self.afk_btn.setStyleSheet(btn_active if self.include_afk else btn_base)
+            self.afk_btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+            for btn in (self.tl_pan_left_btn, self.tl_pan_right_btn):
+                btn.setFont(make_mono_font(t, max(8, pt - 2)))
+                btn.setStyleSheet(
+                    f"QPushButton {{ background: {t.button_bg}; color: {t.fg}; border: 1px solid {t.button_border}; "
+                    f"border-radius: 4px; padding: 2px 7px; }}"
+                    f"QPushButton:hover {{ background: {t.button_hover_bg}; border-color: {t.hover_ring}; }}"
+                    f"QPushButton:disabled {{ color: {t.fg_inactive}; background: {t.view_alt}; border-color: {t.view_border}; }}"
+                )
+                btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+            self._style_timeline_span_buttons()
+
+            self.date_lbl.setFont(make_ui_font(t, pt + 2, bold=True))
+            self.date_lbl.setStyleSheet(f"color: {t.fg}; background: transparent; padding: 0 8px;")
+
+            for lbl in (self.timeline_header, self.cat_header, self.app_header):
+                lbl.setFont(make_ui_font(t, pt, bold=True))
+                lbl.setStyleSheet(f"color: {t.fg}; background: transparent; border: none;")
+
+            for key, lbl in self.kpi_labels.items():
+                lbl.setFont(make_ui_font(t, max(8, pt - 2)))
+                lbl.setStyleSheet(f"color: {t.fg_inactive}; background: transparent; border: none;")
+            for key, val in self.kpi_values.items():
+                val.setFont(make_mono_font(t, pt + 4, bold=True))
+                accent_col = t.accent_text if key == "active" else t.fg
+                val.setStyleSheet(f"color: {accent_col}; background: transparent; border: none;")
+                if isinstance(val, _ElidedLabel):
+                    val.set_text_color(accent_col)
+
+            self.status_anchor.setFont(make_mono_font(t, max(8, pt - 2)))
+            self.status_anchor.setStyleSheet(f"color: {t.fg_inactive}; background: transparent;")
+        finally:
+            self._applying_theme = False
 
     def _style_timeline_span_buttons(self) -> None:
-        t = self._theme()
+        t = self.theme
         pt = self.font_pt
         cur_span = self.timeline_widget.span_hours()
-        pill_idle = (
-            f"QPushButton {{ background: {t['canvas']}; color: {t['meta_soft']}; border: 1px solid {t['border']}; "
-            f"border-radius: 4px; padding: 2px 8px; }}"
-            f"QPushButton:hover {{ background: {t['hover']}; color: {t['fg']}; }}"
-        )
-        pill_active = (
-            f"QPushButton {{ background: {t['accent_primary']}; color: {'#141414' if self.theme_name == 'dark' else '#ffffff'}; "
-            f"border: 1px solid {t['accent_primary']}; border-radius: 4px; padding: 2px 8px; font-weight: 600; }}"
-        )
-        for hrs, btn in self.tl_span_btns.items():
+        span_order = (1, 2, 4, 12, 24)
+        for idx, hrs in enumerate(span_order):
+            btn = self.tl_span_btns[hrs]
             active = hrs == cur_span
-            btn.setFont(make_mono_font(max(8, pt - 2), bold=active))
-            btn.setStyleSheet(pill_active if active else pill_idle)
+            btn.setFont(make_mono_font(t, max(8, pt - 2), bold=active))
             btn.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+            radius = (
+                "border-top-left-radius: 4px; border-bottom-left-radius: 4px; border-top-right-radius: 0; border-bottom-right-radius: 0;"
+                if idx == 0
+                else (
+                    "border-top-right-radius: 4px; border-bottom-right-radius: 4px; border-top-left-radius: 0; border-bottom-left-radius: 0;"
+                    if idx == len(span_order) - 1
+                    else "border-radius: 0;"
+                )
+            )
+            left_border = "" if idx == 0 else "border-left: none;"
+            if active:
+                btn.setStyleSheet(
+                    f"QPushButton {{ background: {t.selection_bg}; color: {t.selection_fg}; "
+                    f"border: 1px solid {t.focus_ring}; {radius} padding: 2px 8px; font-weight: 600; }}"
+                    f"QPushButton:hover {{ background: {t.accent}; }}"
+                )
+            else:
+                btn.setStyleSheet(
+                    f"QPushButton {{ background: {t.button_bg}; color: {t.fg_inactive}; "
+                    f"border: 1px solid {t.button_border}; {left_border} {radius} padding: 2px 8px; }}"
+                    f"QPushButton:hover {{ background: {t.button_hover_bg}; color: {t.fg}; border-color: {t.hover_ring}; }}"
+                )
 
     def _sync_timeline_controls(self) -> None:
         span_h = self.timeline_widget.span_hours()
@@ -1028,6 +1462,14 @@ class VibeWatchWindow(QMainWindow):
     def _format_anchor_label(self) -> str:
         today = datetime.now().date()
         d = self.anchor_date.date()
+        if self.range_mode == "7d":
+            start_d = d - timedelta(days=6)
+            prefix = "Last 7 Days" if d == today else "7 Days"
+            return f"{prefix} · {start_d.strftime('%b %d')} – {d.strftime('%b %d')}"
+        if self.range_mode == "30d":
+            start_d = d - timedelta(days=29)
+            prefix = "Last 30 Days" if d == today else "30 Days"
+            return f"{prefix} · {start_d.strftime('%b %d')} – {d.strftime('%b %d')}"
         formatted = d.strftime("%a, %b %d")
         if d == today:
             return f"Today · {formatted}"
@@ -1052,7 +1494,7 @@ class VibeWatchWindow(QMainWindow):
             category_filter=self.selected_category,
         )
 
-        # Always compute 24-hour timeline for the anchored day
+        # Always compute timeline for the anchored day
         day_start_ts, day_end_ts = date_range_bounds(self.anchor_date, "day")
         day_events = events if self.range_mode == "day" else self.db.query_events(day_start_ts, day_end_ts)
         day_snap = (
@@ -1068,7 +1510,7 @@ class VibeWatchWindow(QMainWindow):
         self.kpi_values["top_app"].setText(snap.top_app)
         self.kpi_values["afk"].setText(format_duration(snap.afk_seconds))
 
-        t = self._theme()
+        t = self.theme
         self.timeline_widget.set_data(
             day_snap.timeline,
             day_start_ts,
@@ -1081,8 +1523,8 @@ class VibeWatchWindow(QMainWindow):
         self._clear_layout(self.cat_list_layout)
         if not snap.categories:
             empty = QLabel("No activity recorded for this range.")
-            empty.setFont(make_sans_font(self.font_pt - 1))
-            empty.setStyleSheet(f"color: {t['meta_soft']}; background: transparent; padding: 12px;")
+            empty.setFont(make_ui_font(t, self.font_pt - 1))
+            empty.setStyleSheet(f"color: {t.fg_inactive}; background: transparent; padding: 12px;")
             self.cat_list_layout.addWidget(empty)
         else:
             for cat in snap.categories:
@@ -1109,8 +1551,8 @@ class VibeWatchWindow(QMainWindow):
         self._clear_layout(self.app_list_layout)
         if not snap.apps:
             empty = QLabel("No applications match the current view.")
-            empty.setFont(make_sans_font(self.font_pt - 1))
-            empty.setStyleSheet(f"color: {t['meta_soft']}; background: transparent; padding: 12px;")
+            empty.setFont(make_ui_font(t, self.font_pt - 1))
+            empty.setStyleSheet(f"color: {t.fg_inactive}; background: transparent; padding: 12px;")
             self.app_list_layout.addWidget(empty)
         else:
             for app in snap.apps:
@@ -1129,27 +1571,30 @@ class VibeWatchWindow(QMainWindow):
                 self.app_list_layout.addWidget(row)
 
                 if is_expanded and app.titles:
-                    sub_box = QWidget()
-                    sub_box.setStyleSheet(f"background: {t['canvas']}; border-radius: 6px;")
+                    sub_box = QFrame()
+                    sub_box.setObjectName("vwSubBox")
+                    sub_box.setStyleSheet(
+                        f"QFrame#vwSubBox {{ background: {t.view_alt}; border: 1px solid {t.view_border}; border-radius: 4px; }}"
+                    )
                     sub_layout = QVBoxLayout(sub_box)
-                    sub_layout.setContentsMargins(16, 6, 12, 8)
+                    sub_layout.setContentsMargins(14, 6, 12, 8)
                     sub_layout.setSpacing(4)
                     for item in app.titles[:15]:
                         line = QHBoxLayout()
                         t_lbl = _ElidedLabel(item.window_title)
-                        t_lbl.setFont(make_sans_font(max(8, self.font_pt - 2)))
-                        t_lbl.set_text_color(t["fg"])
+                        t_lbl.setFont(make_ui_font(t, max(8, self.font_pt - 2)))
+                        t_lbl.set_text_color(t.fg)
                         t_lbl.setStyleSheet("background: transparent;")
                         d_lbl = QLabel(f"{format_duration(item.duration)} · {item.percentage:4.1f}%")
-                        d_lbl.setFont(make_mono_font(max(8, self.font_pt - 2)))
-                        d_lbl.setStyleSheet(f"color: {t['meta_soft']}; background: transparent;")
+                        d_lbl.setFont(make_mono_font(t, max(8, self.font_pt - 2)))
+                        d_lbl.setStyleSheet(f"color: {t.fg_inactive}; background: transparent;")
                         line.addWidget(t_lbl, 1)
                         line.addWidget(d_lbl, 0)
                         sub_layout.addLayout(line)
                     if len(app.titles) > 15:
                         more_lbl = QLabel(f"+{len(app.titles) - 15} more window titles")
-                        more_lbl.setFont(make_mono_font(max(8, self.font_pt - 2)))
-                        more_lbl.setStyleSheet(f"color: {t['meta']}; background: transparent;")
+                        more_lbl.setFont(make_mono_font(t, max(8, self.font_pt - 2)))
+                        more_lbl.setStyleSheet(f"color: {t.fg_inactive}; background: transparent;")
                         sub_layout.addWidget(more_lbl)
                     self.app_list_layout.addWidget(sub_box)
         self.app_list_layout.addStretch(1)
@@ -1165,20 +1610,38 @@ class VibeWatchWindow(QMainWindow):
         status = read_daemon_status()
         state = "running" if status["running"] else "stopped"
         active = status["active_app"] if status["running"] else "idle"
-        self.status_anchor.setText(f"daemon: {state} · active: {active} · F1 shortcuts")
+        self.status_anchor.setText(f"daemon: {state} · active: {active} · Breeze · F1 shortcuts")
 
     def _on_background_tick(self) -> None:
-        cat_changed = self.categorizer.reload_if_changed()
-        latest = self.db.latest_event()
-        marker = (latest.id, latest.end_ts) if latest is not None else None
-        db_changed = marker != self._last_event_marker
+        if self.reload_breeze_theme(force=False):
+            return
+        now_dt = datetime.now()
+        now_date = now_dt.date()
+        rolled_over = now_date > self._last_tick_date
+        if rolled_over and self.anchor_date.date() == self._last_tick_date:
+            self.anchor_date = now_dt
+        self._last_tick_date = now_date
 
-        if cat_changed or (db_changed and QApplication.activeModalWidget() is None):
+        cat_changed = self.categorizer.reload_if_changed()
+        is_current_range = self.anchor_date.date() >= now_date
+        if cat_changed or (rolled_over and is_current_range):
             self.refresh_data()
-        else:
-            self._update_status_anchor()
+            return
+
+        if is_current_range and QApplication.activeModalWidget() is None:
+            latest = self.db.latest_event()
+            marker = (latest.id, latest.end_ts) if latest is not None else None
+            if marker != self._last_event_marker:
+                self.refresh_data()
+                return
+
+        self._update_status_anchor()
 
     # --- Actions & Keyboard Handlers ---
+    def manual_refresh(self) -> None:
+        if not self.reload_breeze_theme(force=True):
+            self.refresh_data()
+
     def step_day(self, delta: int) -> None:
         today = datetime.now().date()
         target = (self.anchor_date + timedelta(days=delta)).date()
@@ -1217,23 +1680,18 @@ class VibeWatchWindow(QMainWindow):
             self.expanded_apps.add(app_binary)
         self.refresh_data()
 
-    def toggle_theme(self) -> None:
-        self.theme_name = "light" if self.theme_name == "dark" else "dark"
-        self.apply_theme()
-        self.refresh_data()
-
     def adjust_zoom(self, delta: int) -> None:
         self.font_pt = max(8, min(48, self.font_pt + delta))
         self.apply_theme()
         self.refresh_data()
 
     def reset_zoom(self) -> None:
-        self.font_pt = 11
+        self.font_pt = max(9, self.theme.ui_font_pt)
         self.apply_theme()
         self.refresh_data()
 
     def open_category_editor(self) -> None:
-        dlg = CategoryEditorDialog(self.categorizer, self._theme(), self.font_pt, self)
+        dlg = CategoryEditorDialog(self.categorizer, self.theme, self.font_pt, self)
         if dlg.exec() == QDialog.DialogCode.Accepted:
             self.refresh_data()
 
@@ -1242,7 +1700,7 @@ class VibeWatchWindow(QMainWindow):
             self._shortcuts_dialog.close()
             self._shortcuts_dialog = None
             return
-        self._shortcuts_dialog = ShortcutsOverlay(self._theme(), self.font_pt, self)
+        self._shortcuts_dialog = ShortcutsOverlay(self.theme, self.font_pt, self)
         self._shortcuts_dialog.show()
 
     def toggle_frameless(self) -> None:
@@ -1308,6 +1766,15 @@ class VibeWatchWindow(QMainWindow):
         super().mouseReleaseEvent(event)
 
 
+def _select_breeze_style(app: QApplication) -> None:
+    """Prefer native KDE Breeze QStyle when available, otherwise Fusion with Breeze QPalette."""
+    available = {k.lower(): k for k in QStyleFactory.keys()}
+    if "breeze" in available:
+        app.setStyle(available["breeze"])
+    elif "fusion" in available:
+        app.setStyle(available["fusion"])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="VibeWatch native PyQt6 Activity & Screen-Time Dashboard.")
     parser.add_argument("--install", action="store_true", help="Install systemd --user service & .desktop launcher.")
@@ -1322,6 +1789,7 @@ def main() -> None:
     app = QApplication(sys.argv)
     app.setApplicationName("VibeWatch")
     app.setDesktopFileName("vibewatch")
+    _select_breeze_style(app)
     window = VibeWatchWindow(db_path=args.db)
     window.show()
     sys.exit(app.exec())

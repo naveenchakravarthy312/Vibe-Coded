@@ -1,0 +1,163 @@
+Type: UnityEngine.Purchasing.EnumerableExtensions+<>c__0`1
+
+Method: System.Void .cctor()
+
+Disassembly:
+	0x020D97A4 MOV X0, X1
+	0x020D97A8 BL 0x19FEE18
+	0x020D97AC MOV X1, X0
+	0x020D97B0 MOV X0, X21
+	0x020D97B4 MOV X2, X22
+	0x020D97B8 BL 0x19C5D60
+	0x020D97BC CBZ X19, 0x20D981C
+	0x020D97C0 LDR X8, [X20 + 0x20]
+	0x020D97C4 MOV X4, X0
+	0x020D97C8 LDR X8, [X8 + 0xC0]
+	0x020D97CC LDP X9, X1, [X8 + 0x10]
+	0x020D97D0 LDR W8, [X9 + 0x28]
+	0x020D97D4 LDR X0, [X1]
+	0x020D97D8 TBNZ X8, 0x1F, 0x20D97E0
+	0x020D97DC LDR X4, [X4]
+	0x020D97E0 LDR X8, [X1 + 0x10]
+	0x020D97E4 SUB X3, X29, 0x10
+	0x020D97E8 MOV X2, X19
+	0x020D97EC STUR X4, [X29 - 0x10]
+	0x020D97F0 BLR X8
+	0x020D97F4 LDR X8, [X23 + 0x28]
+	0x020D97F8 LDUR X9, [X29 - 0x8]
+	0x020D97FC CMP X8, X9
+	0x020D9800 B.NE 0x20D9830
+	0x020D9804 ADD X31, X29, 0x0
+	0x020D9808 LDP X20, X19, [X31 + 0x30]
+	0x020D980C LDR X23, [X31 + 0x10]
+	0x020D9810 LDP X22, X21, [X31 + 0x20]
+	0x020D9814 LDP X29, X30, [X31], #0x40
+	0x020D9818 RET
+	0x020D981C LDR X8, [X23 + 0x28]
+	0x020D9820 LDUR X9, [X29 - 0x8]
+	0x020D9824 CMP X8, X9
+	0x020D9828 B.NE 0x20D9830
+	0x020D982C BL 0x19C5E78
+	0x020D9830 BL 0x39BAC80
+	0x020D9834 MOV X1, X31
+	0x020D9838 B 0x2E2B20C
+	0x020D983C LDR X9, [X0 + 0x10]
+	0x020D9840 CBZ X9, 0x20D9860
+	0x020D9844 LDP X1, X2, [X0 + 0x18]
+	0x020D9848 LDR X8, [X9 + 0x40]
+	0x020D984C LDR X3, [X0 + 0x28]
+	0x020D9850 LDR X4, [X9 + 0x28]
+	0x020D9854 LDR X5, [X9 + 0x18]
+	0x020D9858 MOV X0, X8
+	0x020D985C BR X5
+	0x020D9860 STR X30, [X31 - 0x10]!
+	0x020D9864 BL 0x19C5E78
+	0x020D9868 MOV X1, X31
+	0x020D986C B 0x2E2B20C
+	0x020D9870 LDR X9, [X0 + 0x10]
+	0x020D9874 CBZ X9, 0x20D9894
+	0x020D9878 LDP X1, X2, [X0 + 0x18]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move X0, [X0+32]
+	006 Add X8, X0, 309
+	007 NotImplemented "Instruction LDRH not yet implemented."
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {13}
+	012 Call 0x1A02E18
+	013 Move X8, [X0+192]
+	014 Move X0, [X8]
+	015 Add X8, X0, 309
+	016 NotImplemented "Instruction LDRH not yet implemented."
+	017 Move TEMP, X8
+	018 And TEMP, TEMP, 1
+	019 Compare TEMP, 1
+	020 JumpIfEqual {22}
+	021 Call 0x1A02E18
+	022 Call 0x19C9E68
+	023 Move X8, [X19+32]
+	024 Move X20, X0
+	025 Add X9, X8, 309
+	026 NotImplemented "Instruction LDRH not yet implemented."
+	027 Move TEMP, X9
+	028 And TEMP, TEMP, 1
+	029 Compare TEMP, 1
+	030 JumpIfEqual {33}
+	031 Move X0, X8
+	032 Call 0x1A02E18
+	033 Move X0, X20
+	034 Move X1, X31
+	035 Call Object..ctor, X0
+	036 Move X0, [X19+32]
+	037 Add X8, X0, 309
+	038 NotImplemented "Instruction LDRH not yet implemented."
+	039 Move TEMP, X8
+	040 And TEMP, TEMP, 1
+	041 Compare TEMP, 1
+	042 JumpIfEqual {44}
+	043 Call 0x1A02E18
+	044 Move X8, [X0+192]
+	045 Move X0, [X8+16]
+	046 Add X8, X0, 309
+	047 NotImplemented "Instruction LDRH not yet implemented."
+	048 Move TEMP, X8
+	049 And TEMP, TEMP, 1
+	050 Compare TEMP, 1
+	051 JumpIfEqual {53}
+	052 Call 0x1A02E18
+	053 Move X8, [X0+184]
+	054 Move X0, [X19+32]
+	055 Move [X8], X20
+	056 Add X8, X0, 309
+	057 NotImplemented "Instruction LDRH not yet implemented."
+	058 Move TEMP, X8
+	059 And TEMP, TEMP, 1
+	060 Compare TEMP, 1
+	061 JumpIfEqual {63}
+	062 Call 0x1A02E18
+	063 Move X8, [X0+192]
+	064 Move X0, [X8+16]
+	065 Add X8, X0, 309
+	066 NotImplemented "Instruction LDRH not yet implemented."
+	067 Move TEMP, X8
+	068 And TEMP, TEMP, 1
+	069 Compare TEMP, 1
+	070 JumpIfEqual {72}
+	071 Call 0x1A02E18
+	072 Move X1, X20
+	073 Move X20, [X31+16]
+	074 Move X19, [X31+24]
+	075 Move X0, [X0+184]
+	076 Move X30, [X31+32]
+	077 Call 0x19C9BAC
+	078 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x020D987C LDR X8, [X9 + 0x40]
+	0x020D9880 LDP X3, X4, [X0 + 0x28]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Boolean <NonNull>b__0_0(T obj)
+
+Disassembly:
+	0x020D9884 LDR X6, [X9 + 0x18]
+	0x020D9888 MOV X0, X8
+	0x020D988C LDR X5, [X9 + 0x28]
+
+ISIL:
+	001 NotImplemented "Instruction CMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 Return X0
+

@@ -1,0 +1,244 @@
+Type: UnityEngine.Purchasing.PurchasingFactory
+
+Method: System.String get_storeName()
+
+Disassembly:
+	0x03670B28 B 0x3670B44
+	0x03670B2C B 0x3670B44
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+
+Method: System.Void set_storeName(System.String value)
+
+Disassembly:
+	0x03670B30 B 0x3670B44
+	0x03670B34 B 0x3670B44
+
+ISIL:
+	001 Move [X0+32], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: UnityEngine.Purchasing.Extension.IStore get_service()
+
+Disassembly:
+	0x03670B38 B 0x3670B44
+	0x03670B3C B 0x3670B44
+	0x03670B40 B 0x3670B44
+	0x03670B44 CMP W1, 0x1
+	0x03670B48 B.NE 0x3670B64
+	0x03670B4C BL 0x39BAC10
+	0x03670B50 LDR X20, [X0]
+	0x03670B54 STR X20, [X31 + 0x8]
+	0x03670B58 BL 0x39BAC20
+	0x03670B5C LDR X8, [X31 + 0x10]
+	0x03670B60 B 0x3670A50
+	0x03670B64 MOV X19, X0
+	0x03670B68 ADD X0, X31, 0x8
+	0x03670B6C BL 0x177D1D4
+	0x03670B70 MOV X0, X19
+	0x03670B74 BL 0x1AB470C
+	0x03670B78 BL 0x177D140
+	0x03670B7C SUB X31, X31, 0x70
+	0x03670B80 STR X30, [X31 + 0x20]
+	0x03670B84 STP X26, X25, [X31 + 0x30]
+	0x03670B88 STP X24, X23, [X31 + 0x40]
+	0x03670B8C STP X22, X21, [X31 + 0x50]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Compare X0, 0
+	003 JumpIfEqual {5}
+	004 Return X0
+	005 Move [X31-16], X30
+	006 Move [X31-8], X19
+	007 Move X0, [0x568D30]
+	008 Call 0x19C9C14
+	009 Call 0x19C9E68
+	010 Move X19, X0
+	011 Move X0, [0x5B2458]
+	012 Call 0x19C9C14
+	013 Move X1, X0
+	014 Move X0, X19
+	015 Move X2, X31
+	016 Call InvalidOperationException..ctor, X0, X1
+	017 Move X0, [0x5B2460]
+	018 Call 0x19C9C14
+	019 Move X1, X0
+	020 Move X0, X19
+	021 Call 0x19C9D3C
+
+Method: System.Void set_service(UnityEngine.Purchasing.Extension.IStore value)
+
+Disassembly:
+	0x03670B90 STP X20, X19, [X31 + 0x60]
+	0x03670B94 MRS X26, 0xC000
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Void RegisterStore(System.String name, UnityEngine.Purchasing.Extension.Store s)
+
+Disassembly:
+	0x03670B98 ADRP X20, 0x822000
+	0x03670B9C MOV X19, X0
+	0x03670BA0 LDR X8, [X26 + 0x28]
+	0x03670BA4 STR X8, [X31 + 0x18]
+	0x03670BA8 LDRB W8, [X20 + 0x2DE]
+	0x03670BAC TBNZ X8, 0x0, 0x3670C18
+	0x03670BB0 ADRP X0, 0x566000
+	0x03670BB4 LDR X0, [X0 + 0x650]
+	0x03670BB8 BL 0x19C5C00
+	0x03670BBC ADRP X0, 0x567000
+	0x03670BC0 LDR X0, [X0 + 0xF88]
+	0x03670BC4 BL 0x19C5C00
+	0x03670BC8 ADRP X0, 0x5AA000
+	0x03670BCC LDR X0, [X0 + 0x878]
+	0x03670BD0 BL 0x19C5C00
+	0x03670BD4 ADRP X0, 0x5AA000
+	0x03670BD8 LDR X0, [X0 + 0x880]
+	0x03670BDC BL 0x19C5C00
+	0x03670BE0 ADRP X0, 0x5AA000
+	0x03670BE4 LDR X0, [X0 + 0x888]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Compare X2, 0
+	006 JumpIfEqual {26}
+	007 Move X21, X0
+	008 Move X20, X0
+	009 Add X21, X21, 16
+	010 Move X8, [X21]
+	011 Compare X8, 0
+	012 JumpIfNotEqual {26}
+	013 Move [X20+32], X1
+	014 Move X0, X20
+	015 Move X19, X2
+	016 Call 0x19C9BAC
+	017 Move X1, X19
+	018 Move [X20-16], X19
+	019 Move X0, X21
+	020 Move X20, [X31+16]
+	021 Move X19, [X31+24]
+	022 Move X30, [X31+32]
+	023 Move X21, [X31+40]
+	024 Call 0x19C9BAC
+	025 Return 
+	026 Move X20, [X31+16]
+	027 Move X19, [X31+24]
+	028 Move X30, [X31+32]
+	029 Move X21, [X31+40]
+	030 Return 
+
+Method: System.Void SetCatalogProvider(UnityEngine.Purchasing.Extension.IBaseCatalogProvider provider)
+
+Disassembly:
+	0x03670BE8 BL 0x19C5C00
+	0x03670BEC ADRP X0, 0x5AA000
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Void SetCatalogProviderFunction(System.Action`1<System.Action`1<System.Collections.Generic.List`1<UnityEngine.Purchasing.ProductDefinition>>> func)
+
+Disassembly:
+	0x03670BF0 LDR X0, [X0 + 0x890]
+	0x03670BF4 BL 0x19C5C00
+	0x03670BF8 ADRP X0, 0x5AA000
+	0x03670BFC LDR X0, [X0 + 0x898]
+	0x03670C00 BL 0x19C5C00
+	0x03670C04 ADRP X0, 0x5AA000
+	0x03670C08 LDR X0, [X0 + 0x8A0]
+	0x03670C0C BL 0x19C5C00
+	0x03670C10 MOVZ W8, 0x1
+	0x03670C14 STRB W8, [X20 + 0x2DE]
+	0x03670C18 STP X31, X31, [X31 + 0x8]
+	0x03670C1C CBZ X19, 0x3670D34
+	0x03670C20 ADRP X8, 0x5AA000
+	0x03670C24 ADRP X9, 0x567000
+	0x03670C28 LDR X8, [X8 + 0x898]
+	0x03670C2C LDR X9, [X9 + 0xF88]
+	0x03670C30 LDR X1, [X8]
+	0x03670C34 LDR X2, [X9]
+	0x03670C38 MOV X0, X19
+	0x03670C3C BL 0x22CA6A4
+	0x03670C40 ADRP X8, 0x566000
+	0x03670C44 MOV X20, X0
+	0x03670C48 LDR X8, [X8 + 0x650]
+	0x03670C4C LDR X0, [X8]
+	0x03670C50 LDR W8, [X0 + 0xE4]
+	0x03670C54 CBNZ W8, 0x3670C5C
+	0x03670C58 BL 0x19C5D4C
+	0x03670C5C MOV X0, X20
+	0x03670C60 MOV X1, X31
+	0x03670C64 BL 0x2D72C88
+	0x03670C68 STP X0, X1, [X31 + 0x8]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X1
+	007 Move W8, [0x8262A8]
+	008 Move X22, [0x5B2468]
+	009 Move X20, X0
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {18}
+	014 Move X0, [0x5B2468]
+	015 Call 0x19C9C00
+	016 Move W8, 1
+	017 Move [X21+680], W8
+	018 Move X0, [X22]
+	019 Call 0x19C9E68
+	020 Move X1, X31
+	021 Move X21, X0
+	022 Call Object..ctor, X0
+	023 Move X0, X21
+	024 Move X1, X19
+	025 Move [X0+16], X19
+	026 Call 0x19C9BAC
+	027 Move [X20+24], X21
+	028 Move X0, X20
+	029 Move X1, X21
+	030 Move X20, [X31+32]
+	031 Move X19, [X31+40]
+	032 Move X22, [X31+16]
+	033 Move X21, [X31+24]
+	034 Move X30, [X31+48]
+	035 Call 0x19C9BAC
+	036 Return 
+
+Method: UnityEngine.Purchasing.Extension.IBaseCatalogProvider GetCatalogProvider()
+
+Disassembly:
+	0x03670C6C ADRP X8, 0x5AA000
+	0x03670C70 ADRP X20, 0x5AA000
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x03670C74 ADRP X21, 0x5AA000
+	0x03670C78 LDR X8, [X8 + 0x8A0]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+

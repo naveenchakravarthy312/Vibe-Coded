@@ -1,0 +1,71 @@
+Type: UnityEngine.UIElements.TextEditorEventHandler
+
+Method: System.Void .ctor(UnityEngine.UIElements.TextElement textElement, UnityEngine.TextEditingUtilities editingUtilities)
+
+Disassembly:
+	0x038D96C4 LDR X8, [X19 + 0x10]
+	0x038D96C8 CBZ X8, 0x38D9814
+	0x038D96CC LDR X8, [X8 + 0x4F0]
+	0x038D96D0 CBZ X8, 0x38D96E0
+	0x038D96D4 LDP X20, X19, [X31 + 0x10]
+	0x038D96D8 LDP X30, X21, [X31], #0x20
+	0x038D96DC RET
+	0x038D96E0 MOV X0, X19
+	0x038D96E4 BL 0x38D8CE8
+	0x038D96E8 LDR X0, [X19 + 0x10]
+	0x038D96EC CBZ X0, 0x38D9814
+	0x038D96F0 LDR X8, [X0 + 0x4F0]
+	0x038D96F4 CBZ X8, 0x38D9708
+	0x038D96F8 MOV X0, X19
+	0x038D96FC BL 0x38D7EC8
+	0x038D9700 LDR X0, [X19 + 0x10]
+	0x038D9704 CBZ X0, 0x38D9814
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X1, X31
+	007 Move X19, X2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move X0, X21
+	011 Move X1, X20
+	012 Move [X0+16], X20
+	013 Call 0x19C9BAC
+	014 Move [X21+24], X19
+	015 Move X1, X19
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X0, X21
+	019 Move X30, [X31+32]
+	020 Move X21, [X31+40]
+	021 Call 0x19C9BAC
+	022 Return 
+
+Method: System.Void RegisterCallbacksOnTarget(UnityEngine.UIElements.VisualElement target)
+
+Disassembly:
+	0x038DAA38 LDP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Return 
+
+Method: System.Void UnregisterCallbacksFromTarget(UnityEngine.UIElements.VisualElement target)
+
+Disassembly:
+	0x038DAA3C MOV X1, X31
+
+ISIL:
+	001 Return 
+
+Method: System.Void HandleEventBubbleUp(UnityEngine.UIElements.EventBase evt)
+
+Disassembly:
+	0x038D9A00 LDP X8, X1, [X0]
+
+ISIL:
+	001 Return 
+

@@ -1,0 +1,35 @@
+Type: System.Xml.Linq.BaseUriAnnotation
+
+Method: System.Void .ctor(System.String baseUri)
+
+Disassembly:
+	0x03224020 B 0x3223BF0
+	0x03224024 LDR W9, [X10]
+	0x03224028 ADD W9, W9, 0x1
+	0x0322402C ADD X8, X8, W9, 0x4, SXTW
+	0x03224030 ADD X0, X8, 0x138
+	0x03224034 LDP X8, X1, [X0]
+	0x03224038 MOV X0, X24
+	0x0322403C BLR X8
+	0x03224040 LDR X25, [X19 + 0x30]
+	0x03224044 CBZ X25, 0x32243E4
+	0x03224048 LDR X8, [X25]
+	0x0322404C LDR X1, [X26]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+

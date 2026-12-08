@@ -1,0 +1,32 @@
+Type: UnityEngine.UIElements.CustomBinding
+
+Method: UnityEngine.UIElements.BindingResult Update(in UnityEngine.UIElements.BindingContext context)
+
+Disassembly:
+	0x037CF830 B 0x37CF758
+	0x037CF834 MOV X19, X0
+	0x037CF838 ADD X0, X31, 0x20
+	0x037CF83C BL 0x19B3654
+	0x037CF840 MOV X0, X19
+	0x037CF844 BL 0x1AB470C
+	0x037CF848 BL 0x177D140
+	0x037CF84C STP X30, X21, [X31 - 0x20]!
+	0x037CF850 STP X20, X19, [X31 + 0x10]
+	0x037CF854 ADRP X21, 0x6C6000
+	0x037CF858 ADRP X20, 0x457000
+
+ISIL:
+	001 Subtract X31, X31, 32
+	002 Move [X31+8], X31
+	003 Move [X31+16], X30
+	004 Add X8, X31, 0
+	005 Move X1, X31
+	006 Move [X31], X31
+	007 Add X0, X8, 8
+	008 Call 0x19C9BAC
+	009 Move X0, [X31]
+	010 Move X1, [X31+8]
+	011 Move X30, [X31+16]
+	012 Add X31, X31, 32
+	013 Return X0
+

@@ -1,0 +1,165 @@
+Type: System.Runtime.Serialization.Formatters.Binary.NameInfo
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02D1BCC0 ADRP X0, 0xEC5000
+	0x02D1BCC4 LDR X0, [X0 + 0x7E0]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void Init()
+
+Disassembly:
+	0x02D1BCC8 BL 0x19C5C00
+	0x02D1BCCC ADRP X0, 0xEC6000
+	0x02D1BCD0 LDR X0, [X0 + 0xFF0]
+	0x02D1BCD4 BL 0x19C5C00
+	0x02D1BCD8 MOVZ W8, 0x1
+	0x02D1BCDC STRB W8, [X20 + 0x9F7]
+	0x02D1BCE0 LDR X20, [X21]
+	0x02D1BCE4 CBZ X20, 0x2D1BD90
+	0x02D1BCE8 ADRP X8, 0xEC0000
+	0x02D1BCEC LDR X8, [X8 + 0xF80]
+	0x02D1BCF0 LDR X9, [X8]
+	0x02D1BCF4 LDR X8, [X20]
+	0x02D1BCF8 LDRB W11, [X8 + 0x130]
+	0x02D1BCFC LDRB W10, [X9 + 0x130]
+	0x02D1BD00 CMP W11, W10
+	0x02D1BD04 B.CC 0x2D1BD1C
+	0x02D1BD08 LDR X11, [X8 + 0xC8]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X1, X31
+	004 Move X19, X0
+	005 Move [X0+16], X31
+	006 Call 0x19C9BAC
+	007 Move [X19+48], X31
+	008 Move X0, X19
+	009 Move X1, X31
+	010 Move [X19-24], X31
+	011 Move [X19-16], X31
+	012 Move [X19-8], W31
+	013 Call 0x19C9BAC
+	014 Move [X19+16], W31
+	015 Move [X19+20], W31
+	016 Move [X19+8], W31
+	017 NotImplemented "Instruction STRH not yet implemented."
+	018 Move X30, [X31+16]
+	019 Move X19, [X31+24]
+	020 Return 
+
+Method: System.Boolean get_IsSealed()
+
+Disassembly:
+	0x02D1BD0C ADD X10, X11, X10, 0x3, LSL
+	0x02D1BD10 LDUR X10, [X10 - 0x8]
+	0x02D1BD14 CMP X10, X9
+	0x02D1BD18 B.EQ 0x2D1BDF8
+	0x02D1BD1C ADRP X22, 0xEC5000
+	0x02D1BD20 ADRP X24, 0xECC000
+	0x02D1BD24 LDR X22, [X22 + 0x7E0]
+	0x02D1BD28 LDR X0, [X22]
+	0x02D1BD2C LDR W9, [X0 + 0xE4]
+	0x02D1BD30 LDR X24, [X24 + 0x930]
+	0x02D1BD34 CBNZ W9, 0x2D1BD44
+	0x02D1BD38 BL 0x19C5D4C
+	0x02D1BD3C LDR X0, [X22]
+	0x02D1BD40 LDR X8, [X20]
+	0x02D1BD44 LDR X10, [X0 + 0xB8]
+	0x02D1BD48 LDRH W9, [X8 + 0x12E]
+	0x02D1BD4C LDRH W22, [X21 + 0x8]
+	0x02D1BD50 LDRB W21, [X21 + 0xA]
+	0x02D1BD54 LDR X1, [X24]
+	0x02D1BD58 LDR X23, [X10]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move W8, [X0+68]
+	004 Move X19, X0
+	005 Compare W8, 0
+	006 JumpIfEqual {10}
+	007 Move W8, [X19+56]
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move X0, [X19+48]
+	011 Compare X0, 0
+	012 JumpIfEqual {23}
+	013 Move X1, X31
+	014 Call Type.get_IsSealed, X0
+	015 Move W8, 1
+	016 And W9, W0, 1
+	017 Move [X19+56], W9
+	018 Move [X19+68], W8
+	019 And W0, W0, 1
+	020 Move X30, [X31+16]
+	021 Move X19, [X31+24]
+	022 Return X0
+	023 Call 0x19C9E78
+
+Method: System.String get_NIname()
+
+Disassembly:
+	0x02D1BD5C CBZ X9, 0x2D1BD80
+	0x02D1BD60 LDR X10, [X8 + 0xB0]
+	0x02D1BD64 ADD X10, X10, 0x8
+	0x02D1BD68 LDUR X11, [X10 - 0x8]
+	0x02D1BD6C CMP X11, X1
+	0x02D1BD70 B.EQ 0x2D1BDBC
+	0x02D1BD74 SUBS X9, X9, 0x1
+	0x02D1BD78 ADD X10, X10, 0x10
+	0x02D1BD7C B.NE 0x2D1BD68
+	0x02D1BD80 MOV X0, X20
+	0x02D1BD84 MOVZ W2, 0x1
+	0x02D1BD88 BL 0x19FF14C
+	0x02D1BD8C B 0x2D1BDCC
+	0x02D1BD90 ADRP X8, 0xEC6000
+	0x02D1BD94 LDR X8, [X8 + 0xFF0]
+	0x02D1BD98 LDR X0, [X8]
+	0x02D1BD9C LDR W8, [X0 + 0xE4]
+	0x02D1BDA0 CBNZ W8, 0x2D1BDA8
+	0x02D1BDA4 BL 0x19C5D4C
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move X8, X0
+	005 Add X19, X19, 16
+	006 Move X0, [X19]
+	007 Compare X0, 0
+	008 JumpIfNotEqual {21}
+	009 Move X0, [X8+48]
+	010 Compare X0, 0
+	011 JumpIfEqual {24}
+	012 Move X8, [X0]
+	013 Move X9, [X8+760]
+	014 Move X1, [X8+768]
+	015 NotImplemented "Instruction BLR not yet implemented."
+	016 Move X1, X0
+	017 Move [X19], X0
+	018 Move X0, X19
+	019 Call 0x19C9BAC
+	020 Move X0, [X19]
+	021 Move X30, [X31+16]
+	022 Move X19, [X31+24]
+	023 Return X0
+	024 Call 0x19C9E78
+
+Method: System.Void set_NIname(System.String value)
+
+Disassembly:
+	0x02D1BDA8 MOV X0, X31
+	0x02D1BDAC BL 0x2E5D130
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+

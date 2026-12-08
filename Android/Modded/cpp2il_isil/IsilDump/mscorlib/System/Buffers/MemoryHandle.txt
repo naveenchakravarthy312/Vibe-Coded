@@ -1,0 +1,143 @@
+Type: System.Buffers.MemoryHandle
+
+Method: System.Void .ctor(System.Void* pointer, System.Runtime.InteropServices.GCHandle handle = null, System.Buffers.IPinnable pinnable = null)
+
+Disassembly:
+	0x02DA263C LDR X9, [X8 + 0x358]
+	0x02DA2640 LDR X3, [X8 + 0x360]
+	0x02DA2644 MOV X0, X19
+	0x02DA2648 MOV X1, X2
+
+ISIL:
+	001 Move [X0], X1
+	002 Move [X0+8], X2
+	003 Move X1, X3
+	004 Move [X0+16], X3
+	005 Call 0x19C9BAC
+	006 Return 
+
+Method: System.Void* get_Pointer()
+
+Disassembly:
+	0x02DA264C MOV X2, X4
+	0x02DA2650 BLR X9
+
+ISIL:
+	001 Move X0, [X0]
+	002 Return X0
+
+Method: System.Void Dispose()
+
+Disassembly:
+	0x02DA2654 STP X31, X31, [X31]
+	0x02DA2658 STR W0, [X31 + 0x8]
+	0x02DA265C ADD X0, X31, 0x0
+	0x02DA2660 MOV X1, X31
+	0x02DA2664 BL 0x19C5BAC
+	0x02DA2668 MOVZ W8, 0x1
+	0x02DA266C STRH W31, [X31 + 0xC]
+	0x02DA2670 STRB W8, [X31 + 0xE]
+	0x02DA2674 LDR V0, [X31]
+	0x02DA2678 STR V0, [X31 + 0x2]
+	0x02DA267C LDR V0, [X31 + 0x2]
+	0x02DA2680 STR V0, [X31 + 0x6]
+	0x02DA2684 LDP X0, X1, [X31 + 0x60]
+	0x02DA2688 LDP X20, X19, [X31 + 0x90]
+	0x02DA268C LDP X22, X21, [X31 + 0x80]
+	0x02DA2690 LDP X30, X23, [X31 + 0x70]
+	0x02DA2694 ADD X31, X31, 0xA0
+	0x02DA2698 RET
+	0x02DA269C B 0x2DA26B4
+	0x02DA26A0 B 0x2DA26B4
+	0x02DA26A4 B 0x2DA26B4
+	0x02DA26A8 B 0x2DA26B4
+	0x02DA26AC B 0x2DA26B4
+	0x02DA26B0 B 0x2DA26B4
+	0x02DA26B4 MOV X19, X0
+	0x02DA26B8 CMP W1, 0x1
+	0x02DA26BC B.NE 0x2DA27F8
+	0x02DA26C0 MOV X0, X19
+	0x02DA26C4 BL 0x39BAC10
+	0x02DA26C8 MOV X19, X0
+	0x02DA26CC ADRP X0, 0xE3F000
+	0x02DA26D0 LDR X0, [X0 + 0x7D8]
+	0x02DA26D4 BL 0x19C5C14
+	0x02DA26D8 LDR X8, [X19]
+	0x02DA26DC LDR X1, [X8]
+	0x02DA26E0 BL 0x19C6280
+	0x02DA26E4 TBZ X0, 0x0, 0x2DA2738
+	0x02DA26E8 LDRSW X20, [X31 + 0x18]
+	0x02DA26EC LDR X19, [X19]
+	0x02DA26F0 ADD X8, X31, 0x10
+	0x02DA26F4 STR X19, [X8, X20, LSL #3]
+	0x02DA26F8 ADD W8, W20, 0x1
+	0x02DA26FC STR W8, [X31 + 0x18]
+	0x02DA2700 BL 0x39BAC20
+	0x02DA2704 ADRP X0, 0xE39000
+	0x02DA2708 LDR X0, [X0 + 0xF80]
+	0x02DA270C BL 0x19C5C14
+	0x02DA2710 LDR W8, [X0 + 0xE4]
+	0x02DA2714 CBNZ W8, 0x2DA271C
+	0x02DA2718 BL 0x19C5D4C
+	0x02DA271C ADRP X0, 0xE4C000
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0x10EFE68]
+	007 Move TEMP, X8
+	008 And TEMP, TEMP, 1
+	009 Compare TEMP, 1
+	010 JumpIfEqual {15}
+	011 Move X0, [0xE50810]
+	012 Call 0x19C9C00
+	013 Move W8, 1
+	014 Move [X20+3688], W8
+	015 Move X0, X19
+	016 Add X0, X0, 8
+	017 Move X8, [X0]
+	018 Compare X8, 0
+	019 JumpIfEqual {22}
+	020 Move X1, X31
+	021 Call GCHandle.Free, X0
+	022 Move X20, X19
+	023 Add X20, X20, 16
+	024 Move X21, [X20]
+	025 Compare X21, 0
+	026 JumpIfEqual {53}
+	027 Move X8, [X21]
+	028 Move X10, [0xE50810]
+	029 NotImplemented "Instruction LDRH not yet implemented."
+	030 Move X1, [X10]
+	031 Compare X9, 0
+	032 JumpIfEqual {39}
+	033 Move X10, [X8+176]
+	034 Add X10, X10, 8
+	035 NotImplemented "Instruction LDUR not yet implemented."
+	036 NotImplemented "Instruction CMP not yet implemented."
+	037 Subtract X9, X9, 1
+	038 Add X10, X10, 16
+	039 Move X0, X21
+	040 Move W2, W31
+	041 Call 0x1A0314C
+	042 NotImplemented "Instruction LDRSW not yet implemented."
+	043 Add X8, X8, X9
+	044 Add X0, X8, 312
+	045 Move X8, [X0]
+	046 Move X1, [X0+8]
+	047 Move X0, X21
+	048 NotImplemented "Instruction BLR not yet implemented."
+	049 Move X0, X20
+	050 Move X1, X31
+	051 Move [X20], X31
+	052 Call 0x19C9BAC
+	053 Move [X19], X31
+	054 Move X20, [X31+16]
+	055 Move X19, [X31+24]
+	056 Move X30, [X31+32]
+	057 Move X21, [X31+40]
+	058 Return 
+

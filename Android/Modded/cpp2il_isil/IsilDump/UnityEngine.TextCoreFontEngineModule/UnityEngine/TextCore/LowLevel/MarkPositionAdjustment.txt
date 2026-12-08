@@ -1,0 +1,42 @@
+Type: UnityEngine.TextCore.LowLevel.MarkPositionAdjustment
+
+Method: System.Single get_xPositionAdjustment()
+
+Disassembly:
+	0x0376523C LDP D11, D10, [X31 + 0x60]
+	0x03765240 ADD X31, X31, 0xE0
+
+ISIL:
+	001 Move S0, [X0]
+	002 Return V0
+
+Method: System.Void set_xPositionAdjustment(System.Single value)
+
+Disassembly:
+	0x03765244 B 0x19C5BAC
+	0x03765248 BL 0x19C5E78
+
+ISIL:
+	001 Move [X0], S0
+	002 Return 
+
+Method: System.Single get_yPositionAdjustment()
+
+Disassembly:
+	0x0376524C BL 0x19C5E80
+	0x03765250 STR X30, [X31 - 0x30]!
+
+ISIL:
+	001 Move S0, [X0+4]
+	002 Return V0
+
+Method: System.Void set_yPositionAdjustment(System.Single value)
+
+Disassembly:
+	0x03765254 STP X22, X21, [X31 + 0x10]
+	0x03765258 STP X20, X19, [X31 + 0x20]
+
+ISIL:
+	001 Move [X0+4], S0
+	002 Return 
+

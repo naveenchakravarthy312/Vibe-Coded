@@ -1,0 +1,61 @@
+Type: System.LocalDataStoreElement
+
+Method: System.Void .ctor(System.Int64 cookie)
+
+Disassembly:
+	0x02E15F00 LDRB W8, [X20 + 0x320]
+	0x02E15F04 TBNZ X8, 0x0, 0x2E15F1C
+	0x02E15F08 ADRP X0, 0xDD4000
+	0x02E15F0C LDR X0, [X0 + 0x600]
+	0x02E15F10 BL 0x19C5C00
+	0x02E15F14 MOVZ W8, 0x1
+	0x02E15F18 STRB W8, [X20 + 0x320]
+	0x02E15F1C MOV X0, X19
+	0x02E15F20 MOV X1, X31
+	0x02E15F24 BL 0x2E2B980
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+24], X19
+	009 Move X20, [X31+16]
+	010 Move X19, [X31+24]
+	011 Move X30, [X31+32]
+	012 Return 
+
+Method: System.Object get_Value()
+
+Disassembly:
+	0x02E15F28 CBZ X0, 0x2E1600C
+	0x02E15F2C LDR X8, [X0]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_Value(System.Object value)
+
+Disassembly:
+	0x02E15F30 MOVZ W1, 0x34
+	0x02E15F34 MOV X20, X0
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Int64 get_Cookie()
+
+Disassembly:
+	0x02E15F38 LDR X9, [X8 + 0x6D8]
+	0x02E15F3C LDR X2, [X8 + 0x6E0]
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+

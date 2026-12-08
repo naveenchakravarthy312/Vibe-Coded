@@ -1,0 +1,18 @@
+Type: Unity.Collections.NativeStreamDisposeJob
+
+Method: System.Void Execute()
+
+Disassembly:
+	0x03513584 LDR X1, [X21]
+	0x03513588 BL 0x2A049E8
+	0x0351358C LDRB W8, [X0]
+	0x03513590 CMP W8, 0x1
+
+ISIL:
+	001 Move X8, [X0]
+	002 Compare X8, 0
+	003 JumpIfEqual {6}
+	004 Call UnsafeStream.Deallocate, X0
+	005 Return 
+	006 Return 
+

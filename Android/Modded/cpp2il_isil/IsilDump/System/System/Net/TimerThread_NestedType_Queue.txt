@@ -1,0 +1,47 @@
+Type: System.Net.TimerThread+Queue
+
+Method: System.Void .ctor(System.Int32 durationMilliseconds)
+
+Disassembly:
+	0x034804D8 LDR X1, [X23]
+	0x034804DC LDR X8, [X22]
+	0x034804E0 CMP X8, X1
+	0x034804E4 B.NE 0x3480618
+	0x034804E8 CBZ X21, 0x3480614
+	0x034804EC LDR X8, [X21]
+	0x034804F0 LDR X1, [X25]
+	0x034804F4 LDRH W9, [X8 + 0x12E]
+	0x034804F8 CBZ X9, 0x348051C
+	0x034804FC LDR X10, [X8 + 0xB0]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W19, W1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], W19
+	009 Move X20, [X31+16]
+	010 Move X19, [X31+24]
+	011 Move X30, [X31+32]
+	012 Return 
+
+Method: System.Int32 get_Duration()
+
+Disassembly:
+	0x03480500 ADD X10, X10, 0x8
+	0x03480504 LDUR X11, [X10 - 0x8]
+
+ISIL:
+	001 Move W0, [X0+16]
+	002 Return X0
+
+Method: System.Net.TimerThread+Timer CreateTimer(System.Net.TimerThread+Callback callback, System.Object context)
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated

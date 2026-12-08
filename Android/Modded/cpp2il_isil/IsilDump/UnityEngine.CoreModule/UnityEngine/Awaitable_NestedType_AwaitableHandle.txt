@@ -1,0 +1,156 @@
+Type: UnityEngine.Awaitable+AwaitableHandle
+
+Method: System.Boolean get_IsNull()
+
+Disassembly:
+	0x036E2984 MOV X0, X22
+	0x036E2988 MOV X1, X31
+	0x036E298C BL 0x2DF8B00
+	0x036E2990 LDR X8, [X20]
+
+ISIL:
+	001 Move X8, [X0]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Boolean get_IsManaged()
+
+Disassembly:
+	0x036E291C LDR X9, [X8 + 0x18]
+	0x036E2920 CMP W9, 0x1
+	0x036E2924 B.LT 0x36E2968
+	0x036E2928 MOV X8, X31
+	0x036E292C AND X9, X9, 0x0
+	0x036E2930 MOVN W10, 0x0
+	0x036E2934 LDR X11, [X31 + 0xB8]
+	0x036E2938 CBZ X11, 0x36E2B0C
+	0x036E293C LDR W12, [X11 + 0x18]
+	0x036E2940 CMP X8, X12
+	0x036E2944 B.CS 0x36E2B10
+	0x036E2948 ADD X11, X11, X8, 0x2, LSL
+	0x036E294C LDR W12, [X11 + 0x20]
+	0x036E2950 CMP W12, 0xFF
+	0x036E2954 B.NE 0x36E295C
+	0x036E2958 STR W10, [X11 + 0x20]
+	0x036E295C ADD X8, X8, 0x1
+	0x036E2960 CMP X9, X8
+	0x036E2964 B.NE 0x36E2934
+	0x036E2968 ADRP X8, 0x4FE000
+	0x036E296C LDR X0, [X24 + 0xE0]
+	0x036E2970 LDR X8, [X8 + 0xB88]
+	0x036E2974 LDR W9, [X0 + 0xE4]
+	0x036E2978 LDR X22, [X8]
+	0x036E297C CBNZ W9, 0x36E2984
+	0x036E2980 BL 0x19C5D4C
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0x7B5D05]
+	007 Move X20, [0x542B10]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x542B10]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+3333], W8
+	016 Move X0, [X20]
+	017 Move X19, [X19]
+	018 Move W8, [X0+228]
+	019 Compare W8, 0
+	020 JumpIfNotEqual {23}
+	021 Call 0x19C9D4C
+	022 Move X0, [X20]
+	023 Move X8, [X0+184]
+	024 Move X8, [X8]
+	025 NotImplemented "Instruction CMP not yet implemented."
+	026 Move X20, [X31+16]
+	027 Move X19, [X31+24]
+	028 NotImplemented "Instruction CSET not yet implemented."
+	029 Move X30, [X31+32]
+	030 Move X21, [X31+40]
+	031 Return X0
+
+Method: System.Void .ctor(System.IntPtr handle)
+
+Disassembly:
+	0x036E3210 MOV X19, X0
+	0x036E3214 LDRB W8, [X21 + 0xD6F]
+
+ISIL:
+	001 Move [X0], X1
+	002 Return 
+
+Method: System.IntPtr op_Implicit(UnityEngine.Awaitable+AwaitableHandle handle)
+
+Disassembly:
+	0x036E3218 LDR X20, [X20 + 0xD88]
+
+ISIL:
+	001 Return X0
+
+Method: System.Void .cctor()
+
+Disassembly:
+	0x036E321C TBNZ X8, 0x0, 0x36E324C
+	0x036E3220 ADRP X0, 0x518000
+	0x036E3224 LDR X0, [X0 + 0xDB8]
+	0x036E3228 BL 0x19C5C00
+	0x036E322C ADRP X0, 0x53D000
+	0x036E3230 LDR X0, [X0 + 0xD88]
+	0x036E3234 BL 0x19C5C00
+	0x036E3238 ADRP X0, 0x53D000
+	0x036E323C LDR X0, [X0 + 0xD90]
+	0x036E3240 BL 0x19C5C00
+	0x036E3244 MOVZ W8, 0x1
+	0x036E3248 STRB W8, [X21 + 0xD6F]
+	0x036E324C ADRP X21, 0x4F1000
+	0x036E3250 LDR X21, [X21 + 0xE38]
+	0x036E3254 LDR X20, [X20]
+	0x036E3258 LDR X0, [X21 + 0xE0]
+	0x036E325C LDR W8, [X0 + 0xE4]
+	0x036E3260 CBNZ W8, 0x36E3268
+	0x036E3264 BL 0x19C5D4C
+	0x036E3268 MOV X0, X20
+	0x036E326C MOV X1, X31
+	0x036E3270 BL 0x2DF8B00
+	0x036E3274 CBZ X19, 0x36E3308
+	0x036E3278 LDR X8, [X19]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W8, [0x7B4D06]
+	005 Move X19, [0x541B10]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0x541B10]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X20+3334], W8
+	014 Add X0, X31, 8
+	015 Move TEMP, 0
+	016 Not TEMP
+	017 Move W1, TEMP
+	018 Move X2, X31
+	019 Move [X31+8], X31
+	020 Call IntPtr..ctor, X0, X1
+	021 Move X8, [X19]
+	022 Move X9, [X31+8]
+	023 Move X20, [X31+16]
+	024 Move X19, [X31+24]
+	025 Move X8, [X8+184]
+	026 Move [X8], X9
+	027 Move [X8+8], X31
+	028 Move X30, [X31+32]
+	029 Return 
+

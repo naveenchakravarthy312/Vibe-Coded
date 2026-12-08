@@ -1,0 +1,35 @@
+Type: UnityEngine.UIElements.CreationContext+AttributeOverrideRange
+
+Method: System.Void .ctor(UnityEngine.UIElements.VisualTreeAsset sourceAsset, System.Collections.Generic.List`1<UnityEngine.UIElements.TemplateAsset+AttributeOverride> attributeOverrides)
+
+Disassembly:
+	0x03859C2C BL 0x19C5C00
+	0x03859C30 ADRP X0, 0x3D2000
+	0x03859C34 LDR X0, [X0 + 0xD28]
+	0x03859C38 BL 0x19C5C00
+	0x03859C3C ADRP X0, 0x388000
+	0x03859C40 LDR X0, [X0 + 0x938]
+	0x03859C44 BL 0x19C5C00
+	0x03859C48 MOVZ W8, 0x1
+	0x03859C4C STRB W8, [X22 + 0x213]
+	0x03859C50 ADRP X22, 0x388000
+	0x03859C54 LDR X22, [X22 + 0x938]
+	0x03859C58 LDR X0, [X23]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X2
+	005 Move X20, X0
+	006 Move [X0], X1
+	007 Call 0x19C9BAC
+	008 Move [X20+8], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+

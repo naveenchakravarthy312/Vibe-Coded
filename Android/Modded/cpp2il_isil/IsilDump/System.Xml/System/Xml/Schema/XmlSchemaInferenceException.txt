@@ -1,0 +1,173 @@
+Type: System.Xml.Schema.XmlSchemaInferenceException
+
+Method: System.Void .ctor(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)
+
+Disassembly:
+	0x0324AF40 LDR X8, [X22]
+	0x0324AF44 MOV X1, X0
+
+ISIL:
+	001 Move X4, X31
+	002 Call XmlSchemaException..ctor, X0, X1, X2
+	003 Return 
+
+Method: System.Void GetObjectData(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)
+
+Disassembly:
+	0x0324AF48 MOV X0, X22
+	0x0324AF4C LDR X9, [X8 + 0x2A8]
+
+ISIL:
+	001 Move X4, X31
+	002 Call XmlSchemaException.GetObjectData, X0, X1, X2
+	003 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0324AF50 LDR X2, [X8 + 0x2B0]
+	0x0324AF54 BLR X9
+	0x0324AF58 TBZ X0, 0x0, 0x324AF98
+
+ISIL:
+	001 Move X1, X31
+	002 Move X2, X31
+	003 Call XmlSchemaException..ctor, X0, X1
+	004 Return 
+
+Method: System.Void .ctor(System.String res, System.String arg)
+
+Disassembly:
+	0x03248B94 STR W0, [X19 + 0x4C]
+	0x03248B98 LDR X23, [X19 + 0x20]
+	0x03248B9C MOV X0, X20
+	0x03248BA0 LDR X8, [X20]
+	0x03248BA4 LDP X9, X1, [X8 + 0x1B8]
+	0x03248BA8 BLR X9
+	0x03248BAC LDR X8, [X20]
+	0x03248BB0 MOV X24, X0
+	0x03248BB4 MOV X0, X20
+	0x03248BB8 LDP X9, X1, [X8 + 0x1C8]
+	0x03248BBC BLR X9
+	0x03248BC0 CBZ X23, 0x3248DA4
+	0x03248BC4 MOV X2, X0
+	0x03248BC8 MOV X0, X23
+	0x03248BCC MOV X1, X24
+	0x03248BD0 MOV X3, X31
+	0x03248BD4 BL 0x32747F0
+	0x03248BD8 MOV W1, W0
+	0x03248BDC ADD X2, X31, 0x18
+	0x03248BE0 MOV X0, X19
+	0x03248BE4 BL 0x32494E8
+	0x03248BE8 TBZ X0, 0x0, 0x3248DA8
+	0x03248BEC LDR W8, [X19 + 0x10]
+	0x03248BF0 CMP W8, 0x3
+	0x03248BF4 B.NE 0x3248CD0
+	0x03248BF8 ADRP X8, 0x9BA000
+	0x03248BFC LDR X8, [X8 + 0xEB0]
+	0x03248C00 LDR X0, [X8]
+	0x03248C04 BL 0x19C5E68
+	0x03248C08 MOV X1, X31
+	0x03248C0C MOV X21, X0
+	0x03248C10 BL 0x32943B4
+	0x03248C14 MOV X22, X19
+	0x03248C18 MOV X1, X21
+	0x03248C1C STR X21, [X22 + 0x60]!
+	0x03248C20 MOV X0, X22
+	0x03248C24 BL 0x19C5BAC
+	0x03248C28 LDR X8, [X20]
+	0x03248C2C LDR X21, [X22]
+	0x03248C30 MOV X0, X20
+	0x03248C34 LDR X9, [X8 + 0x208]
+	0x03248C38 LDR X1, [X8 + 0x210]
+	0x03248C3C BLR X9
+	0x03248C40 ADRP X8, 0x993000
+	0x03248C44 MOV X23, X0
+
+ISIL:
+	001 Subtract X31, X31, 64
+	002 Move [X31+16], X30
+	003 Move [X31+24], X23
+	004 Move [X31+32], X22
+	005 Move [X31+40], X21
+	006 Move [X31+48], X20
+	007 Move [X31+56], X19
+	008 Move X21, X2
+	009 Move W8, [0xC4C646]
+	010 Move X23, [0x990D68]
+	011 Move X19, X1
+	012 Move X20, X0
+	013 Move TEMP, X8
+	014 And TEMP, TEMP, 1
+	015 Compare TEMP, 1
+	016 JumpIfEqual {21}
+	017 Move X0, [0x990D68]
+	018 Call 0x19C9C00
+	019 Move W8, 1
+	020 Move [X22+1606], W8
+	021 Move X0, [X23]
+	022 Move W1, 1
+	023 Call 0x19C9CBC
+	024 Compare X0, 0
+	025 JumpIfEqual {52}
+	026 Move W8, [X0+24]
+	027 Move X22, X0
+	028 Compare W8, 0
+	029 JumpIfEqual {53}
+	030 Move X0, X22
+	031 Move X1, X21
+	032 Move [X0+32], X21
+	033 Call 0x19C9BAC
+	034 Move X0, X20
+	035 Move X1, X19
+	036 Move X2, X22
+	037 Move X3, X31
+	038 Move X4, X31
+	039 Move W5, W31
+	040 Move W6, W31
+	041 Move X7, X31
+	042 Move [X31], X31
+	043 Call XmlSchemaException..ctor, X0, X1, X2, X3, X4, X5, X6, X7
+	044 Move X20, [X31+48]
+	045 Move X19, [X31+56]
+	046 Move X22, [X31+32]
+	047 Move X21, [X31+40]
+	048 Move X30, [X31+16]
+	049 Move X23, [X31+24]
+	050 Add X31, X31, 64
+	051 Return 
+	052 Call 0x19C9E78
+	053 Call 0x19C9E80
+
+Method: System.Void .ctor(System.String res, System.Int32 lineNumber, System.Int32 linePosition)
+
+Disassembly:
+	0x03241EF4 BL 0x19C5D4C
+	0x03241EF8 MOV X0, X19
+	0x03241EFC MOV X1, X21
+	0x03241F00 MOV X2, X31
+	0x03241F04 BL 0x3342ED8
+	0x03241F08 TBNZ X0, 0x0, 0x32421D0
+	0x03241F0C LDR X0, [X22]
+	0x03241F10 LDR W8, [X0 + 0xE4]
+	0x03241F14 CBNZ W8, 0x3241F20
+	0x03241F18 BL 0x19C5D4C
+	0x03241F1C LDR X0, [X22]
+	0x03241F20 LDR X8, [X0 + 0xB8]
+	0x03241F24 LDR X8, [X8 + 0xA0]
+
+ISIL:
+	001 Subtract X31, X31, 32
+	002 Move [X31+16], X30
+	003 Move W6, W3
+	004 Move W5, W2
+	005 Move X2, X31
+	006 Move X3, X31
+	007 Move X4, X31
+	008 Move X7, X31
+	009 Move [X31], X31
+	010 Call XmlSchemaException..ctor, X0, X1, X2, X3, X4, X5, X6, X7
+	011 Move X30, [X31+16]
+	012 Add X31, X31, 32
+	013 Return 
+

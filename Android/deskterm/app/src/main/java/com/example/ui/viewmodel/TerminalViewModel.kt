@@ -9,6 +9,7 @@ import com.example.data.model.CommandHistoryItem
 import com.example.data.model.Snippet
 import com.example.data.model.SshHost
 import com.example.data.preferences.AppPreferences
+import com.example.data.security.CredentialCrypto
 import com.example.ssh.SshClientManager
 import com.example.ssh.SshConnectionState
 import com.example.terminal.TerminalBuffer
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 
 class TerminalViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -29,7 +31,9 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
 
     val terminalBuffer = TerminalBuffer()
 
-    private val sshClient = SshClientManager { chunk ->
+    private val sshClient = SshClientManager(
+        knownHostsFile = File(application.filesDir, "known_hosts")
+    ) { chunk ->
         terminalBuffer.append(chunk)
     }
 
@@ -37,6 +41,7 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
     val uiState: StateFlow<TerminalUiState> = _uiState.asStateFlow()
 
     private var hasAttemptedAutoConnect = false
+    private var loggedConnectingAttempt = false
 
     init {
         // Observe SSH connection state and metrics
@@ -45,16 +50,22 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
                 _uiState.update { it.copy(connectionState = state) }
                 when (state) {
                     is SshConnectionState.Connecting -> {
-                        terminalBuffer.append("\u001B[33m${state.step}\u001B[0m\n")
+                        if (!loggedConnectingAttempt) {
+                            loggedConnectingAttempt = true
+                            terminalBuffer.appendStatusLine("\u001B[33mConnecting to ${state.host.username}@${state.host.host}:${state.host.port}...\u001B[0m")
+                        }
                     }
                     is SshConnectionState.Connected -> {
+                        loggedConnectingAttempt = false
                         _uiState.update { it.copy(activeHost = state.host) }
                         hostDao.updateLastConnected(state.host.id, System.currentTimeMillis())
                     }
                     is SshConnectionState.Error -> {
-                        terminalBuffer.append("\u001B[31m[Connection error] ${state.message}\u001B[0m\n")
+                        loggedConnectingAttempt = false
+                        terminalBuffer.appendStatusLine("\u001B[31m[Connection error] ${state.message}\u001B[0m")
                     }
                     SshConnectionState.Disconnected -> {
+                        loggedConnectingAttempt = false
                     }
                 }
             }
@@ -66,15 +77,21 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
             }
         }
 
-        // Observe hosts
+        // Observe hosts (decrypting secrets in memory & transparently migrating any legacy plaintext rows)
         viewModelScope.launch {
             hostDao.getAllHostsFlow().collect { hostsList ->
-                _uiState.update { it.copy(hosts = hostsList) }
+                hostsList.forEach { rawHost ->
+                    if (CredentialCrypto.hasPlaintextSecrets(rawHost)) {
+                        hostDao.updateHost(CredentialCrypto.encryptHost(rawHost))
+                    }
+                }
+                val decryptedHosts = hostsList.map(CredentialCrypto::decryptHost)
+                _uiState.update { it.copy(hosts = decryptedHosts) }
 
                 // Check auto-connect on initial load
                 if (!hasAttemptedAutoConnect) {
                     hasAttemptedAutoConnect = true
-                    checkAndTriggerAutoConnect(hostsList)
+                    checkAndTriggerAutoConnect(decryptedHosts)
                 }
             }
         }
@@ -118,6 +135,7 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun connectToHost(host: SshHost) {
+        loggedConnectingAttempt = false
         _uiState.update { it.copy(activeHost = host, activeSheet = ActiveSheet.NONE) }
         viewModelScope.launch {
             val keepAlive = preferences.settingsFlow.first().keepAliveSeconds
@@ -127,7 +145,7 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
 
     fun disconnect() {
         sshClient.disconnect()
-        terminalBuffer.append("\u001B[33m[Disconnected]\u001B[0m\n")
+        terminalBuffer.appendStatusLine("\u001B[33m[Disconnected]\u001B[0m")
     }
 
     fun reconnect() {
@@ -138,6 +156,7 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun onTerminalSizeChanged(cols: Int, rows: Int, widthPx: Int, heightPx: Int) {
+        terminalBuffer.setViewportRows(rows)
         sshClient.resizePty(cols, rows, widthPx, heightPx)
     }
 
@@ -184,7 +203,17 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
                 snippetDao.insertHistoryItem(CommandHistoryItem(command = command))
             }
         }
-        sshClient.sendInput(command + "\n")
+
+        if (state.connectionState !is SshConnectionState.Connected) {
+            if (command.trim() == "clear") {
+                terminalBuffer.clear()
+            } else {
+                terminalBuffer.appendStatusLine("\u001B[33m[Not connected — tap Reconnect or select a host]\u001B[0m")
+            }
+        } else {
+            sshClient.sendInput(command + "\n")
+        }
+
         _uiState.update {
             it.copy(
                 commandInput = "",
@@ -332,8 +361,9 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
 
     fun saveHost(host: SshHost) {
         viewModelScope.launch {
-            val savedId = hostDao.saveHostWithAutoConnect(host)
-            val updatedHost = host.copy(id = savedId)
+            val plainHost = CredentialCrypto.decryptHost(host)
+            val savedId = hostDao.saveHostWithAutoConnect(CredentialCrypto.encryptHost(plainHost))
+            val updatedHost = plainHost.copy(id = savedId)
             _uiState.update {
                 it.copy(
                     activeSheet = ActiveSheet.NONE,
@@ -359,8 +389,12 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             val newStatus = !host.isAutoConnect
             val updated = host.copy(isAutoConnect = newStatus)
-            hostDao.saveHostWithAutoConnect(updated)
+            hostDao.saveHostWithAutoConnect(CredentialCrypto.encryptHost(updated))
         }
+    }
+
+    fun clearKnownHosts(host: String? = null) {
+        sshClient.clearKnownHosts(host)
     }
 
     fun testConnection(host: SshHost) {

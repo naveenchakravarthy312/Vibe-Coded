@@ -1,0 +1,29 @@
+Type: Mono.Net.Security.AsyncHandshakeRequest
+
+Method: System.Void .ctor(Mono.Net.Security.MobileAuthenticatedStream parent, System.Boolean sync)
+
+Disassembly:
+	0x030F0318 MOV X0, X8
+
+ISIL:
+	001 Call AsyncProtocolRequest..ctor, X0, X1, X2
+	002 Return 
+
+Method: Mono.Net.Security.AsyncOperationStatus Run(Mono.Net.Security.AsyncOperationStatus status)
+
+Disassembly:
+	0x030F031C LDP W12, W11, [X9 + 0x18]
+	0x030F0320 LDR X1, [X9 + 0x10]
+	0x030F0324 LDR X4, [X10 + 0x350]
+	0x030F0328 LDR X5, [X10 + 0x348]
+	0x030F032C ADD W2, W12, W11
+	0x030F0330 LDR X30, [X31], #0x10
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Compare X0, 0
+	003 JumpIfEqual {5}
+	004 Move W2, W31
+	005 Move [X31-16], X30
+	006 Call 0x19C9E78
+

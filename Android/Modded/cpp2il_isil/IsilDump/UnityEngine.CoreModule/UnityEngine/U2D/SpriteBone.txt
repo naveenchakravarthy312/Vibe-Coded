@@ -1,0 +1,59 @@
+Type: UnityEngine.U2D.SpriteBone
+
+Method: System.String get_name()
+
+Disassembly:
+	0x03706E50 MOV X0, X21
+	0x03706E54 BL 0x19C5BAC
+
+ISIL:
+	001 Move X0, [X0]
+	002 Return X0
+
+Method: System.String get_guid()
+
+Disassembly:
+	0x03706E58 LDUR W8, [X21 - 0x40]
+	0x03706E5C CMP W8, 0x8
+
+ISIL:
+	001 Move X0, [X0+8]
+	002 Return X0
+
+Method: UnityEngine.Vector3 get_position()
+
+Disassembly:
+	0x03706E60 B.LS 0x3706ED8
+	0x03706E64 ADRP X8, 0x51B000
+	0x03706E68 ADRP X21, 0x4CE000
+
+ISIL:
+	001 Move S0, [X0+16]
+	002 Move S1, [X0+20]
+	003 Move S2, [X0+24]
+	004 Return X0
+
+Method: UnityEngine.Quaternion get_rotation()
+
+Disassembly:
+	0x03706E6C MOV X0, X20
+	0x03706E70 LDR X8, [X8 + 0xB28]
+	0x03706E74 LDR X1, [X8]
+
+ISIL:
+	001 Move S0, [X0+28]
+	002 Move S1, [X0+32]
+	003 Move S2, [X0+36]
+	004 Move S3, [X0+40]
+	005 Return X0
+
+Method: System.Int32 get_parentId()
+
+Disassembly:
+	0x03706E78 LDR X21, [X21 + 0xD20]
+	0x03706E7C STR X1, [X0 + 0x60]!
+
+ISIL:
+	001 Move W0, [X0+48]
+	002 Return X0
+

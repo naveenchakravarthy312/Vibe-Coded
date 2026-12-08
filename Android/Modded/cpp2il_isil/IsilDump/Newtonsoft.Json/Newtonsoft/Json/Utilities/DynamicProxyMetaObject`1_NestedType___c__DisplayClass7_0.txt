@@ -1,0 +1,70 @@
+Type: Newtonsoft.Json.Utilities.DynamicProxyMetaObject`1+<>c__DisplayClass7_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x020E5AC8 LDR X8, [X8 + 0xC0]
+	0x020E5ACC LDR X8, [X8]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Dynamic.DynamicMetaObject <BindInvokeMember>b__0(System.Dynamic.DynamicMetaObject e)
+
+Disassembly:
+	0x020E5AD0 LDR X8, [X8 + 0x80]
+	0x020E5AD4 ADD X1, X8, 0x20
+	0x020E5AD8 MOV X2, X20
+	0x020E5ADC MOV W3, W19
+	0x020E5AE0 BL 0x19C5C28
+	0x020E5AE4 LDP X8, X0, [X29 - 0x28]
+	0x020E5AE8 MOVZ W19, 0x1
+	0x020E5AEC LDR X8, [X8 + 0x20]
+	0x020E5AF0 LDR X8, [X8 + 0xC0]
+	0x020E5AF4 LDR X8, [X8]
+
+ISIL:
+	001 Move X8, X0
+	002 Move X0, [X0+16]
+	003 Compare X0, 0
+	004 JumpIfEqual {12}
+	005 Move X9, [X0]
+	006 Move X3, X1
+	007 Move X1, [X8+24]
+	008 Move X2, [X8+32]
+	009 Move X5, [X9+456]
+	010 Move X4, [X9+464]
+	011 CallNoReturn X5
+	012 Move [X31-16], X30
+	013 Call 0x19C9E78
+
+Method: System.Dynamic.DynamicMetaObject <BindInvokeMember>b__1(System.Dynamic.DynamicMetaObject e)
+
+Disassembly:
+	0x020E5AF8 LDR X1, [X8 + 0x80]
+	0x020E5AFC MOVZ W2, 0x1
+	0x020E5B00 BL 0x178A324
+	0x020E5B04 LDR X8, [X22 + 0x28]
+	0x020E5B08 LDUR X9, [X29 - 0x8]
+	0x020E5B0C CMP X8, X9
+	0x020E5B10 B.NE 0x20E5BF8
+	0x020E5B14 MOV W0, W19
+	0x020E5B18 ADD X31, X29, 0x0
+	0x020E5B1C LDP X20, X19, [X31 + 0x20]
+
+ISIL:
+	001 Move X8, X0
+	002 Move X0, [X0+16]
+	003 Compare X0, 0
+	004 JumpIfEqual {11}
+	005 Move X9, [X0]
+	006 Move X2, [X8+32]
+	007 Move X3, X31
+	008 Move X5, [X9+472]
+	009 Move X4, [X9+480]
+	010 CallNoReturn X5
+	011 Move [X31-16], X30
+	012 Call 0x19C9E78
+

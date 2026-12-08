@@ -1,0 +1,41 @@
+Type: System.Xml.Schema.XsdBuilder+XsdAttributeEntry
+
+Method: System.Void .ctor(System.Xml.Schema.SchemaNames+Token a, System.Xml.Schema.XsdBuilder+XsdBuildFunction build)
+
+Disassembly:
+	0x032DE20C CMP W22, W25
+	0x032DE210 B.GE 0x32DE5C4
+	0x032DE214 MOV X0, X20
+	0x032DE218 MOV W1, W22
+	0x032DE21C MOV X2, X31
+	0x032DE220 BL 0x2C7853C
+	0x032DE224 AND W8, W0, 0xFFFF
+	0x032DE228 CMP W8, 0x44
+	0x032DE22C B.NE 0x32DE27C
+	0x032DE230 LDR W8, [X31 + 0xC]
+	0x032DE234 CBZ W8, 0x32DE5C4
+	0x032DE238 LDR W8, [X31 + 0x1C]
+	0x032DE23C ADD W9, W22, 0x1
+	0x032DE240 ORR W26, W26, 0x4
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W20, W1
+	006 Move X1, X31
+	007 Move X19, X2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move [X21+24], X19
+	011 Move X1, X19
+	012 Move [X21-8], W20
+	013 Move X20, [X31+16]
+	014 Move X19, [X31+24]
+	015 Move X0, X21
+	016 Move X30, [X31+32]
+	017 Move X21, [X31+40]
+	018 Call 0x19C9BAC
+	019 Return 
+

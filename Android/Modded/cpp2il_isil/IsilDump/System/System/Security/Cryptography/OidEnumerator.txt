@@ -1,0 +1,133 @@
+Type: System.Security.Cryptography.OidEnumerator
+
+Method: System.Void .ctor(System.Security.Cryptography.OidCollection oids)
+
+Disassembly:
+	0x0340CDB4 BL 0x19C5C00
+	0x0340CDB8 ADRP X0, 0x804000
+	0x0340CDBC LDR X0, [X0 + 0x38]
+	0x0340CDC0 BL 0x19C5C00
+	0x0340CDC4 ADRP X0, 0x7DC000
+	0x0340CDC8 LDR X0, [X0 + 0xD0]
+	0x0340CDCC BL 0x19C5C00
+	0x0340CDD0 ADRP X0, 0x7DC000
+	0x0340CDD4 LDR X0, [X0 + 0x1F0]
+	0x0340CDD8 BL 0x19C5C00
+	0x0340CDDC ADRP X0, 0x7D9000
+	0x0340CDE0 LDR X0, [X0 + 0xBD8]
+	0x0340CDE4 BL 0x19C5C00
+	0x0340CDE8 MOVZ W8, 0x1
+	0x0340CDEC STRB W8, [X20 + 0x31C]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Call 0x19C9BAC
+	012 Move TEMP, 0
+	013 Not TEMP
+	014 Move W8, TEMP
+	015 Move [X20+8], W8
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X30, [X31+32]
+	019 Return 
+
+Method: System.Security.Cryptography.Oid get_Current()
+
+Disassembly:
+	0x0340CFA8 MOV X0, X19
+	0x0340CFAC BL 0x340CCD8
+	0x0340CFB0 CBZ X0, 0x340CFC8
+	0x0340CFB4 LDR X8, [X0]
+	0x0340CFB8 LDR X1, [X8 + 0x250]
+	0x0340CFBC LDR X2, [X8 + 0x248]
+	0x0340CFC0 LDP X30, X19, [X31], #0x10
+
+ISIL:
+	001 Move X8, [X0+16]
+	002 Compare X8, 0
+	003 JumpIfEqual {8}
+	004 Move W1, [X0+24]
+	005 Move X0, X8
+	006 Call OidCollection.get_Item, X0, X1
+	007 Return X0
+	008 Move [X31-16], X30
+	009 Call 0x19C9E78
+
+Method: System.Object System.Collections.IEnumerator.get_Current()
+
+Disassembly:
+	0x0340CFC4 BR X2
+
+ISIL:
+	001 Call OidEnumerator.get_Current, X0
+	002 Return X0
+
+Method: System.Boolean MoveNext()
+
+Disassembly:
+	0x0340CFC8 BL 0x19C5E78
+	0x0340CFCC STP X30, X21, [X31 - 0x20]!
+	0x0340CFD0 STP X20, X19, [X31 + 0x10]
+	0x0340CFD4 ADRP X19, 0xA85000
+	0x0340CFD8 MOV X20, X0
+	0x0340CFDC LDRB W8, [X19 + 0x319]
+	0x0340CFE0 TBNZ X8, 0x0, 0x340D004
+	0x0340CFE4 ADRP X0, 0x7D9000
+	0x0340CFE8 LDR X0, [X0 + 0x910]
+	0x0340CFEC BL 0x19C5C00
+	0x0340CFF0 ADRP X0, 0x7D9000
+	0x0340CFF4 LDR X0, [X0 + 0x8F8]
+	0x0340CFF8 BL 0x19C5C00
+	0x0340CFFC MOVZ W8, 0x1
+	0x0340D000 STRB W8, [X19 + 0x319]
+	0x0340D004 MOV X0, X20
+	0x0340D008 MOV X1, X31
+	0x0340D00C BL 0x2CC3C74
+	0x0340D010 MOV X0, X20
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move X0, [X0+16]
+	006 Compare X0, 0
+	007 JumpIfEqual {21}
+	008 Move W20, [X19+24]
+	009 Call OidCollection.get_Count, X0
+	010 Subtract W8, W0, 1
+	011 NotImplemented "Instruction CMP not yet implemented."
+	012 Move W9, [X19+24]
+	013 Add W9, W9, 1
+	014 Move [X19+24], W9
+	015 NotImplemented "Instruction CMP not yet implemented."
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 NotImplemented "Instruction CSET not yet implemented."
+	019 Move X30, [X31+32]
+	020 Return X0
+	021 Call 0x19C9E78
+
+Method: System.Void Reset()
+
+Disassembly:
+	0x0340D014 BL 0x340CF98
+	0x0340D018 MOV X19, X31
+	0x0340D01C TBZ X0, 0x0, 0x340D0D4
+
+ISIL:
+	001 Move TEMP, 0
+	002 Not TEMP
+	003 Move W8, TEMP
+	004 Move [X0+24], W8
+	005 Return 
+

@@ -1,0 +1,582 @@
+Type: UnityEngine.NumericFieldDraggerUtility
+
+Method: System.Single Acceleration(System.Boolean shiftPressed, System.Boolean altPressed)
+
+Disassembly:
+	0x036DD72C BL 0x19C5BAC
+	0x036DD730 LDR X0, [X21]
+	0x036DD734 MOVZ W1, 0x1
+	0x036DD738 BL 0x19C5CBC
+	0x036DD73C LDR X8, [X19]
+	0x036DD740 MOV X1, X0
+	0x036DD744 LDR X8, [X8 + 0xB8]
+	0x036DD748 STR X0, [X8 + 0x8]!
+	0x036DD74C MOV X0, X8
+
+ISIL:
+	001 Move S0, 1
+	002 Move S1, 4
+	003 And W31, W0, 1
+	004 Move S2, 0.25
+	005 NotImplemented "Instruction FCSEL not yet implemented."
+	006 And W31, W1, 1
+	007 NotImplemented "Instruction FCSEL not yet implemented."
+	008 Multiply S0, S1, S0
+	009 Return V0
+
+Method: System.Single NiceDelta(UnityEngine.Vector2 deviceDelta, System.Single acceleration)
+
+Disassembly:
+	0x036DD750 BL 0x19C5BAC
+	0x036DD754 LDR X0, [X20]
+	0x036DD758 MOVZ W1, 0x1
+	0x036DD75C BL 0x19C5CBC
+	0x036DD760 LDR X8, [X19]
+	0x036DD764 LDP X20, X19, [X31 + 0x20]
+	0x036DD768 LDP X22, X21, [X31 + 0x10]
+	0x036DD76C MOV X1, X0
+	0x036DD770 LDR X8, [X8 + 0xB8]
+	0x036DD774 STR X0, [X8 + 0x10]!
+	0x036DD778 MOV X0, X8
+	0x036DD77C LDP X30, X23, [X31], #0x30
+	0x036DD780 B 0x19C5BAC
+	0x036DD784 MOV X1, X31
+	0x036DD788 B 0x2E117AC
+	0x036DD78C STR X30, [X31 - 0x20]!
+	0x036DD790 STP X20, X19, [X31 + 0x10]
+	0x036DD794 MOV X19, X1
+	0x036DD798 MOV X1, X31
+	0x036DD79C MOV X20, X0
+	0x036DD7A0 BL 0x2E117AC
+	0x036DD7A4 STR X19, [X20 + 0x10]!
+	0x036DD7A8 MOV X0, X20
+	0x036DD7AC MOV X1, X19
+	0x036DD7B0 LDP X20, X19, [X31 + 0x10]
+	0x036DD7B4 LDR X30, [X31], #0x20
+	0x036DD7B8 B 0x19C5BAC
+	0x036DD7BC STP X30, X21, [X31 - 0x20]!
+	0x036DD7C0 STP X20, X19, [X31 + 0x10]
+	0x036DD7C4 MOV X20, X1
+	0x036DD7C8 MOV X1, X31
+	0x036DD7CC MOV X19, X2
+	0x036DD7D0 MOV X21, X0
+	0x036DD7D4 BL 0x2E117AC
+	0x036DD7D8 MOV X0, X21
+	0x036DD7DC MOV X1, X20
+	0x036DD7E0 STR X20, [X0 + 0x10]!
+	0x036DD7E4 BL 0x19C5BAC
+	0x036DD7E8 STR X19, [X21 + 0x18]!
+	0x036DD7EC MOV X1, X19
+	0x036DD7F0 LDP X20, X19, [X31 + 0x10]
+	0x036DD7F4 MOV X0, X21
+	0x036DD7F8 LDP X30, X21, [X31], #0x20
+	0x036DD7FC B 0x19C5BAC
+	0x036DD800 STR X30, [X31 - 0x20]!
+	0x036DD804 STP X20, X19, [X31 + 0x10]
+	0x036DD808 MOV X19, X1
+	0x036DD80C MOV X1, X31
+	0x036DD810 MOV X20, X0
+	0x036DD814 BL 0x2E117AC
+	0x036DD818 STR X19, [X20 + 0x10]!
+	0x036DD81C MOV X0, X20
+	0x036DD820 MOV X1, X19
+	0x036DD824 BL 0x19C5BAC
+	0x036DD828 STR W31, [X20 + 0x8]
+	0x036DD82C LDP X20, X19, [X31 + 0x10]
+	0x036DD830 LDR X30, [X31], #0x20
+	0x036DD834 RET
+	0x036DD838 STP X30, X21, [X31 - 0x20]!
+	0x036DD83C STP X20, X19, [X31 + 0x10]
+	0x036DD840 MOV X20, X1
+	0x036DD844 MOV X1, X31
+	0x036DD848 MOV W19, W2
+	0x036DD84C MOV X21, X0
+	0x036DD850 BL 0x2E117AC
+	0x036DD854 STR X20, [X21 + 0x10]!
+	0x036DD858 MOV X0, X21
+	0x036DD85C MOV X1, X20
+	0x036DD860 BL 0x19C5BAC
+	0x036DD864 STR W19, [X21 + 0x8]
+	0x036DD868 LDP X20, X19, [X31 + 0x10]
+	0x036DD86C LDP X30, X21, [X31], #0x20
+	0x036DD870 RET
+	0x036DD874 STR X1, [X0 + 0x10]!
+	0x036DD878 B 0x19C5BAC
+	0x036DD87C STR X1, [X0 + 0x18]!
+	0x036DD880 B 0x19C5BAC
+	0x036DD884 STR W1, [X0 + 0x20]
+	0x036DD888 RET
+	0x036DD88C MOV X1, X31
+	0x036DD890 B 0x2E117AC
+	0x036DD894 MOV X1, X31
+	0x036DD898 B 0x2E117AC
+	0x036DD89C MOV X1, X31
+	0x036DD8A0 B 0x2E117AC
+	0x036DD8A4 MOV X1, X31
+
+ISIL:
+	001 Move [X31-48], D10
+	002 Move [X31+8], D9
+	003 Move [X31+16], D8
+	004 Move [X31+24], X30
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move S8, S2
+	008 Move S9, S1
+	009 Move S10, S0
+	010 Move W8, [0x7BAB95]
+	011 Move X19, [0x547A00]
+	012 Move TEMP, X8
+	013 And TEMP, TEMP, 1
+	014 Compare TEMP, 1
+	015 JumpIfEqual {20}
+	016 Move X0, [0x547A00]
+	017 Call 0x19C9C00
+	018 Move W8, 1
+	019 Move [X20+2965], W8
+	020 NotImplemented "Instruction FABS not yet implemented."
+	021 NotImplemented "Instruction FABS not yet implemented."
+	022 NotImplemented "Instruction FCMP not yet implemented."
+	023 NotImplemented "Instruction FABD not yet implemented."
+	024 NotImplemented "Instruction FCSEL not yet implemented."
+	025 NotImplemented "Instruction FDIV not yet implemented."
+	026 Move S3, [46368140]
+	027 Move X8, [X19]
+	028 Move X8, [X8+184]
+	029 NotImplemented "Instruction FCMP not yet implemented."
+	030 NotImplemented "Instruction FCMP not yet implemented."
+	031 Move [X8], W31
+	032 Move W8, [X8]
+	033 Compare W8, 0
+	034 Invalid "Jump target not found in method."
+	035 Move W8, [0x7BAD2C]
+	036 Compare W8, 0
+	037 Invalid "Jump target not found in method."
+	038 Move X0, [0x4FBC68]
+	039 Call 0x19C9C00
+	040 Move W8, 1
+	041 Move [X19+3372], W8
+	042 Move X8, [0x4FBC68]
+	043 Move X0, [X8]
+	044 Move W8, [X0+228]
+	045 Compare W8, 0
+	046 JumpIfNotEqual {48}
+	047 Call 0x19C9D4C
+	048 Multiply S0, S10, S10
+	049 Multiply S1, S9, S9
+	050 NotImplemented "Instruction FCMP not yet implemented."
+	051 Add S0, S0, S1
+	052 NotImplemented "Instruction FSQRT not yet implemented."
+	053 NotImplemented "Instruction FNEG not yet implemented."
+	054 NotImplemented "Instruction FCSEL not yet implemented."
+	055 Move W9, 1
+	056 Move [X8], W9
+	057 Move W8, [0x7BAD2C]
+	058 Compare W8, 0
+	059 Invalid "Jump target not found in method."
+	060 Move X0, [0x4FBC68]
+	061 Call 0x19C9C00
+	062 Move W8, 1
+	063 Move [X19+3372], W8
+	064 Move X8, [0x4FBC68]
+	065 Move X0, [X8]
+	066 Move W8, [X0+228]
+	067 Compare W8, 0
+	068 JumpIfNotEqual {70}
+	069 Call 0x19C9D4C
+	070 Multiply S0, S10, S10
+	071 Multiply S1, S9, S9
+	072 NotImplemented "Instruction FCMP not yet implemented."
+	073 Add S0, S0, S1
+	074 NotImplemented "Instruction FSQRT not yet implemented."
+	075 NotImplemented "Instruction FNEG not yet implemented."
+	076 NotImplemented "Instruction FCSEL not yet implemented."
+	077 Multiply S0, S0, S8
+	078 Move X20, [X31+32]
+	079 Move X19, [X31+40]
+	080 Move D9, [X31+8]
+	081 Move D8, [X31+16]
+	082 Move X30, [X31+24]
+	083 Move V10, [X31+48]
+	084 Return V0
+
+Method: System.Double CalculateFloatDragSensitivity(System.Double value)
+
+Disassembly:
+	0x036DD8A8 B 0x2E117AC
+	0x036DD8AC STR X30, [X31 - 0x30]!
+	0x036DD8B0 STP X22, X21, [X31 + 0x10]
+	0x036DD8B4 STP X20, X19, [X31 + 0x20]
+	0x036DD8B8 ADRP X22, 0x7B6000
+	0x036DD8BC ADRP X21, 0x4F8000
+	0x036DD8C0 MOV X20, X1
+	0x036DD8C4 LDRB W8, [X22 + 0xCD7]
+	0x036DD8C8 LDR X21, [X21 + 0x330]
+	0x036DD8CC MOV X19, X0
+	0x036DD8D0 TBNZ X8, 0x0, 0x36DD8E8
+	0x036DD8D4 ADRP X0, 0x4F8000
+	0x036DD8D8 LDR X0, [X0 + 0x330]
+	0x036DD8DC BL 0x19C5C00
+	0x036DD8E0 MOVZ W8, 0x1
+	0x036DD8E4 STRB W8, [X22 + 0xCD7]
+	0x036DD8E8 MOV X0, X19
+	0x036DD8EC MOV X1, X31
+	0x036DD8F0 BL 0x2E117AC
+	0x036DD8F4 MOV X0, X19
+	0x036DD8F8 MOV X1, X20
+	0x036DD8FC STR X20, [X0 + 0x10]!
+	0x036DD900 BL 0x19C5BAC
+	0x036DD904 LDR X1, [X21]
+	0x036DD908 STR X1, [X19 + 0x20]!
+	0x036DD90C MOV X0, X19
+	0x036DD910 BL 0x19C5BAC
+	0x036DD914 STURB W31, [X19 - 0x8]
+	0x036DD918 LDP X20, X19, [X31 + 0x20]
+	0x036DD91C LDP X22, X21, [X31 + 0x10]
+	0x036DD920 LDR X30, [X31], #0x30
+	0x036DD924 RET
+	0x036DD928 STR X30, [X31 - 0x20]!
+	0x036DD92C STP X20, X19, [X31 + 0x10]
+	0x036DD930 MOV W19, W1
+	0x036DD934 MOV X1, X31
+	0x036DD938 MOV X20, X0
+
+ISIL:
+	001 Move [X31-32], D8
+	002 Move [X31+16], X30
+	003 Move [X31+24], X19
+	004 Move D8, D0
+	005 Move W8, [0x7BAB96]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0x4FBC68]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X19+2966], W8
+	014 NotImplemented "Instruction FABS not yet implemented."
+	015 NotImplemented "Instruction MOVI not yet implemented."
+	016 Move X8, D8
+	017 Move X8, X8
+	018 ShiftRight X8, 52
+	019 And X8, X8, 0x7FFFFFFF
+	020 NotImplemented "Instruction CMP not yet implemented."
+	021 Move X8, [0x4FBC68]
+	022 Move X0, [X8]
+	023 Move W8, [X0+228]
+	024 Compare W8, 0
+	025 JumpIfNotEqual {27}
+	026 Call 0x19C9D4C
+	027 Move D0, D8
+	028 Move D1, 0.5
+	029 Move X0, X31
+	030 Call Math.Pow, V0, V1
+	031 Move D1, D0
+	032 Move D0, 1
+	033 Move X0, X31
+	034 Call Math.Max, V0, V1
+	035 Move D1, [46363448]
+	036 Multiply D0, D0, D1
+	037 Move X30, [X31+16]
+	038 Move X19, [X31+24]
+	039 Move V8, [X31+32]
+	040 Return V0
+
+Method: System.Double CalculateFloatDragSensitivity(System.Double value, System.Double minValue, System.Double maxValue)
+
+Disassembly:
+	0x036DD93C BL 0x2E117AC
+	0x036DD940 STR W19, [X20 + 0x10]
+	0x036DD944 LDP X20, X19, [X31 + 0x10]
+	0x036DD948 LDR X30, [X31], #0x20
+	0x036DD94C RET
+	0x036DD950 MOV X1, X31
+	0x036DD954 B 0x2E117AC
+	0x036DD958 SUB X31, X31, 0x60
+	0x036DD95C STR X30, [X31 + 0x30]
+	0x036DD960 STP X22, X21, [X31 + 0x40]
+	0x036DD964 STP X20, X19, [X31 + 0x50]
+	0x036DD968 ADRP X22, 0x7B6000
+	0x036DD96C ADRP X21, 0x515000
+	0x036DD970 MOV X19, X1
+	0x036DD974 LDRB W8, [X22 + 0xCD8]
+	0x036DD978 LDR X21, [X21 + 0x268]
+	0x036DD97C MOV X20, X0
+	0x036DD980 STR X0, [X31 + 0x38]
+	0x036DD984 TBNZ X8, 0x0, 0x36DD99C
+	0x036DD988 ADRP X0, 0x515000
+	0x036DD98C LDR X0, [X0 + 0x268]
+	0x036DD990 BL 0x19C5C00
+	0x036DD994 MOVZ W8, 0x1
+	0x036DD998 STRB W8, [X22 + 0xCD8]
+	0x036DD99C LDR X0, [X21]
+	0x036DD9A0 ADD X8, X31, 0x2C
+	0x036DD9A4 ADD X10, X31, 0x38
+	0x036DD9A8 STP X31, X8, [X31 + 0x8]
+	0x036DD9AC ADD X8, X31, 0x28
+	0x036DD9B0 LDR W9, [X0 + 0xE4]
+	0x036DD9B4 STRB W31, [X31 + 0x2C]
+	0x036DD9B8 STRB W31, [X31 + 0x28]
+	0x036DD9BC STP X8, X10, [X31 + 0x18]
+	0x036DD9C0 CBNZ W9, 0x36DD9C8
+	0x036DD9C4 BL 0x19C5D4C
+	0x036DD9C8 ADD X0, X20, 0x10
+
+ISIL:
+	001 Move [X31-48], D10
+	002 Move [X31+16], D9
+	003 Move [X31+24], D8
+	004 Move [X31+32], X30
+	005 Move [X31+40], X19
+	006 Move D8, D2
+	007 Move D9, D1
+	008 Move D10, D0
+	009 Move W8, [0x7BAB97]
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {18}
+	014 Move X0, [0x4FBC68]
+	015 Call 0x19C9C00
+	016 Move W8, 1
+	017 Move [X19+2967], W8
+	018 Move X8, D10
+	019 NotImplemented "Instruction MOVI not yet implemented."
+	020 Move X8, X8
+	021 ShiftRight X8, 52
+	022 And X8, X8, 0x3FFFFFFF
+	023 NotImplemented "Instruction CMP not yet implemented."
+	024 Move X8, [0x4FBC68]
+	025 Move X0, [X8]
+	026 Move W8, [X0+228]
+	027 Compare W8, 0
+	028 JumpIfNotEqual {30}
+	029 Call 0x19C9D4C
+	030 NotImplemented "Instruction FABD not yet implemented."
+	031 Move X8, 0x40590000
+	032 Move D1, X8
+	033 NotImplemented "Instruction FDIV not yet implemented."
+	034 Move D1, [46363448]
+	035 Multiply D0, D0, D1
+	036 Move X30, [X31+32]
+	037 Move X19, [X31+40]
+	038 Move D9, [X31+16]
+	039 Move D8, [X31+24]
+	040 Move V10, [X31+48]
+	041 Return V0
+
+Method: System.Int64 CalculateIntDragSensitivity(System.Int64 value)
+
+Disassembly:
+	0x036DD9CC ADD X1, X31, 0x2C
+	0x036DD9D0 MOV X2, X31
+	0x036DD9D4 BL 0x2E5120C
+	0x036DD9D8 MOV X0, X19
+	0x036DD9DC MOV X1, X31
+	0x036DD9E0 BL 0x2D1B344
+	0x036DD9E4 MOV X1, X0
+	0x036DD9E8 LDR X0, [X31 + 0x38]
+	0x036DD9EC STR X1, [X0 + 0x20]!
+	0x036DD9F0 BL 0x19C5BAC
+	0x036DD9F4 MOV X19, X31
+
+ISIL:
+	001 Move [X31-16], X30
+	002 NotImplemented "Instruction SCVTF not yet implemented."
+	003 Call NumericFieldDraggerUtility.CalculateIntDragSensitivity, V0
+	004 Move X8, 0x7FF00000
+	005 NotImplemented "Instruction FCVTZS not yet implemented."
+	006 Move D1, X8
+	007 Move X8, 0x80000000
+	008 NotImplemented "Instruction FCMP not yet implemented."
+	009 NotImplemented "Instruction CSEL not yet implemented."
+	010 Move X30, [X31+16]
+	011 Return X0
+
+Method: System.UInt64 CalculateIntDragSensitivity(System.UInt64 value)
+
+Disassembly:
+	0x036DDA74 LDP X8, X9, [X31 + 0x10]
+	0x036DDA78 B 0x36DDA00
+	0x036DDA7C MOV X19, X0
+	0x036DDA80 ADD X0, X31, 0x8
+	0x036DDA84 BL 0x19A7AC8
+	0x036DDA88 MOV X0, X19
+	0x036DDA8C BL 0x1AB470C
+	0x036DDA90 BL 0x177D140
+	0x036DDA94 SUB X31, X31, 0x50
+
+ISIL:
+	001 Move [X31-16], X30
+	002 NotImplemented "Instruction UCVTF not yet implemented."
+	003 Call NumericFieldDraggerUtility.CalculateIntDragSensitivity, V0
+	004 NotImplemented "Instruction FCVTZS not yet implemented."
+	005 NotImplemented "Instruction FCVTZU not yet implemented."
+	006 NotImplemented "Instruction FCMP not yet implemented."
+	007 NotImplemented "Instruction CSEL not yet implemented."
+	008 Move X30, [X31+16]
+	009 Return X0
+
+Method: System.Double CalculateIntDragSensitivity(System.Double value)
+
+Disassembly:
+	0x036DD9F8 ADD X8, X31, 0x2C
+	0x036DD9FC ADD X9, X31, 0x28
+	0x036DDA00 LDRB W8, [X8]
+	0x036DDA04 STRB W8, [X9]
+	0x036DDA08 CBZ W8, 0x36DDA30
+	0x036DDA0C LDR X0, [X21]
+	0x036DDA10 LDR X8, [X31 + 0x20]
+	0x036DDA14 LDR W9, [X0 + 0xE4]
+	0x036DDA18 LDR X20, [X8]
+	0x036DDA1C CBNZ W9, 0x36DDA24
+	0x036DDA20 BL 0x19C5D4C
+	0x036DDA24 ADD X0, X20, 0x10
+	0x036DDA28 MOV X1, X31
+	0x036DDA2C BL 0x2E51C54
+	0x036DDA30 CBNZ X19, 0x36DDA48
+	0x036DDA34 LDP X20, X19, [X31 + 0x50]
+	0x036DDA38 LDR X30, [X31 + 0x30]
+	0x036DDA3C LDP X22, X21, [X31 + 0x40]
+	0x036DDA40 ADD X31, X31, 0x60
+	0x036DDA44 RET
+	0x036DDA48 MOV X0, X19
+	0x036DDA4C BL 0x19C5E70
+	0x036DDA50 B 0x36DDA54
+	0x036DDA54 MOV X19, X0
+	0x036DDA58 CMP W1, 0x1
+	0x036DDA5C B.NE 0x36DDA80
+	0x036DDA60 MOV X0, X19
+	0x036DDA64 BL 0x39BAC10
+	0x036DDA68 LDR X19, [X0]
+	0x036DDA6C STR X19, [X31 + 0x8]
+	0x036DDA70 BL 0x39BAC20
+
+ISIL:
+	001 Move [X31-32], D8
+	002 Move [X31+8], X30
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move D8, D0
+	006 Move W8, [0x7BAB98]
+	007 Move X20, [0x4FBC68]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x4FBC68]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X19+2968], W8
+	016 Move X0, [X20]
+	017 Move W8, [X0+228]
+	018 Compare W8, 0
+	019 JumpIfNotEqual {21}
+	020 Call 0x19C9D4C
+	021 NotImplemented "Instruction FABS not yet implemented."
+	022 Move D1, 0.5
+	023 Move X0, X31
+	024 Call Math.Pow, V0, V1
+	025 Move X20, [X31+16]
+	026 Move X19, [X31+24]
+	027 Move D1, [46363448]
+	028 Move X30, [X31+8]
+	029 Move X0, X31
+	030 Multiply D1, D0, D1
+	031 Move D0, 1
+	032 Move V8, [X31+32]
+	033 Call Math.Max, V0, V1
+	034 Return V0
+
+Method: System.Int64 CalculateIntDragSensitivity(System.Int64 value, System.Int64 minValue, System.Int64 maxValue)
+
+Disassembly:
+	0x036DDA98 STP X30, X21, [X31 + 0x30]
+	0x036DDA9C STP X20, X19, [X31 + 0x40]
+	0x036DDAA0 ADRP X21, 0x7B6000
+	0x036DDAA4 ADRP X20, 0x515000
+	0x036DDAA8 MOV X19, X0
+	0x036DDAAC LDRB W8, [X21 + 0xCD9]
+	0x036DDAB0 LDR X20, [X20 + 0x268]
+	0x036DDAB4 STR X0, [X31 + 0x28]
+	0x036DDAB8 TBNZ X8, 0x0, 0x36DDAD0
+	0x036DDABC ADRP X0, 0x515000
+	0x036DDAC0 LDR X0, [X0 + 0x268]
+	0x036DDAC4 BL 0x19C5C00
+	0x036DDAC8 MOVZ W8, 0x1
+	0x036DDACC STRB W8, [X21 + 0xCD9]
+	0x036DDAD0 LDR X0, [X20]
+	0x036DDAD4 ADD X8, X31, 0x24
+	0x036DDAD8 ADD X10, X31, 0x28
+	0x036DDADC STP X31, X8, [X31]
+	0x036DDAE0 ADD X8, X31, 0x20
+	0x036DDAE4 LDR W9, [X0 + 0xE4]
+	0x036DDAE8 STRB W31, [X31 + 0x24]
+	0x036DDAEC STRB W31, [X31 + 0x20]
+	0x036DDAF0 STP X8, X10, [X31 + 0x10]
+	0x036DDAF4 CBNZ W9, 0x36DDAFC
+	0x036DDAF8 BL 0x19C5D4C
+	0x036DDAFC ADD X0, X19, 0x10
+	0x036DDB00 ADD X1, X31, 0x24
+	0x036DDB04 MOV X2, X31
+	0x036DDB08 BL 0x2E5120C
+	0x036DDB0C LDR X0, [X31 + 0x28]
+	0x036DDB10 LDR X21, [X0 + 0x30]!
+	0x036DDB14 STR X31, [X0]
+	0x036DDB18 MOV X1, X31
+	0x036DDB1C BL 0x19C5BAC
+	0x036DDB20 MOV X19, X31
+	0x036DDB24 ADD X8, X31, 0x24
+	0x036DDB28 ADD X9, X31, 0x20
+	0x036DDB2C LDRB W8, [X8]
+	0x036DDB30 STRB W8, [X9]
+	0x036DDB34 CBZ W8, 0x36DDB5C
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X2
+	007 Move W8, [0x7BAB99]
+	008 Move X22, [0x4FBC68]
+	009 Move X20, X1
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {18}
+	014 Move X0, [0x4FBC68]
+	015 Call 0x19C9C00
+	016 Move W8, 1
+	017 Move [X21+2969], W8
+	018 Move X0, [X22]
+	019 Move W8, [X0+228]
+	020 Compare W8, 0
+	021 JumpIfNotEqual {23}
+	022 Call 0x19C9D4C
+	023 Subtract X8, X19, X20
+	024 Move X20, [X31+32]
+	025 Move X19, [X31+40]
+	026 NotImplemented "Instruction CSNEG not yet implemented."
+	027 Move X22, [X31+16]
+	028 Move X21, [X31+24]
+	029 NotImplemented "Instruction SCVTF not yet implemented."
+	030 Move W0, 1
+	031 Move S1, [46368060]
+	032 Move W8, 0x42C80000
+	033 Move X2, X31
+	034 Multiply S0, S0, S1
+	035 Move S1, W8
+	036 Move W8, 0x7F800000
+	037 NotImplemented "Instruction FDIV not yet implemented."
+	038 Move S1, W8
+	039 Move X8, 0x80000000
+	040 NotImplemented "Instruction FCVTZS not yet implemented."
+	041 NotImplemented "Instruction FCMP not yet implemented."
+	042 NotImplemented "Instruction CSEL not yet implemented."
+	043 Move X30, [X31+48]
+	044 Call Math.Max, X0, X1
+	045 Return X0
+

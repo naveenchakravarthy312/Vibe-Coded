@@ -1,0 +1,63 @@
+Type: UnityEngine.Object+MarshalledUnityObject
+
+Method: System.IntPtr Marshal(T obj)
+
+Disassembly:
+	0x0200B22C LDR X22, [X8 + 0x28]
+	0x0200B230 LDR X0, [X22 + 0x20]
+	0x0200B234 ADD X8, X0, 0x135
+	0x0200B238 LDRH W8, [X8]
+	0x0200B23C TBNZ X8, 0x0, 0x200B244
+	0x0200B240 BL 0x19FEE18
+	0x0200B244 LDR X8, [X0 + 0xC0]
+	0x0200B248 LDR X0, [X8 + 0x8]
+	0x0200B24C ADD X8, X0, 0x135
+	0x0200B250 LDRH W8, [X8]
+	0x0200B254 TBNZ X8, 0x0, 0x200B25C
+	0x0200B258 BL 0x19FEE18
+	0x0200B25C LDR W8, [X0 + 0xE4]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X8, [X1+56]
+	004 Move X19, X0
+	005 Compare X8, 0
+	006 JumpIfEqual {10}
+	007 Compare X19, 0
+	008 JumpIfEqual {14}
+	009 Move X0, [X19+16]
+	010 Move X0, X1
+	011 Call 0x1A02E74
+	012 Compare X19, 0
+	013 JumpIfNotEqual {9}
+	014 Move X0, X31
+	015 Move X30, [X31+16]
+	016 Move X19, [X31+24]
+	017 Return X0
+
+Method: System.IntPtr MarshalNotNull(T obj)
+
+Disassembly:
+	0x0200B260 CBNZ W8, 0x200B268
+	0x0200B264 BL 0x19C5D4C
+	0x0200B268 LDR X0, [X22 + 0x20]
+	0x0200B26C ADD X8, X0, 0x135
+	0x0200B270 LDRH W8, [X8]
+
+ISIL:
+	001 Compare X0, 0
+	002 JumpIfEqual {5}
+	003 Move X0, [X0+16]
+	004 Return X0
+	005 Move [X31-16], X30
+	006 Call 0x19C9E78
+
+Method: System.Void TryThrowEditorNullExceptionObject(UnityEngine.Object unityObj, System.String paramterName)
+
+Disassembly:
+	0x036EEC6C MOV X20, X1
+
+ISIL:
+	001 Return 
+

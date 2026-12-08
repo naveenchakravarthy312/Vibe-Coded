@@ -1,0 +1,40 @@
+Type: System.Runtime.InteropServices.UnmanagedFunctionPointerAttribute
+
+Method: System.Void .ctor(System.Runtime.InteropServices.CallingConvention callingConvention)
+
+Disassembly:
+	0x02D1CE60 LDR W8, [X0 + 0xE4]
+	0x02D1CE64 CBNZ W8, 0x2D1CE6C
+	0x02D1CE68 BL 0x19C5D4C
+	0x02D1CE6C ADRP X21, 0x116F000
+	0x02D1CE70 LDRB W8, [X21 + 0x2EB]
+	0x02D1CE74 CBNZ W8, 0x2D1CE8C
+	0x02D1CE78 ADRP X0, 0xEBF000
+	0x02D1CE7C LDR X0, [X0 + 0xF80]
+	0x02D1CE80 BL 0x19C5C00
+	0x02D1CE84 MOVZ W8, 0x1
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W19, W1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Attribute..ctor, X0
+	008 Move [X20+16], W19
+	009 Move X20, [X31+16]
+	010 Move X19, [X31+24]
+	011 Move X30, [X31+32]
+	012 Return 
+
+Method: System.Runtime.InteropServices.CallingConvention get_CallingConvention()
+
+Disassembly:
+	0x02D1CE88 STRB W8, [X21 + 0x2EB]
+	0x02D1CE8C LDR X0, [X23]
+
+ISIL:
+	001 Move W0, [X0+16]
+	002 Return X0
+

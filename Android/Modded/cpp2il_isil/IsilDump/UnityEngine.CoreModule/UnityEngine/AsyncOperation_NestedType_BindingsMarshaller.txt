@@ -1,0 +1,73 @@
+Type: UnityEngine.AsyncOperation+BindingsMarshaller
+
+Method: UnityEngine.AsyncOperation ConvertToManaged(System.IntPtr ptr)
+
+Disassembly:
+	0x036E0838 BL 0x2E09A50
+	0x036E083C LDR X8, [X20 + 0x38]
+	0x036E0840 STR X21, [X31]
+	0x036E0844 ADD X0, X31, 0x0
+	0x036E0848 STP W22, W31, [X31 + 0x8]
+	0x036E084C LDR X1, [X8 + 0x18]
+	0x036E0850 BL 0x1DE2548
+	0x036E0854 MOV X1, X0
+	0x036E0858 STR X0, [X19]
+	0x036E085C MOV X0, X19
+	0x036E0860 BL 0x19C5BAC
+	0x036E0864 B 0x36E08E4
+	0x036E0868 CMP W8, 0x4
+	0x036E086C B.EQ 0x36E08F8
+	0x036E0870 CMP W8, 0x5
+	0x036E0874 B.NE 0x36E08E4
+	0x036E0878 MOV X0, X19
+	0x036E087C MOV X1, X31
+	0x036E0880 STR X31, [X19]
+	0x036E0884 B 0x36E095C
+	0x036E0888 CMP W8, 0x3
+	0x036E088C B.NE 0x36E08E4
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0x7B7CD0]
+	007 Move X21, [0x544A60]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x544A60]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X20+3280], W8
+	016 Move X0, [X21]
+	017 Call 0x19C9E68
+	018 Move X1, X19
+	019 Move X20, X0
+	020 Call AsyncOperation..ctor, X0, X1
+	021 Move X0, X20
+	022 Move X20, [X31+16]
+	023 Move X19, [X31+24]
+	024 Move X30, [X31+32]
+	025 Move X21, [X31+40]
+	026 Return X0
+
+Method: System.IntPtr ConvertToNative(UnityEngine.AsyncOperation asyncOperation)
+
+Disassembly:
+	0x036E0DD0 LDR X0, [X20]
+	0x036E0DD4 ADRP X23, 0x540000
+	0x036E0DD8 LDR X23, [X23 + 0xBE0]
+	0x036E0DDC LDRH W20, [X19]
+	0x036E0DE0 LDRH W21, [X19 + 0x2]
+
+ISIL:
+	001 Compare X0, 0
+	002 JumpIfEqual {5}
+	003 Move X0, [X0+16]
+	004 Return X0
+	005 Move [X31-16], X30
+	006 Call 0x19C9E78
+

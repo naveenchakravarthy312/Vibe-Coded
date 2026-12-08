@@ -1,0 +1,38 @@
+Type: System.Number+NumberBuffer
+
+Method: System.Boolean get_sign()
+
+Disassembly:
+	0x02DFC850 MOV X3, X23
+	0x02DFC854 LDR X4, [X8]
+	0x02DFC858 BL 0x2C8462C
+	0x02DFC85C TBZ X0, 0x0, 0x2DFC868
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Void set_sign(System.Boolean value)
+
+Disassembly:
+	0x02DFC860 MOVZ W8, 0x7F800000
+	0x02DFC864 B 0x2DFC9AC
+	0x02DFC868 LDRB W8, [X26 + 0xD84]
+
+ISIL:
+	001 And W8, W1, 1
+	002 Move [X0+8], W8
+	003 Return 
+
+Method: System.Char* get_digits()
+
+Disassembly:
+	0x02DFC86C LDR X23, [X22 + 0x78]
+	0x02DFC870 CBZ W8, 0x2DFC890
+
+ISIL:
+	001 Add X0, X0, 12
+	002 Return X0
+

@@ -1,0 +1,114 @@
+Type: UnityEngine.TerrainCallbacks+TextureChangedCallback
+
+Method: System.Void .ctor(System.Object object, System.IntPtr method)
+
+Disassembly:
+	0x0375EE64 MOV X1, X23
+	0x0375EE68 STR X23, [X8]
+	0x0375EE6C LDR X8, [X28]
+	0x0375EE70 LDR X0, [X8 + 0xB8]
+	0x0375EE74 BL 0x19C5BAC
+	0x0375EE78 LDR X8, [X28]
+	0x0375EE7C LDR W9, [X8 + 0xE4]
+	0x0375EE80 CBNZ W9, 0x375EE90
+	0x0375EE84 MOV X0, X8
+	0x0375EE88 BL 0x19C5D4C
+	0x0375EE8C LDR X8, [X28]
+	0x0375EE90 LDR X8, [X8 + 0xB8]
+	0x0375EE94 LDR X8, [X8]
+	0x0375EE98 CBZ X8, 0x375F198
+	0x0375EE9C LDRSW X9, [X31 + 0xBC]
+	0x0375EEA0 LDR W10, [X8 + 0x18]
+	0x0375EEA4 STR W19, [X31 + 0x44]
+	0x0375EEA8 CMP W9, W10
+	0x0375EEAC B.CS 0x375F19C
+	0x0375EEB0 ADD X0, X8, X9, 0x3, LSL
+	0x0375EEB4 MOV X1, X31
+	0x0375EEB8 STR X31, [X0 + 0x20]!
+	0x0375EEBC BL 0x19C5BAC
+	0x0375EEC0 LDP W9, W11, [X31 + 0xB8]
+	0x0375EEC4 LDR W8, [X21 + 0x1C]
+	0x0375EEC8 LDR W10, [X31 + 0x7C]
+	0x0375EECC STR W31, [X21 + 0x18]
+	0x0375EED0 ADD W8, W8, 0x1
+	0x0375EED4 CMP W9, W10
+	0x0375EED8 STR W8, [X21 + 0x1C]
+	0x0375EEDC CSEL W8, W9, W10, GT
+	0x0375EEE0 LDR W9, [X20 + 0x1C]
+	0x0375EEE4 CMP W8, W11
+	0x0375EEE8 CSEL W24, W8, W11, GT
+	0x0375EEEC ADD W8, W9, 0x1
+	0x0375EEF0 CMP W24, 0x1
+	0x0375EEF4 STP W31, W8, [X20 + 0x18]
+	0x0375EEF8 B.LT 0x375F140
+	0x0375EEFC ADRP X29, 0x4C6000
+	0x0375EF00 MOV X25, X31
+	0x0375EF04 MOV X26, X31
+	0x0375EF08 LDR X29, [X29 + 0x230]
+	0x0375EF0C MOVZ W22, 0x28
+	0x0375EF10 MOVZ W27, 0x20
+	0x0375EF14 LDRSW X8, [X31 + 0xBC]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X8, [X2+8]
+	007 Move X21, X2
+	008 Move X20, X1
+	009 Move X19, X0
+	010 Move [X0+40], X2
+	011 Move [X0+16], X8
+	012 Move [X0+32], X1
+	013 Call 0x19C9BAC
+	014 Move W22, [X21+82]
+	015 Move X0, X21
+	016 Move [X19+64], X19
+	017 Call 0x19C9CD4
+	018 Move TEMP, X0
+	019 And TEMP, TEMP, 1
+	020 Compare TEMP, 1
+	021 JumpIfNotEqual {24}
+	022 NotImplemented "Instruction CMP not yet implemented."
+	023 Add X8, X8, 520
+	024 NotImplemented "Instruction CMP not yet implemented."
+	025 Add X8, X8, 472
+	026 Move [X19+24], X8
+	027 Compare X20, 0
+	028 Invalid "Jump target not found in method."
+	029 Move X8, [X19+16]
+	030 Move X9, [X19+32]
+	031 Move [X19+24], X8
+	032 Move [X19+64], X9
+	033 Add X8, X8, 352
+	034 Move [X19+56], X8
+	035 Move X20, [X31+32]
+	036 Move X19, [X31+40]
+	037 Move X22, [X31+16]
+	038 Move X21, [X31+24]
+	039 Move X30, [X31+48]
+	040 Return 
+	041 Add X1, X1, 805
+	042 Move X0, X31
+	043 Call 0x19C9E94
+	044 Move X1, X31
+	045 Call 0x19C9D3C
+
+Method: System.Void Invoke(UnityEngine.Terrain terrain, System.String textureName, UnityEngine.RectInt texelRegion, System.Boolean synched)
+
+Disassembly:
+	0x0375EF18 CMP X26, X8
+	0x0375EF1C B.GE 0x375F008
+	0x0375EF20 LDR X0, [X28]
+	0x0375EF24 LDR W8, [X0 + 0xE4]
+	0x0375EF28 CBNZ W8, 0x375EF34
+
+ISIL:
+	001 Move X8, [X0+64]
+	002 Move X7, [X0+24]
+	003 Move X6, [X0+40]
+	004 Move X0, X8
+	005 CallNoReturn X7
+

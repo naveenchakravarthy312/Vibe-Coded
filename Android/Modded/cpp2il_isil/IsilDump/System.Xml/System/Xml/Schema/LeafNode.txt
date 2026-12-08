@@ -1,0 +1,111 @@
+Type: System.Xml.Schema.LeafNode
+
+Method: System.Void .ctor(System.Int32 pos)
+
+Disassembly:
+	0x0337F810 LDR X0, [X19 + 0x30]
+	0x0337F814 CBZ X0, 0x337F92C
+	0x0337F818 MOV W1, W21
+	0x0337F81C MOV X2, X31
+	0x0337F820 BL 0x337B6E4
+	0x0337F824 CBZ X1, 0x337F89C
+	0x0337F828 LDR X8, [X25]
+	0x0337F82C LDR X9, [X1]
+	0x0337F830 LDRB W11, [X9 + 0x130]
+	0x0337F834 LDRB W10, [X8 + 0x130]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W19, W1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], W19
+	009 Move X20, [X31+16]
+	010 Move X19, [X31+24]
+	011 Move X30, [X31+32]
+	012 Return 
+
+Method: System.Int32 get_Pos()
+
+Disassembly:
+	0x0337F838 CMP W11, W10
+	0x0337F83C B.CC 0x337F930
+
+ISIL:
+	001 Move W0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_Pos(System.Int32 value)
+
+Disassembly:
+	0x0337F840 LDR X11, [X9 + 0xC8]
+	0x0337F844 ADD X10, X11, X10, 0x3, LSL
+
+ISIL:
+	001 Move [X0+16], W1
+	002 Return 
+
+Method: System.Void ExpandTree(System.Xml.Schema.InteriorNode parent, System.Xml.Schema.SymbolsDictionary symbols, System.Xml.Schema.Positions positions)
+
+Disassembly:
+	0x0337F848 LDUR X10, [X10 - 0x8]
+
+ISIL:
+	001 Return 
+
+Method: System.Void ConstructPos(System.Xml.Schema.BitSet firstpos, System.Xml.Schema.BitSet lastpos, System.Xml.Schema.BitSet[] followpos)
+
+Disassembly:
+	0x0337F84C CMP X10, X8
+	0x0337F850 B.NE 0x337F930
+	0x0337F854 LDR X8, [X9 + 0x230]
+	0x0337F858 LDR X10, [X9 + 0x228]
+	0x0337F85C MOV X0, X1
+	0x0337F860 MOV X1, X8
+	0x0337F864 BLR X10
+	0x0337F868 CBZ X22, 0x337F92C
+	0x0337F86C LDR X8, [X22]
+	0x0337F870 MOV X23, X0
+	0x0337F874 MOV X0, X22
+	0x0337F878 MOV X1, X23
+	0x0337F87C LDR X9, [X8 + 0x348]
+	0x0337F880 LDR X2, [X8 + 0x350]
+	0x0337F884 BLR X9
+	0x0337F888 TBNZ X0, 0x0, 0x337F8F0
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Compare X1, 0
+	005 JumpIfEqual {21}
+	006 Move W8, [X0+16]
+	007 Move X20, X0
+	008 Move X0, X1
+	009 Move X19, X2
+	010 Move W1, W8
+	011 Call BitSet.Set, X0, X1
+	012 Compare X19, 0
+	013 JumpIfEqual {21}
+	014 Move W1, [X20+16]
+	015 Move X0, X19
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X30, [X31+32]
+	019 Call BitSet.Set, X0, X1
+	020 Return 
+	021 Call 0x19C9E78
+
+Method: System.Boolean get_IsNullable()
+
+Disassembly:
+	0x0337F88C LDR X8, [X22]
+	0x0337F890 MOV X0, X22
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+

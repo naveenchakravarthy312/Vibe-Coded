@@ -1,0 +1,51 @@
+Type: UnityEngine.ContactPairPoint
+
+Method: UnityEngine.Vector3 get_position()
+
+Disassembly:
+	0x037444A0 ADRP X8, 0x4DE000
+	0x037444A4 LDR X8, [X8 + 0xD60]
+	0x037444A8 LDR X0, [X8]
+
+ISIL:
+	001 Move S0, [X0]
+	002 Move S1, [X0+4]
+	003 Move S2, [X0+8]
+	004 Return X0
+
+Method: System.Single get_separation()
+
+Disassembly:
+	0x037444AC BL 0x21BAFF0
+	0x037444B0 ADD W8, W22, W21
+
+ISIL:
+	001 Move S0, [X0+12]
+	002 Return V0
+
+Method: UnityEngine.Vector3 get_normal()
+
+Disassembly:
+	0x037444B4 MOV X23, X0
+	0x037444B8 ADD X9, X31, 0x1D8
+	0x037444BC CMP W8, W21
+
+ISIL:
+	001 Move S0, [X0+16]
+	002 Move S1, [X0+20]
+	003 Move S2, [X0+24]
+	004 Return X0
+
+Method: UnityEngine.Vector3 get_impulse()
+
+Disassembly:
+	0x037444C0 STR X0, [X31 + 0x1D8]
+	0x037444C4 STP X31, X9, [X31 + 0x20]
+	0x037444C8 B.LE 0x3744570
+
+ISIL:
+	001 Move S0, [X0+32]
+	002 Move S1, [X0+36]
+	003 Move S2, [X0+40]
+	004 Return X0
+

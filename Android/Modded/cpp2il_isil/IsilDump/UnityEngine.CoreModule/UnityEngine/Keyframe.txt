@@ -1,0 +1,18 @@
+Type: UnityEngine.Keyframe
+
+Method: System.Void .ctor(System.Single time, System.Single value)
+
+Disassembly:
+	0x036B5C60 MOV X0, X20
+	0x036B5C64 MOV W2, W19
+	0x036B5C68 BLR X8
+	0x036B5C6C LDP S0, S1, [X31 + 0x8]
+
+ISIL:
+	001 Move [X0], S0
+	002 Move [X0+8], S1
+	003 Move [X0+8], X31
+	004 Move [X0+16], X31
+	005 Move [X0+24], W31
+	006 Return 
+

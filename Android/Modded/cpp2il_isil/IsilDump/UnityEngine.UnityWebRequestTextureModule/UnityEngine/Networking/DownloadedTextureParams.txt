@@ -1,0 +1,46 @@
+Type: UnityEngine.Networking.DownloadedTextureParams
+
+Method: UnityEngine.Networking.DownloadedTextureParams get_Default()
+
+Disassembly:
+	0x039BC030 ADRP X16, 0x279000
+	0x039BC034 LDR X17, [X16 + 0xDE8]
+
+ISIL:
+	001 Or X0, X31, 0x3FFFFFFFF
+	002 Return X0
+
+Method: System.Void set_readable(System.Boolean value)
+
+Disassembly:
+	0x039BC038 ADD X16, X16, 0xDE8
+	0x039BC03C BR X17
+	0x039BC040 ADRP X16, 0x279000
+	0x039BC044 LDR X17, [X16 + 0xDF0]
+
+ISIL:
+	001 Move W8, [X0]
+	002 NotImplemented "Instruction BFM not yet implemented."
+	003 Move [X0], W8
+	004 Return 
+
+Method: System.Void SetFlags(UnityEngine.Networking.DownloadedTextureFlags flgs, System.Boolean add)
+
+Disassembly:
+	0x039BC048 ADD X16, X16, 0xDF0
+	0x039BC04C BR X17
+	0x039BC050 ADRP X16, 0x279000
+	0x039BC054 LDR X17, [X16 + 0xDF8]
+	0x039BC058 ADD X16, X16, 0xDF8
+	0x039BC05C BR X17
+	0x039BC060 ADRP X16, 0x279000
+
+ISIL:
+	001 Move W8, [X0]
+	002 And W31, W2, 1
+	003 NotImplemented "Instruction BIC not yet implemented."
+	004 Or W8, W8, W1
+	005 NotImplemented "Instruction CSEL not yet implemented."
+	006 Move [X0], W8
+	007 Return 
+

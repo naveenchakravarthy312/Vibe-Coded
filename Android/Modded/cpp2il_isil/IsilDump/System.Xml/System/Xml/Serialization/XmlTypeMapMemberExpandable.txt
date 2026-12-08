@@ -1,0 +1,31 @@
+Type: System.Xml.Serialization.XmlTypeMapMemberExpandable
+
+Method: System.Int32 get_FlatArrayIndex()
+
+Disassembly:
+	0x0337396C CBZ X0, 0x3373980
+	0x03373970 LDR X8, [X0]
+
+ISIL:
+	001 Move W0, [X0+120]
+	002 Return X0
+
+Method: System.Void set_FlatArrayIndex(System.Int32 value)
+
+Disassembly:
+	0x03373974 LDR X1, [X8 + 0x2A0]
+	0x03373978 LDR X2, [X8 + 0x298]
+
+ISIL:
+	001 Move [X0+120], W1
+	002 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0337397C BR X2
+
+ISIL:
+	001 Call XmlTypeMapMember..ctor, X0
+	002 Return 
+

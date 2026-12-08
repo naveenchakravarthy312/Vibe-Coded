@@ -1,0 +1,3918 @@
+Type: Unity.Mathematics.uint3
+
+Method: System.Void .ctor(System.UInt32 x, System.UInt32 y, System.UInt32 z)
+
+Disassembly:
+	0x03560C3C CMP W13, W15
+	0x03560C40 CSET W1, LS
+	0x03560C44 ORR W8, W8, W16, 0x8
+
+ISIL:
+	001 Move [X0], W1
+	002 Move [X0+4], W2
+	003 Move [X0+8], W3
+	004 Return 
+
+Method: System.Void .ctor(System.UInt32 x, Unity.Mathematics.uint2 yz)
+
+Disassembly:
+	0x03560C48 STRB W14, [X31 + 0x5]
+	0x03560C4C CMP X12, X9, LSR
+	0x03560C50 STRB W1, [X31 + 0x8]
+	0x03560C54 CSET W12, LS
+
+ISIL:
+	001 Move X8, X2
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Move [X0], W1
+	005 Move [X0+4], W2
+	006 Move [X0+8], W8
+	007 Return 
+
+Method: System.Void .ctor(Unity.Mathematics.uint2 xy, System.UInt32 z)
+
+Disassembly:
+	0x03560C58 CMP W11, W9
+	0x03560C5C ORR W9, W0, W17, 0x8
+	0x03560C60 CSET W10, LS
+	0x03560C64 STRH W8, [X31]
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Move [X0+8], W2
+	005 Move [X0], W1
+	006 Move [X0+4], W8
+	007 Return 
+
+Method: System.Void .ctor(Unity.Mathematics.uint3 xyz)
+
+Disassembly:
+	0x03560C68 ORR W8, W10, W12, 0x8
+	0x03560C6C STURH W9, [X31 + 0x3]
+	0x03560C70 STRH W8, [X31 + 0x6]
+	0x03560C74 LDR X0, [X31]
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Move [X0+8], W2
+	005 Move [X0], W1
+	006 Move [X0+4], W8
+	007 Return 
+
+Method: System.Void .ctor(System.UInt32 v)
+
+Disassembly:
+	0x03560C78 ADD X31, X31, 0x10
+	0x03560C7C RET
+	0x03560C80 STR X31, [X31 - 0x10]!
+
+ISIL:
+	001 Move [X0], W1
+	002 Move [X0+4], W1
+	003 Move [X0+8], W1
+	004 Return 
+
+Method: System.Void .ctor(System.Boolean v)
+
+Disassembly:
+	0x03560C84 LDP W9, W8, [X0 + 0x4]
+	0x03560C88 LDR W10, [X0]
+	0x03560C8C CMP W8, W1
+	0x03560C90 LDP W8, W15, [X0 + 0x14]
+
+ISIL:
+	001 And W8, W1, 1
+	002 Move [X0], W8
+	003 Move [X0+4], W8
+	004 Move [X0+8], W8
+	005 Return 
+
+Method: System.Void .ctor(Unity.Mathematics.bool3 v)
+
+Disassembly:
+	0x03560C94 CSET W12, LS
+	0x03560C98 CMP W9, W1
+	0x03560C9C LDP W11, W9, [X0 + 0xC]
+	0x03560CA0 CSET W13, LS
+	0x03560CA4 CMP W10, W1
+	0x03560CA8 STRB W12, [X31 + 0x2]
+	0x03560CAC CSET W10, LS
+	0x03560CB0 CMP W8, W1
+	0x03560CB4 CSET W14, LS
+	0x03560CB8 CMP W9, W1
+
+ISIL:
+	001 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	002 NotImplemented "Instruction MOVI not yet implemented."
+	003 Move D1, [44800848]
+	004 And W8, W1, 1
+	005 Move [X0], W8
+	006 NotImplemented "Instruction INVALID not yet implemented."
+	007 And V0, V0, V2
+	008 Move [X0+4], D0
+	009 Return 
+
+Method: System.Void .ctor(System.Int32 v)
+
+Disassembly:
+	0x03560CBC ORR W10, W10, W13, 0x8
+	0x03560CC0 CSET W9, LS
+	0x03560CC4 CMP W11, W1
+
+ISIL:
+	001 Move [X0], W1
+	002 Move [X0+4], W1
+	003 Move [X0+8], W1
+	004 Return 
+
+Method: System.Void .ctor(Unity.Mathematics.int3 v)
+
+Disassembly:
+	0x03560CC8 STRB W14, [X31 + 0x5]
+	0x03560CCC LDP W11, W8, [X0 + 0x1C]
+	0x03560CD0 CSET W16, LS
+	0x03560CD4 STRH W10, [X31]
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Move [X0+8], W2
+	005 Move [X0], W1
+	006 Move [X0+4], W8
+	007 Return 
+
+Method: System.Void .ctor(System.Single v)
+
+Disassembly:
+	0x03560CD8 ORR W9, W16, W9, 0x8
+	0x03560CDC CMP W8, W1
+	0x03560CE0 CSET W8, LS
+	0x03560CE4 CMP W11, W1
+	0x03560CE8 STURH W9, [X31 + 0x3]
+	0x03560CEC CSET W11, LS
+	0x03560CF0 CMP W15, W1
+
+ISIL:
+	001 NotImplemented "Instruction FCVTZS not yet implemented."
+	002 NotImplemented "Instruction FCVTZU not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSEL not yet implemented."
+	005 Move [X0], W8
+	006 Move [X0+4], W8
+	007 Move [X0+8], W8
+	008 Return 
+
+Method: System.Void .ctor(Unity.Mathematics.float3 v)
+
+Disassembly:
+	0x03560CF4 MOV X1, X8
+	0x03560CF8 CSET W12, LS
+	0x03560CFC STRB W8, [X31 + 0x8]
+	0x03560D00 ORR W10, W12, W11, 0x8
+	0x03560D04 STRH W10, [X31 + 0x6]
+	0x03560D08 LDR X0, [X31]
+	0x03560D0C ADD X31, X31, 0x10
+	0x03560D10 RET
+	0x03560D14 STR X31, [X31 - 0x10]!
+	0x03560D18 LDP W9, W8, [X1 + 0x4]
+	0x03560D1C LDR W10, [X1]
+	0x03560D20 LDP W11, W12, [X1 + 0xC]
+
+ISIL:
+	001 NotImplemented "Instruction FCVTZS not yet implemented."
+	002 NotImplemented "Instruction FCVTZU not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 Move V0.S[1], V1.S[0]
+	005 NotImplemented "Instruction CSEL not yet implemented."
+	006 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	007 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	008 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	009 Move [X0+8], W8
+	010 NotImplemented "Instruction INVALID not yet implemented."
+	011 Move [X0], D0
+	012 Return 
+
+Method: System.Void .ctor(System.Double v)
+
+Disassembly:
+	0x03560D24 CMP W8, W0
+	0x03560D28 CSET W8, CS
+	0x03560D2C CMP W9, W0
+	0x03560D30 LDP W9, W15, [X1 + 0x14]
+	0x03560D34 CSET W13, CS
+	0x03560D38 CMP W10, W0
+	0x03560D3C STRB W8, [X31 + 0x2]
+
+ISIL:
+	001 NotImplemented "Instruction FCVTZS not yet implemented."
+	002 NotImplemented "Instruction FCVTZU not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSEL not yet implemented."
+	005 Move [X0], W8
+	006 Move [X0+4], W8
+	007 Move [X0+8], W8
+	008 Return 
+
+Method: System.Void .ctor(Unity.Mathematics.double3 v)
+
+Disassembly:
+	0x03560D40 CSET W10, CS
+	0x03560D44 CMP W9, W0
+	0x03560D48 ORR W10, W10, W13, 0x8
+	0x03560D4C CSET W9, CS
+	0x03560D50 CMP W12, W0
+	0x03560D54 CSET W14, CS
+	0x03560D58 CMP W11, W0
+	0x03560D5C STRH W10, [X31]
+	0x03560D60 LDP W11, W12, [X1 + 0x1C]
+	0x03560D64 CSET W16, CS
+	0x03560D68 STRB W9, [X31 + 0x5]
+	0x03560D6C ORR W8, W16, W14, 0x8
+	0x03560D70 CMP W12, W0
+	0x03560D74 CSET W1, CS
+	0x03560D78 CMP W11, W0
+	0x03560D7C STURH W8, [X31 + 0x3]
+	0x03560D80 CSET W11, CS
+
+ISIL:
+	001 NotImplemented "Instruction FCVTZS not yet implemented."
+	002 NotImplemented "Instruction FCVTZU not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 Move V0.D[1], V1.D[0]
+	005 NotImplemented "Instruction CSEL not yet implemented."
+	006 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	007 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	008 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	009 Move [X0+8], W8
+	010 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	011 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	012 And V1, V3, V1
+	013 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	014 NotImplemented "Instruction BIC not yet implemented."
+	015 Or V0, V1, V0
+	016 Move [X0], D0
+	017 Return 
+
+Method: Unity.Mathematics.uint3 op_Implicit(System.UInt32 v)
+
+Disassembly:
+	0x03560D84 CMP W15, W0
+	0x03560D88 STRB W1, [X31 + 0x8]
+	0x03560D8C CSET W12, CS
+
+ISIL:
+	001 Move W1, W0
+	002 Move X0, X1
+	003 Return X0
+
+Method: Unity.Mathematics.uint3 op_Explicit(System.Boolean v)
+
+Disassembly:
+	0x03560D90 ORR W10, W12, W11, 0x8
+	0x03560D94 STRH W10, [X31 + 0x6]
+	0x03560D98 LDR X0, [X31]
+	0x03560D9C ADD X31, X31, 0x10
+	0x03560DA0 RET
+	0x03560DA4 STR X31, [X31 - 0x10]!
+	0x03560DA8 LDR X8, [X0]
+
+ISIL:
+	001 Move X8, 1
+	002 And W31, W0, 1
+	003 And X1, X0, 1
+	004 NotImplemented "Instruction CSEL not yet implemented."
+	005 NotImplemented "Instruction BFM not yet implemented."
+	006 Move X0, X8
+	007 Return X0
+
+Method: Unity.Mathematics.uint3 op_Explicit(Unity.Mathematics.bool3 v)
+
+Disassembly:
+	0x03560DAC LDR X9, [X1]
+	0x03560DB0 LDR W11, [X0 + 0x8]
+	0x03560DB4 LDR W12, [X1 + 0x8]
+	0x03560DB8 LDR W15, [X1 + 0x14]
+	0x03560DBC UBFM X10, X8, 0x20, 0x3F
+	0x03560DC0 CMP W8, W9
+
+ISIL:
+	001 Move X9, X0
+	002 ShiftRight X9, 8
+	003 And X9, X9, 0x7FFFFFFF
+	004 And X8, X0, 1
+	005 Move X1, X0
+	006 ShiftRight X1, 16
+	007 And X1, X1, 0xFFFF
+	008 NotImplemented "Instruction BFM not yet implemented."
+	009 Move X0, X8
+	010 Return X0
+
+Method: Unity.Mathematics.uint3 op_Explicit(System.Int32 v)
+
+Disassembly:
+	0x03560DC4 LDUR X8, [X0 + 0xC]
+	0x03560DC8 CSET W13, HI
+	0x03560DCC CMP X10, X9, LSR
+
+ISIL:
+	001 Move W1, W0
+	002 Move X0, X1
+	003 Return X0
+
+Method: Unity.Mathematics.uint3 op_Explicit(Unity.Mathematics.int3 v)
+
+Disassembly:
+	0x03560DD0 LDUR X9, [X1 + 0xC]
+	0x03560DD4 CSET W10, HI
+
+ISIL:
+	001 And X1, X1, 0
+	002 Return X0
+
+Method: Unity.Mathematics.uint3 op_Explicit(System.Single v)
+
+Disassembly:
+	0x03560DD8 CMP W11, W12
+	0x03560DDC UBFM X12, X8, 0x20, 0x3F
+	0x03560DE0 LDR W11, [X0 + 0x14]
+	0x03560DE4 CSET W14, HI
+	0x03560DE8 CMP W8, W9
+	0x03560DEC LDR X8, [X0 + 0x18]
+
+ISIL:
+	001 NotImplemented "Instruction FCVTZS not yet implemented."
+	002 NotImplemented "Instruction FCVTZU not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSEL not yet implemented."
+	005 Move X0, X1
+	006 Return X0
+
+Method: Unity.Mathematics.uint3 op_Explicit(Unity.Mathematics.float3 v)
+
+Disassembly:
+	0x03560DF0 CSET W16, HI
+	0x03560DF4 CMP X12, X9, LSR
+	0x03560DF8 LDR X9, [X1 + 0x18]
+	0x03560DFC CSET W12, HI
+	0x03560E00 CMP W11, W15
+	0x03560E04 UBFM X11, X8, 0x20, 0x3F
+	0x03560E08 ORR W10, W13, W10, 0x8
+	0x03560E0C CSET W13, HI
+	0x03560E10 CMP W8, W9
+	0x03560E14 STRB W14, [X31 + 0x2]
+	0x03560E18 CSET W8, HI
+	0x03560E1C CMP X11, X9, LSR
+	0x03560E20 ORR W9, W16, W12, 0x8
+	0x03560E24 CSET W11, HI
+
+ISIL:
+	001 NotImplemented "Instruction FCVTZS not yet implemented."
+	002 NotImplemented "Instruction FCVTZU not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction FCVTZS not yet implemented."
+	005 NotImplemented "Instruction FCVTZU not yet implemented."
+	006 NotImplemented "Instruction FCVTZU not yet implemented."
+	007 NotImplemented "Instruction CSEL not yet implemented."
+	008 NotImplemented "Instruction FCMP not yet implemented."
+	009 NotImplemented "Instruction FCVTZS not yet implemented."
+	010 NotImplemented "Instruction CSEL not yet implemented."
+	011 NotImplemented "Instruction FCMP not yet implemented."
+	012 Or X0, X8, X10
+	013 NotImplemented "Instruction CSEL not yet implemented."
+	014 Return X0
+
+Method: Unity.Mathematics.uint3 op_Explicit(System.Double v)
+
+Disassembly:
+	0x03560E28 STRH W10, [X31]
+	0x03560E2C LDR W10, [X0 + 0x20]
+	0x03560E30 ORR W8, W8, W11, 0x8
+	0x03560E34 LDR W11, [X1 + 0x20]
+	0x03560E38 STRB W13, [X31 + 0x5]
+	0x03560E3C STURH W9, [X31 + 0x3]
+
+ISIL:
+	001 NotImplemented "Instruction FCVTZS not yet implemented."
+	002 NotImplemented "Instruction FCVTZU not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSEL not yet implemented."
+	005 Move X0, X1
+	006 Return X0
+
+Method: Unity.Mathematics.uint3 op_Explicit(Unity.Mathematics.double3 v)
+
+Disassembly:
+	0x03560E40 STRH W8, [X31 + 0x6]
+	0x03560E44 CMP W10, W11
+	0x03560E48 LDR X0, [X31]
+	0x03560E4C CSET W1, HI
+	0x03560E50 STRB W1, [X31 + 0x8]
+	0x03560E54 ADD X31, X31, 0x10
+	0x03560E58 RET
+	0x03560E5C STR X31, [X31 - 0x10]!
+	0x03560E60 LDP W8, W9, [X0]
+	0x03560E64 CMP W8, W1
+	0x03560E68 CSET W10, HI
+	0x03560E6C CMP W9, W1
+	0x03560E70 LDP W8, W9, [X0 + 0x8]
+	0x03560E74 CSET W11, HI
+
+ISIL:
+	001 NotImplemented "Instruction FCVTZS not yet implemented."
+	002 NotImplemented "Instruction FCVTZU not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction FCVTZS not yet implemented."
+	005 NotImplemented "Instruction FCVTZU not yet implemented."
+	006 NotImplemented "Instruction FCVTZU not yet implemented."
+	007 NotImplemented "Instruction CSEL not yet implemented."
+	008 NotImplemented "Instruction FCMP not yet implemented."
+	009 NotImplemented "Instruction FCVTZS not yet implemented."
+	010 NotImplemented "Instruction CSEL not yet implemented."
+	011 NotImplemented "Instruction FCMP not yet implemented."
+	012 Or X0, X8, X10
+	013 NotImplemented "Instruction CSEL not yet implemented."
+	014 Return X0
+
+Method: Unity.Mathematics.uint3 op_Multiply(Unity.Mathematics.uint3 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03560E78 ORR W10, W10, W11, 0x8
+	0x03560E7C CMP W8, W1
+	0x03560E80 LDP W8, W13, [X0 + 0x10]
+	0x03560E84 CSET W12, HI
+	0x03560E88 CMP W9, W1
+	0x03560E8C STRH W10, [X31]
+	0x03560E90 CSET W9, HI
+
+ISIL:
+	001 Move X8, X2
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 And X9, X0, 0
+	005 Multiply W1, W3, W1
+	006 Multiply X8, X9, X8
+	007 Multiply W9, W2, W0
+	008 Or X0, X8, X9
+	009 Return X0
+
+Method: Unity.Mathematics.uint3 op_Multiply(Unity.Mathematics.uint3 lhs, System.UInt32 rhs)
+
+Disassembly:
+	0x03560E94 STRB W12, [X31 + 0x2]
+	0x03560E98 LDR W10, [X0 + 0x20]
+	0x03560E9C CMP W8, W1
+	0x03560EA0 LDP W8, W14, [X0 + 0x18]
+	0x03560EA4 CSET W15, HI
+	0x03560EA8 CMP W13, W1
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Multiply W9, W0, W2
+	005 Multiply W1, W1, W2
+	006 Multiply W8, W8, W2
+	007 Or X0, X9, X8
+	008 Return X0
+
+Method: Unity.Mathematics.uint3 op_Multiply(System.UInt32 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03560EAC CSET W11, HI
+	0x03560EB0 ORR W9, W9, W15, 0x8
+	0x03560EB4 CMP W8, W1
+	0x03560EB8 STRB W11, [X31 + 0x5]
+	0x03560EBC CSET W8, HI
+	0x03560EC0 CMP W14, W1
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Multiply W9, W1, W0
+	005 Multiply W1, W2, W0
+	006 Multiply W8, W8, W0
+	007 Or X0, X9, X8
+	008 Return X0
+
+Method: Unity.Mathematics.uint3 op_Addition(Unity.Mathematics.uint3 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03560EC4 STURH W9, [X31 + 0x3]
+	0x03560EC8 CSET W12, HI
+	0x03560ECC CMP W10, W1
+	0x03560ED0 ORR W8, W8, W12, 0x8
+	0x03560ED4 CSET W1, HI
+	0x03560ED8 STRB W1, [X31 + 0x8]
+	0x03560EDC STRH W8, [X31 + 0x6]
+
+ISIL:
+	001 And X8, X2, 0
+	002 Add W9, W2, W0
+	003 Add W1, W3, W1
+	004 Add X8, X8, X0
+	005 And X8, X8, 0
+	006 Or X0, X8, X9
+	007 Return X0
+
+Method: Unity.Mathematics.uint3 op_Addition(Unity.Mathematics.uint3 lhs, System.UInt32 rhs)
+
+Disassembly:
+	0x03560EE0 LDR X0, [X31]
+	0x03560EE4 ADD X31, X31, 0x10
+	0x03560EE8 RET
+	0x03560EEC STR X31, [X31 - 0x10]!
+	0x03560EF0 LDP W8, W9, [X1]
+	0x03560EF4 CMP W8, W0
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Add W9, W0, W2
+	005 Add W1, W1, W2
+	006 Add W8, W8, W2
+	007 Or X0, X9, X8
+	008 Return X0
+
+Method: Unity.Mathematics.uint3 op_Addition(System.UInt32 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03560EF8 CSET W10, CC
+	0x03560EFC CMP W9, W0
+	0x03560F00 LDP W8, W9, [X1 + 0x8]
+	0x03560F04 CSET W11, CC
+	0x03560F08 ORR W10, W10, W11, 0x8
+	0x03560F0C CMP W8, W0
+	0x03560F10 LDP W8, W13, [X1 + 0x10]
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Add W9, W1, W0
+	005 Add W1, W2, W0
+	006 Add W8, W8, W0
+	007 Or X8, X9, X8
+	008 Move X0, X8
+	009 Return X0
+
+Method: Unity.Mathematics.uint3 op_Subtraction(Unity.Mathematics.uint3 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03560F14 CSET W12, CC
+	0x03560F18 CMP W9, W0
+	0x03560F1C STRH W10, [X31]
+	0x03560F20 CSET W9, CC
+	0x03560F24 STRB W12, [X31 + 0x2]
+	0x03560F28 LDR W10, [X1 + 0x20]
+	0x03560F2C CMP W8, W0
+
+ISIL:
+	001 And X8, X2, 0
+	002 Subtract W9, W0, W2
+	003 Subtract W1, W1, W3
+	004 Subtract X8, X0, X8
+	005 And X8, X8, 0
+	006 Or X0, X8, X9
+	007 Return X0
+
+Method: Unity.Mathematics.uint3 op_Subtraction(Unity.Mathematics.uint3 lhs, System.UInt32 rhs)
+
+Disassembly:
+	0x03560F30 LDP W8, W14, [X1 + 0x18]
+	0x03560F34 CSET W15, CC
+	0x03560F38 CMP W13, W0
+	0x03560F3C CSET W11, CC
+	0x03560F40 ORR W9, W9, W15, 0x8
+	0x03560F44 CMP W8, W0
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Subtract W9, W0, W2
+	005 Subtract W1, W1, W2
+	006 Subtract W8, W8, W2
+	007 Or X0, X9, X8
+	008 Return X0
+
+Method: Unity.Mathematics.uint3 op_Subtraction(System.UInt32 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03560F48 STRB W11, [X31 + 0x5]
+	0x03560F4C CSET W8, CC
+	0x03560F50 CMP W14, W0
+	0x03560F54 STURH W9, [X31 + 0x3]
+	0x03560F58 CSET W12, CC
+	0x03560F5C CMP W10, W0
+	0x03560F60 ORR W8, W8, W12, 0x8
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Subtract W9, W0, W1
+	005 Subtract W1, W0, W2
+	006 Subtract W8, W0, W8
+	007 Or X8, X9, X8
+	008 Move X0, X8
+	009 Return X0
+
+Method: Unity.Mathematics.uint3 op_Division(Unity.Mathematics.uint3 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03560F64 CSET W1, CC
+	0x03560F68 STRB W1, [X31 + 0x8]
+	0x03560F6C STRH W8, [X31 + 0x6]
+	0x03560F70 LDR X0, [X31]
+	0x03560F74 ADD X31, X31, 0x10
+	0x03560F78 RET
+	0x03560F7C STR X31, [X31 - 0x10]!
+
+ISIL:
+	001 Move X9, X0
+	002 ShiftRight X9, 32
+	003 And X9, X9, 0x7FFFFFFF
+	004 Move X10, X2
+	005 ShiftRight X10, 32
+	006 And X10, X10, 0x7FFFFFFF
+	007 NotImplemented "Instruction UDIV not yet implemented."
+	008 NotImplemented "Instruction UDIV not yet implemented."
+	009 NotImplemented "Instruction UDIV not yet implemented."
+	010 Or X0, X8, X9
+	011 Return X0
+
+Method: Unity.Mathematics.uint3 op_Division(Unity.Mathematics.uint3 lhs, System.UInt32 rhs)
+
+Disassembly:
+	0x03560F80 LDR X8, [X0]
+	0x03560F84 LDR W9, [X0 + 0x8]
+	0x03560F88 LDR W10, [X1 + 0x8]
+	0x03560F8C LDR X11, [X1]
+	0x03560F90 LDUR X12, [X0 + 0xC]
+	0x03560F94 LDR W14, [X0 + 0x14]
+
+ISIL:
+	001 Move X9, X0
+	002 ShiftRight X9, 32
+	003 And X9, X9, 0x7FFFFFFF
+	004 NotImplemented "Instruction UDIV not yet implemented."
+	005 NotImplemented "Instruction UDIV not yet implemented."
+	006 NotImplemented "Instruction UDIV not yet implemented."
+	007 Or X0, X8, X9
+	008 Return X0
+
+Method: Unity.Mathematics.uint3 op_Division(System.UInt32 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03560F98 UBFM X13, X8, 0x20, 0x3F
+	0x03560F9C CMP W9, W10
+	0x03560FA0 LDR W15, [X1 + 0x14]
+	0x03560FA4 CSET W10, CS
+	0x03560FA8 LDUR X9, [X1 + 0xC]
+	0x03560FAC CMP X13, X11, LSR
+
+ISIL:
+	001 Move X9, X1
+	002 ShiftRight X9, 32
+	003 And X9, X9, 0x7FFFFFFF
+	004 NotImplemented "Instruction UDIV not yet implemented."
+	005 NotImplemented "Instruction UDIV not yet implemented."
+	006 NotImplemented "Instruction UDIV not yet implemented."
+	007 Or X0, X8, X9
+	008 Return X0
+
+Method: Unity.Mathematics.uint3 op_Modulus(Unity.Mathematics.uint3 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03560FB0 UBFM X13, X12, 0x20, 0x3F
+	0x03560FB4 STRB W10, [X31 + 0x2]
+	0x03560FB8 CSET W16, CS
+	0x03560FBC CMP W8, W11
+	0x03560FC0 LDR X11, [X0 + 0x18]
+	0x03560FC4 CSET W8, CS
+	0x03560FC8 CMP W14, W15
+	0x03560FCC LDR W15, [X1 + 0x20]
+	0x03560FD0 CSET W14, CS
+	0x03560FD4 CMP X13, X9, LSR
+
+ISIL:
+	001 Move X8, X2
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Move X10, X0
+	005 ShiftRight X10, 32
+	006 And X10, X10, 0x7FFFFFFF
+	007 NotImplemented "Instruction UDIV not yet implemented."
+	008 NotImplemented "Instruction UDIV not yet implemented."
+	009 NotImplemented "Instruction MSUB not yet implemented."
+	010 NotImplemented "Instruction UDIV not yet implemented."
+	011 NotImplemented "Instruction MSUB not yet implemented."
+	012 Or X0, X9, X8
+	013 NotImplemented "Instruction MSUB not yet implemented."
+	014 Return X0
+
+Method: Unity.Mathematics.uint3 op_Modulus(Unity.Mathematics.uint3 lhs, System.UInt32 rhs)
+
+Disassembly:
+	0x03560FD8 LDR W13, [X0 + 0x20]
+	0x03560FDC CSET W17, CS
+	0x03560FE0 CMP W12, W9
+	0x03560FE4 LDR X9, [X1 + 0x18]
+	0x03560FE8 UBFM X12, X11, 0x20, 0x3F
+	0x03560FEC CSET W0, CS
+	0x03560FF0 CMP W13, W15
+	0x03560FF4 CSET W1, CS
+	0x03560FF8 ORR W8, W8, W16, 0x8
+
+ISIL:
+	001 Move X9, X0
+	002 ShiftRight X9, 32
+	003 And X9, X9, 0x7FFFFFFF
+	004 NotImplemented "Instruction UDIV not yet implemented."
+	005 NotImplemented "Instruction UDIV not yet implemented."
+	006 NotImplemented "Instruction MSUB not yet implemented."
+	007 NotImplemented "Instruction UDIV not yet implemented."
+	008 NotImplemented "Instruction MSUB not yet implemented."
+	009 Or X0, X8, X9
+	010 NotImplemented "Instruction MSUB not yet implemented."
+	011 Return X0
+
+Method: Unity.Mathematics.uint3 op_Modulus(System.UInt32 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03560FFC STRB W14, [X31 + 0x5]
+	0x03561000 CMP X12, X9, LSR
+	0x03561004 STRB W1, [X31 + 0x8]
+	0x03561008 CSET W12, CS
+	0x0356100C CMP W11, W9
+	0x03561010 ORR W9, W0, W17, 0x8
+	0x03561014 CSET W10, CS
+	0x03561018 STRH W8, [X31]
+	0x0356101C ORR W8, W10, W12, 0x8
+
+ISIL:
+	001 Move X9, X1
+	002 ShiftRight X9, 32
+	003 And X9, X9, 0x7FFFFFFF
+	004 NotImplemented "Instruction UDIV not yet implemented."
+	005 NotImplemented "Instruction UDIV not yet implemented."
+	006 NotImplemented "Instruction MSUB not yet implemented."
+	007 NotImplemented "Instruction UDIV not yet implemented."
+	008 NotImplemented "Instruction MSUB not yet implemented."
+	009 NotImplemented "Instruction MSUB not yet implemented."
+	010 Or X0, X8, X9
+	011 Return X0
+
+Method: Unity.Mathematics.uint3 op_Increment(Unity.Mathematics.uint3 val)
+
+Disassembly:
+	0x03561020 STURH W9, [X31 + 0x3]
+	0x03561024 STRH W8, [X31 + 0x6]
+	0x03561028 LDR X0, [X31]
+	0x0356102C ADD X31, X31, 0x10
+	0x03561030 RET
+	0x03561034 STR X31, [X31 - 0x10]!
+	0x03561038 LDP W9, W8, [X0 + 0x4]
+
+ISIL:
+	001 Add W9, W0, 1
+	002 And X10, X0, 0
+	003 Move X8, 1
+	004 Or X9, X10, X9
+	005 Add W1, W1, 1
+	006 Add X0, X9, X8
+	007 Return X0
+
+Method: Unity.Mathematics.uint3 op_Decrement(Unity.Mathematics.uint3 val)
+
+Disassembly:
+	0x0356103C LDR W10, [X0]
+	0x03561040 CMP W8, W1
+	0x03561044 LDP W8, W15, [X0 + 0x14]
+	0x03561048 CSET W12, CS
+	0x0356104C CMP W9, W1
+	0x03561050 LDP W11, W9, [X0 + 0xC]
+	0x03561054 CSET W13, CS
+
+ISIL:
+	001 Subtract W9, W0, 1
+	002 And X10, X0, 0
+	003 Move X8, INVALID
+	004 Or X9, X10, X9
+	005 Subtract W1, W1, 1
+	006 Add X0, X9, X8
+	007 Return X0
+
+Method: Unity.Mathematics.bool3 op_LessThan(Unity.Mathematics.uint3 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03561058 CMP W10, W1
+	0x0356105C STRB W12, [X31 + 0x2]
+	0x03561060 CSET W10, CS
+	0x03561064 CMP W8, W1
+	0x03561068 CSET W14, CS
+	0x0356106C CMP W9, W1
+	0x03561070 ORR W10, W10, W13, 0x8
+	0x03561074 CSET W9, CS
+	0x03561078 CMP W11, W1
+	0x0356107C STRB W14, [X31 + 0x5]
+	0x03561080 LDP W11, W8, [X0 + 0x1C]
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 Move W8, W8
+	010 ShiftRight W8, 24
+	011 And W8, W8, 0x7FFFFF
+	012 NotImplemented "Instruction CSET not yet implemented."
+	013 Or W8, W8, W10
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool3 op_LessThan(Unity.Mathematics.uint3 lhs, System.UInt32 rhs)
+
+Disassembly:
+	0x03561084 CSET W16, CS
+	0x03561088 STRH W10, [X31]
+	0x0356108C ORR W9, W16, W9, 0x8
+	0x03561090 CMP W8, W1
+	0x03561094 CSET W8, CS
+	0x03561098 CMP W11, W1
+	0x0356109C STURH W9, [X31 + 0x3]
+	0x035610A0 CSET W11, CS
+	0x035610A4 CMP W15, W1
+	0x035610A8 MOV X1, X8
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Or W9, W9, W10
+	011 Or W0, W9, W8
+	012 Return X0
+
+Method: Unity.Mathematics.bool3 op_LessThan(System.UInt32 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x035610AC CSET W12, CS
+	0x035610B0 STRB W8, [X31 + 0x8]
+	0x035610B4 ORR W10, W12, W11, 0x8
+	0x035610B8 STRH W10, [X31 + 0x6]
+	0x035610BC LDR X0, [X31]
+	0x035610C0 ADD X31, X31, 0x10
+	0x035610C4 RET
+	0x035610C8 STR X31, [X31 - 0x10]!
+	0x035610CC LDP W9, W8, [X1 + 0x4]
+	0x035610D0 LDR W10, [X1]
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Or W9, W9, W10
+	011 Or W0, W9, W8
+	012 Return X0
+
+Method: Unity.Mathematics.bool3 op_LessThanOrEqual(Unity.Mathematics.uint3 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x035610D4 LDP W11, W12, [X1 + 0xC]
+	0x035610D8 CMP W8, W0
+	0x035610DC CSET W8, LS
+	0x035610E0 CMP W9, W0
+	0x035610E4 LDP W9, W15, [X1 + 0x14]
+	0x035610E8 CSET W13, LS
+	0x035610EC CMP W10, W0
+	0x035610F0 STRB W8, [X31 + 0x2]
+	0x035610F4 CSET W10, LS
+	0x035610F8 CMP W9, W0
+	0x035610FC ORR W10, W10, W13, 0x8
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 Move W8, W8
+	008 ShiftRight W8, 24
+	009 And W8, W8, 0x7FFFFF
+	010 NotImplemented "Instruction CSET not yet implemented."
+	011 NotImplemented "Instruction CMP not yet implemented."
+	012 Or W8, W8, W9
+	013 NotImplemented "Instruction CSET not yet implemented."
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool3 op_LessThanOrEqual(Unity.Mathematics.uint3 lhs, System.UInt32 rhs)
+
+Disassembly:
+	0x03561100 CSET W9, LS
+	0x03561104 CMP W12, W0
+	0x03561108 CSET W14, LS
+	0x0356110C CMP W11, W0
+	0x03561110 STRH W10, [X31]
+	0x03561114 LDP W11, W12, [X1 + 0x1C]
+	0x03561118 CSET W16, LS
+	0x0356111C STRB W9, [X31 + 0x5]
+	0x03561120 ORR W8, W16, W14, 0x8
+	0x03561124 CMP W12, W0
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Or W9, W10, W9
+	011 Or W0, W9, W8
+	012 Return X0
+
+Method: Unity.Mathematics.bool3 op_LessThanOrEqual(System.UInt32 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03561128 CSET W1, LS
+	0x0356112C CMP W11, W0
+	0x03561130 STURH W8, [X31 + 0x3]
+	0x03561134 CSET W11, LS
+	0x03561138 CMP W15, W0
+	0x0356113C STRB W1, [X31 + 0x8]
+	0x03561140 CSET W12, LS
+	0x03561144 ORR W10, W12, W11, 0x8
+	0x03561148 STRH W10, [X31 + 0x6]
+	0x0356114C LDR X0, [X31]
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Or W9, W10, W9
+	011 Or W0, W9, W8
+	012 Return X0
+
+Method: Unity.Mathematics.bool3 op_GreaterThan(Unity.Mathematics.uint3 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03561150 ADD X31, X31, 0x10
+	0x03561154 RET
+	0x03561158 MOVI V0.2D, 0x0
+	0x0356115C LDR X9, [X0]
+	0x03561160 LDR W10, [X0 + 0x8]
+	0x03561164 LDUR X11, [X0 + 0xC]
+	0x03561168 LDR W12, [X0 + 0x14]
+	0x0356116C LDR X14, [X0 + 0x18]
+	0x03561170 AND X13, X9, 0x0
+	0x03561174 SUB W9, W31, W9
+	0x03561178 SUB W10, W31, W10
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 Move W8, W8
+	010 ShiftRight W8, 24
+	011 And W8, W8, 0x7FFFFF
+	012 NotImplemented "Instruction CSET not yet implemented."
+	013 Or W8, W8, W10
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool3 op_GreaterThan(Unity.Mathematics.uint3 lhs, System.UInt32 rhs)
+
+Disassembly:
+	0x0356117C SUB X9, X9, X13
+	0x03561180 AND X13, X11, 0x0
+	0x03561184 SUB W11, W31, W11
+	0x03561188 STP V0, V0, [X8]
+	0x0356118C SUB X11, X11, X13
+	0x03561190 SUB W13, W31, W14
+	0x03561194 STR X9, [X8]
+	0x03561198 SUB W9, W31, W12
+	0x0356119C LDR W12, [X0 + 0x20]
+	0x035611A0 STR W10, [X8 + 0x8]
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Or W9, W9, W10
+	011 Or W0, W9, W8
+	012 Return X0
+
+Method: Unity.Mathematics.bool3 op_GreaterThan(System.UInt32 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x035611A4 AND X10, X14, 0x0
+	0x035611A8 SUB X10, X13, X10
+	0x035611AC STR W9, [X8 + 0x14]
+	0x035611B0 SUB W9, W31, W12
+	0x035611B4 STUR X11, [X8 + 0xC]
+	0x035611B8 STR X10, [X8 + 0x18]
+	0x035611BC STR W9, [X8 + 0x20]
+	0x035611C0 RET
+	0x035611C4 MOVI V0.2D, 0x0
+	0x035611C8 LDR X9, [X0]
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Or W9, W9, W10
+	011 Or W0, W9, W8
+	012 Return X0
+
+Method: Unity.Mathematics.bool3 op_GreaterThanOrEqual(Unity.Mathematics.uint3 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x035611CC LDR W10, [X0 + 0x8]
+	0x035611D0 LDUR X11, [X0 + 0xC]
+	0x035611D4 STP V0, V0, [X8]
+	0x035611D8 STR X9, [X8]
+	0x035611DC LDR W9, [X0 + 0x14]
+	0x035611E0 STR W10, [X8 + 0x8]
+	0x035611E4 LDR X10, [X0 + 0x18]
+	0x035611E8 STUR X11, [X8 + 0xC]
+	0x035611EC LDR W11, [X0 + 0x20]
+	0x035611F0 STR W9, [X8 + 0x14]
+	0x035611F4 STR X10, [X8 + 0x18]
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 Move W8, W8
+	008 ShiftRight W8, 24
+	009 And W8, W8, 0x7FFFFF
+	010 NotImplemented "Instruction CSET not yet implemented."
+	011 NotImplemented "Instruction CMP not yet implemented."
+	012 Or W8, W8, W9
+	013 NotImplemented "Instruction CSET not yet implemented."
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool3 op_GreaterThanOrEqual(Unity.Mathematics.uint3 lhs, System.UInt32 rhs)
+
+Disassembly:
+	0x035611F8 STR W11, [X8 + 0x20]
+	0x035611FC RET
+	0x03561200 LDP W10, W9, [X0]
+	0x03561204 LDP W11, W12, [X0 + 0xC]
+	0x03561208 MOVI V0.2D, 0x0
+	0x0356120C LDR W13, [X0 + 0x8]
+	0x03561210 LSLV W10, W10, W1
+	0x03561214 LSLV W9, W9, W1
+	0x03561218 LDP W14, W15, [X0 + 0x14]
+	0x0356121C LSLV W11, W11, W1
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Or W9, W10, W9
+	011 Or W0, W9, W8
+	012 Return X0
+
+Method: Unity.Mathematics.bool3 op_GreaterThanOrEqual(System.UInt32 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03561220 LSLV W12, W12, W1
+	0x03561224 ORR X9, X10, X9, 0x20
+	0x03561228 LDR W10, [X0 + 0x1C]
+	0x0356122C STP V0, V0, [X8]
+	0x03561230 ORR X11, X11, X12, 0x20
+	0x03561234 LSLV W12, W13, W1
+	0x03561238 LSLV W13, W15, W1
+	0x0356123C LSLV W10, W10, W1
+	0x03561240 STR X9, [X8]
+	0x03561244 LSLV W9, W14, W1
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Or W9, W10, W9
+	011 Or W0, W9, W8
+	012 Return X0
+
+Method: Unity.Mathematics.uint3 op_UnaryNegation(Unity.Mathematics.uint3 val)
+
+Disassembly:
+	0x03561248 LDR W14, [X0 + 0x20]
+	0x0356124C STUR X11, [X8 + 0xC]
+	0x03561250 ORR X10, X13, X10, 0x20
+	0x03561254 STR W12, [X8 + 0x8]
+	0x03561258 LSLV W11, W14, W1
+
+ISIL:
+	001 And X8, X0, 0
+	002 Subtract W9, W31, W0
+	003 Subtract W1, W31, W1
+	004 Subtract X0, X9, X8
+	005 Return X0
+
+Method: Unity.Mathematics.uint3 op_UnaryPlus(Unity.Mathematics.uint3 val)
+
+Disassembly:
+	0x0356125C STR W9, [X8 + 0x14]
+	0x03561260 STR X10, [X8 + 0x18]
+
+ISIL:
+	001 And X1, X1, 0
+	002 Return X0
+
+Method: Unity.Mathematics.uint3 op_LeftShift(Unity.Mathematics.uint3 x, System.Int32 n)
+
+Disassembly:
+	0x03561264 STR W11, [X8 + 0x20]
+	0x03561268 RET
+	0x0356126C LDP W10, W9, [X0]
+	0x03561270 LDP W11, W12, [X0 + 0xC]
+	0x03561274 MOVI V0.2D, 0x0
+	0x03561278 LDR W13, [X0 + 0x8]
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction LSLV not yet implemented."
+	005 NotImplemented "Instruction LSLV not yet implemented."
+	006 NotImplemented "Instruction LSLV not yet implemented."
+	007 Or X0, X9, X8
+	008 Return X0
+
+Method: Unity.Mathematics.uint3 op_RightShift(Unity.Mathematics.uint3 x, System.Int32 n)
+
+Disassembly:
+	0x0356127C LSRV W10, W10, W1
+	0x03561280 LSRV W9, W9, W1
+	0x03561284 LDP W14, W15, [X0 + 0x14]
+	0x03561288 LSRV W11, W11, W1
+	0x0356128C LSRV W12, W12, W1
+	0x03561290 ORR X9, X10, X9, 0x20
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction LSRV not yet implemented."
+	005 NotImplemented "Instruction LSRV not yet implemented."
+	006 NotImplemented "Instruction LSRV not yet implemented."
+	007 Or X0, X9, X8
+	008 Return X0
+
+Method: Unity.Mathematics.bool3 op_Equality(Unity.Mathematics.uint3 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03561294 LDR W10, [X0 + 0x1C]
+	0x03561298 STP V0, V0, [X8]
+	0x0356129C ORR X11, X11, X12, 0x20
+	0x035612A0 LSRV W12, W13, W1
+	0x035612A4 LSRV W13, W15, W1
+	0x035612A8 LSRV W10, W10, W1
+	0x035612AC STR X9, [X8]
+	0x035612B0 LSRV W9, W14, W1
+	0x035612B4 LDR W14, [X0 + 0x20]
+	0x035612B8 STUR X11, [X8 + 0xC]
+	0x035612BC ORR X10, X13, X10, 0x20
+	0x035612C0 STR W12, [X8 + 0x8]
+
+ISIL:
+	001 Xor X8, X2, X0
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 Move X8, X8
+	004 ShiftRight X8, 32
+	005 And X8, X8, 0x7FFFFFFF
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction CMP not yet implemented."
+	008 NotImplemented "Instruction CSET not yet implemented."
+	009 NotImplemented "Instruction CMP not yet implemented."
+	010 Move W8, W8
+	011 ShiftRight W8, 24
+	012 And W8, W8, 0x7FFFFF
+	013 NotImplemented "Instruction CSET not yet implemented."
+	014 Or W8, W8, W10
+	015 Or W0, W8, W9
+	016 Return X0
+
+Method: Unity.Mathematics.bool3 op_Equality(Unity.Mathematics.uint3 lhs, System.UInt32 rhs)
+
+Disassembly:
+	0x035612C4 LSRV W11, W14, W1
+	0x035612C8 STR W9, [X8 + 0x14]
+	0x035612CC STR X10, [X8 + 0x18]
+	0x035612D0 STR W11, [X8 + 0x20]
+	0x035612D4 RET
+	0x035612D8 STR X31, [X31 - 0x10]!
+	0x035612DC LDR X8, [X0]
+	0x035612E0 LDR X9, [X1]
+	0x035612E4 LDUR X13, [X0 + 0xC]
+	0x035612E8 LDUR X14, [X1 + 0xC]
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Or W9, W9, W10
+	011 Or W0, W9, W8
+	012 Return X0
+
+Method: Unity.Mathematics.bool3 op_Equality(System.UInt32 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x035612EC LDR W11, [X0 + 0x8]
+	0x035612F0 LDR W12, [X1 + 0x8]
+	0x035612F4 EOR X10, X9, X8, 0x0
+	0x035612F8 CMP W8, W9
+	0x035612FC LDR X8, [X0 + 0x18]
+	0x03561300 UBFM X10, X10, 0x20, 0x3F
+	0x03561304 CSET W9, EQ
+	0x03561308 LDR W16, [X0 + 0x14]
+	0x0356130C LDR W17, [X1 + 0x14]
+	0x03561310 CMP X10, 0x0
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Or W9, W9, W10
+	011 Or W0, W9, W8
+	012 Return X0
+
+Method: Unity.Mathematics.bool3 op_Inequality(Unity.Mathematics.uint3 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03561314 EOR X10, X14, X13, 0x0
+	0x03561318 CSET W15, EQ
+	0x0356131C CMP W11, W12
+	0x03561320 LDR X11, [X1 + 0x18]
+	0x03561324 UBFM X10, X10, 0x20, 0x3F
+	0x03561328 CSET W12, EQ
+	0x0356132C CMP W13, W14
+	0x03561330 CSET W13, EQ
+	0x03561334 STRB W12, [X31 + 0x2]
+	0x03561338 CMP X10, 0x0
+	0x0356133C EOR X10, X11, X8, 0x0
+	0x03561340 CSET W14, EQ
+
+ISIL:
+	001 Xor X8, X2, X0
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 Move X8, X8
+	004 ShiftRight X8, 32
+	005 And X8, X8, 0x7FFFFFFF
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction CMP not yet implemented."
+	008 NotImplemented "Instruction CSET not yet implemented."
+	009 NotImplemented "Instruction CMP not yet implemented."
+	010 NotImplemented "Instruction CSET not yet implemented."
+	011 Move W8, W8
+	012 ShiftRight W8, 24
+	013 And W8, W8, 0x7FFFFF
+	014 Or W8, W8, W9
+	015 Or W0, W8, W10
+	016 Return X0
+
+Method: Unity.Mathematics.bool3 op_Inequality(Unity.Mathematics.uint3 lhs, System.UInt32 rhs)
+
+Disassembly:
+	0x03561344 CMP W16, W17
+	0x03561348 UBFM X10, X10, 0x20, 0x3F
+	0x0356134C CSET W16, EQ
+	0x03561350 CMP W8, W11
+	0x03561354 ORR W8, W9, W15, 0x8
+	0x03561358 CSET W9, EQ
+	0x0356135C CMP X10, 0x0
+	0x03561360 ORR W10, W13, W14, 0x8
+	0x03561364 CSET W11, EQ
+	0x03561368 STRH W8, [X31]
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Or W9, W10, W9
+	011 Or W0, W9, W8
+	012 Return X0
+
+Method: Unity.Mathematics.bool3 op_Inequality(System.UInt32 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x0356136C ORR W8, W9, W11, 0x8
+	0x03561370 LDR W9, [X0 + 0x20]
+	0x03561374 LDR W11, [X1 + 0x20]
+	0x03561378 STRB W16, [X31 + 0x5]
+	0x0356137C STURH W10, [X31 + 0x3]
+	0x03561380 CMP W9, W11
+	0x03561384 STRH W8, [X31 + 0x6]
+	0x03561388 CSET W1, EQ
+	0x0356138C LDR X0, [X31]
+	0x03561390 STRB W1, [X31 + 0x8]
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction CSET not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Or W9, W10, W9
+	011 Or W0, W9, W8
+	012 Return X0
+
+Method: Unity.Mathematics.uint3 op_OnesComplement(Unity.Mathematics.uint3 val)
+
+Disassembly:
+	0x03561394 ADD X31, X31, 0x10
+	0x03561398 RET
+	0x0356139C STR X31, [X31 - 0x10]!
+
+ISIL:
+	001 NotImplemented "Instruction ORN not yet implemented."
+	002 NotImplemented "Instruction ORN not yet implemented."
+	003 Return X0
+
+Method: Unity.Mathematics.uint3 op_BitwiseAnd(Unity.Mathematics.uint3 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x035613A0 LDP W8, W9, [X0]
+	0x035613A4 CMP W8, W1
+	0x035613A8 CSET W10, EQ
+
+ISIL:
+	001 And W1, W1, W3
+	002 And X0, X2, X0
+	003 Return X0
+
+Method: Unity.Mathematics.uint3 op_BitwiseAnd(Unity.Mathematics.uint3 lhs, System.UInt32 rhs)
+
+Disassembly:
+	0x035613AC CMP W9, W1
+	0x035613B0 LDP W8, W9, [X0 + 0x8]
+	0x035613B4 CSET W11, EQ
+	0x035613B8 ORR W10, W10, W11, 0x8
+	0x035613BC CMP W8, W1
+	0x035613C0 LDP W8, W13, [X0 + 0x10]
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 And W9, W0, W2
+	005 And W1, W1, W2
+	006 And W8, W8, W2
+	007 Or X0, X9, X8
+	008 Return X0
+
+Method: Unity.Mathematics.uint3 op_BitwiseAnd(System.UInt32 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x035613C4 CSET W12, EQ
+	0x035613C8 CMP W9, W1
+	0x035613CC STRH W10, [X31]
+	0x035613D0 CSET W9, EQ
+	0x035613D4 STRB W12, [X31 + 0x2]
+	0x035613D8 LDR W10, [X0 + 0x20]
+	0x035613DC CMP W8, W1
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 And W9, W1, W0
+	005 And W1, W2, W0
+	006 And W8, W8, W0
+	007 Or X8, X9, X8
+	008 Move X0, X8
+	009 Return X0
+
+Method: Unity.Mathematics.uint3 op_BitwiseOr(Unity.Mathematics.uint3 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x035613E0 LDP W8, W14, [X0 + 0x18]
+	0x035613E4 CSET W15, EQ
+	0x035613E8 CMP W13, W1
+
+ISIL:
+	001 Or W1, W3, W1
+	002 Or X0, X2, X0
+	003 Return X0
+
+Method: Unity.Mathematics.uint3 op_BitwiseOr(Unity.Mathematics.uint3 lhs, System.UInt32 rhs)
+
+Disassembly:
+	0x035613EC CSET W11, EQ
+	0x035613F0 ORR W9, W9, W15, 0x8
+	0x035613F4 CMP W8, W1
+	0x035613F8 STRB W11, [X31 + 0x5]
+	0x035613FC CSET W8, EQ
+	0x03561400 CMP W14, W1
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Or W9, W0, W2
+	005 Or W1, W1, W2
+	006 Or W8, W8, W2
+	007 Or X0, X9, X8
+	008 Return X0
+
+Method: Unity.Mathematics.uint3 op_BitwiseOr(System.UInt32 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03561404 STURH W9, [X31 + 0x3]
+	0x03561408 CSET W12, EQ
+	0x0356140C CMP W10, W1
+	0x03561410 ORR W8, W8, W12, 0x8
+	0x03561414 CSET W1, EQ
+	0x03561418 STRB W1, [X31 + 0x8]
+	0x0356141C STRH W8, [X31 + 0x6]
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Or W9, W1, W0
+	005 Or W1, W2, W0
+	006 Or W8, W8, W0
+	007 Or X8, X9, X8
+	008 Move X0, X8
+	009 Return X0
+
+Method: Unity.Mathematics.uint3 op_ExclusiveOr(Unity.Mathematics.uint3 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03561420 LDR X0, [X31]
+	0x03561424 ADD X31, X31, 0x10
+	0x03561428 RET
+
+ISIL:
+	001 Xor W1, W3, W1
+	002 Xor X0, X2, X0
+	003 Return X0
+
+Method: Unity.Mathematics.uint3 op_ExclusiveOr(Unity.Mathematics.uint3 lhs, System.UInt32 rhs)
+
+Disassembly:
+	0x0356142C STR X31, [X31 - 0x10]!
+	0x03561430 LDP W8, W9, [X1]
+	0x03561434 CMP W8, W0
+	0x03561438 CSET W10, EQ
+	0x0356143C CMP W9, W0
+	0x03561440 LDP W8, W9, [X1 + 0x8]
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Xor W9, W0, W2
+	005 Xor W1, W1, W2
+	006 Xor W8, W8, W2
+	007 Or X0, X9, X8
+	008 Return X0
+
+Method: Unity.Mathematics.uint3 op_ExclusiveOr(System.UInt32 lhs, Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03561444 CSET W11, EQ
+	0x03561448 ORR W10, W10, W11, 0x8
+	0x0356144C CMP W8, W0
+	0x03561450 LDP W8, W13, [X1 + 0x10]
+	0x03561454 CSET W12, EQ
+	0x03561458 CMP W9, W0
+	0x0356145C STRH W10, [X31]
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Xor W9, W1, W0
+	005 Xor W1, W2, W0
+	006 Xor W8, W8, W0
+	007 Or X8, X9, X8
+	008 Move X0, X8
+	009 Return X0
+
+Method: Unity.Mathematics.uint4 get_xxxx()
+
+Disassembly:
+	0x03561460 CSET W9, EQ
+	0x03561464 STRB W12, [X31 + 0x2]
+	0x03561468 LDR W10, [X1 + 0x20]
+	0x0356146C CMP W8, W0
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move X0, X8
+	003 Move X1, X0
+	004 Return X0
+
+Method: Unity.Mathematics.uint4 get_xxxy()
+
+Disassembly:
+	0x03561470 LDP W8, W14, [X1 + 0x18]
+	0x03561474 CSET W15, EQ
+	0x03561478 CMP W13, W0
+	0x0356147C CSET W11, EQ
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W9, [X0+4]
+	003 Or X1, X8, X9
+	004 Move X0, X8
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_xxxz()
+
+Disassembly:
+	0x03561480 ORR W9, W9, W15, 0x8
+	0x03561484 CMP W8, W0
+	0x03561488 STRB W11, [X31 + 0x5]
+	0x0356148C CSET W8, EQ
+	0x03561490 CMP W14, W0
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W9, [X0+8]
+	003 Or X1, X8, X9
+	004 Move X0, X8
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_xxyx()
+
+Disassembly:
+	0x03561494 STURH W9, [X31 + 0x3]
+	0x03561498 CSET W12, EQ
+	0x0356149C CMP W10, W0
+	0x035614A0 ORR W8, W8, W12, 0x8
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W1, [X0+4]
+	003 NotImplemented "Instruction BFM not yet implemented."
+	004 Move X0, X8
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_xxyy()
+
+Disassembly:
+	0x035614A4 CSET W1, EQ
+	0x035614A8 STRB W1, [X31 + 0x8]
+	0x035614AC STRH W8, [X31 + 0x6]
+	0x035614B0 LDR X0, [X31]
+	0x035614B4 ADD X31, X31, 0x10
+	0x035614B8 RET
+	0x035614BC STR X31, [X31 - 0x10]!
+
+ISIL:
+	001 Move D0, [X0]
+	002 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	003 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	004 Or V0, V0, V1
+	005 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	006 Move X0, D0
+	007 Return X0
+
+Method: Unity.Mathematics.uint4 get_xxyz()
+
+Disassembly:
+	0x035614C0 LDR X8, [X0]
+	0x035614C4 LDR X9, [X1]
+	0x035614C8 LDR W10, [X0 + 0x8]
+	0x035614CC LDR W11, [X1 + 0x8]
+
+ISIL:
+	001 Move W8, [X0]
+	002 NotImplemented "Instruction LDUR not yet implemented."
+	003 Move X0, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint4 get_xxzx()
+
+Disassembly:
+	0x035614D0 LDUR X12, [X0 + 0xC]
+	0x035614D4 LDR W13, [X0 + 0x14]
+	0x035614D8 EOR X14, X9, X8, 0x0
+	0x035614DC LDR W15, [X1 + 0x14]
+	0x035614E0 CMP W10, W11
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W1, [X0+8]
+	003 NotImplemented "Instruction BFM not yet implemented."
+	004 Move X0, X8
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_xxzy()
+
+Disassembly:
+	0x035614E4 UBFM X10, X14, 0x20, 0x3F
+	0x035614E8 LDUR X11, [X1 + 0xC]
+	0x035614EC CSET W14, NE
+	0x035614F0 CMP W8, W9
+	0x035614F4 LDR X8, [X0 + 0x18]
+
+ISIL:
+	001 Move W10, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W9, [X0]
+	004 Or X1, X8, X10
+	005 Move X0, X9
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_xxzz()
+
+Disassembly:
+	0x035614F8 CSET W9, NE
+	0x035614FC CMP X10, 0x0
+	0x03561500 EOR X10, X11, X12, 0x0
+	0x03561504 CSET W16, NE
+	0x03561508 CMP W13, W15
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W9, [X0+8]
+	003 Move X1, X9
+	004 Move X0, X8
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_xyxx()
+
+Disassembly:
+	0x0356150C LDR X13, [X1 + 0x18]
+	0x03561510 UBFM X10, X10, 0x20, 0x3F
+	0x03561514 CSET W15, NE
+	0x03561518 CMP W12, W11
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W9, [X0+4]
+	003 Move X1, X8
+	004 Or X0, X8, X9
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_xyxy()
+
+Disassembly:
+	0x0356151C LDR W11, [X0 + 0x20]
+	0x03561520 LDR W12, [X1 + 0x20]
+	0x03561524 CSET W17, NE
+
+ISIL:
+	001 Move X0, [X0]
+	002 Move X1, X0
+	003 Return X0
+
+Method: Unity.Mathematics.uint4 get_xyxz()
+
+Disassembly:
+	0x03561528 CMP X10, 0x0
+	0x0356152C EOR X10, X13, X8, 0x0
+	0x03561530 STRB W14, [X31 + 0x2]
+	0x03561534 CSET W0, NE
+	0x03561538 CMP W11, W12
+
+ISIL:
+	001 Move W10, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W9, [X0]
+	004 Or X1, X9, X8
+	005 Or X0, X9, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_xyyx()
+
+Disassembly:
+	0x0356153C UBFM X10, X10, 0x20, 0x3F
+	0x03561540 CSET W1, NE
+	0x03561544 CMP W8, W13
+	0x03561548 ORR W8, W9, W16, 0x8
+
+ISIL:
+	001 Move W9, [X0]
+	002 Move W8, [X0+4]
+	003 Or X1, X8, X9
+	004 NotImplemented "Instruction EXTR not yet implemented."
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_xyyy()
+
+Disassembly:
+	0x0356154C CSET W9, NE
+	0x03561550 CMP X10, 0x0
+	0x03561554 ORR W10, W17, W0, 0x8
+	0x03561558 CSET W11, NE
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W1, [X0+4]
+	003 Or X0, X8, X1
+	004 NotImplemented "Instruction BFM not yet implemented."
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_xyyz()
+
+Disassembly:
+	0x0356155C STRH W8, [X31]
+	0x03561560 ORR W8, W9, W11, 0x8
+	0x03561564 STRB W15, [X31 + 0x5]
+	0x03561568 STURH W10, [X31 + 0x3]
+	0x0356156C STRH W8, [X31 + 0x6]
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W9, [X0+4]
+	003 Move W10, [X0+8]
+	004 Or X1, X9, X10
+	005 Or X0, X8, X9
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_xyzx()
+
+Disassembly:
+	0x03561570 LDR X0, [X31]
+	0x03561574 STRB W1, [X31 + 0x8]
+	0x03561578 ADD X31, X31, 0x10
+	0x0356157C RET
+	0x03561580 STR X31, [X31 - 0x10]!
+
+ISIL:
+	001 Move W10, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W9, [X0]
+	004 Or X1, X8, X9
+	005 Or X0, X9, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_xyzy()
+
+Disassembly:
+	0x03561584 LDP W9, W8, [X0 + 0x4]
+	0x03561588 LDR W10, [X0]
+	0x0356158C CMP W8, W1
+	0x03561590 LDP W8, W15, [X0 + 0x14]
+	0x03561594 CSET W12, NE
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W1, [X0+8]
+	003 Move W8, [X0]
+	004 NotImplemented "Instruction BFM not yet implemented."
+	005 Or X0, X8, X9
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_xyzz()
+
+Disassembly:
+	0x03561598 CMP W9, W1
+	0x0356159C LDP W11, W9, [X0 + 0xC]
+	0x035615A0 CSET W13, NE
+	0x035615A4 CMP W10, W1
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 Move X0, [X0]
+	003 Move X1, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint4 get_xzxx()
+
+Disassembly:
+	0x035615A8 STRB W12, [X31 + 0x2]
+	0x035615AC CSET W10, NE
+	0x035615B0 CMP W8, W1
+	0x035615B4 CSET W14, NE
+	0x035615B8 CMP W9, W1
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W9, [X0+8]
+	003 Move X1, X8
+	004 Or X0, X8, X9
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_xzxy()
+
+Disassembly:
+	0x035615BC ORR W10, W10, W13, 0x8
+	0x035615C0 CSET W9, NE
+	0x035615C4 CMP W11, W1
+	0x035615C8 STRB W14, [X31 + 0x5]
+	0x035615CC LDP W11, W8, [X0 + 0x1C]
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W9, [X0+4]
+	003 Move W10, [X0+8]
+	004 Or X1, X8, X9
+	005 Or X0, X8, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_xzxz()
+
+Disassembly:
+	0x035615D0 CSET W16, NE
+	0x035615D4 STRH W10, [X31]
+	0x035615D8 ORR W9, W16, W9, 0x8
+	0x035615DC CMP W8, W1
+	0x035615E0 CSET W8, NE
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W9, [X0+8]
+	003 Or X0, X8, X9
+	004 Move X1, X0
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_xzyx()
+
+Disassembly:
+	0x035615E4 CMP W11, W1
+	0x035615E8 STURH W9, [X31 + 0x3]
+	0x035615EC CSET W11, NE
+	0x035615F0 CMP W15, W1
+	0x035615F4 MOV X1, X8
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W9, [X0+4]
+	003 Move W10, [X0+8]
+	004 Or X1, X9, X8
+	005 Or X0, X8, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_xzyy()
+
+Disassembly:
+	0x035615F8 CSET W12, NE
+	0x035615FC STRB W8, [X31 + 0x8]
+	0x03561600 ORR W10, W12, W11, 0x8
+	0x03561604 STRH W10, [X31 + 0x6]
+	0x03561608 LDR X0, [X31]
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W9, [X0+4]
+	003 Move W10, [X0+8]
+	004 Move X1, X9
+	005 Or X0, X8, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_xzyz()
+
+Disassembly:
+	0x0356160C ADD X31, X31, 0x10
+	0x03561610 RET
+	0x03561614 STR X31, [X31 - 0x10]!
+	0x03561618 LDP W9, W8, [X1 + 0x4]
+	0x0356161C LDR W10, [X1]
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W1, [X0+4]
+	003 Move W9, [X0+8]
+	004 NotImplemented "Instruction BFM not yet implemented."
+	005 Or X0, X8, X9
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_xzzx()
+
+Disassembly:
+	0x03561620 LDP W11, W12, [X1 + 0xC]
+	0x03561624 CMP W8, W0
+	0x03561628 CSET W8, NE
+	0x0356162C CMP W9, W0
+	0x03561630 LDP W9, W15, [X1 + 0x14]
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 Move W9, [X0]
+	003 Or X1, X8, X9
+	004 NotImplemented "Instruction EXTR not yet implemented."
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_xzzy()
+
+Disassembly:
+	0x03561634 CSET W13, NE
+	0x03561638 CMP W10, W0
+	0x0356163C STRB W8, [X31 + 0x2]
+	0x03561640 CSET W10, NE
+	0x03561644 CMP W9, W0
+
+ISIL:
+	001 Move W10, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W9, [X0]
+	004 Or X1, X8, X10
+	005 Or X0, X9, X8
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_xzzz()
+
+Disassembly:
+	0x03561648 ORR W10, W10, W13, 0x8
+	0x0356164C CSET W9, NE
+	0x03561650 CMP W12, W0
+	0x03561654 CSET W14, NE
+	0x03561658 CMP W11, W0
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W1, [X0+8]
+	003 Or X0, X8, X1
+	004 NotImplemented "Instruction BFM not yet implemented."
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_yxxx()
+
+Disassembly:
+	0x0356165C STRH W10, [X31]
+	0x03561660 LDP W11, W12, [X1 + 0x1C]
+	0x03561664 CSET W16, NE
+	0x03561668 STRB W9, [X31 + 0x5]
+	0x0356166C ORR W8, W16, W14, 0x8
+
+ISIL:
+	001 Move W9, [X0]
+	002 Move W8, [X0+4]
+	003 NotImplemented "Instruction BFM not yet implemented."
+	004 Move X1, X9
+	005 Move X0, X8
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_yxxy()
+
+Disassembly:
+	0x03561670 CMP W12, W0
+	0x03561674 CSET W1, NE
+	0x03561678 CMP W11, W0
+
+ISIL:
+	001 Move X1, [X0]
+	002 NotImplemented "Instruction EXTR not yet implemented."
+	003 Return X0
+
+Method: Unity.Mathematics.uint4 get_yxxz()
+
+Disassembly:
+	0x0356167C STURH W8, [X31 + 0x3]
+	0x03561680 CSET W11, NE
+	0x03561684 CMP W15, W0
+	0x03561688 STRB W1, [X31 + 0x8]
+	0x0356168C CSET W12, NE
+
+ISIL:
+	001 Move W9, [X0]
+	002 Move W8, [X0+4]
+	003 Move W10, [X0+8]
+	004 Or X1, X9, X10
+	005 Or X0, X8, X9
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_yxyx()
+
+Disassembly:
+	0x03561690 ORR W10, W12, W11, 0x8
+	0x03561694 STRH W10, [X31 + 0x6]
+	0x03561698 LDR X0, [X31]
+	0x0356169C ADD X31, X31, 0x10
+
+ISIL:
+	001 Move W9, [X0]
+	002 Move W8, [X0+4]
+	003 Or X0, X8, X9
+	004 Move X1, X0
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_yxyy()
+
+Disassembly:
+	0x035616A0 RET
+	0x035616A4 MOVI V0.2D, 0x0
+	0x035616A8 LDR X9, [X0]
+	0x035616AC LDR W10, [X0 + 0x8]
+
+ISIL:
+	001 Move W9, [X0]
+	002 Move W8, [X0+4]
+	003 Move X1, X8
+	004 Or X0, X8, X9
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_yxyz()
+
+Disassembly:
+	0x035616B0 LDR W12, [X0 + 0x14]
+	0x035616B4 LDUR X11, [X0 + 0xC]
+	0x035616B8 ORN X9, X31, X9, 0x0
+	0x035616BC ORN W10, W31, W10, 0x0
+	0x035616C0 ORN X11, X31, X11, 0x0
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W10, [X0]
+	004 Or X1, X9, X8
+	005 Or X0, X9, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_yxzx()
+
+Disassembly:
+	0x035616C4 STP V0, V0, [X8]
+	0x035616C8 STR X9, [X8]
+	0x035616CC LDR X9, [X0 + 0x18]
+	0x035616D0 STR W10, [X8 + 0x8]
+	0x035616D4 ORN W10, W31, W12, 0x0
+	0x035616D8 LDR W12, [X0 + 0x20]
+
+ISIL:
+	001 Move W8, [X0+4]
+	002 Move W9, [X0+8]
+	003 Move W10, [X0]
+	004 NotImplemented "Instruction BFM not yet implemented."
+	005 Or X1, X9, X10
+	006 Move X0, X8
+	007 Return X0
+
+Method: Unity.Mathematics.uint4 get_yxzy()
+
+Disassembly:
+	0x035616DC ORN X9, X31, X9, 0x0
+	0x035616E0 STR W10, [X8 + 0x14]
+	0x035616E4 ORN W10, W31, W12, 0x0
+	0x035616E8 STUR X11, [X8 + 0xC]
+	0x035616EC STR X9, [X8 + 0x18]
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W10, [X0]
+	004 Or X1, X8, X9
+	005 Or X0, X9, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_yxzz()
+
+Disassembly:
+	0x035616F0 STR W10, [X8 + 0x20]
+	0x035616F4 RET
+	0x035616F8 MOVI V0.2D, 0x0
+	0x035616FC LDR X9, [X0]
+	0x03561700 LDR W10, [X0 + 0x8]
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W10, [X0]
+	004 Move X1, X8
+	005 Or X0, X9, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_yyxx()
+
+Disassembly:
+	0x03561704 LDR X11, [X1]
+	0x03561708 LDR W12, [X1 + 0x8]
+	0x0356170C LDUR X13, [X0 + 0xC]
+	0x03561710 LDR W14, [X0 + 0x14]
+	0x03561714 LDUR X15, [X1 + 0xC]
+	0x03561718 LDR W16, [X1 + 0x14]
+	0x0356171C AND X9, X11, X9, 0x0
+
+ISIL:
+	001 Move D0, [X0]
+	002 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	003 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	004 Or V0, V0, V1
+	005 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	006 Move X1, D0
+	007 Return X0
+
+Method: Unity.Mathematics.uint4 get_yyxy()
+
+Disassembly:
+	0x03561720 AND W10, W12, W10, 0x0
+	0x03561724 STP V0, V0, [X8]
+	0x03561728 AND X11, X15, X13, 0x0
+	0x0356172C AND W12, W16, W14, 0x0
+
+ISIL:
+	001 Move W1, [X0]
+	002 Move W8, [X0+4]
+	003 NotImplemented "Instruction BFM not yet implemented."
+	004 Move X0, X8
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_yyxz()
+
+Disassembly:
+	0x03561730 STR X9, [X8]
+	0x03561734 LDR X9, [X0 + 0x18]
+	0x03561738 LDR X13, [X1 + 0x18]
+	0x0356173C STR W10, [X8 + 0x8]
+	0x03561740 LDR W10, [X0 + 0x20]
+
+ISIL:
+	001 Move W9, [X0]
+	002 Move W8, [X0+4]
+	003 Move W10, [X0+8]
+	004 Or X1, X9, X10
+	005 Move X0, X8
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_yyyx()
+
+Disassembly:
+	0x03561744 LDR W14, [X1 + 0x20]
+	0x03561748 AND X9, X13, X9, 0x0
+	0x0356174C STUR X11, [X8 + 0xC]
+	0x03561750 AND W10, W14, W10, 0x0
+
+ISIL:
+	001 Move W9, [X0]
+	002 Move W8, [X0+4]
+	003 Or X1, X8, X9
+	004 Move X0, X8
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_yyyy()
+
+Disassembly:
+	0x03561754 STR W12, [X8 + 0x14]
+	0x03561758 STR X9, [X8 + 0x18]
+	0x0356175C STR W10, [X8 + 0x20]
+	0x03561760 RET
+
+ISIL:
+	001 Move W8, [X0+4]
+	002 Move X0, X8
+	003 Move X1, X0
+	004 Return X0
+
+Method: Unity.Mathematics.uint4 get_yyyz()
+
+Disassembly:
+	0x03561764 LDP W9, W10, [X0]
+	0x03561768 LDP W11, W12, [X0 + 0xC]
+	0x0356176C MOVI V0.2D, 0x0
+	0x03561770 LDR W13, [X0 + 0x8]
+
+ISIL:
+	001 Move W8, [X0+4]
+	002 Move W9, [X0+8]
+	003 Or X1, X8, X9
+	004 Move X0, X8
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_yyzx()
+
+Disassembly:
+	0x03561774 AND W9, W9, W1, 0x0
+	0x03561778 AND W10, W10, W1, 0x0
+	0x0356177C AND W11, W11, W1, 0x0
+	0x03561780 AND W12, W12, W1, 0x0
+	0x03561784 ORR X9, X9, X10, 0x20
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W10, [X0]
+	004 Or X1, X8, X10
+	005 Move X0, X9
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_yyzy()
+
+Disassembly:
+	0x03561788 ORR X10, X11, X12, 0x20
+	0x0356178C LDR W11, [X0 + 0x1C]
+	0x03561790 AND W13, W13, W1, 0x0
+	0x03561794 LDP W14, W12, [X0 + 0x14]
+
+ISIL:
+	001 Move W8, [X0+4]
+	002 Move W1, [X0+8]
+	003 NotImplemented "Instruction BFM not yet implemented."
+	004 Move X0, X8
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_yyzz()
+
+Disassembly:
+	0x03561798 STP V0, V0, [X8]
+	0x0356179C AND W11, W11, W1, 0x0
+	0x035617A0 STR X9, [X8]
+	0x035617A4 AND W9, W12, W1, 0x0
+	0x035617A8 LDR W12, [X0 + 0x20]
+	0x035617AC AND W14, W14, W1, 0x0
+	0x035617B0 ORR X9, X9, X11, 0x20
+
+ISIL:
+	001 NotImplemented "Instruction LDUR not yet implemented."
+	002 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	003 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	004 Or V0, V0, V1
+	005 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	006 Move X0, D0
+	007 Return X0
+
+Method: Unity.Mathematics.uint4 get_yzxx()
+
+Disassembly:
+	0x035617B4 STUR X10, [X8 + 0xC]
+	0x035617B8 AND W10, W12, W1, 0x0
+	0x035617BC STR W13, [X8 + 0x8]
+	0x035617C0 STR W14, [X8 + 0x14]
+
+ISIL:
+	001 Move W8, [X0]
+	002 NotImplemented "Instruction LDUR not yet implemented."
+	003 Move X1, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint4 get_yzxy()
+
+Disassembly:
+	0x035617C4 STR X9, [X8 + 0x18]
+	0x035617C8 STR W10, [X8 + 0x20]
+	0x035617CC RET
+	0x035617D0 LDP W9, W10, [X1]
+	0x035617D4 LDP W11, W12, [X1 + 0xC]
+
+ISIL:
+	001 Move W9, [X0]
+	002 Move W8, [X0+4]
+	003 Move W10, [X0+8]
+	004 Or X1, X9, X8
+	005 Or X0, X8, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_yzxz()
+
+Disassembly:
+	0x035617D8 MOVI V0.2D, 0x0
+	0x035617DC LDR W13, [X1 + 0x8]
+	0x035617E0 AND W9, W9, W0, 0x0
+	0x035617E4 AND W10, W10, W0, 0x0
+	0x035617E8 AND W11, W11, W0, 0x0
+
+ISIL:
+	001 Move W1, [X0]
+	002 Move W8, [X0+4]
+	003 Move W9, [X0+8]
+	004 NotImplemented "Instruction BFM not yet implemented."
+	005 Or X0, X8, X9
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_yzyx()
+
+Disassembly:
+	0x035617EC AND W12, W12, W0, 0x0
+	0x035617F0 ORR X9, X9, X10, 0x20
+	0x035617F4 ORR X10, X11, X12, 0x20
+	0x035617F8 LDR W11, [X1 + 0x1C]
+	0x035617FC AND W13, W13, W0, 0x0
+
+ISIL:
+	001 Move W9, [X0]
+	002 Move W8, [X0+4]
+	003 Move W10, [X0+8]
+	004 Or X1, X8, X9
+	005 Or X0, X8, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_yzyy()
+
+Disassembly:
+	0x03561800 LDP W14, W12, [X1 + 0x14]
+	0x03561804 STP V0, V0, [X8]
+	0x03561808 AND W11, W11, W0, 0x0
+	0x0356180C STR X9, [X8]
+
+ISIL:
+	001 Move W8, [X0+4]
+	002 Move W9, [X0+8]
+	003 Move X1, X8
+	004 Or X0, X8, X9
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_yzyz()
+
+Disassembly:
+	0x03561810 AND W9, W12, W0, 0x0
+	0x03561814 LDR W12, [X1 + 0x20]
+	0x03561818 AND W14, W14, W0, 0x0
+
+ISIL:
+	001 NotImplemented "Instruction LDUR not yet implemented."
+	002 Move X1, X0
+	003 Return X0
+
+Method: Unity.Mathematics.uint4 get_yzzx()
+
+Disassembly:
+	0x0356181C ORR X9, X9, X11, 0x20
+	0x03561820 STUR X10, [X8 + 0xC]
+	0x03561824 AND W10, W12, W0, 0x0
+	0x03561828 STR W13, [X8 + 0x8]
+	0x0356182C STR W14, [X8 + 0x14]
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W10, [X0]
+	004 Or X1, X8, X10
+	005 Or X0, X9, X8
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_yzzy()
+
+Disassembly:
+	0x03561830 STR X9, [X8 + 0x18]
+	0x03561834 STR W10, [X8 + 0x20]
+	0x03561838 RET
+	0x0356183C MOVI V0.2D, 0x0
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Or X1, X8, X9
+	004 NotImplemented "Instruction EXTR not yet implemented."
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_yzzz()
+
+Disassembly:
+	0x03561840 LDR X9, [X0]
+	0x03561844 LDR W10, [X0 + 0x8]
+	0x03561848 LDR X11, [X1]
+	0x0356184C LDR W12, [X1 + 0x8]
+
+ISIL:
+	001 Move W8, [X0+4]
+	002 Move W1, [X0+8]
+	003 Or X0, X8, X1
+	004 NotImplemented "Instruction BFM not yet implemented."
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_zxxx()
+
+Disassembly:
+	0x03561850 LDUR X13, [X0 + 0xC]
+	0x03561854 LDR W14, [X0 + 0x14]
+	0x03561858 LDUR X15, [X1 + 0xC]
+	0x0356185C LDR W16, [X1 + 0x14]
+	0x03561860 ORR X9, X11, X9, 0x0
+	0x03561864 ORR W10, W12, W10, 0x0
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 Move W9, [X0]
+	003 NotImplemented "Instruction BFM not yet implemented."
+	004 Move X1, X9
+	005 Move X0, X8
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_zxxy()
+
+Disassembly:
+	0x03561868 STP V0, V0, [X8]
+	0x0356186C ORR X11, X15, X13, 0x0
+	0x03561870 ORR W12, W16, W14, 0x0
+	0x03561874 STR X9, [X8]
+	0x03561878 LDR X9, [X0 + 0x18]
+
+ISIL:
+	001 Move W10, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W9, [X0]
+	004 Or X1, X9, X10
+	005 Or X0, X8, X9
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_zxxz()
+
+Disassembly:
+	0x0356187C LDR X13, [X1 + 0x18]
+	0x03561880 STR W10, [X8 + 0x8]
+	0x03561884 LDR W10, [X0 + 0x20]
+	0x03561888 LDR W14, [X1 + 0x20]
+	0x0356188C ORR X9, X13, X9, 0x0
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W9, [X0+8]
+	003 Or X1, X8, X9
+	004 NotImplemented "Instruction EXTR not yet implemented."
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_zxyx()
+
+Disassembly:
+	0x03561890 STUR X11, [X8 + 0xC]
+	0x03561894 ORR W10, W14, W10, 0x0
+	0x03561898 STR W12, [X8 + 0x14]
+	0x0356189C STR X9, [X8 + 0x18]
+	0x035618A0 STR W10, [X8 + 0x20]
+	0x035618A4 RET
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W10, [X0]
+	004 NotImplemented "Instruction BFM not yet implemented."
+	005 Or X1, X9, X10
+	006 Move X0, X8
+	007 Return X0
+
+Method: Unity.Mathematics.uint4 get_zxyy()
+
+Disassembly:
+	0x035618A8 LDP W9, W10, [X0]
+	0x035618AC LDP W11, W12, [X0 + 0xC]
+	0x035618B0 MOVI V0.2D, 0x0
+	0x035618B4 LDR W13, [X0 + 0x8]
+	0x035618B8 ORR W9, W9, W1, 0x0
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W10, [X0]
+	004 Move X1, X9
+	005 Or X0, X8, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_zxyz()
+
+Disassembly:
+	0x035618BC ORR W10, W10, W1, 0x0
+	0x035618C0 ORR W11, W11, W1, 0x0
+	0x035618C4 ORR W12, W12, W1, 0x0
+	0x035618C8 ORR X9, X9, X10, 0x20
+	0x035618CC ORR X10, X11, X12, 0x20
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W10, [X0]
+	004 Or X1, X9, X8
+	005 Or X0, X8, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_zxzx()
+
+Disassembly:
+	0x035618D0 LDR W11, [X0 + 0x1C]
+	0x035618D4 ORR W13, W13, W1, 0x0
+	0x035618D8 LDP W14, W12, [X0 + 0x14]
+	0x035618DC STP V0, V0, [X8]
+	0x035618E0 ORR W11, W11, W1, 0x0
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 Move W9, [X0]
+	003 Or X0, X8, X9
+	004 Move X1, X0
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_zxzy()
+
+Disassembly:
+	0x035618E4 STR X9, [X8]
+	0x035618E8 ORR W9, W12, W1, 0x0
+	0x035618EC LDR W12, [X0 + 0x20]
+	0x035618F0 ORR W14, W14, W1, 0x0
+	0x035618F4 ORR X9, X9, X11, 0x20
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W10, [X0]
+	004 Or X1, X8, X9
+	005 Or X0, X8, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_zxzz()
+
+Disassembly:
+	0x035618F8 STUR X10, [X8 + 0xC]
+	0x035618FC ORR W10, W12, W1, 0x0
+	0x03561900 STR W13, [X8 + 0x8]
+	0x03561904 STR W14, [X8 + 0x14]
+	0x03561908 STR X9, [X8 + 0x18]
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 Move W9, [X0]
+	003 Move X1, X8
+	004 Or X0, X8, X9
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_zyxx()
+
+Disassembly:
+	0x0356190C STR W10, [X8 + 0x20]
+	0x03561910 RET
+	0x03561914 LDP W9, W10, [X1]
+	0x03561918 LDP W11, W12, [X1 + 0xC]
+	0x0356191C MOVI V0.2D, 0x0
+
+ISIL:
+	001 Move W10, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W9, [X0]
+	004 Move X1, X9
+	005 Or X0, X8, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_zyxy()
+
+Disassembly:
+	0x03561920 LDR W13, [X1 + 0x8]
+	0x03561924 ORR W9, W9, W0, 0x0
+	0x03561928 ORR W10, W10, W0, 0x0
+	0x0356192C ORR W11, W11, W0, 0x0
+	0x03561930 ORR W12, W12, W0, 0x0
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W1, [X0]
+	004 NotImplemented "Instruction BFM not yet implemented."
+	005 Or X0, X8, X9
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_zyxz()
+
+Disassembly:
+	0x03561934 ORR X9, X9, X10, 0x20
+	0x03561938 ORR X10, X11, X12, 0x20
+	0x0356193C LDR W11, [X1 + 0x1C]
+	0x03561940 ORR W13, W13, W0, 0x0
+	0x03561944 LDP W14, W12, [X1 + 0x14]
+
+ISIL:
+	001 Move W10, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W9, [X0]
+	004 Or X1, X9, X8
+	005 Or X0, X8, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_zyyx()
+
+Disassembly:
+	0x03561948 STP V0, V0, [X8]
+	0x0356194C ORR W11, W11, W0, 0x0
+	0x03561950 STR X9, [X8]
+	0x03561954 ORR W9, W12, W0, 0x0
+	0x03561958 LDR W12, [X1 + 0x20]
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W10, [X0]
+	004 Or X1, X9, X10
+	005 Or X0, X8, X9
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_zyyy()
+
+Disassembly:
+	0x0356195C ORR W14, W14, W0, 0x0
+	0x03561960 ORR X9, X9, X11, 0x20
+	0x03561964 STUR X10, [X8 + 0xC]
+	0x03561968 ORR W10, W12, W0, 0x0
+
+ISIL:
+	001 Move W1, [X0+4]
+	002 Move W8, [X0+8]
+	003 Or X0, X8, X1
+	004 NotImplemented "Instruction BFM not yet implemented."
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_zyyz()
+
+Disassembly:
+	0x0356196C STR W13, [X8 + 0x8]
+	0x03561970 STR W14, [X8 + 0x14]
+	0x03561974 STR X9, [X8 + 0x18]
+
+ISIL:
+	001 NotImplemented "Instruction LDUR not yet implemented."
+	002 NotImplemented "Instruction EXTR not yet implemented."
+	003 Return X0
+
+Method: Unity.Mathematics.uint4 get_zyzx()
+
+Disassembly:
+	0x03561978 STR W10, [X8 + 0x20]
+	0x0356197C RET
+	0x03561980 MOVI V0.2D, 0x0
+	0x03561984 LDR X9, [X0]
+	0x03561988 LDR W10, [X0 + 0x8]
+
+ISIL:
+	001 Move W10, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W9, [X0]
+	004 Or X1, X8, X9
+	005 Or X0, X8, X10
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_zyzy()
+
+Disassembly:
+	0x0356198C LDR X11, [X1]
+	0x03561990 LDR W12, [X1 + 0x8]
+	0x03561994 LDUR X13, [X0 + 0xC]
+	0x03561998 LDR W14, [X0 + 0x14]
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Or X0, X8, X9
+	004 Move X1, X0
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_zyzz()
+
+Disassembly:
+	0x0356199C LDUR X15, [X1 + 0xC]
+	0x035619A0 LDR W16, [X1 + 0x14]
+	0x035619A4 EOR X9, X11, X9, 0x0
+	0x035619A8 EOR W10, W12, W10, 0x0
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move X1, X8
+	004 Or X0, X8, X9
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_zzxx()
+
+Disassembly:
+	0x035619AC STP V0, V0, [X8]
+	0x035619B0 EOR X11, X15, X13, 0x0
+	0x035619B4 EOR W12, W16, W14, 0x0
+	0x035619B8 STR X9, [X8]
+	0x035619BC LDR X9, [X0 + 0x18]
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 Move W9, [X0]
+	003 Move X1, X9
+	004 Move X0, X8
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_zzxy()
+
+Disassembly:
+	0x035619C0 LDR X13, [X1 + 0x18]
+	0x035619C4 STR W10, [X8 + 0x8]
+	0x035619C8 LDR W10, [X0 + 0x20]
+	0x035619CC LDR W14, [X1 + 0x20]
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 Move X1, [X0]
+	003 Move X0, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint4 get_zzxz()
+
+Disassembly:
+	0x035619D0 EOR X9, X13, X9, 0x0
+	0x035619D4 STUR X11, [X8 + 0xC]
+	0x035619D8 EOR W10, W14, W10, 0x0
+	0x035619DC STR W12, [X8 + 0x14]
+	0x035619E0 STR X9, [X8 + 0x18]
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 Move W1, [X0]
+	003 NotImplemented "Instruction BFM not yet implemented."
+	004 Move X0, X8
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_zzyx()
+
+Disassembly:
+	0x035619E4 STR W10, [X8 + 0x20]
+	0x035619E8 RET
+	0x035619EC LDP W9, W10, [X0]
+	0x035619F0 LDP W11, W12, [X0 + 0xC]
+	0x035619F4 MOVI V0.2D, 0x0
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W10, [X0]
+	004 Or X1, X9, X10
+	005 Move X0, X8
+	006 Return X0
+
+Method: Unity.Mathematics.uint4 get_zzyy()
+
+Disassembly:
+	0x035619F8 LDR W13, [X0 + 0x8]
+	0x035619FC EOR W9, W9, W1, 0x0
+	0x03561A00 EOR W10, W10, W1, 0x0
+	0x03561A04 EOR W11, W11, W1, 0x0
+	0x03561A08 EOR W12, W12, W1, 0x0
+	0x03561A0C ORR X9, X9, X10, 0x20
+	0x03561A10 ORR X10, X11, X12, 0x20
+
+ISIL:
+	001 NotImplemented "Instruction LDUR not yet implemented."
+	002 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	003 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	004 Or V0, V0, V1
+	005 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	006 Move X1, D0
+	007 Return X0
+
+Method: Unity.Mathematics.uint4 get_zzyz()
+
+Disassembly:
+	0x03561A14 LDR W11, [X0 + 0x1C]
+	0x03561A18 EOR W13, W13, W1, 0x0
+	0x03561A1C LDP W14, W12, [X0 + 0x14]
+	0x03561A20 STP V0, V0, [X8]
+
+ISIL:
+	001 Move W1, [X0+4]
+	002 Move W8, [X0+8]
+	003 NotImplemented "Instruction BFM not yet implemented."
+	004 Move X0, X8
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_zzzx()
+
+Disassembly:
+	0x03561A24 EOR W11, W11, W1, 0x0
+	0x03561A28 STR X9, [X8]
+	0x03561A2C EOR W9, W12, W1, 0x0
+	0x03561A30 LDR W12, [X0 + 0x20]
+	0x03561A34 EOR W14, W14, W1, 0x0
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 Move W9, [X0]
+	003 Or X1, X8, X9
+	004 Move X0, X8
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_zzzy()
+
+Disassembly:
+	0x03561A38 ORR X9, X9, X11, 0x20
+	0x03561A3C STUR X10, [X8 + 0xC]
+	0x03561A40 EOR W10, W12, W1, 0x0
+	0x03561A44 STR W13, [X8 + 0x8]
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Or X1, X8, X9
+	004 Move X0, X8
+	005 Return X0
+
+Method: Unity.Mathematics.uint4 get_zzzz()
+
+Disassembly:
+	0x03561A48 STR W14, [X8 + 0x14]
+	0x03561A4C STR X9, [X8 + 0x18]
+	0x03561A50 STR W10, [X8 + 0x20]
+	0x03561A54 RET
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 Move X0, X8
+	003 Move X1, X0
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_xxx()
+
+Disassembly:
+	0x03561A58 LDP W9, W10, [X1]
+	0x03561A5C LDP W11, W12, [X1 + 0xC]
+	0x03561A60 MOVI V0.2D, 0x0
+
+ISIL:
+	001 Move W1, [X0]
+	002 Move X0, X1
+	003 Return X0
+
+Method: Unity.Mathematics.uint3 get_xxy()
+
+Disassembly:
+	0x03561A64 LDR W13, [X1 + 0x8]
+	0x03561A68 EOR W9, W9, W0, 0x0
+	0x03561A6C EOR W10, W10, W0, 0x0
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W1, [X0+4]
+	003 Move X0, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_xxz()
+
+Disassembly:
+	0x03561A70 EOR W11, W11, W0, 0x0
+	0x03561A74 EOR W12, W12, W0, 0x0
+	0x03561A78 ORR X9, X9, X10, 0x20
+	0x03561A7C ORR X10, X11, X12, 0x20
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W1, [X0+8]
+	003 Move X0, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_xyx()
+
+Disassembly:
+	0x03561A80 LDR W11, [X1 + 0x1C]
+	0x03561A84 EOR W13, W13, W0, 0x0
+	0x03561A88 LDP W14, W12, [X1 + 0x14]
+
+ISIL:
+	001 Move W1, [X0]
+	002 Move W8, [X0+4]
+	003 Or X0, X1, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_xyy()
+
+Disassembly:
+	0x03561A8C STP V0, V0, [X8]
+	0x03561A90 EOR W11, W11, W0, 0x0
+	0x03561A94 STR X9, [X8]
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W1, [X0+4]
+	003 Or X0, X8, X1
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_xyz()
+
+Disassembly:
+	0x03561A98 EOR W9, W12, W0, 0x0
+	0x03561A9C LDR W12, [X1 + 0x20]
+	0x03561AA0 EOR W14, W14, W0, 0x0
+	0x03561AA4 ORR X9, X9, X11, 0x20
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move W1, [X0+8]
+	003 Move X0, X8
+	004 Return X0
+
+Method: System.Void set_xyz(Unity.Mathematics.uint3 value)
+
+Disassembly:
+	0x03561AA8 STUR X10, [X8 + 0xC]
+	0x03561AAC EOR W10, W12, W0, 0x0
+	0x03561AB0 STR W13, [X8 + 0x8]
+	0x03561AB4 STR W14, [X8 + 0x14]
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Move [X0+8], W2
+	005 Move [X0], W1
+	006 Move [X0+4], W8
+	007 Return 
+
+Method: Unity.Mathematics.uint3 get_xzx()
+
+Disassembly:
+	0x03561AB8 STR X9, [X8 + 0x18]
+	0x03561ABC STR W10, [X8 + 0x20]
+	0x03561AC0 RET
+	0x03561AC4 MOVZ W8, 0xC
+
+ISIL:
+	001 Move W1, [X0]
+	002 Move W8, [X0+8]
+	003 Or X0, X1, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_xzy()
+
+Disassembly:
+	0x03561AC8 SMADDL X0, X1, X8, X0
+	0x03561ACC RET
+	0x03561AD0 LDR X8, [X1]
+	0x03561AD4 LDR W9, [X0]
+
+ISIL:
+	001 Move W1, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W9, [X0]
+	004 Or X0, X9, X8
+	005 Return X0
+
+Method: System.Void set_xzy(Unity.Mathematics.uint3 value)
+
+Disassembly:
+	0x03561AD8 CMP W9, W8
+	0x03561ADC B.NE 0x3561B64
+	0x03561AE0 UBFM X8, X8, 0x20, 0x3F
+	0x03561AE4 LDR W9, [X0 + 0x4]
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Move [X0], W1
+	005 Move [X0+4], W2
+	006 Move [X0+8], W8
+	007 Return 
+
+Method: Unity.Mathematics.uint3 get_xzz()
+
+Disassembly:
+	0x03561AE8 CMP W9, W8
+	0x03561AEC B.NE 0x3561B64
+	0x03561AF0 LDR W8, [X1 + 0x8]
+	0x03561AF4 LDR W9, [X0 + 0x8]
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W1, [X0+8]
+	003 Or X0, X8, X1
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_yxx()
+
+Disassembly:
+	0x03561AF8 CMP W9, W8
+	0x03561AFC B.NE 0x3561B64
+	0x03561B00 LDUR X8, [X1 + 0xC]
+
+ISIL:
+	001 Move W1, [X0]
+	002 Move W8, [X0+4]
+	003 Or X0, X8, X1
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_yxy()
+
+Disassembly:
+	0x03561B04 LDR W9, [X0 + 0xC]
+	0x03561B08 CMP W9, W8
+	0x03561B0C B.NE 0x3561B64
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W1, [X0+4]
+	003 Or X0, X1, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_yxz()
+
+Disassembly:
+	0x03561B10 UBFM X8, X8, 0x20, 0x3F
+	0x03561B14 LDR W9, [X0 + 0x10]
+	0x03561B18 CMP W9, W8
+	0x03561B1C B.NE 0x3561B64
+
+ISIL:
+	001 Move W9, [X0]
+	002 Move W8, [X0+4]
+	003 Move W1, [X0+8]
+	004 Or X0, X8, X9
+	005 Return X0
+
+Method: System.Void set_yxz(Unity.Mathematics.uint3 value)
+
+Disassembly:
+	0x03561B20 LDR W8, [X1 + 0x14]
+	0x03561B24 LDR W9, [X0 + 0x14]
+	0x03561B28 CMP W9, W8
+	0x03561B2C B.NE 0x3561B64
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Move [X0+8], W2
+	005 Move [X0], W8
+	006 Move [X0+4], W1
+	007 Return 
+
+Method: Unity.Mathematics.uint3 get_yyx()
+
+Disassembly:
+	0x03561B30 LDR X8, [X1 + 0x18]
+	0x03561B34 LDR W9, [X0 + 0x18]
+	0x03561B38 CMP W9, W8
+
+ISIL:
+	001 Move W1, [X0]
+	002 Move W8, [X0+4]
+	003 Move X0, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_yyy()
+
+Disassembly:
+	0x03561B3C B.NE 0x3561B64
+	0x03561B40 UBFM X8, X8, 0x20, 0x3F
+	0x03561B44 LDR W9, [X0 + 0x1C]
+
+ISIL:
+	001 Move W1, [X0+4]
+	002 Move X0, X1
+	003 Return X0
+
+Method: Unity.Mathematics.uint3 get_yyz()
+
+Disassembly:
+	0x03561B48 CMP W9, W8
+	0x03561B4C B.NE 0x3561B64
+	0x03561B50 LDR W8, [X1 + 0x20]
+
+ISIL:
+	001 Move W8, [X0+4]
+	002 Move W1, [X0+8]
+	003 Move X0, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_yzx()
+
+Disassembly:
+	0x03561B54 LDR W9, [X0 + 0x20]
+	0x03561B58 CMP W9, W8
+	0x03561B5C CSET W0, EQ
+	0x03561B60 RET
+
+ISIL:
+	001 NotImplemented "Instruction LDUR not yet implemented."
+	002 Move W1, [X0]
+	003 Move X0, X8
+	004 Return X0
+
+Method: System.Void set_yzx(Unity.Mathematics.uint3 value)
+
+Disassembly:
+	0x03561B64 MOV W0, W31
+	0x03561B68 RET
+	0x03561B6C STP X30, X21, [X31 - 0x20]!
+
+ISIL:
+	001 Move [X0+4], X1
+	002 Move [X0], W2
+	003 Return 
+
+Method: Unity.Mathematics.uint3 get_yzy()
+
+Disassembly:
+	0x03561B70 STP X20, X19, [X31 + 0x10]
+	0x03561B74 ADRP X21, 0x930000
+	0x03561B78 MOV X20, X1
+
+ISIL:
+	001 Move W1, [X0+4]
+	002 Move W8, [X0+8]
+	003 Or X0, X1, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_yzz()
+
+Disassembly:
+	0x03561B7C MOV X19, X0
+	0x03561B80 LDRB W8, [X21 + 0xBDA]
+	0x03561B84 TBNZ X8, 0x0, 0x3561B9C
+
+ISIL:
+	001 Move W8, [X0+4]
+	002 Move W1, [X0+8]
+	003 Or X0, X8, X1
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_zxx()
+
+Disassembly:
+	0x03561B88 ADRP X0, 0x6B8000
+	0x03561B8C LDR X0, [X0 + 0xC58]
+	0x03561B90 BL 0x19C5C00
+	0x03561B94 MOVZ W8, 0x1
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 Move W1, [X0]
+	003 Or X0, X8, X1
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_zxy()
+
+Disassembly:
+	0x03561B98 STRB W8, [X21 + 0xBDA]
+	0x03561B9C CBZ X20, 0x3561C54
+	0x03561BA0 ADRP X8, 0x6B8000
+	0x03561BA4 LDR X8, [X8 + 0xC58]
+
+ISIL:
+	001 Move W1, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W9, [X0]
+	004 Or X0, X8, X9
+	005 Return X0
+
+Method: System.Void set_zxy(Unity.Mathematics.uint3 value)
+
+Disassembly:
+	0x03561BA8 LDR X9, [X20]
+	0x03561BAC LDR X8, [X8]
+	0x03561BB0 CMP X9, X8
+	0x03561BB4 B.NE 0x3561C54
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Move [X0+4], W2
+	005 Move [X0+8], W1
+	006 Move [X0], W8
+	007 Return 
+
+Method: Unity.Mathematics.uint3 get_zxz()
+
+Disassembly:
+	0x03561BB8 MOV X0, X20
+	0x03561BBC BL 0x19C5D58
+	0x03561BC0 LDR W9, [X19]
+	0x03561BC4 LDR X8, [X0]
+
+ISIL:
+	001 Move W1, [X0+8]
+	002 Move W8, [X0]
+	003 Or X0, X1, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_zyx()
+
+Disassembly:
+	0x03561BC8 CMP W9, W8
+	0x03561BCC B.NE 0x3561C54
+	0x03561BD0 UBFM X8, X8, 0x20, 0x3F
+	0x03561BD4 LDR W9, [X19 + 0x4]
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move W1, [X0]
+	004 Or X0, X8, X9
+	005 Return X0
+
+Method: System.Void set_zyx(Unity.Mathematics.uint3 value)
+
+Disassembly:
+	0x03561BD8 CMP W9, W8
+	0x03561BDC B.NE 0x3561C54
+	0x03561BE0 LDR W8, [X0 + 0x8]
+	0x03561BE4 LDR W9, [X19 + 0x8]
+
+ISIL:
+	001 NotImplemented "Instruction EXTR not yet implemented."
+	002 Move [X0], W2
+	003 Move [X0+4], X8
+	004 Return 
+
+Method: Unity.Mathematics.uint3 get_zyy()
+
+Disassembly:
+	0x03561BE8 CMP W9, W8
+	0x03561BEC B.NE 0x3561C54
+	0x03561BF0 LDUR X8, [X0 + 0xC]
+
+ISIL:
+	001 Move W1, [X0+4]
+	002 Move W8, [X0+8]
+	003 Or X0, X8, X1
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_zyz()
+
+Disassembly:
+	0x03561BF4 LDR W9, [X19 + 0xC]
+	0x03561BF8 CMP W9, W8
+	0x03561BFC B.NE 0x3561C54
+
+ISIL:
+	001 Move W8, [X0+4]
+	002 Move W1, [X0+8]
+	003 Or X0, X1, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_zzx()
+
+Disassembly:
+	0x03561C00 UBFM X8, X8, 0x20, 0x3F
+	0x03561C04 LDR W9, [X19 + 0x10]
+	0x03561C08 CMP W9, W8
+	0x03561C0C B.NE 0x3561C54
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 Move W1, [X0]
+	003 Move X0, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_zzy()
+
+Disassembly:
+	0x03561C10 LDR W8, [X0 + 0x14]
+	0x03561C14 LDR W9, [X19 + 0x14]
+	0x03561C18 CMP W9, W8
+
+ISIL:
+	001 Move W1, [X0+4]
+	002 Move W8, [X0+8]
+	003 Move X0, X8
+	004 Return X0
+
+Method: Unity.Mathematics.uint3 get_zzz()
+
+Disassembly:
+	0x03561C1C B.NE 0x3561C54
+	0x03561C20 LDR X8, [X0 + 0x18]
+	0x03561C24 LDR W9, [X19 + 0x18]
+
+ISIL:
+	001 Move W1, [X0+8]
+	002 Move X0, X1
+	003 Return X0
+
+Method: Unity.Mathematics.uint2 get_xx()
+
+Disassembly:
+	0x03561C28 CMP W9, W8
+	0x03561C2C B.NE 0x3561C54
+	0x03561C30 UBFM X8, X8, 0x20, 0x3F
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move X0, X8
+	003 Return X0
+
+Method: Unity.Mathematics.uint2 get_xy()
+
+Disassembly:
+	0x03561C34 LDR W9, [X19 + 0x1C]
+	0x03561C38 CMP W9, W8
+
+ISIL:
+	001 Move X0, [X0]
+	002 Return X0
+
+Method: System.Void set_xy(Unity.Mathematics.uint2 value)
+
+Disassembly:
+	0x03561C3C B.NE 0x3561C54
+	0x03561C40 LDR W8, [X0 + 0x20]
+
+ISIL:
+	001 Move [X0], X1
+	002 Return 
+
+Method: Unity.Mathematics.uint2 get_xz()
+
+Disassembly:
+	0x03561C44 LDR W9, [X19 + 0x20]
+	0x03561C48 CMP W9, W8
+	0x03561C4C CSET W0, EQ
+	0x03561C50 B 0x3561C58
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W9, [X0+8]
+	003 Or X0, X8, X9
+	004 Return X0
+
+Method: System.Void set_xz(Unity.Mathematics.uint2 value)
+
+Disassembly:
+	0x03561C54 MOV W0, W31
+	0x03561C58 LDP X20, X19, [X31 + 0x10]
+	0x03561C5C LDP X30, X21, [X31], #0x20
+	0x03561C60 RET
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Move [X0], W1
+	005 Move [X0+8], W8
+	006 Return 
+
+Method: Unity.Mathematics.uint2 get_yx()
+
+Disassembly:
+	0x03561C64 LDR X9, [X0]
+	0x03561C68 MOVZ W8, 0x662F
+	0x03561C6C LDUR X11, [X0 + 0xC]
+
+ISIL:
+	001 Move W9, [X0]
+	002 Move W8, [X0+4]
+	003 Or X0, X8, X9
+	004 Return X0
+
+Method: System.Void set_yx(Unity.Mathematics.uint2 value)
+
+Disassembly:
+	0x03561C70 MOVK W8, 0x92630000
+	0x03561C74 LDR X13, [X0 + 0x18]
+	0x03561C78 MOVZ W14, 0xB51
+
+ISIL:
+	001 NotImplemented "Instruction EXTR not yet implemented."
+	002 Move [X0], X8
+	003 Return 
+
+Method: Unity.Mathematics.uint2 get_yy()
+
+Disassembly:
+	0x03561C7C AND X10, X9, 0x0
+	0x03561C80 AND X12, X11, 0x0
+	0x03561C84 MOVK W14, 0x43BE0000
+
+ISIL:
+	001 Move W8, [X0+4]
+	002 Move X0, X8
+	003 Return X0
+
+Method: Unity.Mathematics.uint2 get_yz()
+
+Disassembly:
+	0x03561C88 MUL X8, X10, X8
+	0x03561C8C MOVZ W10, 0xE1D1
+
+ISIL:
+	001 NotImplemented "Instruction LDUR not yet implemented."
+	002 Return X0
+
+Method: System.Void set_yz(Unity.Mathematics.uint2 value)
+
+Disassembly:
+	0x03561C90 LDR W15, [X0 + 0x8]
+	0x03561C94 MOVK W10, 0x9CED0000
+
+ISIL:
+	001 Move [X0+4], X1
+	002 Return 
+
+Method: Unity.Mathematics.uint2 get_zx()
+
+Disassembly:
+	0x03561C98 MADD X8, X12, X10, X8
+	0x03561C9C MOVZ W10, 0xC137
+	0x03561CA0 AND X12, X13, 0x0
+	0x03561CA4 MOVK W10, 0xB1300000
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 Move W9, [X0]
+	003 Or X0, X8, X9
+	004 Return X0
+
+Method: System.Void set_zx(Unity.Mathematics.uint2 value)
+
+Disassembly:
+	0x03561CA8 MADD X8, X12, X10, X8
+	0x03561CAC MOVZ W10, 0xD0C3
+	0x03561CB0 LDR W12, [X0 + 0x14]
+	0x03561CB4 MOVK W10, 0xAC600000
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Move [X0+8], W1
+	005 Move [X0], W8
+	006 Return 
+
+Method: Unity.Mathematics.uint2 get_zy()
+
+Disassembly:
+	0x03561CB8 MUL W9, W9, W10
+	0x03561CBC MOVZ W10, 0xEEB
+	0x03561CC0 MOVK W10, 0xBD010000
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Move W8, [X0+8]
+	003 Or X0, X8, X9
+	004 Return X0
+
+Method: System.Void set_zy(Unity.Mathematics.uint2 value)
+
+Disassembly:
+	0x03561CC4 MUL W12, W12, W14
+	0x03561CC8 MOVZ W14, 0x6EE1
+	0x03561CCC MOVK W14, 0xAF830000
+
+ISIL:
+	001 NotImplemented "Instruction EXTR not yet implemented."
+	002 Move [X0+4], X8
+	003 Return 
+
+Method: Unity.Mathematics.uint2 get_zz()
+
+Disassembly:
+	0x03561CD0 MADD W9, W11, W10, W9
+	0x03561CD4 MOVZ W11, 0x26FF
+	0x03561CD8 LDR W10, [X0 + 0x20]
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 Move X0, X8
+	003 Return X0
+
+Method: System.UInt32 get_Item(System.Int32 index)
+
+Disassembly:
+	0x03561CDC MOVK W11, 0xE6960000
+	0x03561CE0 MADD W9, W13, W14, W9
+
+ISIL:
+	001 Move W0, [X0]
+	002 Return X0
+
+Method: System.Void set_Item(System.Int32 index, System.UInt32 value)
+
+Disassembly:
+	0x03561CE4 MOVZ W13, 0x4775
+	0x03561CE8 MADD W11, W15, W11, W12
+
+ISIL:
+	001 Move [X0], W2
+	002 Return 
+
+Method: System.Boolean Equals(Unity.Mathematics.uint3 rhs)
+
+Disassembly:
+	0x03561CEC UBFM X8, X8, 0x20, 0x3F
+	0x03561CF0 MOVK W13, 0x54830000
+	0x03561CF4 MADD W10, W10, W13, W11
+	0x03561CF8 ADD W9, W10, W9
+	0x03561CFC MOVZ W10, 0x2221
+	0x03561D00 MOVK W10, 0x7C020000
+	0x03561D04 ADD W9, W9, W10
+	0x03561D08 ADD W0, W9, W8
+	0x03561D0C RET
+	0x03561D10 SUB X31, X31, 0x50
+	0x03561D14 STR X30, [X31 + 0x20]
+	0x03561D18 STP X22, X21, [X31 + 0x30]
+	0x03561D1C STP X20, X19, [X31 + 0x40]
+
+ISIL:
+	001 Move W8, [X0]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 Move X8, X1
+	004 ShiftRight X8, 32
+	005 And X8, X8, 0x7FFFFFFF
+	006 Move W9, [X0+4]
+	007 NotImplemented "Instruction CMP not yet implemented."
+	008 Move W8, [X0+8]
+	009 NotImplemented "Instruction CMP not yet implemented."
+	010 NotImplemented "Instruction CSET not yet implemented."
+	011 Return X0
+	012 Move W0, W31
+	013 Return X0
+
+Method: System.Boolean Equals(System.Object o)
+
+Disassembly:
+	0x03561D20 ADRP X19, 0x930000
+	0x03561D24 ADRP X21, 0x675000
+	0x03561D28 MOV X20, X0
+	0x03561D2C LDRB W8, [X19 + 0xBDB]
+	0x03561D30 LDR X21, [X21 + 0xB28]
+	0x03561D34 TBNZ X8, 0x0, 0x3561D58
+	0x03561D38 ADRP X0, 0x675000
+	0x03561D3C LDR X0, [X0 + 0xB28]
+	0x03561D40 BL 0x19C5C00
+	0x03561D44 ADRP X0, 0x6B8000
+	0x03561D48 LDR X0, [X0 + 0xC60]
+	0x03561D4C BL 0x19C5C00
+	0x03561D50 MOVZ W8, 0x1
+	0x03561D54 STRB W8, [X19 + 0xBDB]
+	0x03561D58 LDR X0, [X21]
+	0x03561D5C MOVZ W1, 0x9
+	0x03561D60 BL 0x19C5CBC
+	0x03561D64 ADRP X22, 0x673000
+	0x03561D68 MOV X19, X0
+	0x03561D6C ADD X1, X31, 0x2C
+	0x03561D70 LDR X22, [X22 + 0xE38]
+	0x03561D74 LDR W8, [X20]
+	0x03561D78 LDR X0, [X22 + 0x50]
+	0x03561D7C STR W8, [X31 + 0x2C]
+	0x03561D80 BL 0x19C5D54
+	0x03561D84 CBZ X19, 0x3562058
+	0x03561D88 MOV X21, X0
+	0x03561D8C CBZ X0, 0x3561DA4
+	0x03561D90 LDR X8, [X19]
+	0x03561D94 MOV X0, X21
+	0x03561D98 LDR X1, [X8 + 0x40]
+	0x03561D9C BL 0x19C5D50
+	0x03561DA0 CBZ X0, 0x356204C
+	0x03561DA4 LDR W8, [X19 + 0x18]
+	0x03561DA8 CBZ W8, 0x3562048
+	0x03561DAC MOV X0, X19
+	0x03561DB0 MOV X1, X21
+	0x03561DB4 STR X21, [X0 + 0x20]!
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X19, X0
+	007 Move W8, [0x934BD4]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x6BCC38]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+3028], W8
+	016 Compare X20, 0
+	017 JumpIfEqual {36}
+	018 Move X8, [0x6BCC38]
+	019 Move X9, [X20]
+	020 Move X8, [X8]
+	021 NotImplemented "Instruction CMP not yet implemented."
+	022 Move X0, X20
+	023 Call 0x19C9D58
+	024 Move W9, [X19]
+	025 Move X8, [X0]
+	026 NotImplemented "Instruction CMP not yet implemented."
+	027 Move X8, X8
+	028 ShiftRight X8, 32
+	029 And X8, X8, 0x7FFFFFFF
+	030 Move W9, [X19+4]
+	031 NotImplemented "Instruction CMP not yet implemented."
+	032 Move W8, [X0+8]
+	033 Move W9, [X19+8]
+	034 NotImplemented "Instruction CMP not yet implemented."
+	035 NotImplemented "Instruction CSET not yet implemented."
+	036 Move W0, W31
+	037 Move X20, [X31+16]
+	038 Move X19, [X31+24]
+	039 Move X30, [X31+32]
+	040 Move X21, [X31+40]
+	041 Return X0
+
+Method: System.Int32 GetHashCode()
+
+Disassembly:
+	0x03561DB8 BL 0x19C5BAC
+	0x03561DBC LDR W8, [X20 + 0xC]
+	0x03561DC0 LDR X0, [X22 + 0x50]
+	0x03561DC4 ADD X1, X31, 0x28
+	0x03561DC8 STR W8, [X31 + 0x28]
+	0x03561DCC BL 0x19C5D54
+	0x03561DD0 MOV X21, X0
+	0x03561DD4 CBZ X0, 0x3561DEC
+	0x03561DD8 LDR X8, [X19]
+	0x03561DDC MOV X0, X21
+	0x03561DE0 LDR X1, [X8 + 0x40]
+	0x03561DE4 BL 0x19C5D50
+	0x03561DE8 CBZ X0, 0x356204C
+	0x03561DEC LDR W8, [X19 + 0x18]
+	0x03561DF0 ANDS W31, W8, 0xFFFFFFFE
+	0x03561DF4 B.EQ 0x3562048
+	0x03561DF8 MOV X0, X19
+	0x03561DFC MOV X1, X21
+
+ISIL:
+	001 Move X9, [X0]
+	002 Move W8, 0x2A33
+	003 Move W11, [X0+8]
+	004 NotImplemented "Instruction MOVK not yet implemented."
+	005 Move W12, 0x6C89
+	006 And X10, X9, 0
+	007 NotImplemented "Instruction MOVK not yet implemented."
+	008 Multiply X8, X10, X8
+	009 Move W10, 0x5E77
+	010 NotImplemented "Instruction MOVK not yet implemented."
+	011 Multiply W10, W11, W10
+	012 NotImplemented "Instruction MADD not yet implemented."
+	013 Move W10, 0x3729
+	014 NotImplemented "Instruction MOVK not yet implemented."
+	015 Move X8, X8
+	016 ShiftRight X8, 32
+	017 And X8, X8, 0x7FFFFFFF
+	018 Add W9, W9, W10
+	019 Add W0, W9, W8
+	020 Return X0
+
+Method: System.String ToString()
+
+Disassembly:
+	0x03561E00 STR X21, [X0 + 0x28]!
+	0x03561E04 BL 0x19C5BAC
+	0x03561E08 LDR W8, [X20 + 0x18]
+	0x03561E0C LDR X0, [X22 + 0x50]
+	0x03561E10 ADD X1, X31, 0x1C
+	0x03561E14 STR W8, [X31 + 0x1C]
+	0x03561E18 BL 0x19C5D54
+	0x03561E1C MOV X21, X0
+	0x03561E20 CBZ X0, 0x3561E38
+	0x03561E24 LDR X8, [X19]
+	0x03561E28 MOV X0, X21
+	0x03561E2C LDR X1, [X8 + 0x40]
+	0x03561E30 BL 0x19C5D50
+	0x03561E34 CBZ X0, 0x356204C
+	0x03561E38 LDR W8, [X19 + 0x18]
+	0x03561E3C CMP W8, 0x2
+	0x03561E40 B.LS 0x3562048
+	0x03561E44 MOV X0, X19
+	0x03561E48 MOV X1, X21
+	0x03561E4C STR X21, [X0 + 0x30]!
+	0x03561E50 BL 0x19C5BAC
+	0x03561E54 LDR W8, [X20 + 0x4]
+	0x03561E58 LDR X0, [X22 + 0x50]
+	0x03561E5C ADD X1, X31, 0x18
+	0x03561E60 STR W8, [X31 + 0x18]
+	0x03561E64 BL 0x19C5D54
+	0x03561E68 MOV X21, X0
+	0x03561E6C CBZ X0, 0x3561E84
+	0x03561E70 LDR X8, [X19]
+	0x03561E74 MOV X0, X21
+	0x03561E78 LDR X1, [X8 + 0x40]
+	0x03561E7C BL 0x19C5D50
+	0x03561E80 CBZ X0, 0x356204C
+	0x03561E84 LDR W8, [X19 + 0x18]
+	0x03561E88 ANDS W31, W8, 0xFFFFFFFC
+	0x03561E8C B.EQ 0x3562048
+	0x03561E90 MOV X0, X19
+	0x03561E94 MOV X1, X21
+	0x03561E98 STR X21, [X0 + 0x38]!
+	0x03561E9C BL 0x19C5BAC
+	0x03561EA0 LDR W8, [X20 + 0x10]
+	0x03561EA4 LDR X0, [X22 + 0x50]
+	0x03561EA8 ADD X1, X31, 0x14
+	0x03561EAC STR W8, [X31 + 0x14]
+	0x03561EB0 BL 0x19C5D54
+	0x03561EB4 MOV X21, X0
+
+ISIL:
+	001 Subtract X31, X31, 64
+	002 Move [X31+16], X30
+	003 Move [X31+24], X23
+	004 Move [X31+32], X22
+	005 Move [X31+40], X21
+	006 Move [X31+48], X20
+	007 Move [X31+56], X19
+	008 Move X19, X0
+	009 Move W8, [0x934BD5]
+	010 Move X22, [0x6BCC40]
+	011 Move TEMP, X8
+	012 And TEMP, TEMP, 1
+	013 Compare TEMP, 1
+	014 Invalid "Jump target not found in method."
+	015 Move X0, [0x6BCC40]
+	016 Call 0x19C9C00
+	017 Move W8, 1
+	018 Move [X20+3029], W8
+	019 Add X1, X31, 12
+	020 Move X23, [0x677E38]
+	021 Move W8, [X19]
+	022 Move X0, [X23+80]
+	023 Move [X31+12], W8
+	024 Call 0x19C9D54
+	025 Move X20, X0
+	026 Move W8, [X19+4]
+	027 Move X0, [X23+80]
+	028 Add X1, X31, 8
+	029 Move [X31+8], W8
+	030 Call 0x19C9D54
+	031 Move X21, X0
+	032 Move W8, [X19+8]
+	033 Move X0, [X23+80]
+	034 Add X1, X31, 4
+	035 Move [X31+4], W8
+	036 Call 0x19C9D54
+	037 Move X8, [X22]
+	038 Move X3, X0
+	039 Move X1, X20
+	040 Move X2, X21
+	041 Move X4, X31
+	042 Move X0, X8
+	043 Call String.Format, X0, X1, X2, X3
+	044 Move X20, [X31+48]
+	045 Move X19, [X31+56]
+	046 Move X22, [X31+32]
+	047 Move X21, [X31+40]
+	048 Move X30, [X31+16]
+	049 Move X23, [X31+24]
+	050 Add X31, X31, 64
+	051 Return X0
+
+Method: System.String ToString(System.String format, System.IFormatProvider formatProvider)
+
+Disassembly:
+	0x03561EB8 CBZ X0, 0x3561ED0
+	0x03561EBC LDR X8, [X19]
+	0x03561EC0 MOV X0, X21
+	0x03561EC4 LDR X1, [X8 + 0x40]
+	0x03561EC8 BL 0x19C5D50
+	0x03561ECC CBZ X0, 0x356204C
+	0x03561ED0 LDR W8, [X19 + 0x18]
+	0x03561ED4 CMP W8, 0x4
+	0x03561ED8 B.LS 0x3562048
+	0x03561EDC MOV X0, X19
+	0x03561EE0 MOV X1, X21
+	0x03561EE4 STR X21, [X0 + 0x40]!
+	0x03561EE8 BL 0x19C5BAC
+	0x03561EEC LDR W8, [X20 + 0x1C]
+	0x03561EF0 LDR X0, [X22 + 0x50]
+	0x03561EF4 ADD X1, X31, 0x10
+	0x03561EF8 STR W8, [X31 + 0x10]
+	0x03561EFC BL 0x19C5D54
+	0x03561F00 MOV X21, X0
+	0x03561F04 CBZ X0, 0x3561F1C
+	0x03561F08 LDR X8, [X19]
+	0x03561F0C MOV X0, X21
+	0x03561F10 LDR X1, [X8 + 0x40]
+	0x03561F14 BL 0x19C5D50
+	0x03561F18 CBZ X0, 0x356204C
+	0x03561F1C LDR W8, [X19 + 0x18]
+	0x03561F20 CMP W8, 0x5
+	0x03561F24 B.LS 0x3562048
+	0x03561F28 MOV X0, X19
+	0x03561F2C MOV X1, X21
+	0x03561F30 STR X21, [X0 + 0x48]!
+	0x03561F34 BL 0x19C5BAC
+	0x03561F38 LDR W8, [X20 + 0x8]
+	0x03561F3C LDR X0, [X22 + 0x50]
+	0x03561F40 ADD X1, X31, 0xC
+	0x03561F44 STR W8, [X31 + 0xC]
+	0x03561F48 BL 0x19C5D54
+	0x03561F4C MOV X21, X0
+	0x03561F50 CBZ X0, 0x3561F68
+	0x03561F54 LDR X8, [X19]
+	0x03561F58 MOV X0, X21
+	0x03561F5C LDR X1, [X8 + 0x40]
+	0x03561F60 BL 0x19C5D50
+	0x03561F64 CBZ X0, 0x356204C
+	0x03561F68 LDR W8, [X19 + 0x18]
+
+ISIL:
+	001 Move [X31-64], X30
+	002 Move [X31+16], X24
+	003 Move [X31+24], X23
+	004 Move [X31+32], X22
+	005 Move [X31+40], X21
+	006 Move [X31+48], X20
+	007 Move [X31+56], X19
+	008 Move X19, X2
+	009 Move W8, [0x934BD6]
+	010 Move X24, [0x6BCC40]
+	011 Move X20, X1
+	012 Move X21, X0
+	013 Move TEMP, X8
+	014 And TEMP, TEMP, 1
+	015 Compare TEMP, 1
+	016 JumpIfEqual {21}
+	017 Move X0, [0x6BCC40]
+	018 Call 0x19C9C00
+	019 Move W8, 1
+	020 Move [X22+3030], W8
+	021 Move X0, X21
+	022 Move X1, X20
+	023 Move X2, X19
+	024 Move X3, X31
+	025 Call UInt32.ToString, X0, X1, X2
+	026 Move X22, X0
+	027 Add X0, X21, 4
+	028 Move X1, X20
+	029 Move X2, X19
+	030 Move X3, X31
+	031 Call UInt32.ToString, X0, X1, X2
+	032 Move X23, X0
+	033 Add X0, X21, 8
+	034 Move X1, X20
+	035 Move X2, X19
+	036 Move X3, X31
+	037 Call UInt32.ToString, X0, X1, X2
+	038 Move X8, [X24]
+	039 Move X1, X22
+	040 Move X2, X23
+	041 Move X20, [X31+48]
+	042 Move X19, [X31+56]
+	043 Move X3, X0
+	044 Move X22, [X31+32]
+	045 Move X21, [X31+40]
+	046 Move X0, X8
+	047 Move X24, [X31+16]
+	048 Move X23, [X31+24]
+	049 Move X4, X31
+	050 Move X30, [X31+64]
+	051 Call String.Format, X0, X1, X2, X3
+	052 Return X0
+

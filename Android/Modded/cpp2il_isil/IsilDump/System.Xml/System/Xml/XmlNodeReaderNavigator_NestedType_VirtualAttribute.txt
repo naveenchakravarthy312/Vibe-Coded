@@ -1,0 +1,35 @@
+Type: System.Xml.XmlNodeReaderNavigator+VirtualAttribute
+
+Method: System.Void .ctor(System.String name, System.String value)
+
+Disassembly:
+	0x03328F28 RET
+	0x03328F2C STR X30, [X31 - 0x20]!
+	0x03328F30 STP X20, X19, [X31 + 0x10]
+	0x03328F34 ADRP X0, 0x8E3000
+	0x03328F38 LDR X0, [X0 + 0x280]
+	0x03328F3C BL 0x19C5C14
+	0x03328F40 MOV X1, X31
+	0x03328F44 BL 0x3338344
+	0x03328F48 MOV X19, X0
+	0x03328F4C ADRP X0, 0x8AC000
+	0x03328F50 LDR X0, [X0 + 0xD30]
+	0x03328F54 BL 0x19C5C14
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X2
+	005 Move X20, X0
+	006 Move [X0], X1
+	007 Call 0x19C9BAC
+	008 Move [X20+8], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+

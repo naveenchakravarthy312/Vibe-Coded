@@ -7,6 +7,7 @@ Non-Admin smart fallback installer, and ARM64-safe Windows registry helpers.
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import json
 import os
 import platform
@@ -19,6 +20,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from urllib.parse import urlparse
 
 import psutil
 import requests
@@ -76,7 +78,8 @@ def is_user_admin() -> bool:
 
 def detect_cpu_arch() -> str:
     machine = (
-        os.environ.get("PROCESSOR_ARCHITECTURE")
+        os.environ.get("PROCESSOR_ARCHITEW6432")
+        or os.environ.get("PROCESSOR_ARCHITECTURE")
         or platform.machine()
         or "AMD64"
     ).upper()
@@ -195,6 +198,8 @@ def load_apps_catalog() -> Tuple[List[Dict[str, Any]], Path]:
 
 
 def sync_apps_json_from_github(raw_url: str, timeout: int = 12) -> Tuple[List[Dict[str, Any]], Path]:
+    if urlparse(raw_url).scheme.lower() != "https":
+        raise ValueError("Remote catalog URL must use HTTPS.")
     resp = requests.get(raw_url, timeout=timeout)
     resp.raise_for_status()
     payload = resp.json()
@@ -527,11 +532,13 @@ class PortableDownloadWorker(QThread):
         target_dir = user_root / "Apps" / self.folder_name
         self.line_emitted.emit("cmd", f"$ portable-install {self.app_name} -> {target_dir}")
         try:
+            if urlparse(self.url).scheme.lower() != "https":
+                raise ValueError(f"Blocked non-HTTPS download URL: {self.url}")
             target_dir.mkdir(parents=True, exist_ok=True)
             self.line_emitted.emit("info", f"Downloading {self.url} ...")
             with requests.get(self.url, stream=True, timeout=30) as resp:
                 resp.raise_for_status()
-                suffix = ".zip" if self.url.lower().endswith(".zip") else ".exe"
+                suffix = ".zip" if urlparse(self.url).path.lower().endswith(".zip") else ".exe"
                 with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
                     tmp_path = Path(tmp.name)
                     downloaded = 0
@@ -544,13 +551,18 @@ class PortableDownloadWorker(QThread):
             )
             if tmp_path.suffix == ".zip":
                 with zipfile.ZipFile(tmp_path, "r") as zf:
-                    # Zip Slip guard
+                    # Zip Slip & symlink guard
                     resolved_target = target_dir.resolve()
-                    for member in zf.infolist():
-                        dest = (target_dir / member.filename).resolve()
-                        if not str(dest).startswith(str(resolved_target)):
+                    members = zf.infolist()
+                    for member in members:
+                        unix_mode = (member.external_attr >> 16) & 0o170000
+                        if unix_mode == 0o120000:
+                            raise ValueError(f"Blocked unsafe symlink path: {member.filename}")
+                        dest = (resolved_target / member.filename).resolve()
+                        if not dest.is_relative_to(resolved_target):
                             raise ValueError(f"Blocked unsafe archive path: {member.filename}")
-                    zf.extractall(target_dir)
+                    for member in members:
+                        zf.extract(member, target_dir)
                 tmp_path.unlink(missing_ok=True)
                 self.line_emitted.emit("stdout", f"Extracted portable bundle to {target_dir}")
             else:

@@ -1,0 +1,77 @@
+Type: System.Xml.Serialization.XmlSerializationReaderInterpreter+ReaderCallbackInfo
+
+Method: System.Void .ctor(System.Xml.Serialization.XmlSerializationReaderInterpreter sri, System.Xml.Serialization.XmlTypeMapping typeMap)
+
+Disassembly:
+	0x03362A1C BL 0x19C61F8
+	0x03362A20 BL 0x19C5E78
+	0x03362A24 STR X30, [X31 - 0x20]!
+	0x03362A28 STP X20, X19, [X31 + 0x10]
+	0x03362A2C MOV X19, X2
+	0x03362A30 TBNZ X4, 0x0, 0x3362A68
+	0x03362A34 CBZ X3, 0x3362A84
+	0x03362A38 MOV X20, X1
+	0x03362A3C MOV X0, X3
+	0x03362A40 MOV X1, X31
+	0x03362A44 BL 0x2E2B980
+	0x03362A48 CBZ X20, 0x3362A84
+	0x03362A4C MOV X1, X0
+	0x03362A50 MOV X0, X20
+	0x03362A54 MOV X2, X31
+	0x03362A58 BL 0x336EEA8
+	0x03362A5C TBZ X0, 0x0, 0x3362A68
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X1, X31
+	007 Move X19, X2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move X0, X21
+	011 Move X1, X20
+	012 Move [X0+16], X20
+	013 Call 0x19C9BAC
+	014 Move [X21+24], X19
+	015 Move X1, X19
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X0, X21
+	019 Move X30, [X31+32]
+	020 Move X21, [X31+40]
+	021 Call 0x19C9BAC
+	022 Return 
+
+Method: System.Object ReadObject()
+
+Disassembly:
+	0x03367C34 ADRP X0, 0x86F000
+	0x03367C38 LDR X0, [X0 + 0xB28]
+	0x03367C3C BL 0x19C5C00
+	0x03367C40 ADRP X0, 0x878000
+	0x03367C44 LDR X0, [X0 + 0x498]
+	0x03367C48 BL 0x19C5C00
+	0x03367C4C ADRP X0, 0x891000
+	0x03367C50 LDR X0, [X0 + 0xE78]
+	0x03367C54 BL 0x19C5C00
+	0x03367C58 MOVZ W8, 0x1
+	0x03367C5C STRB W8, [X21 + 0xDB5]
+
+ISIL:
+	001 Move X8, X0
+	002 Move X0, [X0+16]
+	003 Compare X0, 0
+	004 JumpIfEqual {12}
+	005 Move X9, [X0]
+	006 Move X1, [X8+24]
+	007 Move W2, 1
+	008 Move W3, 1
+	009 Move X5, [X9+424]
+	010 Move X4, [X9+432]
+	011 CallNoReturn X5
+	012 Move [X31-16], X30
+	013 Call 0x19C9E78
+

@@ -1,0 +1,61 @@
+Type: UnityEngine.Networking.PlayerConnection.PlayerConnection+<>c__DisplayClass13_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x036FB540 BL 0x39BAC20
+	0x036FB544 LDP X8, X21, [X31 + 0x8]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Boolean <Unregister>b__0(UnityEngine.Networking.PlayerConnection.PlayerEditorConnectionEvents+MessageTypeSubscribers x)
+
+Disassembly:
+	0x036FC4A0 ADRP X20, 0x798000
+	0x036FC4A4 ADRP X21, 0x525000
+	0x036FC4A8 MOV X19, X0
+	0x036FC4AC LDRB W8, [X20 + 0x58A]
+	0x036FC4B0 LDR X21, [X21 + 0x5F8]
+	0x036FC4B4 TBNZ X8, 0x0, 0x36FC4CC
+	0x036FC4B8 ADRP X0, 0x525000
+	0x036FC4BC LDR X0, [X0 + 0x5F8]
+	0x036FC4C0 BL 0x19C5C00
+	0x036FC4C4 MOVZ W8, 0x1
+	0x036FC4C8 STRB W8, [X20 + 0x58A]
+	0x036FC4CC LDR X0, [X21]
+	0x036FC4D0 LDR W8, [X0 + 0xE4]
+	0x036FC4D4 CBNZ W8, 0x36FC4DC
+	0x036FC4D8 BL 0x19C5D4C
+	0x036FC4DC MOV X0, X19
+	0x036FC4E0 LDP X20, X19, [X31 + 0x10]
+	0x036FC4E4 LDP X30, X21, [X31], #0x20
+
+ISIL:
+	001 Subtract X31, X31, 32
+	002 Move [X31+16], X30
+	003 Move [X31+24], X19
+	004 Compare X1, 0
+	005 JumpIfEqual {24}
+	006 Move X1, [X1+16]
+	007 Move X19, X0
+	008 Add X0, X31, 0
+	009 Move X2, X31
+	010 Move [X31], X31
+	011 Move [X31+8], X31
+	012 Call Guid..ctor, X0, X1
+	013 Move X0, [X31]
+	014 Move X1, [X31+8]
+	015 Move X4, X31
+	016 Move X2, [X19+16]
+	017 Move X3, [X19+24]
+	018 Call Guid.op_Equality, X0, X1
+	019 Move X30, [X31+16]
+	020 Move X19, [X31+24]
+	021 And W0, W0, 1
+	022 Add X31, X31, 32
+	023 Return X0
+	024 Call 0x19C9E78
+

@@ -1,0 +1,105 @@
+Type: Nakama.PartyPromote
+
+Method: System.String get_PartyId()
+
+Disassembly:
+	0x02EF0528 BL 0x1CB35D0
+	0x02EF052C LDR X1, [X21]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_PartyId(System.String value)
+
+Disassembly:
+	0x02EF0530 ORR X0, X23, 0xF
+	0x02EF0534 BL 0x294A224
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.UserPresence get_Presence()
+
+Disassembly:
+	0x02EF0538 LDP X20, X19, [X31 + 0x90]
+	0x02EF053C LDP X22, X21, [X31 + 0x80]
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_Presence(Nakama.UserPresence value)
+
+Disassembly:
+	0x02EF0540 LDP X30, X23, [X31 + 0x70]
+	0x02EF0544 ADD X31, X31, 0xA0
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String ToString()
+
+Disassembly:
+	0x02EF0548 RET
+	0x02EF054C SUB X31, X31, 0xC0
+	0x02EF0550 STP X30, X27, [X31 + 0x70]
+	0x02EF0554 STP X26, X25, [X31 + 0x80]
+	0x02EF0558 STP X24, X23, [X31 + 0x90]
+	0x02EF055C STP X22, X21, [X31 + 0xA0]
+	0x02EF0560 STP X20, X19, [X31 + 0xB0]
+	0x02EF0564 ADRP X26, 0xF9E000
+	0x02EF0568 ADRP X25, 0xD05000
+	0x02EF056C MOV X19, X5
+	0x02EF0570 LDRB W8, [X26 + 0xA1C]
+	0x02EF0574 LDR X25, [X25 + 0xD78]
+	0x02EF0578 MOV X20, X4
+	0x02EF057C MOV W21, W3
+	0x02EF0580 MOV W22, W2
+	0x02EF0584 MOV X23, X1
+	0x02EF0588 MOV X24, X0
+	0x02EF058C TBNZ X8, 0x0, 0x2EF05C8
+	0x02EF0590 ADRP X0, 0xD05000
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0xFA29DC]
+	007 Move X20, [0xD09C40]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0xD09C40]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+2524], W8
+	016 Move X0, [X20]
+	017 Move X1, [X19+16]
+	018 Move X2, [X19+24]
+	019 Move X20, [X31+16]
+	020 Move X19, [X31+24]
+	021 Move X3, X31
+	022 Move X30, [X31+32]
+	023 Move X21, [X31+40]
+	024 Call String.Format, X0, X1, X2
+	025 Return X0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02EF0594 LDR X0, [X0 + 0xD80]
+	0x02EF0598 BL 0x19C5C00
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+

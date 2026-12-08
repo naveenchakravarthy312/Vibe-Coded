@@ -20,11 +20,15 @@ import com.example.engine.UnitDefinition
 import com.example.ui.theme.AppThemeMode
 import com.example.ui.theme.ThemeConfig
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -259,11 +263,11 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                 current.endsWith("sin(") || current.endsWith("cos(") || current.endsWith("tan(") -> 4
                 current.endsWith("log(") || current.endsWith("abs(") -> 4
                 current.endsWith("ln(") -> 3
-                current.length >= 3 && current.endsWith(" ") && current[current.length - 2] in listOf('+', '-', '×', '÷', '%', '^') && current[current.length - 3] == ' ' -> 3
+                current.length >= 3 && current.endsWith(" ") && current[current.length - 2] in listOf('+', '-', '−', '×', '÷', '%', '^') && current[current.length - 3] == ' ' -> 3
                 current.endsWith(" ") -> 1
                 else -> 1
             }
-            _expression.value = current.dropLast(toRemove).trimEnd()
+            _expression.value = current.dropLast(toRemove)
             updatePreview()
         }
     }
@@ -329,7 +333,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
         val mem = CalculatorEngine.formatResult(_memoryValue.value)
         val current = _expression.value
         val trimmed = current.trimEnd()
-        val needsMultiply = trimmed.isNotEmpty() && (trimmed.last().isDigit() || trimmed.last() in listOf(')', 'π', 'e', '!'))
+        val needsMultiply = trimmed.isNotEmpty() && (trimmed.last().isDigit() || trimmed.last() in listOf(')', 'π', 'e', '!', '%'))
         _expression.value = if (needsMultiply) "$trimmed × $mem" else current + mem
         updatePreview()
     }
@@ -511,28 +515,32 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     val historyList: StateFlow<List<CalculationEntity>> = combine(
-        repository.allHistory,
         _historyFilter,
         _searchQuery
-    ) { all, filter, query ->
-        var filtered = when (filter) {
-            HistoryFilter.ALL -> all
-            HistoryFilter.CALCULATOR -> all.filter { it.category == CalculationEntity.CATEGORY_CALCULATOR }
-            HistoryFilter.CONVERTER -> all.filter { it.category == CalculationEntity.CATEGORY_CONVERTER }
-            HistoryFilter.FAVORITES -> all.filter { it.isFavorite }
-        }
-        if (query.isNotBlank()) {
-            val q = query.trim().lowercase()
-            filtered = filtered.filter {
-                it.expression.lowercase().contains(q) ||
-                it.result.lowercase().contains(q) ||
-                it.note.lowercase().contains(q) ||
-                it.details.lowercase().contains(q)
+    ) { filter, query ->
+        filter to query.trim()
+    }.flatMapLatest { (filter, query) ->
+        if (query.isEmpty()) {
+            when (filter) {
+                HistoryFilter.ALL -> repository.allHistory
+                HistoryFilter.CALCULATOR -> repository.getByCategory(CalculationEntity.CATEGORY_CALCULATOR)
+                HistoryFilter.CONVERTER -> repository.getByCategory(CalculationEntity.CATEGORY_CONVERTER)
+                HistoryFilter.FAVORITES -> repository.favorites
+            }
+        } else {
+            repository.search(query).map { rows ->
+                when (filter) {
+                    HistoryFilter.ALL -> rows
+                    HistoryFilter.CALCULATOR -> rows.filter { it.category == CalculationEntity.CATEGORY_CALCULATOR }
+                    HistoryFilter.CONVERTER -> rows.filter { it.category == CalculationEntity.CATEGORY_CONVERTER }
+                    HistoryFilter.FAVORITES -> rows.filter { it.isFavorite }
+                }
             }
         }
-        filtered
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun setHistoryFilter(filter: HistoryFilter) {
         _historyFilter.value = filter
@@ -656,9 +664,18 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun recallResult(res: String) {
+        val trimmedRes = res.trim()
+        if (trimmedRes.equals("Undefined", ignoreCase = true) ||
+            trimmedRes.equals("Error", ignoreCase = true) ||
+            trimmedRes.equals("NaN", ignoreCase = true) ||
+            trimmedRes.contains("Infinity", ignoreCase = true)
+        ) {
+            return
+        }
         // Extract numeric part if recalling a unit conversion result like "0.621371 mi"
-        val numericRes = res.trim().takeWhile { it.isDigit() || it == '.' || it == '-' || it == '+' || it == 'E' }
-            .ifEmpty { res.trim() }
+        val normalized = trimmedRes.replace(",", "")
+        val numericRes = Regex("""^[+-]?\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?""").find(normalized)?.value
+            ?: return
         val current = _expression.value
         val trimmed = current.trimEnd()
         val needsMultiply = trimmed.isNotEmpty() && (trimmed.last().isDigit() || trimmed.last() in listOf(')', 'π', 'e', '!', '%'))

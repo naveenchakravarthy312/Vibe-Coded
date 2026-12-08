@@ -1,0 +1,46 @@
+Type: Unity.Collections.LowLevel.Unsafe.NativeArrayUnsafeUtility
+
+Method: Unity.Collections.NativeArray`1<T> ConvertExistingDataToNativeArray(System.Void* dataPointer, System.Int32 length, Unity.Collections.Allocator allocator)
+
+Disassembly:
+	0x01ED3958 LDUR X1, [X29 - 0x48]
+	0x01ED395C LDUR X2, [X29 - 0x38]
+	0x01ED3960 MOV X0, X26
+
+ISIL:
+	001 Move W8, W1
+	002 Or X1, X8, X2
+	003 Return X0
+
+Method: System.Void* GetUnsafePtr(Unity.Collections.NativeArray`1<T> nativeArray)
+
+Disassembly:
+	0x01ED3AD8 STP X20, X19, [X31 + 0x50]
+
+ISIL:
+	001 Return X0
+
+Method: System.Void* GetUnsafeReadOnlyPtr(Unity.Collections.NativeArray`1<T> nativeArray)
+
+Disassembly:
+	0x01ED3AEC MOV X22, X0
+
+ISIL:
+	001 Return X0
+
+Method: System.Void* GetUnsafeReadOnlyPtr(Unity.Collections.NativeArray`1+ReadOnly<T> nativeArray)
+
+Disassembly:
+	0x01ED3B10 MOV X0, X19
+
+ISIL:
+	001 Return X0
+
+Method: System.Void* GetUnsafeBufferPointerWithoutChecks(Unity.Collections.NativeArray`1<T> nativeArray)
+
+Disassembly:
+	0x01ED3ACC STP X26, X25, [X31 + 0x20]
+
+ISIL:
+	001 Return X0
+

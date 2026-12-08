@@ -12,70 +12,80 @@ Key Principles:
 - Native yt-dlp Python engine inside a dedicated QThread (DownloadWorker)
 - Smart Playlist Sync with track numbering and two-pass collision-safe renaming
 - Media-aware automatic clipboard URL detection
+- Persists last output destination, playlist/URL, and format across sessions
+- Always embeds author/artist and track metadata into downloaded files
 """
 
 from __future__ import annotations
 
-import datetime
 import os
 from pathlib import Path
+import sys
+
+# ---------------------------------------------------------------------------
+# Fast Early Local Virtualenv Re-execution (before heavy Qt/stdlib imports)
+# ---------------------------------------------------------------------------
+_local_venv = Path(__file__).resolve().parent / ".venv"
+_local_python = _local_venv / "bin" / "python3"
+if _local_python.exists() and Path(sys.prefix).resolve() != _local_venv.resolve():
+    os.execv(str(_local_python), [str(_local_python), *sys.argv])
+
+import datetime
+import json
 import re
 import shutil
-import sys
+import threading
+import time
 from typing import Any
 import urllib.parse
 import unicodedata
 import uuid
 
-# ---------------------------------------------------------------------------
-# Self-Healing Local Virtualenv Interpreter Re-execution
-# ---------------------------------------------------------------------------
-try:
-    from PyQt6.QtCore import (  # type: ignore[import-not-found,reportMissingImports]
-        QEvent,
-        Qt,
-        QThread,
-        QTimer,
-        QUrl,
-        pyqtSignal,
-    )
-    from PyQt6.QtGui import (  # type: ignore[import-not-found,reportMissingImports]
-        QCloseEvent,
-        QColor,
-        QDesktopServices,
-        QFont,
-        QFontDatabase,
-        QIcon,
-        QKeySequence,
-        QPainter,
-        QPixmap,
-        QShortcut,
-        QStandardItemModel,
-        QTextCursor,
-    )
-    from PyQt6.QtWidgets import (  # type: ignore[import-not-found,reportMissingImports]
-        QApplication,
-        QCheckBox,
-        QComboBox,
-        QFileDialog,
-        QHBoxLayout,
-        QLabel,
-        QLineEdit,
-        QMainWindow,
-        QPlainTextEdit,
-        QProgressBar,
-        QVBoxLayout,
-        QWidget,
-    )
-    import yt_dlp
-    from yt_dlp.utils import DownloadCancelled
-except ModuleNotFoundError:
-    # Automatically re-exec using the project's local .venv interpreter if launched directly
-    local_venv = Path(__file__).resolve().parent / ".venv"
-    local_python = local_venv / "bin" / "python3"
-    if local_python.exists() and Path(sys.prefix).resolve() != local_venv.resolve():
-        os.execv(str(local_python), [str(local_python), *sys.argv])
-    raise
+from PyQt6.QtCore import (  # type: ignore[import-not-found,reportMissingImports]
+    QEvent,
+    QFile,
+    Qt,
+    QThread,
+    QTimer,
+    QUrl,
+    pyqtSignal,
+)
+from PyQt6.QtGui import (  # type: ignore[import-not-found,reportMissingImports]
+    QCloseEvent,
+    QColor,
+    QDesktopServices,
+    QFont,
+    QFontDatabase,
+    QIcon,
+    QKeySequence,
+    QPainter,
+    QPixmap,
+    QShortcut,
+    QStandardItemModel,
+    QTextCursor,
+)
+from PyQt6.QtWidgets import (  # type: ignore[import-not-found,reportMissingImports]
+    QApplication,
+    QCheckBox,
+    QComboBox,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QMessageBox,
+    QPlainTextEdit,
+    QProgressBar,
+    QVBoxLayout,
+    QWidget,
+)
+
+
+def _get_yt_dlp() -> tuple[Any, type[BaseException]]:
+    """Lazy-import yt_dlp on demand so the GUI window opens immediately."""
+    import yt_dlp  # type: ignore[import-not-found,reportMissingImports]
+    from yt_dlp.utils import DownloadCancelled  # type: ignore[import-not-found,reportMissingImports]
+    return yt_dlp, DownloadCancelled
 
 
 # ---------------------------------------------------------------------------
@@ -117,7 +127,7 @@ PREFERRED_MONO_FONTS = [
 
 PADDING_PX = 24
 UI_FONT_SIZE = 13
-DEFAULT_DESTINATION = "/mnt/BA5EF38D5EF340A5/Media/Music/"
+DEFAULT_DESTINATION = str(Path.home() / "Music")
 
 SHORTCUTS_HELP_TEXT = (
     "Enter    Start download          Ctrl+L   Toggle logs\n"
@@ -250,6 +260,40 @@ def resolve_system_font(family_list: list[str]) -> str:
         if f in available:
             return f
     return family_list[-1]
+
+
+def get_default_config_path() -> Path:
+    """Return XDG-compliant JSON path for persisted last-download state."""
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config"))
+    return config_home / "yt-dlp-downloader" / "state.json"
+
+
+def load_app_state(config_path: Path) -> dict[str, str]:
+    """Load persisted last-download state from disk, returning empty dict if absent/invalid."""
+    try:
+        if not config_path.is_file():
+            return {}
+        data = json.loads(config_path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return {}
+        return {
+            k: v
+            for k, v in data.items()
+            if isinstance(k, str) and isinstance(v, str)
+        }
+    except Exception:
+        return {}
+
+
+def save_app_state(config_path: Path, state: dict[str, str]) -> None:
+    """Atomically persist last-download state to disk."""
+    try:
+        config_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = config_path.with_suffix(".tmp")
+        tmp_path.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+        tmp_path.replace(config_path)
+    except Exception:
+        pass
 
 
 def check_ffmpeg_available() -> tuple[bool, str]:
@@ -405,6 +449,7 @@ class DownloadWorker(QThread):
         self.sync_mode = sync_mode
         self._is_cancelled = False
         self._last_filename: str | None = None
+        self._last_progress_emit: float = 0.0
         self._title: str = ""
 
     def cancel(self) -> None:
@@ -413,10 +458,21 @@ class DownloadWorker(QThread):
 
     def _progress_hook(self, d: dict) -> None:
         if self._is_cancelled:
+            _, DownloadCancelled = _get_yt_dlp()
             raise DownloadCancelled("Download cancelled by user.")
 
         status = d.get("status")
         if status == "downloading":
+            # Target filename tracking (always capture immediately even when UI emit is throttled)
+            filename = d.get("filename")
+            if filename:
+                self._last_filename = filename
+
+            now = time.monotonic()
+            if now - self._last_progress_emit < 0.08:
+                return
+            self._last_progress_emit = now
+
             downloaded = d.get("downloaded_bytes", 0)
             total = d.get("total_bytes") or d.get("total_bytes_estimate") or 0
 
@@ -449,11 +505,6 @@ class DownloadWorker(QThread):
             else:
                 eta_str = strip_ansi(d.get("_eta_str", "")).strip() or "--:--"
 
-            # Target filename tracking
-            filename = d.get("filename")
-            if filename:
-                self._last_filename = filename
-
             # Playlist progress indicator if available
             info_dict = d.get("info_dict") or {}
             pl_idx = info_dict.get("playlist_index") or d.get("playlist_index")
@@ -472,10 +523,12 @@ class DownloadWorker(QThread):
             filename = d.get("filename")
             if filename:
                 self._last_filename = filename
+            self._last_progress_emit = time.monotonic()
             self.progressUpdated.emit(100.0, "", "00:00", "Download complete. Merging / Post-processing…")
 
     def _postprocessor_hook(self, d: dict) -> None:
         if self._is_cancelled:
+            _, DownloadCancelled = _get_yt_dlp()
             raise DownloadCancelled("Download cancelled by user.")
 
         status = d.get("status")
@@ -484,6 +537,10 @@ class DownloadWorker(QThread):
             self.progressUpdated.emit(100.0, "", "", f"Processing ({pp_name})…")
             self.logEmitted.emit("info", f"[postprocess] Started {pp_name}")
         elif status == "finished":
+            info_dict = d.get("info_dict") or {}
+            final_filepath = info_dict.get("filepath") or d.get("filepath")
+            if final_filepath:
+                self._last_filename = str(final_filepath)
             self.progressUpdated.emit(100.0, "", "", f"Finished {pp_name}")
             self.logEmitted.emit("info", f"[postprocess] Finished {pp_name}")
 
@@ -552,6 +609,15 @@ class DownloadWorker(QThread):
                 }
             ]
 
+        # Always embed author/artist and track metadata into the downloaded media file
+        if has_ffmpeg:
+            ydl_opts.setdefault("postprocessors", []).append(
+                {
+                    "key": "FFmpegMetadata",
+                    "add_metadata": True,
+                }
+            )
+
         return ydl_opts
 
     @staticmethod
@@ -603,7 +669,13 @@ class DownloadWorker(QThread):
                     matched_item_indices.add(item["index"])
                     break
 
-    def _run_sync(self, dest_path: Path, logger: YtDlpQtLogger) -> None:
+    def _run_sync(
+        self,
+        dest_path: Path,
+        logger: YtDlpQtLogger,
+        yt_dlp: Any,
+        DownloadCancelled: type[BaseException],
+    ) -> None:
         """
         Smart Playlist Sync Engine:
         1. Extract playlist metadata without downloading (extract_flat + dump_single_json).
@@ -647,7 +719,7 @@ class DownloadWorker(QThread):
         entries_raw = info.get("entries")
         if entries_raw is None and info.get("_type") != "playlist":
             self.logEmitted.emit("warning", "[sync] Target is a single video, not a playlist. Proceeding with standard download.")
-            self._run_standard_download(dest_path, logger)
+            self._run_standard_download(dest_path, logger, yt_dlp, DownloadCancelled)
             return
 
         entries = [e for e in (entries_raw or []) if e]
@@ -768,17 +840,20 @@ class DownloadWorker(QThread):
         if self._is_cancelled:
             raise DownloadCancelled("Sync cancelled after local scan.")
 
-        # Step 3: Prune Removed Songs
+        # Step 3: Prune Removed Songs (move to Trash first for recoverability)
         if orphans:
             self.progressUpdated.emit(20.0, "-- MB/s", "--:--", f"Sync: Pruning {len(orphans)} unlisted file(s)…")
             for orphan in orphans:
                 if self._is_cancelled:
                     raise DownloadCancelled("Sync cancelled during pruning.")
                 try:
-                    orphan.unlink()
-                    self.logEmitted.emit("warning", f"[sync:prune] Deleted unlisted local file: {orphan.name}")
+                    if QFile.moveToTrash(str(orphan)):
+                        self.logEmitted.emit("warning", f"[sync:prune] Moved unlisted file to Trash: {orphan.name}")
+                    else:
+                        orphan.unlink()
+                        self.logEmitted.emit("warning", f"[sync:prune] Deleted unlisted local file: {orphan.name}")
                 except Exception as e:
-                    self.logEmitted.emit("error", f"[sync:prune] Could not delete {orphan.name}: {e}")
+                    self.logEmitted.emit("error", f"[sync:prune] Could not remove {orphan.name}: {e}")
         else:
             self.logEmitted.emit("info", "[sync:3] No unlisted files to prune.")
 
@@ -879,7 +954,13 @@ class DownloadWorker(QThread):
         self.logEmitted.emit("info", f"[sync] {success_msg}")
         self.downloadFinished.emit(True, success_msg, str(dest_path))
 
-    def _run_standard_download(self, dest_path: Path, logger: YtDlpQtLogger) -> None:
+    def _run_standard_download(
+        self,
+        dest_path: Path,
+        logger: YtDlpQtLogger,
+        yt_dlp: Any,
+        DownloadCancelled: type[BaseException],
+    ) -> None:
         """Standard download mode for single items or standard playlists."""
         target_url = normalize_playlist_url(self.url) if self.download_playlist else self.url
 
@@ -926,12 +1007,13 @@ class DownloadWorker(QThread):
             return
 
         logger = YtDlpQtLogger(self.logEmitted)
+        yt_dlp, DownloadCancelled = _get_yt_dlp()
 
         try:
             if self.sync_mode:
-                self._run_sync(dest_path, logger)
+                self._run_sync(dest_path, logger, yt_dlp, DownloadCancelled)
             else:
-                self._run_standard_download(dest_path, logger)
+                self._run_standard_download(dest_path, logger, yt_dlp, DownloadCancelled)
         except DownloadCancelled as e:
             self.logEmitted.emit("warning", f"[cancelled] {e}")
             self.downloadFinished.emit(False, "Download cancelled by user.", "")
@@ -950,8 +1032,9 @@ class YtDownloaderWindow(QMainWindow):
     uniform monospace typography, and 100% keyboard-driven control.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, config_path: Path | None = None) -> None:
         super().__init__()
+        self._config_path: Path = config_path if config_path is not None else get_default_config_path()
         self._logs_expanded = False
         self._help_expanded = False
         self._log_line_count = 0
@@ -965,11 +1048,16 @@ class YtDownloaderWindow(QMainWindow):
         self._idle_status_text: str = "Idle"
 
         self.setWindowTitle("YT-DLP Downloader")
-        self.setWindowIcon(load_app_icon())
+        app = QApplication.instance()
+        if app is not None and not app.windowIcon().isNull():
+            self.setWindowIcon(app.windowIcon())
+        else:
+            self.setWindowIcon(load_app_icon())
         self.resize(680, 260)
         self.setMinimumSize(460, 220)
 
         self._build_ui()
+        self._load_saved_state()
         self._setup_shortcuts()
         self._apply_theme()
 
@@ -1304,11 +1392,55 @@ class YtDownloaderWindow(QMainWindow):
             self._append_console_log("info", f"[dependency] {msg}")
             self.lbl_ffmpeg_warning.hide()
 
+    # -----------------------------------------------------------------------
+    # Persisted Last-Download State (Destination, URL/Playlist, Format)
+    # -----------------------------------------------------------------------
+    def _load_saved_state(self) -> None:
+        state = load_app_state(self._config_path)
+        if not state:
+            return
+
+        saved_dir = state.get("last_output_dir", "").strip()
+        if saved_dir and Path(saved_dir).exists():
+            self.txt_path.setText(saved_dir)
+
+        saved_fmt = state.get("last_format", "").strip()
+        if saved_fmt:
+            fmt_idx = self.combo_format.findText(saved_fmt)
+            if fmt_idx >= 0:
+                self.combo_format.setCurrentIndex(fmt_idx)
+
+        saved_url = clean_url(state.get("last_url", ""))
+        if saved_url and is_valid_url(saved_url):
+            self.txt_url.blockSignals(True)
+            self.txt_url.setText(saved_url)
+            self.txt_url.blockSignals(False)
+
+            if "list=" in saved_url or "/playlist" in saved_url:
+                self.chk_playlist.blockSignals(True)
+                self.chk_playlist.setChecked(True)
+                self.chk_playlist.blockSignals(False)
+                self.chk_numbering.setEnabled(not self.chk_sync.isChecked())
+
+            self._url_completed = True
+
+    def _save_last_download_state(self, url: str, output_dir: str, format_choice: str) -> None:
+        state = {
+            "last_output_dir": output_dir.strip(),
+            "last_url": clean_url(url),
+            "last_format": format_choice.strip(),
+        }
+        save_app_state(self._config_path, state)
+
     def _setup_clipboard_monitor(self) -> None:
         clipboard = QApplication.clipboard()
         if clipboard is not None:
             clipboard.dataChanged.connect(self._on_clipboard_changed)
-        # Check immediately on launch
+            # If we restored a saved URL on startup, snapshot any pre-existing clipboard
+            # text so stale clipboard links do not overwrite the restored URL on launch.
+            if self.txt_url.text().strip():
+                self._last_clipboard_url = clean_url(clipboard.text())
+        # Check immediately on launch (only populates if URL field is empty)
         self._check_clipboard_for_url()
 
     def _on_clipboard_changed(self) -> None:
@@ -1400,7 +1532,8 @@ class YtDownloaderWindow(QMainWindow):
     def start_download(self) -> None:
         if self._active_worker and self._active_worker.isRunning():
             return
-        if self.combo_format.view().isVisible():
+        combo_view = self.combo_format.view()
+        if combo_view is not None and combo_view.isVisible():
             return
 
         if not self._validate_input_url():
@@ -1424,6 +1557,36 @@ class YtDownloaderWindow(QMainWindow):
         dl_playlist = self.chk_playlist.isChecked()
         num_playlist = self.chk_numbering.isChecked()
         sync_mode = self.chk_sync.isChecked()
+
+        dest_path = Path(dest_dir).expanduser()
+        if sync_mode and dest_path.is_dir():
+            local_audio = [
+                p
+                for p in dest_path.iterdir()
+                if p.is_file() and p.suffix.lower() in SUPPORTED_EXTENSIONS and not p.name.startswith("__tmp_sync_")
+            ]
+            if local_audio:
+                is_root_music = dest_path.resolve() == Path(DEFAULT_DESTINATION).expanduser().resolve()
+                root_warn = (
+                    "\n\nWARNING: This is your root Music folder. Use a dedicated playlist subfolder unless you want Sync Mode to manage all tracks here."
+                    if is_root_music
+                    else ""
+                )
+                sample_names = "\n".join(f"• {p.name}" for p in sorted(local_audio)[:5])
+                if len(local_audio) > 5:
+                    sample_names += f"\n• ...and {len(local_audio) - 5} more"
+                reply = QMessageBox.warning(
+                    self,
+                    "Confirm Playlist Sync Pruning",
+                    f"Sync Mode is enabled for:\n{dest_path}\n\n"
+                    f"Any of the {len(local_audio)} local media file(s) not matching the target playlist will be moved to Trash (or removed if Trash is unavailable).{root_warn}\n\n"
+                    f"Examples in folder:\n{sample_names}\n\nContinue with Sync Mode?",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+                    QMessageBox.StandardButton.Cancel,
+                )
+                if reply != QMessageBox.StandardButton.Yes:
+                    self.show_transient_status("sync cancelled")
+                    return
 
         # UI state transitions
         self._transient_timer.stop()
@@ -1487,12 +1650,18 @@ class YtDownloaderWindow(QMainWindow):
             self.lbl_meta_text.show()
 
     def _on_download_finished(self, success: bool, message: str, target_path: str) -> None:
+        worker = self._active_worker
         self._last_completed_target = target_path
         self._active_worker = None
         self._transient_timer.stop()
         self._transient_status = ""
 
         if success:
+            saved_url = worker.url if worker is not None else clean_url(self.txt_url.text())
+            saved_dir = worker.output_dir if worker is not None else self.txt_path.text().strip()
+            saved_fmt = worker.format_choice if worker is not None else self.combo_format.currentText()
+            self._save_last_download_state(saved_url, saved_dir, saved_fmt)
+
             self._url_completed = True
             self.txt_url.selectAll()
             self.progress_bar.setValue(1000)
@@ -1565,8 +1734,6 @@ class YtDownloaderWindow(QMainWindow):
             QShortcut(QKeySequence(keys), self, callback)
 
         bind("F1", self.toggle_shortcuts_help)
-        bind("Return", self.start_download)
-        bind("Enter", self.start_download)
         bind("Escape", self._handle_escape)
 
         bind("Ctrl+B", self.browse_destination)
@@ -1593,12 +1760,12 @@ class YtDownloaderWindow(QMainWindow):
             return
         self.close()
 
-    def changeEvent(self, event: QEvent) -> None:
-        if event.type() == QEvent.Type.ActivationChange and self.isActiveWindow():
+    def changeEvent(self, a0: QEvent | None) -> None:
+        if a0 is not None and a0.type() == QEvent.Type.ActivationChange and self.isActiveWindow():
             self._check_clipboard_for_url()
-        super().changeEvent(event)
+        super().changeEvent(a0)
 
-    def closeEvent(self, event: QCloseEvent) -> None:
+    def closeEvent(self, a0: QCloseEvent | None) -> None:
         if self._active_worker and self._active_worker.isRunning():
             self._active_worker.cancel()
             try:
@@ -1611,15 +1778,13 @@ class YtDownloaderWindow(QMainWindow):
             if not self._active_worker.wait(1500):
                 self._active_worker.terminate()
                 self._active_worker.wait(500)
-        super().closeEvent(event)
+        super().closeEvent(a0)
 
 
 # ---------------------------------------------------------------------------
 # Entry Point
 # ---------------------------------------------------------------------------
 def main() -> None:
-    os.environ.setdefault("QT_AUTO_SCREEN_SCALE_FACTOR", "1")
-
     app = QApplication(sys.argv)
     app.setApplicationName("YT-DLP Downloader")
     app.setOrganizationName("Vibe-Coding")
@@ -1627,6 +1792,10 @@ def main() -> None:
 
     window = YtDownloaderWindow()
     window.show()
+
+    # Pre-import yt_dlp in background right after the window paints
+    QTimer.singleShot(0, lambda: threading.Thread(target=_get_yt_dlp, daemon=True).start())
+
     sys.exit(app.exec())
 
 

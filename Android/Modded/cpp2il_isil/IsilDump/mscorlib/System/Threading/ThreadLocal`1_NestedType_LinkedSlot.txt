@@ -1,0 +1,37 @@
+Type: System.Threading.ThreadLocal`1+LinkedSlot
+
+Method: System.Void .ctor(System.Threading.ThreadLocal`1+LinkedSlotVolatile<T>[] slotArray)
+
+Disassembly:
+	0x02661718 LDR X8, [X8 + 0xC0]
+	0x0266171C LDR X1, [X8 + 0x28]
+	0x02661720 ADD X8, X1, 0x135
+	0x02661724 LDRH W8, [X8]
+	0x02661728 TBNZ X8, 0x0, 0x2661738
+	0x0266172C MOV X0, X1
+	0x02661730 BL 0x19FEE18
+	0x02661734 MOV X1, X0
+	0x02661738 MOV X0, X22
+	0x0266173C BL 0x19C5D50
+	0x02661740 CBZ X0, 0x26617A8
+	0x02661744 LDR X8, [X20 + 0x20]
+	0x02661748 MOV X21, X0
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Call 0x19C9C70
+	009 Move [X20+32], X19
+	010 Move X0, X20
+	011 Move X1, X19
+	012 Move X20, [X31+16]
+	013 Move X19, [X31+24]
+	014 Move X30, [X31+32]
+	015 Call 0x19C9BAC
+	016 Return 
+

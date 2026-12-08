@@ -97,15 +97,24 @@ def _run_elevated_step(step: ShellStep, log: Callable[[str, str], None]) -> int:
     script_file = os.path.join(tmp_dir, f"winfix_elev_{token}.ps1")
 
     try:
+        ps_out_file = out_file.replace("'", "''")
+        ps_err_file = err_file.replace("'", "''")
         if step.is_powershell:
             body = (
                 f"[Console]::OutputEncoding = [System.Text.Encoding]::UTF8\n"
+                f"$global:LASTEXITCODE = 0\n"
+                f"$__wf_err = $false\n"
                 f"try {{\n"
-                f"  $out = & {{ {step.command} }} *>&1 | Out-String\n"
-                f"  Set-Content -Path '{out_file}' -Value $out -Encoding UTF8\n"
-                f"  exit $LASTEXITCODE\n"
+                f"  $out = & {{\n"
+                f"    {step.command}\n"
+                f"    if (-not $?) {{ $script:__wf_err = $true }}\n"
+                f"  }} *>&1 | Out-String\n"
+                f"  Set-Content -Path '{ps_out_file}' -Value $out -Encoding UTF8\n"
+                f"  if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) {{ exit [int]$LASTEXITCODE }}\n"
+                f"  elseif ($__wf_err) {{ exit 1 }}\n"
+                f"  else {{ exit 0 }}\n"
                 f"}} catch {{\n"
-                f"  Set-Content -Path '{err_file}' -Value $_.ToString() -Encoding UTF8\n"
+                f"  Set-Content -Path '{ps_err_file}' -Value $_.ToString() -Encoding UTF8\n"
                 f"  exit 1\n"
                 f"}}\n"
             )
@@ -113,17 +122,18 @@ def _run_elevated_step(step: ShellStep, log: Callable[[str, str], None]) -> int:
             escaped_cmd = step.command.replace("'", "''")
             body = (
                 f"$proc = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c {escaped_cmd}' "
-                f"-NoNewWindow -Wait -PassThru -RedirectStandardOutput '{out_file}' "
-                f"-RedirectStandardError '{err_file}'\n"
+                f"-NoNewWindow -Wait -PassThru -RedirectStandardOutput '{ps_out_file}' "
+                f"-RedirectStandardError '{ps_err_file}'\n"
                 f"exit $proc.ExitCode\n"
             )
 
         with open(script_file, "w", encoding="utf-8") as fh:
             fh.write(body)
 
+        ps_script_arg = script_file.replace("'", "''").replace('"', '\\"')
         ps_launcher = (
             f"$p = Start-Process -FilePath 'powershell.exe' "
-            f"-ArgumentList '-NoProfile -ExecutionPolicy Bypass -File \"{script_file}\"' "
+            f"-ArgumentList '-NoProfile -ExecutionPolicy Bypass -File \"{ps_script_arg}\"' "
             f"-Verb RunAs -WindowStyle Hidden -Wait -PassThru; exit $p.ExitCode"
         )
         log("CMD", f"[UAC Elevated] {step.command}")

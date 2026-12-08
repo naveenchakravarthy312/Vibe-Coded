@@ -1,0 +1,64 @@
+Type: UnityEngine.UIElements.Layout.LayoutNodeData
+
+Method: System.Boolean get_HasNewLayout()
+
+Disassembly:
+	0x03893660 ADRP X0, 0x395000
+	0x03893664 LDR X0, [X0 + 0x9E8]
+	0x03893668 BL 0x19C5C00
+
+ISIL:
+	001 Move W8, [X0+80]
+	002 Move W0, W8
+	003 ShiftRight W0, 2
+	004 And W0, W0, 3
+	005 Return X0
+
+Method: System.Void set_HasNewLayout(System.Boolean value)
+
+Disassembly:
+	0x038936E8 LDR X0, [X0 + 0x660]
+	0x038936EC BL 0x19C5C00
+	0x038936F0 MOVZ W8, 0x1
+	0x038936F4 STRB W8, [X20 + 0x515]
+	0x038936F8 LDR X0, [X19]
+	0x038936FC ADRP X20, 0x39A000
+	0x03893700 LDR W8, [X0 + 0xE4]
+	0x03893704 LDR X20, [X20 + 0x660]
+
+ISIL:
+	001 Move W9, [X0+80]
+	002 Move W8, 4
+	003 And W31, W1, 1
+	004 NotImplemented "Instruction CSEL not yet implemented."
+	005 And W9, W9, 0xFFFFFFFB
+	006 Or W8, W9, W8
+	007 Move [X0+80], W8
+	008 Return 
+
+Method: System.Boolean get_IsDirty()
+
+Disassembly:
+	0x0389357C ADRP X0, 0x39A000
+	0x03893580 LDR X0, [X0 + 0x658]
+	0x03893584 BL 0x19C5C00
+
+ISIL:
+	001 Move W8, [X0+80]
+	002 And W0, W8, 1
+	003 Return X0
+
+Method: System.Void set_IsDirty(System.Boolean value)
+
+Disassembly:
+	0x038935F4 ADRP X0, 0x39A000
+	0x038935F8 LDR X0, [X0 + 0x650]
+	0x038935FC BL 0x19C5C00
+	0x03893600 MOVZ W8, 0x1
+
+ISIL:
+	001 Move W8, [X0+80]
+	002 NotImplemented "Instruction BFM not yet implemented."
+	003 Move [X0+80], W8
+	004 Return 
+

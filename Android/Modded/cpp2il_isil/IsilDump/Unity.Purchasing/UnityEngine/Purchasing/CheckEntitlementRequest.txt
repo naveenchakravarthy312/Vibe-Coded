@@ -1,0 +1,67 @@
+Type: UnityEngine.Purchasing.CheckEntitlementRequest
+
+Method: UnityEngine.Purchasing.Product get_ProductToCheck()
+
+Disassembly:
+	0x03603884 B.CC 0x36039E0
+	0x03603888 LDR X8, [X8 + 0xC8]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Action`1<UnityEngine.Purchasing.Entitlement> get_OnChecked()
+
+Disassembly:
+	0x0360388C ADD X8, X8, X9, 0x3, LSL
+	0x03603890 LDUR X8, [X8 - 0x8]
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void .ctor(UnityEngine.Purchasing.Product product, System.Action`1<UnityEngine.Purchasing.Entitlement> onChecked)
+
+Disassembly:
+	0x03603894 CMP X8, X1
+	0x03603898 B.NE 0x36039E0
+	0x0360389C ADRP X8, 0x5D4000
+	0x036038A0 ADD X2, X31, 0x20
+	0x036038A4 MOV X0, X23
+	0x036038A8 LDR X8, [X8 + 0xFC8]
+	0x036038AC LDR X3, [X25]
+	0x036038B0 LDR X1, [X8]
+	0x036038B4 BL 0x22CC28C
+	0x036038B8 TBZ X0, 0x0, 0x3603900
+	0x036038BC LDR X0, [X31 + 0x20]
+	0x036038C0 CBZ X0, 0x3603AFC
+	0x036038C4 LDR X1, [X26 + 0x28]
+	0x036038C8 LDR X8, [X0]
+	0x036038CC LDR X8, [X8 + 0x40]
+	0x036038D0 LDR X9, [X1 + 0x40]
+	0x036038D4 CMP X8, X9
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X1, X31
+	007 Move X19, X2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move X0, X21
+	011 Move X1, X20
+	012 Move [X0+16], X20
+	013 Call 0x19C9BAC
+	014 Move [X21+24], X19
+	015 Move X1, X19
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X0, X21
+	019 Move X30, [X31+32]
+	020 Move X21, [X31+40]
+	021 Call 0x19C9BAC
+	022 Return 
+

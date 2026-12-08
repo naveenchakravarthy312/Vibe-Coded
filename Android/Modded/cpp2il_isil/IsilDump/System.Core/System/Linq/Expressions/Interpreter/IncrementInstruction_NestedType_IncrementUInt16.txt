@@ -1,0 +1,76 @@
+Type: System.Linq.Expressions.Interpreter.IncrementInstruction+IncrementUInt16
+
+Method: System.Int32 Run(System.Linq.Expressions.Interpreter.InterpretedFrame frame)
+
+Disassembly:
+	0x030AB7F4 LDR X0, [X19]
+	0x030AB7F8 ADRP X9, 0xB55000
+	0x030AB7FC LDR X8, [X0 + 0xB8]
+	0x030AB800 LDR X9, [X9 + 0x350]
+	0x030AB804 LDR X20, [X8]
+	0x030AB808 LDR X0, [X9]
+	0x030AB80C BL 0x19C5E68
+	0x030AB810 MOV X1, X31
+	0x030AB814 MOV X19, X0
+	0x030AB818 BL 0x2E2B20C
+	0x030AB81C MOV X0, X19
+	0x030AB820 MOV X1, X20
+	0x030AB824 STR X20, [X0 + 0x10]!
+	0x030AB828 BL 0x19C5BAC
+	0x030AB82C LDR X8, [X21]
+	0x030AB830 LDR X0, [X8 + 0xB8]
+	0x030AB834 STR X19, [X0 + 0x10]!
+	0x030AB838 B 0x30ABA9C
+	0x030AB83C ADRP X20, 0xB55000
+	0x030AB840 LDR X20, [X20 + 0x360]
+	0x030AB844 LDR X8, [X20]
+	0x030AB848 LDR X8, [X8 + 0xB8]
+	0x030AB84C LDR X19, [X8 + 0x70]
+	0x030AB850 CBNZ X19, 0x30ABAA4
+	0x030AB854 ADRP X8, 0xB55000
+	0x030AB858 LDR X8, [X8 + 0x370]
+	0x030AB85C LDR X0, [X8]
+	0x030AB860 BL 0x19C5E68
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Compare X1, 0
+	004 JumpIfEqual {28}
+	005 Move X0, X1
+	006 Move X19, X1
+	007 Call InterpretedFrame.Pop, X0
+	008 Compare X0, 0
+	009 JumpIfEqual {21}
+	010 Move X8, [0xB2DE38]
+	011 Move X1, [X8+64]
+	012 Move X8, [X0]
+	013 Move X8, [X8+64]
+	014 Move X9, [X1+64]
+	015 NotImplemented "Instruction CMP not yet implemented."
+	016 Call 0x19C9D58
+	017 NotImplemented "Instruction LDRH not yet implemented."
+	018 Move X0, X19
+	019 Add W1, W8, 1
+	020 Call InterpretedFrame.Push, X0, X1
+	021 Move X0, X19
+	022 Move X1, X31
+	023 Call InterpretedFrame.Push, X0, X1
+	024 Move W0, 1
+	025 Move X30, [X31+16]
+	026 Move X19, [X31+24]
+	027 Return X0
+	028 Call 0x19C9E78
+	029 Call 0x19CA1F8
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x030AB54C BL 0x19C5BAC
+	0x030AB550 LDR X8, [X20]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+

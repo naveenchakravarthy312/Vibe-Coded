@@ -1,0 +1,231 @@
+Type: UnityEngine.GUIWordWrapSizer
+
+Method: System.Void .ctor(UnityEngine.GUIStyle style, UnityEngine.GUIContent content, UnityEngine.GUILayoutOption[] options)
+
+Disassembly:
+	0x0371F4EC FMOV S0, 1
+	0x0371F4F0 FMOV S1, 1
+	0x0371F4F4 MOV X1, X19
+	0x0371F4F8 FMOV S2, 1
+	0x0371F4FC FMOV S3, 1
+	0x0371F500 BL 0x3721C04
+	0x0371F504 MOV X0, X31
+	0x0371F508 BL 0x379B000
+	0x0371F50C LDP X20, X19, [X31 + 0x40]
+	0x0371F510 MOV X1, X31
+	0x0371F514 LDP X22, X21, [X31 + 0x30]
+	0x0371F518 LDR X30, [X31 + 0x20]
+	0x0371F51C LDP D9, D8, [X31 + 0x10]
+	0x0371F520 LDP D11, D10, [X31], #0x50
+	0x0371F524 B 0x379BC28
+	0x0371F528 ADDS W31, W2, 0x1
+	0x0371F52C B.EQ 0x371F538
+	0x0371F530 AND W3, W5, 0x1
+	0x0371F534 B 0x371EA84
+	0x0371F538 AND W2, W3, 0x1
+	0x0371F53C AND W3, W4, 0x1
+	0x0371F540 AND W4, W5, 0x1
+	0x0371F544 AND W5, W6, 0x1
+	0x0371F548 B 0x371E918
+	0x0371F54C STP X30, X21, [X31 - 0x20]!
+	0x0371F550 STP X20, X19, [X31 + 0x10]
+	0x0371F554 ADRP X21, 0x775000
+	0x0371F558 ADRP X20, 0x502000
+	0x0371F55C MOV W19, W0
+	0x0371F560 LDRB W8, [X21 + 0xE02]
+	0x0371F564 LDR X20, [X20 + 0xF98]
+	0x0371F568 TBNZ X8, 0x0, 0x371F580
+	0x0371F56C ADRP X0, 0x502000
+	0x0371F570 LDR X0, [X0 + 0xF98]
+	0x0371F574 BL 0x19C5C00
+	0x0371F578 MOVZ W8, 0x1
+	0x0371F57C STRB W8, [X21 + 0xE02]
+	0x0371F580 LDR X0, [X20]
+	0x0371F584 LDR W8, [X0 + 0xE4]
+	0x0371F588 CBNZ W8, 0x371F590
+	0x0371F58C BL 0x19C5D4C
+	0x0371F590 BL 0x3714B14
+	0x0371F594 CMP W0, W19
+	0x0371F598 B.NE 0x371F5F0
+	0x0371F59C LDR X0, [X20]
+	0x0371F5A0 LDR W8, [X0 + 0xE4]
+	0x0371F5A4 CBNZ W8, 0x371F5B0
+	0x0371F5A8 BL 0x19C5D4C
+	0x0371F5AC LDR X0, [X20]
+	0x0371F5B0 LDR X8, [X0 + 0xB8]
+	0x0371F5B4 LDR X8, [X8 + 0x58]
+	0x0371F5B8 CBZ X8, 0x371F5F8
+	0x0371F5BC LDR W9, [X0 + 0xE4]
+	0x0371F5C0 CBNZ W9, 0x371F5D8
+	0x0371F5C4 BL 0x19C5D4C
+	0x0371F5C8 LDR X8, [X20]
+
+ISIL:
+	001 Move [X31-64], X30
+	002 Move [X31+16], X24
+	003 Move [X31+24], X23
+	004 Move [X31+32], X22
+	005 Move [X31+40], X21
+	006 Move [X31+48], X20
+	007 Move [X31+56], X19
+	008 Move X19, X3
+	009 Move W8, [0x779E6F]
+	010 Move X23, [0x507108]
+	011 Move X21, X2
+	012 Move X22, X1
+	013 Move X20, X0
+	014 Move TEMP, X8
+	015 And TEMP, TEMP, 1
+	016 Compare TEMP, 1
+	017 JumpIfEqual {24}
+	018 Move X0, [X0]
+	019 Call 0x19C9C00
+	020 Move X0, [0x507108]
+	021 Call 0x19C9C00
+	022 Move W8, 1
+	023 Move [X24+3695], W8
+	024 Move X0, [X23]
+	025 Move W8, [X0+228]
+	026 Move X23, [X23]
+	027 Compare W8, 0
+	028 JumpIfNotEqual {30}
+	029 Call 0x19C9D4C
+	030 NotImplemented "Instruction MOVI not yet implemented."
+	031 NotImplemented "Instruction MOVI not yet implemented."
+	032 Move X0, X20
+	033 NotImplemented "Instruction MOVI not yet implemented."
+	034 NotImplemented "Instruction MOVI not yet implemented."
+	035 Move X1, X22
+	036 Call GUILayoutEntry..ctor, X0, V0, V1, V2, V3, X1
+	037 Move X0, [X23]
+	038 Call 0x19C9E68
+	039 Move X1, X21
+	040 Move X22, X0
+	041 Call GUIContent..ctor, X0, X1
+	042 Move X0, X20
+	043 Move X1, X22
+	044 Move [X0+72], X22
+	045 Call 0x19C9BAC
+	046 Move X8, [X20]
+	047 Move X0, X20
+	048 Move X1, X19
+	049 Move X9, [X8+520]
+	050 Move X2, [X8+528]
+	051 NotImplemented "Instruction BLR not yet implemented."
+	052 Move D0, [X20+24]
+	053 Move X22, [X31+32]
+	054 Move X21, [X31+40]
+	055 Move X24, [X31+16]
+	056 Move X23, [X31+24]
+	057 Move [X20+80], D0
+	058 Move X20, [X31+48]
+	059 Move X19, [X31+56]
+	060 Move X30, [X31+64]
+	061 Return 
+
+Method: System.Void CalcWidth()
+
+Disassembly:
+	0x03727210 RET
+	0x03727214 STP X30, X19, [X31 - 0x10]!
+	0x03727218 MOV X8, X0
+	0x0372721C LDR X0, [X0 + 0x10]
+	0x03727220 CBZ X0, 0x3727244
+	0x03727224 LDR X19, [X8 + 0x18]
+	0x03727228 BL 0x372725C
+	0x0372722C CBZ X19, 0x3727244
+	0x03727230 MOV W1, W0
+	0x03727234 MOV X0, X19
+	0x03727238 MOV X2, X31
+	0x0372723C LDP X30, X19, [X31], #0x10
+	0x03727240 B 0x379CC14
+	0x03727244 BL 0x19C5E78
+	0x03727248 LDR X0, [X0 + 0x10]
+	0x0372724C CBZ X0, 0x3727254
+	0x03727250 B 0x372725C
+	0x03727254 STR X30, [X31 - 0x10]!
+	0x03727258 BL 0x19C5E78
+	0x0372725C STR X30, [X31 - 0x20]!
+	0x03727260 STP X20, X19, [X31 + 0x10]
+	0x03727264 MOV X19, X0
+	0x03727268 LDR X0, [X0 + 0x28]
+	0x0372726C CBZ X0, 0x37272B0
+	0x03727270 LDR X8, [X0]
+	0x03727274 LDP X9, X1, [X8 + 0x188]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move S0, [X0+16]
+	004 Move X19, X0
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 Move X0, [X19+64]
+	007 Compare X0, 0
+	008 JumpIfEqual {24}
+	009 Move X1, [X19+72]
+	010 Call GUIStyle.Internal_CalcMinMaxWidth, X0, X1
+	011 Move S2, [X19+16]
+	012 NotImplemented "Instruction FCMP not yet implemented."
+	013 NotImplemented "Instruction FRINTP not yet implemented."
+	014 Move [X19+16], S0
+	015 Move S0, [X19+20]
+	016 NotImplemented "Instruction FCMP not yet implemented."
+	017 NotImplemented "Instruction FRINTP not yet implemented."
+	018 Move [X19+20], S0
+	019 Move S0, [X19+20]
+	020 NotImplemented "Instruction FCMP not yet implemented."
+	021 Move X30, [X31+16]
+	022 Move X19, [X31+24]
+	023 Return 
+	024 Call 0x19C9E78
+
+Method: System.Void CalcHeight()
+
+Disassembly:
+	0x03727278 BLR X9
+	0x0372727C TBZ X0, 0x0, 0x3727288
+	0x03727280 MOV W0, W31
+	0x03727284 B 0x37272A4
+	0x03727288 LDR W20, [X19 + 0x34]
+	0x0372728C MOV X0, X19
+	0x03727290 BL 0x372B2C0
+	0x03727294 CMP W20, W0
+	0x03727298 CSEL W8, W20, W0, LT
+	0x0372729C CMP W20, 0x0
+	0x037272A0 CSEL W0, W31, W8, LT
+	0x037272A4 LDP X20, X19, [X31 + 0x10]
+	0x037272A8 LDR X30, [X31], #0x20
+	0x037272AC RET
+	0x037272B0 BL 0x19C5E78
+	0x037272B4 LDR X8, [X0 + 0x10]
+	0x037272B8 CBZ X8, 0x37272E8
+	0x037272BC LDR W9, [X8 + 0x34]
+	0x037272C0 CMP W9, W1
+	0x037272C4 B.EQ 0x37272E4
+	0x037272C8 LDR X9, [X8 + 0x40]
+	0x037272CC STR W1, [X8 + 0x34]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move S0, [X0+80]
+	004 Move X19, X0
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 Move X0, [X19+64]
+	007 Compare X0, 0
+	008 JumpIfEqual {22}
+	009 Move S0, [X19+40]
+	010 Move X1, [X19+72]
+	011 Call GUIStyle.Internal_CalcHeight, X0, X1, V0
+	012 Move D1, [X19+80]
+	013 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	014 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	015 NotImplemented "Instruction INVALID not yet implemented."
+	016 Move [X19+24], D0
+	017 Move S0, [X19+84]
+	018 NotImplemented "Instruction FCMP not yet implemented."
+	019 Move X30, [X31+16]
+	020 Move X19, [X31+24]
+	021 Return 
+	022 Call 0x19C9E78
+

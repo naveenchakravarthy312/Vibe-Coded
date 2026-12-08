@@ -1,0 +1,84 @@
+Type: System.IO.InternalBufferOverflowException
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0345D7D4 CMP W19, 0x130
+	0x0345D7D8 B.EQ 0x345D8D0
+	0x0345D7DC CMP W19, 0x131
+	0x0345D7E0 B.NE 0x345DA8C
+	0x0345D7E4 ADRP X8, 0x7B5000
+	0x0345D7E8 LDR X8, [X8 + 0x3E0]
+	0x0345D7EC B 0x345DA88
+	0x0345D7F0 ADRP X8, 0x7B5000
+	0x0345D7F4 LDR X8, [X8 + 0x3C8]
+	0x0345D7F8 B 0x345DA88
+	0x0345D7FC ADRP X8, 0x7B5000
+	0x0345D800 LDR X8, [X8 + 0x4E0]
+	0x0345D804 B 0x345DA88
+	0x0345D808 ADRP X8, 0x7B5000
+	0x0345D80C LDR X8, [X8 + 0x560]
+	0x0345D810 B 0x345DA88
+	0x0345D814 ADRP X8, 0x7B5000
+	0x0345D818 LDR X8, [X8 + 0x4A0]
+	0x0345D81C B 0x345DA88
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0xA38588]
+	007 Move X21, [0x7B91D8]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x7B91D8]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X20+1416], W8
+	016 Move X0, X19
+	017 Move X20, [X31+16]
+	018 Move X19, [X31+24]
+	019 Move X1, [X21]
+	020 Move X2, X31
+	021 Move X30, [X31+32]
+	022 Move X21, [X31+40]
+	023 Call SystemException..ctor, X0, X1
+	024 Return 
+
+Method: System.Void .ctor(System.String message)
+
+Disassembly:
+	0x0345D820 ADRP X8, 0x7B5000
+	0x0345D824 LDR X8, [X8 + 0x558]
+
+ISIL:
+	001 Move X2, X31
+	002 Call SystemException..ctor, X0, X1
+	003 Return 
+
+Method: System.Void .ctor(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)
+
+Disassembly:
+	0x0345D828 B 0x345DA88
+	0x0345D82C ADRP X8, 0x7B5000
+
+ISIL:
+	001 Move X4, X31
+	002 Call SystemException..ctor, X0, X1, X2
+	003 Return 
+
+Method: System.Void .ctor(System.String message, System.Exception inner)
+
+Disassembly:
+	0x0345D830 LDR X8, [X8 + 0x500]
+	0x0345D834 B 0x345DA88
+
+ISIL:
+	001 Move X3, X31
+	002 Call SystemException..ctor, X0, X1, X2
+	003 Return 
+

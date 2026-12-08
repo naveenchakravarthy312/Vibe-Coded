@@ -1,0 +1,36 @@
+Type: Mono.Net.Security.Private.CallbackHelpers+<>c__DisplayClass0_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x030F6B64 LDRB W8, [X20 + 0xB83]
+	0x030F6B68 TBNZ X8, 0x0, 0x30F6BEC
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Boolean <PublicToMono>b__0(System.String h, System.Security.Cryptography.X509Certificates.X509Certificate c, System.Security.Cryptography.X509Certificates.X509Chain ch, Mono.Security.Interface.MonoSslPolicyErrors e)
+
+Disassembly:
+	0x030F6B74 BL 0x19C5C00
+	0x030F6B78 ADRP X0, 0xAE6000
+	0x030F6B7C LDR X0, [X0 + 0xCB8]
+	0x030F6B80 BL 0x19C5C00
+	0x030F6B84 ADRP X0, 0xAE6000
+	0x030F6B88 LDR X0, [X0 + 0xCC0]
+	0x030F6B8C BL 0x19C5C00
+	0x030F6B90 ADRP X0, 0xADF000
+
+ISIL:
+	001 Move X8, [X0+16]
+	002 Compare X8, 0
+	003 JumpIfEqual {8}
+	004 Move X0, [X8+64]
+	005 Move X6, [X8+24]
+	006 Move X5, [X8+40]
+	007 CallNoReturn X6
+	008 Move [X31-16], X30
+	009 Call 0x19C9E78
+

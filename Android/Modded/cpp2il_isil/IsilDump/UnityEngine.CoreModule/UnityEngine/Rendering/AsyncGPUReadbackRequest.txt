@@ -1,0 +1,25 @@
+Type: UnityEngine.Rendering.AsyncGPUReadbackRequest
+
+Method: System.Void InvokeCallback(System.Action`1<UnityEngine.Rendering.AsyncGPUReadbackRequest> callback, UnityEngine.Rendering.AsyncGPUReadbackRequest obj)
+
+Disassembly:
+	0x036FE8A4 LDRB W8, [X22 + 0x5B9]
+	0x036FE8A8 LDR X21, [X21 + 0x600]
+	0x036FE8AC MOV W19, W0
+	0x036FE8B0 TBNZ X8, 0x0, 0x36FE8C8
+	0x036FE8B4 ADRP X0, 0x523000
+	0x036FE8B8 LDR X0, [X0 + 0x600]
+	0x036FE8BC BL 0x19C5C00
+	0x036FE8C0 MOVZ W8, 0x1
+
+ISIL:
+	001 Compare X0, 0
+	002 JumpIfEqual {8}
+	003 Move X8, [X0+64]
+	004 Move X3, [X0+40]
+	005 Move X4, [X0+24]
+	006 Move X0, X8
+	007 CallNoReturn X4
+	008 Move [X31-16], X30
+	009 Call 0x19C9E78
+

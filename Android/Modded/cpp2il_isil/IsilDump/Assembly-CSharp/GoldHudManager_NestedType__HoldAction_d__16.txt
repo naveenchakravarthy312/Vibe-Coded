@@ -1,0 +1,303 @@
+Type: GoldHudManager+<HoldAction>d__16
+
+Method: System.Void .ctor(System.Int32 <>1__state)
+
+Disassembly:
+	0x01B06268 LDR X8, [X0 + 0xB8]
+	0x01B0626C STRB W31, [X8 + 0x8]
+	0x01B06270 LDR X8, [X19 + 0x20]
+	0x01B06274 CBZ X8, 0x1B06404
+	0x01B06278 LDR X8, [X8 + 0x10]
+	0x01B0627C CBZ X8, 0x1B06404
+	0x01B06280 LDR W8, [X8 + 0x18]
+	0x01B06284 CMP W8, 0x2
+	0x01B06288 B.LT 0x1B06304
+	0x01B0628C ADRP X20, 0x20CE000
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W19, W1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], W19
+	009 Move X20, [X31+16]
+	010 Move X19, [X31+24]
+	011 Move X30, [X31+32]
+	012 Return 
+
+Method: System.Void System.IDisposable.Dispose()
+
+Disassembly:
+	0x01B06628 LDR X0, [X8]
+
+ISIL:
+	001 Return 
+
+Method: System.Boolean MoveNext()
+
+Disassembly:
+	0x01B0662C LDR X8, [X0 + 0xB8]
+	0x01B06630 LDP X20, X19, [X31 + 0x10]
+	0x01B06634 STRB W31, [X8 + 0x8]
+	0x01B06638 LDP X30, X21, [X31], #0x20
+	0x01B0663C RET
+	0x01B06640 BL 0x19C5E78
+	0x01B06644 SUB X31, X31, 0x40
+	0x01B06648 STP X30, X21, [X31 + 0x20]
+	0x01B0664C STP X20, X19, [X31 + 0x30]
+	0x01B06650 ADRP X20, 0x2382000
+	0x01B06654 ADRP X21, 0x20CE000
+	0x01B06658 MOV X19, X0
+	0x01B0665C LDRB W8, [X20 + 0x457]
+	0x01B06660 LDR X21, [X21 + 0xB18]
+	0x01B06664 TBNZ X8, 0x0, 0x1B0667C
+	0x01B06668 ADRP X0, 0x20CE000
+	0x01B0666C LDR X0, [X0 + 0xB18]
+	0x01B06670 BL 0x19C5C00
+	0x01B06674 MOVZ W8, 0x1
+	0x01B06678 STRB W8, [X20 + 0x457]
+	0x01B0667C LDR X8, [X21]
+	0x01B06680 MOVN X9, 0x0
+	0x01B06684 ADD X0, X31, 0x8
+	0x01B06688 MOV X1, X31
+	0x01B0668C STP X8, X9, [X31 + 0x8]
+	0x01B06690 MOVZ W8, 0x3B
+	0x01B06694 STR W8, [X31 + 0x18]
+	0x01B06698 BL 0x2E1F2B0
+	0x01B0669C MOV X1, X31
+	0x01B066A0 BL 0x1B8A9A8
+	0x01B066A4 ADD W1, W0, 0x1
+	0x01B066A8 MOV X0, X19
+	0x01B066AC BL 0x1B038DC
+	0x01B066B0 MOVZ W8, 0x3
+	0x01B066B4 LDP X30, X21, [X31 + 0x20]
+	0x01B066B8 STR W8, [X19 + 0xA8]
+	0x01B066BC LDP X20, X19, [X31 + 0x30]
+	0x01B066C0 ADD X31, X31, 0x40
+	0x01B066C4 RET
+	0x01B066C8 SUB X31, X31, 0x40
+	0x01B066CC STP X30, X21, [X31 + 0x20]
+	0x01B066D0 STP X20, X19, [X31 + 0x30]
+	0x01B066D4 ADRP X21, 0x2382000
+	0x01B066D8 ADRP X20, 0x20CE000
+	0x01B066DC MOV X19, X0
+	0x01B066E0 LDRB W8, [X21 + 0x458]
+	0x01B066E4 LDR X20, [X20 + 0xB18]
+	0x01B066E8 TBNZ X8, 0x0, 0x1B06700
+	0x01B066EC ADRP X0, 0x20CE000
+	0x01B066F0 LDR X0, [X0 + 0xB18]
+	0x01B066F4 BL 0x19C5C00
+	0x01B066F8 MOVZ W8, 0x1
+	0x01B066FC STRB W8, [X21 + 0x458]
+	0x01B06700 LDR X8, [X20]
+	0x01B06704 MOVN X9, 0x0
+	0x01B06708 ADD X0, X31, 0x8
+	0x01B0670C MOV X1, X31
+	0x01B06710 STR W31, [X19 + 0xA8]
+	0x01B06714 STP X8, X9, [X31 + 0x8]
+	0x01B06718 MOVZ W8, 0x3B
+	0x01B0671C STR W8, [X31 + 0x18]
+	0x01B06720 BL 0x2E1F2B0
+	0x01B06724 MOV X1, X31
+	0x01B06728 BL 0x1B8A9A8
+	0x01B0672C ADD W1, W0, 0x1
+	0x01B06730 MOV X0, X19
+	0x01B06734 BL 0x1B038DC
+	0x01B06738 LDP X20, X19, [X31 + 0x30]
+	0x01B0673C LDP X30, X21, [X31 + 0x20]
+	0x01B06740 ADD X31, X31, 0x40
+	0x01B06744 RET
+	0x01B06748 SUB X31, X31, 0x40
+	0x01B0674C STP X30, X21, [X31 + 0x20]
+	0x01B06750 STP X20, X19, [X31 + 0x30]
+	0x01B06754 ADRP X21, 0x2382000
+	0x01B06758 MOV W20, W1
+	0x01B0675C MOV X19, X0
+	0x01B06760 LDRB W8, [X21 + 0x459]
+	0x01B06764 TBNZ X8, 0x0, 0x1B067D0
+	0x01B06768 ADRP X0, 0x20CE000
+	0x01B0676C LDR X0, [X0 + 0x9C8]
+	0x01B06770 BL 0x19C5C00
+	0x01B06774 ADRP X0, 0x20CE000
+	0x01B06778 LDR X0, [X0 + 0xB18]
+	0x01B0677C BL 0x19C5C00
+	0x01B06780 ADRP X0, 0x20CE000
+	0x01B06784 LDR X0, [X0 + 0xA28]
+	0x01B06788 BL 0x19C5C00
+	0x01B0678C ADRP X0, 0x20CE000
+	0x01B06790 LDR X0, [X0 + 0xA30]
+	0x01B06794 BL 0x19C5C00
+	0x01B06798 ADRP X0, 0x20CE000
+	0x01B0679C LDR X0, [X0 + 0xE60]
+	0x01B067A0 BL 0x19C5C00
+	0x01B067A4 ADRP X0, 0x20D1000
+	0x01B067A8 LDR X0, [X0 + 0x178]
+	0x01B067AC BL 0x19C5C00
+	0x01B067B0 ADRP X0, 0x20CE000
+	0x01B067B4 LDR X0, [X0 + 0xA80]
+	0x01B067B8 BL 0x19C5C00
+	0x01B067BC ADRP X0, 0x20D1000
+
+ISIL:
+	001 Move [X31-48], D8
+	002 Move [X31+16], X30
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X20, X0
+	007 Move W8, [0x2386430]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x20D2C18]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X19+1072], W8
+	016 Move W21, [X20+16]
+	017 Compare W21, 0
+	018 Invalid "Jump target not found in method."
+	019 NotImplemented "Instruction CMP not yet implemented."
+	020 Move X19, [X20+40]
+	021 Move TEMP, 0
+	022 Not TEMP
+	023 Move W8, TEMP
+	024 Move [X20+16], W8
+	025 Compare X19, 0
+	026 JumpIfEqual {105}
+	027 Move W8, [X19+88]
+	028 Move W9, 0x6667
+	029 Move S1, 3
+	030 NotImplemented "Instruction MOVK not yet implemented."
+	031 Add W8, W8, 1
+	032 NotImplemented "Instruction SMADDL not yet implemented."
+	033 Move [X19+88], W8
+	034 Move X10, X9
+	035 ShiftRight X10, 63
+	036 And X10, X10, 0x7FFFFFFF
+	037 NotImplemented "Instruction SBFM not yet implemented."
+	038 Add W9, W9, W10
+	039 Add W9, W9, 1
+	040 NotImplemented "Instruction SCVTF not yet implemented."
+	041 Call 0x39BEC90
+	042 Move W8, 0x7F800000
+	043 NotImplemented "Instruction FCVTZS not yet implemented."
+	044 Move W9, [X19+84]
+	045 Move S1, W8
+	046 Move W8, 0x80000000
+	047 NotImplemented "Instruction FCMP not yet implemented."
+	048 NotImplemented "Instruction CSEL not yet implemented."
+	049 NotImplemented "Instruction CMP not yet implemented."
+	050 NotImplemented "Instruction SCVTF not yet implemented."
+	051 Move D1, [X19+72]
+	052 Add D0, D1, D0
+	053 Move X0, X19
+	054 Move [X19+72], D0
+	055 Call GoldHudManager.UpdateStatistics, X0
+	056 Move X0, X19
+	057 Move S0, [17176168]
+	058 Call GoldHudManager.HoldAction, X0, V0
+	059 Move X1, X0
+	060 Move X0, X19
+	061 Move X2, X31
+	062 Call MonoBehaviour.StartCoroutine, X0, X1
+	063 Move TEMP, 0
+	064 Not TEMP
+	065 Move W9, TEMP
+	066 Move X8, [0x20D2C18]
+	067 Move S8, [X20+32]
+	068 Move [X20+16], W9
+	069 Move X0, [X8]
+	070 Call 0x19C9E68
+	071 Move S0, S8
+	072 Move X1, X31
+	073 Move X19, X0
+	074 Call WaitForSeconds..ctor, X0, V0
+	075 Move X0, X20
+	076 Move X1, X19
+	077 Move [X0+24], X19
+	078 Call 0x19C9BAC
+	079 Move W8, 1
+	080 Move [X20+16], W8
+	081 NotImplemented "Instruction CMP not yet implemented."
+	082 Move X20, [X31+32]
+	083 Move X19, [X31+40]
+	084 Move X30, [X31+16]
+	085 Move X21, [X31+24]
+	086 NotImplemented "Instruction CSET not yet implemented."
+	087 Move V8, [X31+48]
+	088 Return X0
+	089 Compare W9, 0
+	090 JumpIfEqual {81}
+	091 NotImplemented "Instruction SCVTF not yet implemented."
+	092 Move D1, [X19+72]
+	093 NotImplemented "Instruction FCMP not yet implemented."
+	094 Move X8, 0x3FF00000
+	095 Move X0, X19
+	096 Move [X19+72], X8
+	097 Call GoldHudManager.UpdateStatistics, X0
+	098 Move D2, -1
+	099 Move D3, 1
+	100 Add D2, D1, D2
+	101 NotImplemented "Instruction FCMP not yet implemented."
+	102 Move X8, 0x3FF00000
+	103 Move [X19+72], X8
+	104 Subtract D0, D1, D0
+	105 Call 0x19C9E78
+
+Method: System.Object System.Collections.Generic.IEnumerator<System.Object>.get_Current()
+
+Disassembly:
+	0x01B067C0 LDR X0, [X0 + 0x180]
+	0x01B067C4 BL 0x19C5C00
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void System.Collections.IEnumerator.Reset()
+
+Disassembly:
+	0x01B067C8 MOVZ W8, 0x1
+	0x01B067CC STRB W8, [X21 + 0x459]
+	0x01B067D0 TBZ X20, 0x0, 0x1B0692C
+	0x01B067D4 ADRP X20, 0x20CE000
+	0x01B067D8 LDR X20, [X20 + 0xA80]
+	0x01B067DC LDR X0, [X20]
+	0x01B067E0 LDR W8, [X0 + 0xE4]
+	0x01B067E4 CBNZ W8, 0x1B067F0
+	0x01B067E8 BL 0x19C5D4C
+	0x01B067EC LDR X0, [X20]
+	0x01B067F0 LDR X8, [X0 + 0xB8]
+	0x01B067F4 LDR X0, [X8 + 0x28]
+	0x01B067F8 CBZ X0, 0x1B0693C
+	0x01B067FC MOV X1, X31
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x20D2A90]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X1, X31
+	007 Move X19, X0
+	008 Call NotSupportedException..ctor, X0
+	009 Move X0, [0x20D5008]
+	010 Call 0x19C9C14
+	011 Move X1, X0
+	012 Move X0, X19
+	013 Call 0x19C9D3C
+
+Method: System.Object System.Collections.IEnumerator.get_Current()
+
+Disassembly:
+	0x01B06800 BL 0x1B8F900
+	0x01B06804 LDR X8, [X19 + 0x10]
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+

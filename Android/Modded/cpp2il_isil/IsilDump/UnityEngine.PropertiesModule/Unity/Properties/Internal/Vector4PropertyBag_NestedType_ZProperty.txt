@@ -1,0 +1,119 @@
+Type: Unity.Properties.Internal.Vector4PropertyBag+ZProperty
+
+Method: System.String get_Name()
+
+Disassembly:
+	0x0375A8F8 ADRP X20, 0x73B000
+	0x0375A8FC LDR X1, [X20 + 0x430]
+	0x0375A900 CBNZ X1, 0x375A918
+	0x0375A904 ADRP X0, 0xFFFFFFFFFD35F000
+	0x0375A908 ADD X0, X0, 0xAC6
+	0x0375A90C BL 0x19C5BC4
+	0x0375A910 MOV X1, X0
+	0x0375A914 STR X0, [X20 + 0x430]
+	0x0375A918 MOV X0, X19
+	0x0375A91C LDP X20, X19, [X31 + 0x10]
+	0x0375A920 LDR X30, [X31], #0x20
+	0x0375A924 BR X1
+	0x0375A928 BL 0x19C5E78
+	0x0375A92C STR X30, [X31 - 0x20]!
+	0x0375A930 STP X20, X19, [X31 + 0x10]
+	0x0375A934 ADRP X20, 0x73B000
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W8, [0x73F392]
+	005 Move X20, [0x484630]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0x484630]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X19+914], W8
+	014 Move X0, [X20]
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move X30, [X31+32]
+	018 Return X0
+
+Method: System.Boolean get_IsReadOnly()
+
+Disassembly:
+	0x0375A938 MOV X19, X0
+	0x0375A93C LDR X1, [X20 + 0x430]
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+
+Method: System.Single GetValue(ref UnityEngine.Vector4 container)
+
+Disassembly:
+	0x0375A940 CBNZ X1, 0x375A958
+	0x0375A944 ADRP X0, 0xFFFFFFFFFD35F000
+
+ISIL:
+	001 Move S0, [X1+8]
+	002 Return V0
+
+Method: System.Void SetValue(ref UnityEngine.Vector4 container, System.Single value)
+
+Disassembly:
+	0x0375A948 ADD X0, X0, 0xAC6
+	0x0375A94C BL 0x19C5BC4
+
+ISIL:
+	001 Move [X1+8], S0
+	002 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0375A7B8 LDP X30, X21, [X31], #0x20
+	0x0375A7BC B 0x36AB6A4
+	0x0375A7C0 BL 0x19C5E78
+	0x0375A7C4 STR X30, [X31 - 0x20]!
+	0x0375A7C8 STP X20, X19, [X31 + 0x10]
+	0x0375A7CC ADRP X20, 0x73B000
+	0x0375A7D0 MOV X19, X0
+	0x0375A7D4 LDR X1, [X20 + 0x420]
+	0x0375A7D8 CBNZ X1, 0x375A7F0
+	0x0375A7DC ADRP X0, 0xFFFFFFFFFD34A000
+	0x0375A7E0 ADD X0, X0, 0xD61
+	0x0375A7E4 BL 0x19C5BC4
+	0x0375A7E8 MOV X1, X0
+	0x0375A7EC STR X0, [X20 + 0x420]
+	0x0375A7F0 MOV X0, X19
+	0x0375A7F4 LDP X20, X19, [X31 + 0x10]
+	0x0375A7F8 LDR X30, [X31], #0x20
+	0x0375A7FC BR X1
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0x73F393]
+	007 Move X21, [0x4CDE58]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x4CDE58]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X20+915], W8
+	016 Move X0, X19
+	017 Move X20, [X31+16]
+	018 Move X19, [X31+24]
+	019 Move X1, [X21]
+	020 Move X30, [X31+32]
+	021 Move X21, [X31+40]
+	022 Call Property`2<Vector4, Single>..ctor, X0
+	023 Return 
+

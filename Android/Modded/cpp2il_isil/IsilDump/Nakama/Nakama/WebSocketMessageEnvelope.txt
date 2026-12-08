@@ -1,0 +1,1133 @@
+Type: Nakama.WebSocketMessageEnvelope
+
+Method: System.String get_Cid()
+
+Disassembly:
+	0x02EFFD30 MOV X1, X0
+	0x02EFFD34 MOV X0, X21
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_Cid(System.String value)
+
+Disassembly:
+	0x02EFFD38 MOV X2, X31
+	0x02EFFD3C BL 0x2E0174C
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.Channel get_Channel()
+
+Disassembly:
+	0x02EFFD40 TBNZ X0, 0x0, 0x2EFFD78
+	0x02EFFD44 LDR X0, [X26 + 0xE0]
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_Channel(Nakama.Channel value)
+
+Disassembly:
+	0x02EFFD48 LDR X22, [X26 + 0x70]
+	0x02EFFD4C LDR W8, [X0 + 0xE4]
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.ChannelJoinMessage get_ChannelJoin()
+
+Disassembly:
+	0x02EFFD50 CBNZ W8, 0x2EFFD58
+	0x02EFFD54 BL 0x19C5D4C
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+
+Method: System.Void set_ChannelJoin(Nakama.ChannelJoinMessage value)
+
+Disassembly:
+	0x02EFFD58 ADD X0, X22, 0x20
+	0x02EFFD5C MOV X1, X31
+
+ISIL:
+	001 Move [X0+32], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.ChannelLeaveMessage get_ChannelLeave()
+
+Disassembly:
+	0x02EFFD60 BL 0x2DF8B00
+	0x02EFFD64 MOV X1, X0
+
+ISIL:
+	001 Move X0, [X0+40]
+	002 Return X0
+
+Method: System.Void set_ChannelLeave(Nakama.ChannelLeaveMessage value)
+
+Disassembly:
+	0x02EFFD68 MOV X0, X21
+	0x02EFFD6C MOV X2, X31
+
+ISIL:
+	001 Move [X0+40], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.ApiChannelMessage get_ChannelMessage()
+
+Disassembly:
+	0x02EFFD70 BL 0x2E0174C
+	0x02EFFD74 TBZ X0, 0x0, 0x2EFFDB8
+
+ISIL:
+	001 Move X0, [X0+48]
+	002 Return X0
+
+Method: System.Void set_ChannelMessage(Nakama.ApiChannelMessage value)
+
+Disassembly:
+	0x02EFFD78 CBZ X19, 0x2F005D4
+	0x02EFFD7C LDR X8, [X25 + 0x28]
+
+ISIL:
+	001 Move [X0+48], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.ChannelMessageAck get_ChannelMessageAck()
+
+Disassembly:
+	0x02EFFD80 LDR X9, [X31 + 0x58]
+	0x02EFFD84 CMP X8, X9
+
+ISIL:
+	001 Move X0, [X0+56]
+	002 Return X0
+
+Method: System.Void set_ChannelMessageAck(Nakama.ChannelMessageAck value)
+
+Disassembly:
+	0x02EFFD88 B.NE 0x2F00750
+	0x02EFFD8C MOV X0, X19
+
+ISIL:
+	001 Move [X0+56], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.ChannelRemoveMessage get_ChannelMessageRemove()
+
+Disassembly:
+	0x02EFFD90 MOV X1, X20
+	0x02EFFD94 MOV X2, X31
+
+ISIL:
+	001 Move X0, [X0+64]
+	002 Return X0
+
+Method: System.Void set_ChannelMessageRemove(Nakama.ChannelRemoveMessage value)
+
+Disassembly:
+	0x02EFFD98 LDP X20, X19, [X31 + 0xB0]
+	0x02EFFD9C LDP X22, X21, [X31 + 0xA0]
+
+ISIL:
+	001 Move [X0+64], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.ChannelSendMessage get_ChannelMessageSend()
+
+Disassembly:
+	0x02EFFDA0 LDP X24, X23, [X31 + 0x90]
+	0x02EFFDA4 LDP X26, X25, [X31 + 0x80]
+
+ISIL:
+	001 Move X0, [X0+72]
+	002 Return X0
+
+Method: System.Void set_ChannelMessageSend(Nakama.ChannelSendMessage value)
+
+Disassembly:
+	0x02EFFDA8 LDP X28, X27, [X31 + 0x70]
+	0x02EFFDAC LDP X29, X30, [X31 + 0x60]
+
+ISIL:
+	001 Move [X0+72], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.ChannelUpdateMessage get_ChannelMessageUpdate()
+
+Disassembly:
+	0x02EFFDB0 ADD X31, X31, 0xC0
+	0x02EFFDB4 B 0x2C89E3C
+
+ISIL:
+	001 Move X0, [X0+80]
+	002 Return X0
+
+Method: System.Void set_ChannelMessageUpdate(Nakama.ChannelUpdateMessage value)
+
+Disassembly:
+	0x02EFFDB8 LDR X0, [X26 + 0xE0]
+	0x02EFFDBC LDR X22, [X26 + 0x78]
+
+ISIL:
+	001 Move [X0+80], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.ChannelPresenceEvent get_ChannelPresenceEvent()
+
+Disassembly:
+	0x02EFFDC0 LDR W8, [X0 + 0xE4]
+	0x02EFFDC4 CBNZ W8, 0x2EFFDCC
+
+ISIL:
+	001 Move X0, [X0+88]
+	002 Return X0
+
+Method: System.Void set_ChannelPresenceEvent(Nakama.ChannelPresenceEvent value)
+
+Disassembly:
+	0x02EFFDC8 BL 0x19C5D4C
+	0x02EFFDCC ADD X0, X22, 0x20
+
+ISIL:
+	001 Move [X0+88], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.WebSocketErrorMessage get_Error()
+
+Disassembly:
+	0x02EFFDD0 MOV X1, X31
+	0x02EFFDD4 BL 0x2DF8B00
+
+ISIL:
+	001 Move X0, [X0+96]
+	002 Return X0
+
+Method: System.Void set_Error(Nakama.WebSocketErrorMessage value)
+
+Disassembly:
+	0x02EFFDD8 MOV X1, X0
+	0x02EFFDDC MOV X0, X21
+
+ISIL:
+	001 Move [X0+96], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.MatchmakerAddMessage get_MatchmakerAdd()
+
+Disassembly:
+	0x02EFFDE0 MOV X2, X31
+	0x02EFFDE4 BL 0x2E0174C
+
+ISIL:
+	001 Move X0, [X0+104]
+	002 Return X0
+
+Method: System.Void set_MatchmakerAdd(Nakama.MatchmakerAddMessage value)
+
+Disassembly:
+	0x02EFFDE8 TBZ X0, 0x0, 0x2EFFE38
+	0x02EFFDEC LDR X1, [X26 + 0x78]
+
+ISIL:
+	001 Move [X0+104], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.MatchmakerMatched get_MatchmakerMatched()
+
+Disassembly:
+	0x02EFFDF0 MOV X0, X20
+	0x02EFFDF4 BL 0x178A390
+
+ISIL:
+	001 Move X0, [X0+112]
+	002 Return X0
+
+Method: System.Void set_MatchmakerMatched(Nakama.MatchmakerMatched value)
+
+Disassembly:
+	0x02EFFDF8 ADRP X8, 0xCD7000
+	0x02EFFDFC LDR X8, [X8 + 0x620]
+
+ISIL:
+	001 Move [X0+112], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.MatchmakerRemoveMessage get_MatchmakerRemove()
+
+Disassembly:
+	0x02EFFE00 LDR S0, [X0]
+	0x02EFFE04 LDR X0, [X8]
+
+ISIL:
+	001 Move X0, [X0+120]
+	002 Return X0
+
+Method: System.Void set_MatchmakerRemove(Nakama.MatchmakerRemoveMessage value)
+
+Disassembly:
+	0x02EFFE08 STR S0, [X31 + 0x3C]
+	0x02EFFE0C LDR W8, [X0 + 0xE4]
+
+ISIL:
+	001 Move [X0+120], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.MatchmakerTicket get_MatchmakerTicket()
+
+Disassembly:
+	0x02EFFE10 CBNZ W8, 0x2EFFE18
+	0x02EFFE14 BL 0x19C5D4C
+
+ISIL:
+	001 Move X0, [X0+128]
+	002 Return X0
+
+Method: System.Void set_MatchmakerTicket(Nakama.MatchmakerTicket value)
+
+Disassembly:
+	0x02EFFE18 MOV X0, X31
+	0x02EFFE1C BL 0x2D769FC
+
+ISIL:
+	001 Move [X0+128], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.Match get_Match()
+
+Disassembly:
+	0x02EFFE20 MOV X1, X0
+	0x02EFFE24 ADD X0, X31, 0x3C
+
+ISIL:
+	001 Move X0, [X0+136]
+	002 Return X0
+
+Method: System.Void set_Match(Nakama.Match value)
+
+Disassembly:
+	0x02EFFE28 MOV X2, X31
+	0x02EFFE2C BL 0x2DFC1F0
+
+ISIL:
+	001 Move [X0+136], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.MatchCreateMessage get_MatchCreate()
+
+Disassembly:
+	0x02EFFE30 CBNZ X19, 0x2EFFF5C
+	0x02EFFE34 B 0x2F005D4
+
+ISIL:
+	001 Move X0, [X0+144]
+	002 Return X0
+
+Method: System.Void set_MatchCreate(Nakama.MatchCreateMessage value)
+
+Disassembly:
+	0x02EFFE38 LDR X0, [X26 + 0xE0]
+	0x02EFFE3C LDR X22, [X26 + 0x80]
+
+ISIL:
+	001 Move [X0+144], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.MatchJoinMessage get_MatchJoin()
+
+Disassembly:
+	0x02EFFE40 LDR W8, [X0 + 0xE4]
+	0x02EFFE44 CBNZ W8, 0x2EFFE4C
+
+ISIL:
+	001 Move X0, [X0+152]
+	002 Return X0
+
+Method: System.Void set_MatchJoin(Nakama.MatchJoinMessage value)
+
+Disassembly:
+	0x02EFFE48 BL 0x19C5D4C
+	0x02EFFE4C ADD X0, X22, 0x20
+
+ISIL:
+	001 Move [X0+152], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.MatchLeaveMessage get_MatchLeave()
+
+Disassembly:
+	0x02EFFE50 MOV X1, X31
+	0x02EFFE54 BL 0x2DF8B00
+
+ISIL:
+	001 Move X0, [X0+160]
+	002 Return X0
+
+Method: System.Void set_MatchLeave(Nakama.MatchLeaveMessage value)
+
+Disassembly:
+	0x02EFFE58 MOV X1, X0
+	0x02EFFE5C MOV X0, X21
+
+ISIL:
+	001 Move [X0+160], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.MatchPresenceEvent get_MatchPresenceEvent()
+
+Disassembly:
+	0x02EFFE60 MOV X2, X31
+	0x02EFFE64 BL 0x2E0174C
+
+ISIL:
+	001 Move X0, [X0+168]
+	002 Return X0
+
+Method: System.Void set_MatchPresenceEvent(Nakama.MatchPresenceEvent value)
+
+Disassembly:
+	0x02EFFE68 TBZ X0, 0x0, 0x2EFFEB8
+	0x02EFFE6C LDR X1, [X26 + 0x80]
+
+ISIL:
+	001 Move [X0+168], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.MatchState get_MatchState()
+
+Disassembly:
+	0x02EFFE70 MOV X0, X20
+	0x02EFFE74 BL 0x178A390
+
+ISIL:
+	001 Move X0, [X0+176]
+	002 Return X0
+
+Method: System.Void set_MatchState(Nakama.MatchState value)
+
+Disassembly:
+	0x02EFFE78 ADRP X8, 0xCD7000
+	0x02EFFE7C LDR X8, [X8 + 0x620]
+
+ISIL:
+	001 Move [X0+176], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.MatchSendMessage get_MatchStateSend()
+
+Disassembly:
+	0x02EFFE80 LDR D0, [X0]
+	0x02EFFE84 LDR X0, [X8]
+
+ISIL:
+	001 Move X0, [X0+184]
+	002 Return X0
+
+Method: System.Void set_MatchStateSend(Nakama.MatchSendMessage value)
+
+Disassembly:
+	0x02EFFE88 STR D0, [X31 + 0x30]
+	0x02EFFE8C LDR W8, [X0 + 0xE4]
+
+ISIL:
+	001 Move [X0+184], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.ApiNotificationList get_NotificationList()
+
+Disassembly:
+	0x02EFFE90 CBNZ W8, 0x2EFFE98
+	0x02EFFE94 BL 0x19C5D4C
+
+ISIL:
+	001 Move X0, [X0+192]
+	002 Return X0
+
+Method: System.Void set_NotificationList(Nakama.ApiNotificationList value)
+
+Disassembly:
+	0x02EFFE98 MOV X0, X31
+	0x02EFFE9C BL 0x2D769FC
+
+ISIL:
+	001 Move [X0+192], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.ApiRpc get_Rpc()
+
+Disassembly:
+	0x02EFFEA0 MOV X1, X0
+	0x02EFFEA4 ADD X0, X31, 0x30
+
+ISIL:
+	001 Move X0, [X0+200]
+	002 Return X0
+
+Method: System.Void set_Rpc(Nakama.ApiRpc value)
+
+Disassembly:
+	0x02EFFEA8 MOV X2, X31
+	0x02EFFEAC BL 0x2DD1010
+
+ISIL:
+	001 Move [X0+200], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.Status get_Status()
+
+Disassembly:
+	0x02EFFEB0 CBNZ X19, 0x2EFFF5C
+	0x02EFFEB4 B 0x2F005D4
+
+ISIL:
+	001 Move X0, [X0+208]
+	002 Return X0
+
+Method: System.Void set_Status(Nakama.Status value)
+
+Disassembly:
+	0x02EFFEB8 ADRP X8, 0xCD7000
+	0x02EFFEBC LDR X0, [X26 + 0xE0]
+
+ISIL:
+	001 Move [X0+208], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.StatusFollowMessage get_StatusFollow()
+
+Disassembly:
+	0x02EFFEC0 LDR X8, [X8 + 0x758]
+	0x02EFFEC4 LDR W9, [X0 + 0xE4]
+
+ISIL:
+	001 Move X0, [X0+216]
+	002 Return X0
+
+Method: System.Void set_StatusFollow(Nakama.StatusFollowMessage value)
+
+Disassembly:
+	0x02EFFEC8 LDR X22, [X8]
+	0x02EFFECC CBNZ W9, 0x2EFFED4
+
+ISIL:
+	001 Move [X0+216], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.StatusPresenceEvent get_StatusPresenceEvent()
+
+Disassembly:
+	0x02EFFED0 BL 0x19C5D4C
+	0x02EFFED4 MOV X0, X22
+
+ISIL:
+	001 Move X0, [X0+224]
+	002 Return X0
+
+Method: System.Void set_StatusPresenceEvent(Nakama.StatusPresenceEvent value)
+
+Disassembly:
+	0x02EFFED8 MOV X1, X31
+	0x02EFFEDC BL 0x2DF8B00
+
+ISIL:
+	001 Move [X0+224], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.StatusUnfollowMessage get_StatusUnfollow()
+
+Disassembly:
+	0x02EFFEE0 MOV X1, X0
+	0x02EFFEE4 MOV X0, X21
+
+ISIL:
+	001 Move X0, [X0+232]
+	002 Return X0
+
+Method: System.Void set_StatusUnfollow(Nakama.StatusUnfollowMessage value)
+
+Disassembly:
+	0x02EFFEE8 MOV X2, X31
+	0x02EFFEEC BL 0x2E0174C
+
+ISIL:
+	001 Move [X0+232], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.StatusUpdateMessage get_StatusUpdate()
+
+Disassembly:
+	0x02EFFEF0 TBZ X0, 0x0, 0x2EFFF70
+	0x02EFFEF4 ADRP X21, 0xCD7000
+
+ISIL:
+	001 Move X0, [X0+240]
+	002 Return X0
+
+Method: System.Void set_StatusUpdate(Nakama.StatusUpdateMessage value)
+
+Disassembly:
+	0x02EFFEF8 MOV X0, X20
+	0x02EFFEFC LDR X21, [X21 + 0x6B0]
+
+ISIL:
+	001 Move [X0+240], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.StreamPresenceEvent get_StreamPresenceEvent()
+
+Disassembly:
+	0x02EFFF00 LDR X1, [X21]
+	0x02EFFF04 BL 0x178A390
+
+ISIL:
+	001 Move X0, [X0+248]
+	002 Return X0
+
+Method: System.Void set_StreamPresenceEvent(Nakama.StreamPresenceEvent value)
+
+Disassembly:
+	0x02EFFF08 ADRP X8, 0xCD7000
+	0x02EFFF0C LDR X8, [X8 + 0x620]
+
+ISIL:
+	001 Move [X0+248], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Nakama.StreamState get_StreamState()
+
+Disassembly:
+	0x02EFFF10 LDR V0, [X0]
+	0x02EFFF14 LDR X0, [X8]
+
+ISIL:
+	001 Move X0, [X0+256]
+	002 Return X0
+
+Method: System.Void set_StreamState(Nakama.StreamState value)
+
+Disassembly:
+	0x02EFFF18 STR V0, [X31 + 0x4]
+	0x02EFFF1C LDR W8, [X0 + 0xE4]
+	0x02EFFF20 CBNZ W8, 0x2EFFF28
+	0x02EFFF24 BL 0x19C5D4C
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 256
+	003 Move [X8+256], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.Party get_Party()
+
+Disassembly:
+	0x02EFFF28 MOV X0, X31
+	0x02EFFF2C BL 0x2D769FC
+
+ISIL:
+	001 Move X0, [X0+264]
+	002 Return X0
+
+Method: System.Void set_Party(Nakama.Party value)
+
+Disassembly:
+	0x02EFFF30 LDR X8, [X21]
+	0x02EFFF34 MOV X20, X0
+	0x02EFFF38 LDR W9, [X8 + 0xE4]
+	0x02EFFF3C CBNZ W9, 0x2EFFF48
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 264
+	003 Move [X8+264], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyCreate get_PartyCreate()
+
+Disassembly:
+	0x02EFFF40 MOV X0, X8
+	0x02EFFF44 BL 0x19C5D4C
+
+ISIL:
+	001 Move X0, [X0+272]
+	002 Return X0
+
+Method: System.Void set_PartyCreate(Nakama.PartyCreate value)
+
+Disassembly:
+	0x02EFFF48 ADD X0, X31, 0x40
+	0x02EFFF4C MOV X1, X20
+	0x02EFFF50 MOV X2, X31
+	0x02EFFF54 BL 0x2E455B8
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 272
+	003 Move [X8+272], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyJoin get_PartyJoin()
+
+Disassembly:
+	0x02EFFF58 CBZ X19, 0x2F005D4
+	0x02EFFF5C MOV X1, X0
+
+ISIL:
+	001 Move X0, [X0+280]
+	002 Return X0
+
+Method: System.Void set_PartyJoin(Nakama.PartyJoin value)
+
+Disassembly:
+	0x02EFFF60 MOV X0, X19
+	0x02EFFF64 MOV X2, X31
+	0x02EFFF68 BL 0x2C89370
+	0x02EFFF6C B 0x2EFFB60
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 280
+	003 Move [X8+280], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyLeave get_PartyLeave()
+
+Disassembly:
+	0x02EFFF70 LDR X0, [X26 + 0xE0]
+	0x02EFFF74 LDR X22, [X26 + 0x28]
+
+ISIL:
+	001 Move X0, [X0+288]
+	002 Return X0
+
+Method: System.Void set_PartyLeave(Nakama.PartyLeave value)
+
+Disassembly:
+	0x02EFFF78 LDR W8, [X0 + 0xE4]
+	0x02EFFF7C CBNZ W8, 0x2EFFF84
+	0x02EFFF80 BL 0x19C5D4C
+	0x02EFFF84 ADD X0, X22, 0x20
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 288
+	003 Move [X8+288], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyPromote get_PartyPromote()
+
+Disassembly:
+	0x02EFFF88 MOV X1, X31
+	0x02EFFF8C BL 0x2DF8B00
+
+ISIL:
+	001 Move X0, [X0+296]
+	002 Return X0
+
+Method: System.Void set_PartyPromote(Nakama.PartyPromote value)
+
+Disassembly:
+	0x02EFFF90 MOV X1, X0
+	0x02EFFF94 MOV X0, X21
+	0x02EFFF98 MOV X2, X31
+	0x02EFFF9C BL 0x2E0174C
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 296
+	003 Move [X8+296], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyLeader get_PartyLeader()
+
+Disassembly:
+	0x02EFFFA0 TBZ X0, 0x0, 0x2EFFFD4
+	0x02EFFFA4 LDR X1, [X26 + 0x28]
+
+ISIL:
+	001 Move X0, [X0+304]
+	002 Return X0
+
+Method: System.Void set_PartyLeader(Nakama.PartyLeader value)
+
+Disassembly:
+	0x02EFFFA8 MOV X0, X20
+	0x02EFFFAC BL 0x178A390
+	0x02EFFFB0 CBZ X19, 0x2F005D4
+	0x02EFFFB4 LDRB W8, [X0]
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 304
+	003 Move [X8+304], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyAccept get_PartyAccept()
+
+Disassembly:
+	0x02EFFFB8 ADRP X9, 0xCD5000
+	0x02EFFFBC ADRP X10, 0xCD5000
+
+ISIL:
+	001 Move X0, [X0+312]
+	002 Return X0
+
+Method: System.Void set_PartyAccept(Nakama.PartyAccept value)
+
+Disassembly:
+	0x02EFFFC0 LDR X9, [X9 + 0xBC0]
+	0x02EFFFC4 LDR X10, [X10 + 0xB50]
+	0x02EFFFC8 CMP W8, 0x0
+	0x02EFFFCC CSEL X8, X9, X10, EQ
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 312
+	003 Move [X8+312], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyMemberRemove get_PartyMemberRemove()
+
+Disassembly:
+	0x02EFFFD0 B 0x2EFFB9C
+	0x02EFFFD4 CBZ X21, 0x2F005D4
+
+ISIL:
+	001 Move X0, [X0+320]
+	002 Return X0
+
+Method: System.Void set_PartyMemberRemove(Nakama.PartyMemberRemove value)
+
+Disassembly:
+	0x02EFFFD8 LDR X8, [X21]
+	0x02EFFFDC MOV X0, X21
+	0x02EFFFE0 LDR X9, [X8 + 0x5A8]
+	0x02EFFFE4 LDR X1, [X8 + 0x5B0]
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 320
+	003 Move [X8+320], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyClose get_PartyClose()
+
+Disassembly:
+	0x02EFFFE8 BLR X9
+	0x02EFFFEC TBZ X0, 0x0, 0x2F00030
+
+ISIL:
+	001 Move X0, [X0+328]
+	002 Return X0
+
+Method: System.Void set_PartyClose(Nakama.PartyClose value)
+
+Disassembly:
+	0x02EFFFF0 CBZ X19, 0x2F005D4
+	0x02EFFFF4 MOV X0, X19
+	0x02EFFFF8 MOVZ W1, 0x22
+	0x02EFFFFC MOV X2, X31
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 328
+	003 Move [X8+328], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyJoinRequestList get_PartyJoinRequestList()
+
+Disassembly:
+	0x02F00000 BL 0x2C89C8C
+	0x02F00004 MOV X0, X19
+
+ISIL:
+	001 Move X0, [X0+336]
+	002 Return X0
+
+Method: System.Void set_PartyJoinRequestList(Nakama.PartyJoinRequestList value)
+
+Disassembly:
+	0x02F00008 MOV X1, X20
+	0x02F0000C MOV X2, X31
+	0x02F00010 BL 0x2C89E3C
+	0x02F00014 LDR X8, [X25 + 0x28]
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 336
+	003 Move [X8+336], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyJoinRequest get_PartyJoinRequest()
+
+Disassembly:
+	0x02F00018 LDR X9, [X31 + 0x58]
+	0x02F0001C CMP X8, X9
+
+ISIL:
+	001 Move X0, [X0+344]
+	002 Return X0
+
+Method: System.Void set_PartyJoinRequest(Nakama.PartyJoinRequest value)
+
+Disassembly:
+	0x02F00020 B.NE 0x2F00750
+	0x02F00024 MOV X0, X19
+	0x02F00028 MOVZ W1, 0x22
+	0x02F0002C B 0x2F0047C
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 344
+	003 Move [X8+344], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyMatchmakerAdd get_PartyMatchmakerAdd()
+
+Disassembly:
+	0x02F00030 ADRP X22, 0xCDC000
+	0x02F00034 MOV X0, X20
+
+ISIL:
+	001 Move X0, [X0+352]
+	002 Return X0
+
+Method: System.Void set_PartyMatchmakerAdd(Nakama.PartyMatchmakerAdd value)
+
+Disassembly:
+	0x02F00038 LDR X22, [X22 + 0x218]
+	0x02F0003C LDR X1, [X22]
+	0x02F00040 BL 0x19C5D50
+	0x02F00044 CBZ X0, 0x2F0010C
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 352
+	003 Move [X8+352], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyMatchmakerRemove get_PartyMatchmakerRemove()
+
+Disassembly:
+	0x02F00048 CBZ X19, 0x2F005D4
+	0x02F0004C MOV X0, X19
+
+ISIL:
+	001 Move X0, [X0+360]
+	002 Return X0
+
+Method: System.Void set_PartyMatchmakerRemove(Nakama.PartyMatchmakerRemove value)
+
+Disassembly:
+	0x02F00050 MOVZ W1, 0x5B
+	0x02F00054 MOV X2, X31
+	0x02F00058 BL 0x2C89C8C
+	0x02F0005C LDR X1, [X22]
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 360
+	003 Move [X8+360], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyMatchmakerTicket get_PartyMatchmakerTicket()
+
+Disassembly:
+	0x02F00060 MOV X0, X20
+	0x02F00064 BL 0x1780758
+
+ISIL:
+	001 Move X0, [X0+368]
+	002 Return X0
+
+Method: System.Void set_PartyMatchmakerTicket(Nakama.PartyMatchmakerTicket value)
+
+Disassembly:
+	0x02F00068 CBZ X0, 0x2F005D4
+	0x02F0006C ADRP X8, 0xCDB000
+	0x02F00070 MOV X0, X20
+	0x02F00074 LDR X8, [X8 + 0x798]
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 368
+	003 Move [X8+368], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyData get_PartyData()
+
+Disassembly:
+	0x02F00078 LDR X1, [X22]
+	0x02F0007C LDR X21, [X8]
+
+ISIL:
+	001 Move X0, [X0+376]
+	002 Return X0
+
+Method: System.Void set_PartyData(Nakama.PartyData value)
+
+Disassembly:
+	0x02F00080 BL 0x1780758
+	0x02F00084 MOV X2, X0
+	0x02F00088 MOV W0, W31
+	0x02F0008C MOV X1, X21
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 376
+	003 Move [X8+376], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyDataSend get_PartyDataSend()
+
+Disassembly:
+	0x02F00090 BL 0x1780314
+	0x02F00094 ADD X8, X31, 0x28
+
+ISIL:
+	001 Move X0, [X0+384]
+	002 Return X0
+
+Method: System.Void set_PartyDataSend(Nakama.PartyDataSend value)
+
+Disassembly:
+	0x02F00098 STR X0, [X31 + 0x28]
+	0x02F0009C ADRP X21, 0xCD5000
+	0x02F000A0 STP X31, X8, [X31 + 0x8]
+	0x02F000A4 ADD X8, X31, 0x20
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 384
+	003 Move [X8+384], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: Nakama.PartyPresenceEvent get_PartyPresenceEvent()
+
+Disassembly:
+	0x02F000A8 MOVZ W22, 0x1
+	0x02F000AC LDR X21, [X21 + 0x588]
+
+ISIL:
+	001 Move X0, [X0+392]
+	002 Return X0
+
+Method: System.Void set_PartyPresenceEvent(Nakama.PartyPresenceEvent value)
+
+Disassembly:
+	0x02F000B0 STR X8, [X31 + 0x18]
+	0x02F000B4 LDR X2, [X31 + 0x28]
+	0x02F000B8 CBZ X2, 0x2F00600
+	0x02F000BC LDR X1, [X21]
+
+ISIL:
+	001 Move X8, X0
+	002 Add X0, X0, 392
+	003 Move [X8+392], X1
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: System.String ToString()
+
+Disassembly:
+	0x02F000C0 MOV W0, W31
+	0x02F000C4 BL 0x1780314
+	0x02F000C8 TBZ X0, 0x0, 0x2F00718
+	0x02F000CC LDR X2, [X31 + 0x28]
+	0x02F000D0 CBZ X2, 0x2F00614
+	0x02F000D4 LDR X1, [X21]
+	0x02F000D8 MOVZ W0, 0x1
+	0x02F000DC BL 0x1780314
+	0x02F000E0 MOV X20, X0
+	0x02F000E4 TBNZ X22, 0x0, 0x2F000F8
+	0x02F000E8 MOV X0, X19
+	0x02F000EC MOVZ W1, 0x2C
+	0x02F000F0 MOV X2, X31
+	0x02F000F4 BL 0x2C89C8C
+	0x02F000F8 MOV X0, X19
+	0x02F000FC MOV X1, X20
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W8, [0xF92A87]
+	005 Move X20, [0xCFA340]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0xCFA340]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X19+2695], W8
+	014 Move X0, [X20]
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move X30, [X31+32]
+	018 Return X0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02EF9424 BL 0x19C5E68
+	0x02EF9428 MOV X1, X31
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+

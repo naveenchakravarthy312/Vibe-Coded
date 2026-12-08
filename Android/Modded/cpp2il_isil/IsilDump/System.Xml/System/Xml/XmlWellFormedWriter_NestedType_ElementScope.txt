@@ -1,0 +1,123 @@
+Type: System.Xml.XmlWellFormedWriter+ElementScope
+
+Method: System.Void Set(System.String prefix, System.String localName, System.String namespaceUri, System.Int32 prevNSTop)
+
+Disassembly:
+	0x033077D0 BL 0x3303BEC
+	0x033077D4 LDR W8, [X19 + 0x78]
+	0x033077D8 CBZ W8, 0x33077FC
+	0x033077DC LDR X0, [X19 + 0x80]
+	0x033077E0 CBZ X0, 0x3307950
+	0x033077E4 MOV X1, X22
+	0x033077E8 MOV W2, W21
+	0x033077EC MOV W3, W20
+	0x033077F0 MOV X4, X31
+	0x033077F4 BL 0x330A160
+	0x033077F8 B 0x3307820
+	0x033077FC LDR X0, [X19 + 0x18]
+	0x03307800 CBZ X0, 0x3307954
+	0x03307804 LDR X8, [X0]
+	0x03307808 LDR X9, [X8 + 0x298]
+	0x0330780C LDR X4, [X8 + 0x2A0]
+	0x03307810 MOV X1, X22
+	0x03307814 MOV W2, W21
+	0x03307818 MOV W3, W20
+	0x0330781C BLR X9
+	0x03307820 LDP X20, X19, [X31 + 0x20]
+	0x03307824 LDP X22, X21, [X31 + 0x10]
+	0x03307828 LDR X30, [X31], #0x30
+	0x0330782C RET
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X3
+	006 Move X20, X2
+	007 Move X21, X0
+	008 Move [X0], W4
+	009 Move [X0+8], X1
+	010 Call 0x19C9BAC
+	011 Move X0, X21
+	012 Move X1, X19
+	013 Move [X0+24], X19
+	014 Call 0x19C9BAC
+	015 Move X0, X21
+	016 Move X1, X20
+	017 Move [X0+16], X20
+	018 Call 0x19C9BAC
+	019 Move X20, [X31+16]
+	020 Move X19, [X31+24]
+	021 Move TEMP, 0
+	022 Not TEMP
+	023 Move W8, TEMP
+	024 Move [X21+40], X31
+	025 Move X0, X21
+	026 Move X1, X31
+	027 Move [X21-8], W8
+	028 Move X30, [X31+32]
+	029 Move X21, [X31+40]
+	030 Call 0x19C9BAC
+	031 Return 
+
+Method: System.Void WriteEndElement(System.Xml.XmlRawWriter rawWriter)
+
+Disassembly:
+	0x03308F84 MOV X0, X19
+	0x03308F88 LDR X8, [X8 + 0x90]
+	0x03308F8C LDR X9, [X9 + 0x1D8]
+	0x03308F90 LDR X8, [X8 + 0xB8]
+	0x03308F94 LDR X10, [X10 + 0x230]
+	0x03308F98 LDR X11, [X19]
+	0x03308F9C LDR X2, [X9]
+	0x03308FA0 LDR X1, [X8]
+	0x03308FA4 LDP X8, X4, [X11 + 0x1F8]
+	0x03308FA8 LDR X3, [X10]
+	0x03308FAC BLR X8
+
+ISIL:
+	001 Compare X1, 0
+	002 JumpIfEqual {12}
+	003 Move X9, [X1]
+	004 Move X8, [X0+8]
+	005 Move X2, [X0+16]
+	006 Move X3, [X0+24]
+	007 Move X0, X1
+	008 Move X4, [X9+960]
+	009 Move X5, [X9+952]
+	010 Move X1, X8
+	011 CallNoReturn X5
+	012 Move [X31-16], X30
+	013 Call 0x19C9E78
+
+Method: System.Void WriteFullEndElement(System.Xml.XmlRawWriter rawWriter)
+
+Disassembly:
+	0x03309268 STR W22, [X8 + 0x38]
+	0x0330926C LDP X20, X19, [X31 + 0x30]
+	0x03309270 LDP X22, X21, [X31 + 0x20]
+	0x03309274 LDP X24, X23, [X31 + 0x10]
+	0x03309278 LDP X30, X25, [X31], #0x40
+	0x0330927C RET
+	0x03309280 BL 0x19C5E78
+	0x03309284 BL 0x19C5E80
+	0x03309288 STP X30, X25, [X31 - 0x40]!
+	0x0330928C STP X24, X23, [X31 + 0x10]
+	0x03309290 STP X22, X21, [X31 + 0x20]
+
+ISIL:
+	001 Compare X1, 0
+	002 JumpIfEqual {12}
+	003 Move X9, [X1]
+	004 Move X8, [X0+8]
+	005 Move X2, [X0+16]
+	006 Move X3, [X0+24]
+	007 Move X0, X1
+	008 Move X4, [X9+976]
+	009 Move X5, [X9+968]
+	010 Move X1, X8
+	011 CallNoReturn X5
+	012 Move [X31-16], X30
+	013 Call 0x19C9E78
+

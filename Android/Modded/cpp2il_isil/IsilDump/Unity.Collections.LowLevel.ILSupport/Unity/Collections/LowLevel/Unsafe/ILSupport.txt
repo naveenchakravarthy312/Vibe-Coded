@@ -1,0 +1,18 @@
+Type: Unity.Collections.LowLevel.Unsafe.ILSupport
+
+Method: System.Void* AddressOf(in T thing)
+
+Disassembly:
+	0x01EA9AB0 MOV X1, X0
+
+ISIL:
+	001 Return X0
+
+Method: T AsRef(in T thing)
+
+Disassembly:
+	0x01EA9AC8 LDR X30, [X31], #0x30
+
+ISIL:
+	001 Return X0
+

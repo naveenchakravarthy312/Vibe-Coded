@@ -1,0 +1,52 @@
+Type: Microsoft.Win32.SafeHandles.SafeWaitHandle
+
+Method: System.Void .ctor(System.IntPtr existingHandle, System.Boolean ownsHandle)
+
+Disassembly:
+	0x02C7EACC BLR X8
+	0x02C7EAD0 CBNZ X20, 0x2C7EB40
+	0x02C7EAD4 MOV X0, X19
+	0x02C7EAD8 LDP X20, X19, [X31 + 0x30]
+	0x02C7EADC LDP X22, X21, [X31 + 0x20]
+	0x02C7EAE0 LDR X30, [X31 + 0x10]
+	0x02C7EAE4 ADD X31, X31, 0x40
+	0x02C7EAE8 RET
+	0x02C7EAEC BL 0x19C5E78
+	0x02C7EAF0 BL 0x19C5E78
+	0x02C7EAF4 ADRP X0, 0xF5D000
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X3, X31
+	007 Move X20, X0
+	008 Call SafeHandle..ctor, X0, X1, X2
+	009 Move [X20+16], X19
+	010 Move X20, [X31+16]
+	011 Move X19, [X31+24]
+	012 Move X30, [X31+32]
+	013 Return 
+
+Method: System.Boolean ReleaseHandle()
+
+Disassembly:
+	0x02C7EAF8 LDR X0, [X0 + 0x268]
+	0x02C7EAFC BL 0x19C5C14
+	0x02C7EB00 BL 0x19C5E68
+	0x02C7EB04 MOV X19, X0
+	0x02C7EB08 ADRP X0, 0xF5F000
+	0x02C7EB0C LDR X0, [X0 + 0x950]
+	0x02C7EB10 BL 0x19C5C14
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X0, [X0+16]
+	003 Move X1, X31
+	004 Call NativeEventCalls.CloseEvent_internal, X0
+	005 Move W0, 1
+	006 Move X30, [X31+16]
+	007 Return X0
+

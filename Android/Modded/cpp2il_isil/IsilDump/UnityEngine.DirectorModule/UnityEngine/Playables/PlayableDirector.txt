@@ -1,0 +1,71 @@
+Type: UnityEngine.Playables.PlayableDirector
+
+Method: System.Void SendOnPlayableDirectorPlay()
+
+Disassembly:
+	0x03708AC0 ADRP X0, 0x519000
+	0x03708AC4 LDR X0, [X0 + 0xBD8]
+	0x03708AC8 BL 0x19C5C00
+	0x03708ACC MOVZ W8, 0x1
+	0x03708AD0 STRB W8, [X20 + 0x7C8]
+	0x03708AD4 LDR X0, [X21]
+	0x03708AD8 BL 0x19C5C18
+	0x03708ADC STR X19, [X0]
+
+ISIL:
+	001 Move X8, [X0+24]
+	002 Compare X8, 0
+	003 JumpIfEqual {9}
+	004 Move X1, X0
+	005 Move X0, [X8+64]
+	006 Move X2, [X8+40]
+	007 Move X3, [X8+24]
+	008 CallNoReturn X3
+	009 Return 
+
+Method: System.Void SendOnPlayableDirectorPause()
+
+Disassembly:
+	0x03708AE0 LDP X20, X19, [X31 + 0x10]
+	0x03708AE4 LDP X30, X21, [X31], #0x20
+	0x03708AE8 RET
+	0x03708AEC STP X30, X21, [X31 - 0x20]!
+	0x03708AF0 STP X20, X19, [X31 + 0x10]
+	0x03708AF4 ADRP X21, 0x78C000
+	0x03708AF8 ADRP X20, 0x519000
+	0x03708AFC MOV X19, X0
+
+ISIL:
+	001 Move X8, [X0+32]
+	002 Compare X8, 0
+	003 JumpIfEqual {9}
+	004 Move X1, X0
+	005 Move X0, [X8+64]
+	006 Move X2, [X8+40]
+	007 Move X3, [X8+24]
+	008 CallNoReturn X3
+	009 Return 
+
+Method: System.Void SendOnPlayableDirectorStop()
+
+Disassembly:
+	0x03708B00 LDRB W8, [X21 + 0x7C9]
+	0x03708B04 LDR X20, [X20 + 0xBD8]
+	0x03708B08 TBNZ X8, 0x0, 0x3708B20
+	0x03708B0C ADRP X0, 0x519000
+	0x03708B10 LDR X0, [X0 + 0xBD8]
+	0x03708B14 BL 0x19C5C00
+	0x03708B18 MOVZ W8, 0x1
+	0x03708B1C STRB W8, [X21 + 0x7C9]
+
+ISIL:
+	001 Move X8, [X0+40]
+	002 Compare X8, 0
+	003 JumpIfEqual {9}
+	004 Move X1, X0
+	005 Move X0, [X8+64]
+	006 Move X2, [X8+40]
+	007 Move X3, [X8+24]
+	008 CallNoReturn X3
+	009 Return 
+

@@ -1,0 +1,154 @@
+Type: Firebase.RemoteConfig.ConfigSettings
+
+Method: System.UInt64 get_FetchTimeoutInMilliseconds()
+
+Disassembly:
+	0x01C6F158 ADRP X0, 0x1F71000
+	0x01C6F15C SUB X19, X19, 0x20
+
+ISIL:
+	001 Move X0, [X0]
+	002 Return X0
+
+Method: System.Void set_FetchTimeoutInMilliseconds(System.UInt64 value)
+
+Disassembly:
+	0x01C6F160 LDR X0, [X0 + 0xE0]
+	0x01C6F164 BL 0x19C5C14
+
+ISIL:
+	001 Move [X0], X1
+	002 Return 
+
+Method: System.UInt64 get_MinimumFetchIntervalInMilliseconds()
+
+Disassembly:
+	0x01C6F168 LDR W8, [X0 + 0xE4]
+	0x01C6F16C CBNZ W8, 0x1C6F174
+
+ISIL:
+	001 Move X0, [X0+8]
+	002 Return X0
+
+Method: System.Void set_MinimumFetchIntervalInMilliseconds(System.UInt64 value)
+
+Disassembly:
+	0x01C6F170 BL 0x19C5D4C
+	0x01C6F174 ADRP X0, 0x1F71000
+
+ISIL:
+	001 Move [X0+8], X1
+	002 Return 
+
+Method: Firebase.RemoteConfig.ConfigSettings FromInternal(Firebase.RemoteConfig.ConfigSettingsInternal csInternal)
+
+Disassembly:
+	0x01C6F178 LDR X0, [X0 + 0x208]
+	0x01C6F17C BL 0x19C5C14
+	0x01C6F180 MOV X2, X0
+	0x01C6F184 MOV X0, X19
+	0x01C6F188 MOV X1, X20
+	0x01C6F18C BL 0x294A508
+	0x01C6F190 STR W21, [X31 + 0x8]
+	0x01C6F194 B 0x1C6F0A4
+	0x01C6F198 MOVZ W0, 0x8
+	0x01C6F19C BL 0x39BAC30
+	0x01C6F1A0 LDR X8, [X20]
+	0x01C6F1A4 STR X8, [X0]
+	0x01C6F1A8 ADRP X1, 0x1D52000
+	0x01C6F1AC ADD X1, X1, 0xB8
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Compare X0, 0
+	005 JumpIfEqual {17}
+	006 Move X19, X0
+	007 Call ConfigSettingsInternal.get_fetch_timeout_in_milliseconds, X0
+	008 Move X20, X0
+	009 Move X0, X19
+	010 Call ConfigSettingsInternal.get_minimum_fetch_interval_in_milliseconds, X0
+	011 Move X1, X0
+	012 Move X0, X20
+	013 Move X20, [X31+16]
+	014 Move X19, [X31+24]
+	015 Move X30, [X31+32]
+	016 Return X0
+	017 Call 0x19C9E78
+
+Method: Firebase.RemoteConfig.ConfigSettingsInternal ToInternal(Firebase.RemoteConfig.ConfigSettings cs)
+
+Disassembly:
+	0x01C6F350 STRB W31, [X31 + 0x1C]
+	0x01C6F354 STP X31, X9, [X31]
+	0x01C6F358 LDR X0, [X8 + 0x10]
+	0x01C6F35C ADD X8, X31, 0x20
+	0x01C6F360 STR X8, [X31 + 0x10]
+	0x01C6F364 STR X0, [X31 + 0x20]
+	0x01C6F368 ADD X1, X31, 0x1C
+	0x01C6F36C MOV X2, X31
+	0x01C6F370 BL 0x2E4C1B8
+	0x01C6F374 LDR X0, [X20]
+	0x01C6F378 LDR W8, [X0 + 0xE4]
+	0x01C6F37C CBNZ W8, 0x1C6F388
+	0x01C6F380 BL 0x19C5D4C
+	0x01C6F384 LDR X0, [X20]
+	0x01C6F388 LDR X8, [X0 + 0xB8]
+	0x01C6F38C LDR X8, [X8]
+	0x01C6F390 CBZ X8, 0x1C6F404
+	0x01C6F394 LDR W9, [X0 + 0xE4]
+	0x01C6F398 CBNZ W9, 0x1C6F3B0
+	0x01C6F39C BL 0x19C5D4C
+	0x01C6F3A0 LDR X8, [X20]
+	0x01C6F3A4 LDR X8, [X8 + 0xB8]
+	0x01C6F3A8 LDR X8, [X8]
+	0x01C6F3AC CBZ X8, 0x1C6F46C
+	0x01C6F3B0 ADRP X9, 0x1F71000
+	0x01C6F3B4 LDR X9, [X9 + 0x228]
+	0x01C6F3B8 LDR X3, [X9]
+	0x01C6F3BC ADD X2, X31, 0x28
+	0x01C6F3C0 MOV X0, X8
+	0x01C6F3C4 MOV W1, W19
+	0x01C6F3C8 BL 0x2270FA0
+	0x01C6F3CC TBZ X0, 0x0, 0x1C6F404
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X1
+	007 Move W8, [0x221FFDA]
+	008 Move X22, [0x1F75038]
+	009 Move X20, X0
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {18}
+	014 Move X0, [0x1F75038]
+	015 Call 0x19C9C00
+	016 Move W8, 1
+	017 Move [X21+4058], W8
+	018 Move X0, [X22]
+	019 Call 0x19C9E68
+	020 Move X21, X0
+	021 Call ConfigSettingsInternal..ctor, X0
+	022 Compare X21, 0
+	023 JumpIfEqual {37}
+	024 Move X0, X21
+	025 Move X1, X20
+	026 Call ConfigSettingsInternal.set_fetch_timeout_in_milliseconds, X0, X1
+	027 Move X0, X21
+	028 Move X1, X19
+	029 Call ConfigSettingsInternal.set_minimum_fetch_interval_in_milliseconds, X0, X1
+	030 Move X0, X21
+	031 Move X20, [X31+32]
+	032 Move X19, [X31+40]
+	033 Move X22, [X31+16]
+	034 Move X21, [X31+24]
+	035 Move X30, [X31+48]
+	036 Return X0
+	037 Call 0x19C9E78
+

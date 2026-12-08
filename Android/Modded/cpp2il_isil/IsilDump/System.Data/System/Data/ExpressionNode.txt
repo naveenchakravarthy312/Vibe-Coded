@@ -1,0 +1,400 @@
+Type: System.Data.ExpressionNode
+
+Method: System.Void .ctor(System.Data.DataTable table)
+
+Disassembly:
+	0x0314CB3C MOV X0, X22
+	0x0314CB40 MOV X2, X31
+	0x0314CB44 BL 0x2D7025C
+	0x0314CB48 ADRP X20, 0xA88000
+	0x0314CB4C AND W8, W19, 0xFF
+	0x0314CB50 LDR X20, [X20 + 0xE38]
+	0x0314CB54 SUB W8, W8, W0, UXTB
+	0x0314CB58 LDR X0, [X20 + 0x48]
+	0x0314CB5C STR W8, [X31 + 0x240]
+	0x0314CB60 ADD X1, X31, 0x240
+	0x0314CB64 BL 0x19C5D54
+	0x0314CB68 MOV X19, X0
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+
+Method: System.IFormatProvider get_FormatProvider()
+
+Disassembly:
+	0x03154760 MOV X1, X0
+	0x03154764 MOV X0, X19
+	0x03154768 BL 0x19C5D3C
+	0x0315476C BL 0x19C5E80
+	0x03154770 STR X30, [X31 - 0x20]!
+	0x03154774 STP X20, X19, [X31 + 0x10]
+	0x03154778 ADRP X19, 0xD3B000
+	0x0315477C ADRP X20, 0xAB0000
+	0x03154780 LDRB W8, [X19 + 0xEB3]
+	0x03154784 LDR X20, [X20 + 0x7D0]
+	0x03154788 TBNZ X8, 0x0, 0x31547A0
+	0x0315478C ADRP X0, 0xAB0000
+	0x03154790 LDR X0, [X0 + 0x7D0]
+	0x03154794 BL 0x19C5C00
+	0x03154798 MOVZ W8, 0x1
+	0x0315479C STRB W8, [X19 + 0xEB3]
+	0x031547A0 LDR X0, [X20]
+	0x031547A4 LDP X20, X19, [X31 + 0x10]
+	0x031547A8 LDR X30, [X31], #0x20
+	0x031547AC B 0x3156030
+	0x031547B0 STP X30, X21, [X31 - 0x20]!
+	0x031547B4 STP X20, X19, [X31 + 0x10]
+	0x031547B8 ADRP X20, 0xD3B000
+	0x031547BC ADRP X21, 0xAB0000
+	0x031547C0 MOV X19, X0
+	0x031547C4 LDRB W8, [X20 + 0xEAA]
+	0x031547C8 LDR X21, [X21 + 0x7B0]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move W8, [0xD3FE98]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0xA86620]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X20+3736], W8
+	014 Move X0, [X19+16]
+	015 Compare X0, 0
+	016 Invalid "Jump target not found in method."
+	017 Move X20, [X31+16]
+	018 Move X19, [X31+24]
+	019 Move X1, X31
+	020 Move X30, [X31+32]
+	021 Call DataTable.get_FormatProvider, X0
+	022 Return X0
+	023 Move X8, [0xA86620]
+	024 Move X0, [X8]
+	025 Move W8, [X0+228]
+	026 Compare W8, 0
+	027 JumpIfNotEqual {29}
+	028 Call 0x19C9D4C
+	029 Move X20, [X31+16]
+	030 Move X19, [X31+24]
+	031 Move X0, X31
+	032 Move X30, [X31+32]
+	033 Call CultureInfo.get_CurrentCulture
+	034 Return X0
+
+Method: System.Boolean get_IsSqlColumn()
+
+Disassembly:
+	0x03157FDC LDR X20, [X20 + 0xE38]
+	0x03157FE0 LDR X1, [X20 + 0x80]
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+
+Method: System.Data.DataTable get_table()
+
+Disassembly:
+	0x03157FE4 BL 0x178A390
+	0x03157FE8 LDR D0, [X0]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void BindTable(System.Data.DataTable table)
+
+Disassembly:
+	0x03157FEC LDR X0, [X20 + 0x80]
+	0x03157FF0 FNEG D0, D0
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Void Bind(System.Data.DataTable table, System.Collections.Generic.List`1<System.Data.DataColumn> list)
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.Object Eval()
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.Object Eval(System.Data.DataRow row, System.Data.DataRowVersion version)
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.Object Eval(System.Int32[] recordNos)
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.Boolean IsConstant()
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.Boolean IsTableConstant()
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.Boolean HasLocalAggregate()
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.Boolean HasRemoteAggregate()
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.Data.ExpressionNode Optimize()
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.Boolean DependsOn(System.Data.DataColumn column)
+
+Disassembly:
+	0x03157FF4 STR D0, [X31 + 0x40]
+	0x03157FF8 ADD X1, X31, 0x40
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+
+Method: System.Boolean IsInteger(System.Data.Common.StorageType type)
+
+Disassembly:
+	0x031554BC B.GE 0x31554F4
+	0x031554C0 B.CS 0x315553C
+	0x031554C4 CBZ X21, 0x3155578
+	0x031554C8 ADD X8, X20, W11, 0x1, SXTW
+
+ISIL:
+	001 Subtract W8, W0, 5
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Boolean IsIntegerSql(System.Data.Common.StorageType type)
+
+Disassembly:
+	0x03155198 ADRP X22, 0xD3A000
+	0x0315519C ADRP X23, 0xAAF000
+	0x031551A0 ADRP X21, 0xA81000
+	0x031551A4 LDRB W8, [X22 + 0xEB5]
+	0x031551A8 LDR X23, [X23 + 0x838]
+	0x031551AC LDR X21, [X21 + 0x620]
+	0x031551B0 MOV W19, W1
+	0x031551B4 MOV W20, W0
+
+ISIL:
+	001 Move X8, 0x1FE0
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction MOVK not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction MOVK not yet implemented."
+	006 NotImplemented "Instruction LSRV not yet implemented."
+	007 And W0, W9, W8
+	008 Return X0
+
+Method: System.Boolean IsSigned(System.Data.Common.StorageType type)
+
+Disassembly:
+	0x031553AC CMP W12, W9
+	0x031553B0 B.GE 0x315540C
+	0x031553B4 AND W10, W1, 0xFFFF
+	0x031553B8 SXTW X13, W12
+	0x031553BC CMP W12, W9
+	0x031553C0 ADD X11, X13, 0x1
+	0x031553C4 B.CS 0x3155424
+	0x031553C8 ADD X12, X8, X13, 0x1, LSL
+	0x031553CC LDRH W12, [X12 + 0x20]
+	0x031553D0 CMP W12, W10
+	0x031553D4 B.NE 0x31553F8
+	0x031553D8 CMP W11, W9
+
+ISIL:
+	001 Subtract W8, W0, 5
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 Move W9, 85
+	004 NotImplemented "Instruction LSRV not yet implemented."
+	005 Move TEMP, X8
+	006 And TEMP, TEMP, 1
+	007 Compare TEMP, 1
+	008 JumpIfEqual {13}
+	009 Subtract W8, W0, 13
+	010 NotImplemented "Instruction CMP not yet implemented."
+	011 NotImplemented "Instruction CSET not yet implemented."
+	012 Return X0
+	013 Move W0, 1
+	014 Return X0
+
+Method: System.Boolean IsSignedSql(System.Data.Common.StorageType type)
+
+Disassembly:
+	0x03155470 STP X22, X21, [X31 + 0x10]
+	0x03155474 STP X20, X19, [X31 + 0x20]
+	0x03155478 LDR X20, [X0 + 0x20]
+	0x0315547C CBZ X20, 0x3155578
+	0x03155480 LDR W8, [X0 + 0x28]
+	0x03155484 LDR X10, [X20 + 0x18]
+	0x03155488 MOV X21, X3
+
+ISIL:
+	001 Move X8, 0xEAA0
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction MOVK not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction LSRV not yet implemented."
+	006 And W0, W9, W8
+	007 Return X0
+
+Method: System.Boolean IsUnsigned(System.Data.Common.StorageType type)
+
+Disassembly:
+	0x031553DC B.GE 0x3155404
+	0x031553E0 B.CS 0x3155424
+	0x031553E4 ADD X12, X8, X11, 0x1, LSL
+	0x031553E8 LDRH W12, [X12 + 0x20]
+
+ISIL:
+	001 Subtract W8, W0, 6
+	002 And W31, W8, 0xFFFFFFF9
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Boolean IsUnsignedSql(System.Data.Common.StorageType type)
+
+Disassembly:
+	0x0315548C MOV X19, X0
+	0x03155490 AND W22, W1, 0xFFFF
+	0x03155494 AND W23, W2, 0xFFFF
+	0x03155498 CMP W8, W10
+	0x0315549C B.CS 0x315553C
+	0x031554A0 ADD X9, X20, W8, 0x1, SXTW
+	0x031554A4 LDRH W9, [X9 + 0x20]
+	0x031554A8 CMP W9, W23
+
+ISIL:
+	001 Subtract W9, W0, 6
+	002 Move W8, 2063
+	003 NotImplemented "Instruction EXTR not yet implemented."
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 NotImplemented "Instruction LSRV not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 And W0, W9, W8
+	008 Return X0
+
+Method: System.Boolean IsNumeric(System.Data.Common.StorageType type)
+
+Disassembly:
+	0x031554AC B.NE 0x31554F0
+	0x031554B0 ADD W11, W8, 0x1
+	0x031554B4 MOV W9, W8
+	0x031554B8 CMP W11, W10
+
+ISIL:
+	001 Subtract W8, W0, 5
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Boolean IsNumericSql(System.Data.Common.StorageType type)
+
+Disassembly:
+	0x031555CC B.NE 0x31555D8
+	0x031555D0 ADD W10, W10, 0x1
+	0x031555D4 STR W10, [X0 + 0x28]
+	0x031555D8 CMP W10, W9
+	0x031555DC B.CS 0x315567C
+	0x031555E0 ADD X13, X8, W10, 0x1, SXTW
+	0x031555E4 LDRH W13, [X13 + 0x20]
+	0x031555E8 SUB W14, W13, 0x30
+
+ISIL:
+	001 Move X8, 0xFFE0
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction MOVK not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction MOVK not yet implemented."
+	006 NotImplemented "Instruction LSRV not yet implemented."
+	007 And W0, W9, W8
+	008 Return X0
+
+Method: System.Boolean IsFloat(System.Data.Common.StorageType type)
+
+Disassembly:
+	0x03157FFC B 0x31581D4
+	0x03158000 ADRP X20, 0xA88000
+	0x03158004 LDR X20, [X20 + 0x6D8]
+	0x03158008 LDR X1, [X20]
+
+ISIL:
+	001 Subtract W8, W0, 13
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Boolean IsFloatSql(System.Data.Common.StorageType type)
+
+Disassembly:
+	0x0315800C LDR W8, [X1 + 0xE4]
+	0x03158010 CBNZ W8, 0x3158020
+	0x03158014 MOV X0, X1
+	0x03158018 BL 0x19C5D4C
+	0x0315801C LDR X1, [X20]
+	0x03158020 MOV X0, X19
+	0x03158024 BL 0x178A390
+
+ISIL:
+	001 Move X8, 0xE000
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction MOVK not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction LSRV not yet implemented."
+	006 And W0, W9, W8
+	007 Return X0
+

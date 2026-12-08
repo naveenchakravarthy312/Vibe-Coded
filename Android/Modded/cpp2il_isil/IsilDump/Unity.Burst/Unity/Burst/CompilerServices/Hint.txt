@@ -1,0 +1,30 @@
+Type: Unity.Burst.CompilerServices.Hint
+
+Method: System.Boolean Likely(System.Boolean condition)
+
+Disassembly:
+	0x034F6218 FMOV D0, X6
+	0x034F621C FADD D0, D0, D1
+
+ISIL:
+	001 And W0, W0, 1
+	002 Return X0
+
+Method: System.Boolean Unlikely(System.Boolean condition)
+
+Disassembly:
+	0x034F6220 FMOV X6, D0
+	0x034F6224 SBFM X6, X6, 0x34, 0x3F
+
+ISIL:
+	001 And W0, W0, 1
+	002 Return X0
+
+Method: System.Void Assume(System.Boolean condition)
+
+Disassembly:
+	0x034F6228 SUB W6, W6, 0x3FF
+
+ISIL:
+	001 Return 
+

@@ -1,0 +1,181 @@
+Type: Unity.Services.Core.Configuration.ConfigurationEntry
+
+Method: System.String get_Value()
+
+Disassembly:
+	0x0367ED2C LDR X24, [X24 + 0x5D8]
+	0x0367ED30 LDR X25, [X25 + 0xA10]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Boolean get_IsReadOnly()
+
+Disassembly:
+	0x0367ED34 MOV X1, X21
+	0x0367ED38 STR X21, [X0 + 0x20]!
+
+ISIL:
+	001 Move W0, [X0+24]
+	002 Return X0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0367ED3C BL 0x19C5BAC
+	0x0367ED40 LDR X1, [X24]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void .ctor(System.String value, System.Boolean isReadOnly = False)
+
+Disassembly:
+	0x0367ED44 LDR X3, [X25]
+	0x0367ED48 MOV X0, X20
+	0x0367ED4C MOV X2, X22
+	0x0367ED50 BL 0x1F5EA34
+	0x0367ED54 TBZ X0, 0x0, 0x367EDF8
+	0x0367ED58 LDR X0, [X23]
+	0x0367ED5C MOVZ W1, 0x2
+	0x0367ED60 BL 0x19C5CBC
+	0x0367ED64 MOV X22, X0
+	0x0367ED68 CBZ X0, 0x367EE24
+	0x0367ED6C CBZ X21, 0x367ED84
+	0x0367ED70 LDR X8, [X22]
+	0x0367ED74 LDR X1, [X8 + 0x40]
+	0x0367ED78 MOV X0, X21
+	0x0367ED7C BL 0x19C5D50
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X1, X31
+	007 Move W19, W2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move [X21+16], X20
+	011 Move X0, X21
+	012 Move X1, X20
+	013 Call 0x19C9BAC
+	014 Move [X21+8], W19
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move X30, [X31+32]
+	018 Move X21, [X31+40]
+	019 Return 
+
+Method: System.Boolean TrySetValue(System.String value)
+
+Disassembly:
+	0x0367ED08 MOV X0, X21
+	0x0367ED0C LDR X1, [X8 + 0x40]
+	0x0367ED10 BL 0x19C5D50
+	0x0367ED14 CBZ X0, 0x367EE18
+	0x0367ED18 LDR W8, [X22 + 0x18]
+	0x0367ED1C CBZ W8, 0x367EE14
+	0x0367ED20 ADRP X24, 0x58C000
+	0x0367ED24 ADRP X25, 0x55A000
+	0x0367ED28 MOV X0, X22
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move W19, [X0+24]
+	004 Compare W19, 0
+	005 JumpIfNotEqual {8}
+	006 Move [X0+16], X1
+	007 Call 0x19C9BAC
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move X30, [X31+16]
+	011 Move X19, [X31+24]
+	012 Return X0
+
+Method: System.String op_Implicit(Unity.Services.Core.Configuration.ConfigurationEntry entry)
+
+Disassembly:
+	0x0367ECF4 BL 0x19C5CBC
+	0x0367ECF8 CBZ X0, 0x367EE10
+	0x0367ECFC MOV X22, X0
+	0x0367ED00 CBZ X21, 0x367ED18
+	0x0367ED04 LDR X8, [X22]
+
+ISIL:
+	001 Compare X0, 0
+	002 JumpIfEqual {5}
+	003 Move X0, [X0+16]
+	004 Return X0
+	005 Move [X31-16], X30
+	006 Call 0x19C9E78
+
+Method: Unity.Services.Core.Configuration.ConfigurationEntry op_Implicit(System.String value)
+
+Disassembly:
+	0x0367EC88 MOV X19, X2
+	0x0367EC8C MOV X21, X1
+	0x0367EC90 LDRB W8, [X22 + 0x38D]
+	0x0367EC94 MOV X20, X0
+	0x0367EC98 TBNZ X8, 0x0, 0x367ECE0
+	0x0367EC9C ADRP X0, 0x55A000
+	0x0367ECA0 LDR X0, [X0 + 0xA10]
+	0x0367ECA4 BL 0x19C5C00
+	0x0367ECA8 ADRP X0, 0x55A000
+	0x0367ECAC LDR X0, [X0 + 0xA20]
+	0x0367ECB0 BL 0x19C5C00
+	0x0367ECB4 ADRP X0, 0x558000
+	0x0367ECB8 LDR X0, [X0 + 0xB28]
+	0x0367ECBC BL 0x19C5C00
+	0x0367ECC0 ADRP X0, 0x565000
+	0x0367ECC4 LDR X0, [X0 + 0xD90]
+	0x0367ECC8 BL 0x19C5C00
+	0x0367ECCC ADRP X0, 0x58C000
+	0x0367ECD0 LDR X0, [X0 + 0x5D8]
+	0x0367ECD4 BL 0x19C5C00
+	0x0367ECD8 MOVZ W8, 0x1
+	0x0367ECDC STRB W8, [X22 + 0x38D]
+	0x0367ECE0 CBZ X20, 0x367EDF8
+	0x0367ECE4 ADRP X23, 0x558000
+	0x0367ECE8 MOVZ W1, 0x1
+	0x0367ECEC LDR X23, [X23 + 0xB28]
+	0x0367ECF0 LDR X0, [X23]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0x818340]
+	007 Move X21, [0x5A4A28]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x5A4A28]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X20+832], W8
+	016 Move X0, [X21]
+	017 Call 0x19C9E68
+	018 Move X1, X31
+	019 Move X20, X0
+	020 Call Object..ctor, X0
+	021 Move X0, X20
+	022 Move X1, X19
+	023 Move [X0+16], X19
+	024 Call 0x19C9BAC
+	025 Move X0, X20
+	026 Move [X20+24], W31
+	027 Move X20, [X31+16]
+	028 Move X19, [X31+24]
+	029 Move X30, [X31+32]
+	030 Move X21, [X31+40]
+	031 Return X0
+

@@ -1,0 +1,263 @@
+Type: Newtonsoft.Json.Converters.XAttributeWrapper
+
+Method: System.Xml.Linq.XAttribute get_Attribute()
+
+Disassembly:
+	0x02FFE228 CMP X9, X8
+	0x02FFE22C B.EQ 0x2FFE26C
+	0x02FFE230 LDR X24, [X22]
+	0x02FFE234 MOV X0, X23
+	0x02FFE238 MOV X1, X24
+	0x02FFE23C BL 0x19C5D50
+	0x02FFE240 MOV X4, X0
+	0x02FFE244 CBNZ X0, 0x2FFE250
+	0x02FFE248 B 0x2FFE428
+	0x02FFE24C MOV X4, X31
+	0x02FFE250 AND W3, W26, 0x1
+	0x02FFE254 MOV X0, X27
+	0x02FFE258 MOV X1, X25
+	0x02FFE25C MOV X2, X21
+	0x02FFE260 MOV X5, X20
+	0x02FFE264 BL 0x2FFE618
+	0x02FFE268 B 0x2FFE1E4
+	0x02FFE26C AND W3, W26, 0x1
+	0x02FFE270 MOV X0, X27
+	0x02FFE274 MOV X1, X25
+	0x02FFE278 MOV X2, X21
+	0x02FFE27C MOV X4, X23
+	0x02FFE280 MOV X5, X20
+	0x02FFE284 BL 0x2FFE4A4
+	0x02FFE288 B 0x2FFE1E4
+	0x02FFE28C ADRP X8, 0xBDA000
+	0x02FFE290 ADD X0, X31, 0x50
+	0x02FFE294 LDR X8, [X8 + 0xDE8]
+	0x02FFE298 LDR X1, [X8]
+	0x02FFE29C BL 0x23FC274
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move W8, [0xE95328]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0xC02180]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X20+808], W8
+	014 Move X0, [X19+16]
+	015 Compare X0, 0
+	016 JumpIfEqual {27}
+	017 Move X8, [0xC02180]
+	018 Move X1, [X8]
+	019 Move X8, [X0]
+	020 Move W10, [X8+304]
+	021 Move W9, [X1+304]
+	022 NotImplemented "Instruction CMP not yet implemented."
+	023 Move X8, [X8+200]
+	024 Add X8, X8, X9
+	025 NotImplemented "Instruction LDUR not yet implemented."
+	026 NotImplemented "Instruction CMP not yet implemented."
+	027 Move X20, [X31+16]
+	028 Move X19, [X31+24]
+	029 Move X30, [X31+32]
+	030 Return X0
+	031 Call 0x19CA1F8
+
+Method: System.Void .ctor(System.Xml.Linq.XAttribute attribute)
+
+Disassembly:
+	0x02FFD668 ADD X10, X10, 0x10
+	0x02FFD66C B.NE 0x2FFD658
+	0x02FFD670 MOV X0, X19
+	0x02FFD674 MOVZ W2, 0x1
+	0x02FFD678 BL 0x19FF14C
+	0x02FFD67C B 0x2FFD6A8
+	0x02FFD680 MOV X1, X19
+	0x02FFD684 MOV X2, X20
+	0x02FFD688 BL 0x2FFCF74
+	0x02FFD68C ADRP X8, 0xBFF000
+	0x02FFD690 LDR X8, [X8 + 0x2E0]
+	0x02FFD694 B 0x2FFD6BC
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+
+Method: System.String get_Value()
+
+Disassembly:
+	0x02FFE2A0 B 0x2FFE404
+	0x02FFE2A4 LDR X8, [X23]
+	0x02FFE2A8 MOV X24, X19
+	0x02FFE2AC LDR X1, [X22]
+	0x02FFE2B0 LDR X19, [X31 + 0x18]
+	0x02FFE2B4 LDR W20, [X31 + 0x14]
+	0x02FFE2B8 LDR X22, [X31 + 0x8]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Call XAttributeWrapper.get_Attribute, X0
+	003 Compare X0, 0
+	004 JumpIfEqual {8}
+	005 Move X0, [X0+48]
+	006 Move X30, [X31+16]
+	007 Return X0
+	008 Call 0x19C9E78
+
+Method: System.Void set_Value(System.String value)
+
+Disassembly:
+	0x02FFE2BC LDRH W9, [X8 + 0x12E]
+	0x02FFE2C0 CBZ X9, 0x2FFE2E4
+	0x02FFE2C4 LDR X10, [X8 + 0xB0]
+	0x02FFE2C8 ADD X10, X10, 0x8
+	0x02FFE2CC LDUR X11, [X10 - 0x8]
+	0x02FFE2D0 CMP X11, X1
+	0x02FFE2D4 B.EQ 0x2FFE3CC
+	0x02FFE2D8 SUBS X9, X9, 0x1
+	0x02FFE2DC ADD X10, X10, 0x10
+	0x02FFE2E0 B.NE 0x2FFE2CC
+	0x02FFE2E4 MOV X0, X23
+	0x02FFE2E8 MOVZ W2, 0x2
+	0x02FFE2EC BL 0x19FF14C
+	0x02FFE2F0 B 0x2FFE3DC
+	0x02FFE2F4 LDR W9, [X10]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X1
+	004 Call XAttributeWrapper.get_Attribute, X0
+	005 Compare X19, 0
+	006 JumpIfNotEqual {11}
+	007 Move X8, [0xBDAE38]
+	008 Move X8, [X8+144]
+	009 Move X8, [X8+184]
+	010 Move X19, [X8]
+	011 Compare X0, 0
+	012 JumpIfEqual {19}
+	013 Move X1, X19
+	014 Move X2, X31
+	015 Move X30, [X31+16]
+	016 Move X19, [X31+24]
+	017 Call XAttribute.set_Value, X0, X1
+	018 Return 
+	019 Call 0x19C9E78
+
+Method: System.String get_LocalName()
+
+Disassembly:
+	0x02FFE2F8 ADD W9, W9, 0x2
+	0x02FFE2FC ADD X8, X8, W9, 0x4, SXTW
+	0x02FFE300 ADD X0, X8, 0x138
+	0x02FFE304 LDP X8, X1, [X0]
+	0x02FFE308 MOV X0, X23
+	0x02FFE30C BLR X8
+	0x02FFE310 CBZ X0, 0x2FFE424
+	0x02FFE314 ADRP X8, 0xBFE000
+	0x02FFE318 MOV W1, W31
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Call XAttributeWrapper.get_Attribute, X0
+	003 Compare X0, 0
+	004 JumpIfEqual {11}
+	005 Move X8, [X0+40]
+	006 Compare X8, 0
+	007 JumpIfEqual {11}
+	008 Move X0, [X8+24]
+	009 Move X30, [X31+16]
+	010 Return X0
+	011 Call 0x19C9E78
+
+Method: System.String get_NamespaceUri()
+
+Disassembly:
+	0x02FFE31C LDR X8, [X8 + 0x100]
+	0x02FFE320 LDR X2, [X8]
+	0x02FFE324 BL 0x26D9000
+	0x02FFE328 MOV X1, X0
+	0x02FFE32C MOV X2, X21
+	0x02FFE330 BL 0x2FFD300
+	0x02FFE334 LDR X8, [X23]
+	0x02FFE338 LDR X1, [X22]
+	0x02FFE33C MOV X20, X0
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Call XAttributeWrapper.get_Attribute, X0
+	003 Compare X0, 0
+	004 JumpIfEqual {12}
+	005 Move X0, [X0+40]
+	006 Compare X0, 0
+	007 JumpIfEqual {12}
+	008 Move X1, X31
+	009 Move X30, [X31+16]
+	010 Call XName.get_NamespaceName, X0
+	011 Return X0
+	012 Call 0x19C9E78
+
+Method: Newtonsoft.Json.Converters.IXmlNode get_ParentNode()
+
+Disassembly:
+	0x02FFE340 LDRH W9, [X8 + 0x12E]
+	0x02FFE344 CBZ X9, 0x2FFE368
+	0x02FFE348 LDR X10, [X8 + 0xB0]
+	0x02FFE34C ADD X10, X10, 0x8
+	0x02FFE350 LDUR X11, [X10 - 0x8]
+	0x02FFE354 CMP X11, X1
+	0x02FFE358 B.EQ 0x2FFE378
+	0x02FFE35C SUBS X9, X9, 0x1
+	0x02FFE360 ADD X10, X10, 0x10
+	0x02FFE364 B.NE 0x2FFE350
+	0x02FFE368 MOV X0, X23
+	0x02FFE36C MOVZ W2, 0x2
+	0x02FFE370 BL 0x19FF14C
+	0x02FFE374 B 0x2FFE388
+	0x02FFE378 LDR W9, [X10]
+	0x02FFE37C ADD W9, W9, 0x2
+	0x02FFE380 ADD X8, X8, W9, 0x4, SXTW
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Call XAttributeWrapper.get_Attribute, X0
+	005 Compare X0, 0
+	006 JumpIfEqual {24}
+	007 Move X1, X31
+	008 Call XObject.get_Parent, X0
+	009 Compare X0, 0
+	010 JumpIfEqual {21}
+	011 Move X0, X19
+	012 Call XAttributeWrapper.get_Attribute, X0
+	013 Compare X0, 0
+	014 JumpIfEqual {24}
+	015 Move X1, X31
+	016 Call XObject.get_Parent, X0
+	017 Move X30, [X31+16]
+	018 Move X19, [X31+24]
+	019 Call XContainerWrapper.WrapNode, X0
+	020 Return X0
+	021 Move X30, [X31+16]
+	022 Move X19, [X31+24]
+	023 Return X0
+	024 Call 0x19C9E78
+

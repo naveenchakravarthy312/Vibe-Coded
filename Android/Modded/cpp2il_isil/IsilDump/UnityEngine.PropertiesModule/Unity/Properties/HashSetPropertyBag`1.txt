@@ -1,0 +1,77 @@
+Type: Unity.Properties.HashSetPropertyBag`1
+
+Method: Unity.Properties.InstantiationKind get_InstantiationKind()
+
+Disassembly:
+	0x02577EB0 LDR X8, [X19 + 0x20]
+	0x02577EB4 MOV X24, X20
+
+ISIL:
+	001 Move W0, 1
+	002 Return X0
+
+Method: System.Collections.Generic.HashSet`1<TElement> Instantiate()
+
+Disassembly:
+	0x02577EB8 STR X0, [X24 + 0x30]!
+	0x02577EBC LDR X8, [X8 + 0xC0]
+	0x02577EC0 LDR X25, [X8 + 0x20]
+	0x02577EC4 ADD X8, X25, 0x135
+	0x02577EC8 LDRH W8, [X8]
+	0x02577ECC TBNZ X8, 0x0, 0x2577EDC
+	0x02577ED0 MOV X0, X25
+	0x02577ED4 BL 0x19FEE18
+	0x02577ED8 MOV X25, X0
+	0x02577EDC CBZ X23, 0x2577F00
+	0x02577EE0 MOV X0, X23
+	0x02577EE4 MOV X1, X25
+	0x02577EE8 BL 0x19C5D50
+	0x02577EEC MOV X1, X0
+	0x02577EF0 CBNZ X0, 0x2577F04
+	0x02577EF4 MOV X0, X23
+	0x02577EF8 MOV X1, X25
+	0x02577EFC BL 0x19C61F8
+	0x02577F00 MOV X1, X31
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X8, [X1+32]
+	004 Move X19, X1
+	005 Move X8, [X8+192]
+	006 Move X0, [X8]
+	007 Add X8, X0, 309
+	008 NotImplemented "Instruction LDRH not yet implemented."
+	009 Move TEMP, X8
+	010 And TEMP, TEMP, 1
+	011 Compare TEMP, 1
+	012 JumpIfEqual {14}
+	013 Call 0x1A02E18
+	014 Call 0x19C9E68
+	015 Move X8, [X19+32]
+	016 Move X19, X0
+	017 Move X8, [X8+192]
+	018 Move X1, [X8+8]
+	019 Move X8, [X1]
+	020 NotImplemented "Instruction BLR not yet implemented."
+	021 Move X0, X19
+	022 Move X30, [X31+16]
+	023 Move X19, [X31+24]
+	024 Return X0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02577F04 MOV X0, X24
+	0x02577F08 BL 0x19C5BAC
+	0x02577F0C MOVN W8, 0x0
+	0x02577F10 STR W8, [X20 + 0x28]
+	0x02577F14 CBZ W22, 0x257804C
+
+ISIL:
+	001 Move X8, [X1+32]
+	002 Move X8, [X8+192]
+	003 Move X1, [X8+16]
+	004 Move X2, [X1]
+	005 CallNoReturn X2
+

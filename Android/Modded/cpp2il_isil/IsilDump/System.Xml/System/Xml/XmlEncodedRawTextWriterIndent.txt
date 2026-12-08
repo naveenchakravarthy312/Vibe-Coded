@@ -1,0 +1,848 @@
+Type: System.Xml.XmlEncodedRawTextWriterIndent
+
+Method: System.Void .ctor(System.IO.TextWriter writer, System.Xml.XmlWriterSettings settings)
+
+Disassembly:
+	0x032F5CB8 ADRP X22, 0xB9B000
+	0x032F5CBC ADRP X21, 0x915000
+	0x032F5CC0 MOV W20, W1
+	0x032F5CC4 LDRB W8, [X22 + 0xAA9]
+	0x032F5CC8 LDR X21, [X21 + 0x9B8]
+	0x032F5CCC MOV X19, X0
+	0x032F5CD0 TBNZ X8, 0x0, 0x32F5CE8
+	0x032F5CD4 ADRP X0, 0x915000
+	0x032F5CD8 LDR X0, [X0 + 0x9B8]
+	0x032F5CDC BL 0x19C5C00
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X2
+	005 Move X20, X0
+	006 Call XmlEncodedRawTextWriter..ctor, X0, X1, X2
+	007 Move X0, X20
+	008 Move X1, X19
+	009 Move X20, [X31+16]
+	010 Move X19, [X31+24]
+	011 Move X30, [X31+32]
+
+Method: System.Void .ctor(System.IO.Stream stream, System.Xml.XmlWriterSettings settings)
+
+Disassembly:
+	0x032F5DF0 ADRP X0, 0x915000
+	0x032F5DF4 LDR X0, [X0 + 0x9D0]
+	0x032F5DF8 BL 0x19C5C00
+	0x032F5DFC MOVZ W8, 0x1
+	0x032F5E00 STRB W8, [X21 + 0xAAB]
+	0x032F5E04 LDR X1, [X22]
+	0x032F5E08 MOV X0, X20
+	0x032F5E0C BL 0x32F55A4
+	0x032F5E10 CMP W19, 0x20
+	0x032F5E14 B.CS 0x32F5E2C
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X2
+	005 Move X20, X0
+	006 Call XmlEncodedRawTextWriter..ctor, X0, X1, X2
+	007 Move X0, X20
+	008 Move X1, X19
+	009 Move X20, [X31+16]
+	010 Move X19, [X31+24]
+	011 Move X30, [X31+32]
+	012 Call XmlEncodedRawTextWriterIndent.Init, X0, X1
+	013 Return 
+
+Method: System.Void WriteDocType(System.String name, System.String pubid, System.String sysid, System.String subset)
+
+Disassembly:
+	0x032F5E18 STR W19, [X20 + 0x54]
+	0x032F5E1C LDP X20, X19, [X31 + 0x20]
+	0x032F5E20 LDP X22, X21, [X31 + 0x10]
+	0x032F5E24 LDR X30, [X31], #0x30
+	0x032F5E28 RET
+	0x032F5E2C ADRP X0, 0x8E1000
+	0x032F5E30 LDR X0, [X0 + 0x310]
+	0x032F5E34 BL 0x19C5C14
+	0x032F5E38 BL 0x19C5E68
+	0x032F5E3C MOV X19, X0
+	0x032F5E40 ADRP X0, 0x8E0000
+	0x032F5E44 LDR X0, [X0 + 0x8]
+	0x032F5E48 BL 0x19C5C14
+	0x032F5E4C MOV X1, X0
+	0x032F5E50 MOV X0, X19
+	0x032F5E54 MOV X2, X31
+	0x032F5E58 BL 0x2D67DFC
+	0x032F5E5C ADRP X0, 0x915000
+	0x032F5E60 LDR X0, [X0 + 0x9D8]
+	0x032F5E64 BL 0x19C5C14
+	0x032F5E68 MOV X1, X0
+	0x032F5E6C MOV X0, X19
+	0x032F5E70 BL 0x19C5D3C
+	0x032F5E74 STR X30, [X31 - 0x20]!
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move W8, [X0+208]
+	008 Move X19, X4
+	009 Move X20, X3
+	010 Move X21, X2
+	011 Move X22, X0
+	012 Move X23, X1
+	013 Compare W8, 0
+	014 JumpIfNotEqual {20}
+	015 Move W9, [X22+80]
+	016 Move W8, [X22+84]
+	017 NotImplemented "Instruction CMP not yet implemented."
+	018 Move X0, X22
+	019 Call XmlEncodedRawTextWriterIndent.WriteIndent, X0
+	020 Move X0, X22
+	021 Move X2, X21
+	022 Move X3, X20
+	023 Move X4, X19
+	024 Move X20, [X31+32]
+	025 Move X19, [X31+40]
+	026 Move X22, [X31+16]
+	027 Move X21, [X31+24]
+	028 Move X1, X23
+	029 Move X30, [X31+48]
+	030 Move X23, [X31+56]
+	031 Call XmlEncodedRawTextWriter.WriteDocType, X0, X1, X2, X3, X4
+	032 Return 
+
+Method: System.Void WriteStartElement(System.String prefix, System.String localName, System.String ns)
+
+Disassembly:
+	0x032F5EC0 BL 0x329EDBC
+	0x032F5EC4 MOV X0, X19
+	0x032F5EC8 MOV X1, X20
+	0x032F5ECC STR X20, [X19]
+	0x032F5ED0 BL 0x19C5BAC
+	0x032F5ED4 LDR X0, [X19]
+	0x032F5ED8 LDP X20, X19, [X31 + 0x10]
+	0x032F5EDC LDR X30, [X31], #0x20
+	0x032F5EE0 RET
+	0x032F5EE4 STR X30, [X31 - 0x30]!
+	0x032F5EE8 STP X22, X21, [X31 + 0x10]
+	0x032F5EEC STP X20, X19, [X31 + 0x20]
+	0x032F5EF0 ADRP X21, 0xB9B000
+	0x032F5EF4 ADRP X22, 0x915000
+	0x032F5EF8 MOV X19, X1
+	0x032F5EFC LDRB W8, [X21 + 0xAAD]
+	0x032F5F00 LDR X22, [X22 + 0x9E0]
+	0x032F5F04 MOV X20, X0
+	0x032F5F08 TBNZ X8, 0x0, 0x32F5F20
+	0x032F5F0C ADRP X0, 0x915000
+	0x032F5F10 LDR X0, [X0 + 0x9E0]
+	0x032F5F14 BL 0x19C5C00
+	0x032F5F18 MOVZ W8, 0x1
+	0x032F5F1C STRB W8, [X21 + 0xAAD]
+	0x032F5F20 LDR X1, [X22]
+	0x032F5F24 MOV X0, X20
+	0x032F5F28 BL 0x32F55A4
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W8, [X0+208]
+	006 Move X19, X2
+	007 Move X20, X0
+	008 Move X21, X1
+	009 Compare W8, 0
+	010 JumpIfNotEqual {16}
+	011 Move W9, [X20+80]
+	012 Move W8, [X20+84]
+	013 NotImplemented "Instruction CMP not yet implemented."
+	014 Move X0, X20
+	015 Call XmlEncodedRawTextWriterIndent.WriteIndent, X0
+	016 Move W8, [X20+192]
+	017 Move X0, [X20+216]
+	018 Add W8, W8, 1
+	019 Move [X20+192], W8
+	020 Compare X0, 0
+	021 JumpIfEqual {34}
+	022 Move W1, [X20+208]
+	023 Move X2, X31
+	024 Call BitStack.PushBit, X0, X1
+	025 Move X0, X20
+	026 Move X2, X19
+	027 Move X1, X21
+	028 Move X20, [X31+16]
+	029 Move X19, [X31+24]
+	030 Move X30, [X31+32]
+	031 Move X21, [X31+40]
+	032 Call XmlEncodedRawTextWriter.WriteStartElement, X0, X1, X2, X3
+	033 Return 
+	034 Call 0x19C9E78
+
+Method: System.Void StartElementContent()
+
+Disassembly:
+	0x032F5F2C STR X19, [X20 + 0x58]!
+	0x032F5F30 MOV X0, X20
+	0x032F5F34 MOV X1, X19
+	0x032F5F38 LDP X20, X19, [X31 + 0x20]
+	0x032F5F3C LDP X22, X21, [X31 + 0x10]
+	0x032F5F40 LDR X30, [X31], #0x30
+	0x032F5F44 B 0x19C5BAC
+	0x032F5F48 LDR X0, [X0 + 0x60]
+	0x032F5F4C RET
+	0x032F5F50 STRB W1, [X0 + 0x69]
+	0x032F5F54 RET
+	0x032F5F58 STR X30, [X31 - 0x20]!
+	0x032F5F5C STP X20, X19, [X31 + 0x10]
+	0x032F5F60 MOV X20, X1
+	0x032F5F64 MOV X1, X31
+	0x032F5F68 MOV X19, X0
+	0x032F5F6C STR X31, [X0 + 0x18]!
+	0x032F5F70 BL 0x19C5BAC
+	0x032F5F74 BL 0x32F6010
+	0x032F5F78 TBZ X0, 0x0, 0x32F5FA0
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move W8, [X0+192]
+	004 Move X19, X0
+	005 NotImplemented "Instruction CMP not yet implemented."
+	006 Move W8, [X19+224]
+	007 NotImplemented "Instruction CMP not yet implemented."
+	008 Move W8, W31
+	009 Move X0, [X19+216]
+	010 Compare X0, 0
+	011 JumpIfEqual {21}
+	012 Move X1, X31
+	013 Call BitStack.PeekBit, X0
+	014 And W8, W0, 1
+	015 Move X0, X19
+	016 Move [X19+208], W8
+	017 Move X30, [X31+16]
+	018 Move X19, [X31+24]
+	019 Call XmlEncodedRawTextWriter.StartElementContent, X0
+	020 Return 
+	021 Call 0x19C9E78
+
+Method: System.Void OnRootElement(System.Xml.ConformanceLevel currentConformanceLevel)
+
+Disassembly:
+	0x032F5F7C CBNZ X20, 0x32F5F88
+	0x032F5F80 BL 0x32F6104
+
+ISIL:
+	001 Move [X0+224], W1
+	002 Return 
+
+Method: System.Void WriteEndElement(System.String prefix, System.String localName, System.String ns)
+
+Disassembly:
+	0x032F5F84 MOV X20, X0
+	0x032F5F88 MOV X0, X19
+	0x032F5F8C MOV X1, X20
+	0x032F5F90 STR X20, [X0 + 0x20]!
+	0x032F5F94 BL 0x19C5BAC
+	0x032F5F98 MOV X8, X31
+	0x032F5F9C B 0x32F5FB8
+	0x032F5FA0 MOV X0, X19
+	0x032F5FA4 MOV X1, X20
+	0x032F5FA8 STR X20, [X0 + 0x20]!
+	0x032F5FAC BL 0x19C5BAC
+	0x032F5FB0 MOVZ W8, 0x9680
+	0x032F5FB4 MOVK W8, 0x980000
+	0x032F5FB8 MOVZ W9, 0x1
+	0x032F5FBC STR X31, [X19 + 0x58]!
+	0x032F5FC0 STURB W9, [X19 - 0x24]
+	0x032F5FC4 MOVZ W9, 0x2
+	0x032F5FC8 MOV X0, X19
+	0x032F5FCC MOV X1, X31
+	0x032F5FD0 STUR X31, [X19 - 0x30]
+	0x032F5FD4 STUR W9, [X19 - 0x28]
+	0x032F5FD8 STURH W31, [X19 - 0x10]
+	0x032F5FDC STURB W31, [X19 - 0xE]
+	0x032F5FE0 STUR W31, [X19 - 0xC]
+	0x032F5FE4 STRB W31, [X19 + 0x10]
+	0x032F5FE8 STP X31, X8, [X19 - 0x20]
+	0x032F5FEC BL 0x19C5BAC
+	0x032F5FF0 ADRP X8, 0xFFFFFFFFFD7AC000
+	0x032F5FF4 STURB W31, [X19 - 0x48]
+	0x032F5FF8 LDR D0, [X8 + 0xFE8]
+	0x032F5FFC STURH W31, [X19 + 0x11]
+	0x032F6000 STUR D0, [X19 - 0x8]
+	0x032F6004 LDP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W8, [X0+192]
+	006 Move W9, [X0+208]
+	007 Move X19, X2
+	008 Move X21, X1
+	009 Move X20, X0
+	010 Subtract W8, W8, 1
+	011 Move [X0+192], W8
+	012 Compare W9, 0
+	013 JumpIfNotEqual {21}
+	014 Move W9, [X20+88]
+	015 Move W8, [X20+80]
+	016 NotImplemented "Instruction CMP not yet implemented."
+	017 Move W9, [X20+84]
+	018 NotImplemented "Instruction CMP not yet implemented."
+	019 Move X0, X20
+	020 Call XmlEncodedRawTextWriterIndent.WriteIndent, X0
+	021 Move X0, [X20+216]
+	022 Compare X0, 0
+	023 JumpIfEqual {38}
+	024 Move X1, X31
+	025 Call BitStack.PopBit, X0
+	026 Move W8, W0
+	027 Move X0, X20
+	028 Move X2, X19
+	029 And W8, W8, 1
+	030 Move X1, X21
+	031 Move [X20+208], W8
+	032 Move X20, [X31+16]
+	033 Move X19, [X31+24]
+	034 Move X30, [X31+32]
+	035 Move X21, [X31+40]
+	036 Call XmlEncodedRawTextWriter.WriteEndElement, X0, X1, X2, X3
+	037 Return 
+	038 Call 0x19C9E78
+
+Method: System.Void WriteFullEndElement(System.String prefix, System.String localName, System.String ns)
+
+Disassembly:
+	0x032F6008 LDR X30, [X31], #0x20
+	0x032F600C RET
+	0x032F6010 STR X30, [X31 - 0x20]!
+	0x032F6014 STP X20, X19, [X31 + 0x10]
+	0x032F6018 ADRP X20, 0xB9A000
+	0x032F601C ADRP X19, 0x90F000
+	0x032F6020 LDRB W8, [X20 + 0xAB4]
+	0x032F6024 LDR X19, [X19 + 0xAD0]
+	0x032F6028 TBNZ X8, 0x0, 0x32F6064
+	0x032F602C ADRP X0, 0x8E0000
+	0x032F6030 LDR X0, [X0 + 0xE80]
+	0x032F6034 BL 0x19C5C00
+	0x032F6038 ADRP X0, 0x8DF000
+	0x032F603C LDR X0, [X0 + 0x4F0]
+	0x032F6040 BL 0x19C5C00
+	0x032F6044 ADRP X0, 0x8DF000
+	0x032F6048 LDR X0, [X0 + 0x4F8]
+	0x032F604C BL 0x19C5C00
+	0x032F6050 ADRP X0, 0x90F000
+	0x032F6054 LDR X0, [X0 + 0xAD0]
+	0x032F6058 BL 0x19C5C00
+	0x032F605C MOVZ W8, 0x1
+	0x032F6060 STRB W8, [X20 + 0xAB4]
+	0x032F6064 LDR X8, [X19]
+	0x032F6068 ADRP X20, 0x8DF000
+	0x032F606C LDR X0, [X8 + 0xB8]
+	0x032F6070 LDRB W8, [X0]
+	0x032F6074 LDR X20, [X20 + 0x4F8]
+	0x032F6078 CBZ W8, 0x32F608C
+	0x032F607C LDR X1, [X20]
+	0x032F6080 LDP X20, X19, [X31 + 0x10]
+	0x032F6084 LDR X30, [X31], #0x20
+	0x032F6088 B 0x2865240
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W8, [X0+192]
+	006 Move W9, [X0+208]
+	007 Move X19, X2
+	008 Move X21, X1
+	009 Move X20, X0
+	010 Subtract W8, W8, 1
+	011 Move [X0+192], W8
+	012 Compare W9, 0
+	013 JumpIfNotEqual {21}
+	014 Move W9, [X20+88]
+	015 Move W8, [X20+80]
+	016 NotImplemented "Instruction CMP not yet implemented."
+	017 Move W9, [X20+84]
+	018 NotImplemented "Instruction CMP not yet implemented."
+	019 Move X0, X20
+	020 Call XmlEncodedRawTextWriterIndent.WriteIndent, X0
+	021 Move X0, [X20+216]
+	022 Compare X0, 0
+	023 JumpIfEqual {38}
+	024 Move X1, X31
+	025 Call BitStack.PopBit, X0
+	026 Move W8, W0
+	027 Move X0, X20
+	028 Move X2, X19
+	029 And W8, W8, 1
+	030 Move X1, X21
+	031 Move [X20+208], W8
+	032 Move X20, [X31+16]
+	033 Move X19, [X31+24]
+	034 Move X30, [X31+32]
+	035 Move X21, [X31+40]
+	036 Call XmlEncodedRawTextWriter.WriteFullEndElement, X0, X1, X2, X3
+	037 Return 
+	038 Call 0x19C9E78
+
+Method: System.Void WriteStartAttribute(System.String prefix, System.String localName, System.String ns)
+
+Disassembly:
+	0x032F608C MOV X0, X31
+	0x032F6090 BL 0x3343F90
+	0x032F6094 ADRP X8, 0x8E0000
+	0x032F6098 LDR X8, [X8 + 0xE80]
+	0x032F609C TBZ X0, 0x0, 0x32F60C0
+	0x032F60A0 LDR X2, [X8]
+	0x032F60A4 ADD X0, X31, 0x8
+	0x032F60A8 MOV W1, W31
+	0x032F60AC STRH W31, [X31 + 0x8]
+	0x032F60B0 BL 0x2865228
+	0x032F60B4 LDR X8, [X19]
+	0x032F60B8 LDRH W9, [X31 + 0x8]
+	0x032F60BC B 0x32F60DC
+	0x032F60C0 LDR X2, [X8]
+	0x032F60C4 ADD X0, X31, 0xC
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W8, [X0+196]
+	006 Move X19, X2
+	007 Move X20, X0
+	008 Move X21, X1
+	009 Compare W8, 0
+	010 JumpIfEqual {13}
+	011 Move X0, X20
+	012 Call XmlEncodedRawTextWriterIndent.WriteIndent, X0
+	013 Move X0, X20
+	014 Move X2, X19
+	015 Move X1, X21
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X30, [X31+32]
+	019 Move X21, [X31+40]
+	020 Call XmlEncodedRawTextWriter.WriteStartAttribute, X0, X1, X2, X3
+	021 Return 
+
+Method: System.Void WriteCData(System.String text)
+
+Disassembly:
+	0x032F60C8 MOVZ W1, 0x1
+	0x032F60CC STRH W31, [X31 + 0xC]
+	0x032F60D0 BL 0x2865228
+
+ISIL:
+	001 Move W8, 1
+	002 Move [X0+208], W8
+	003 Call XmlEncodedRawTextWriter.WriteCData, X0, X1
+	004 Return 
+
+Method: System.Void WriteComment(System.String text)
+
+Disassembly:
+	0x032F60D4 LDR X8, [X19]
+	0x032F60D8 LDRH W9, [X31 + 0xC]
+	0x032F60DC LDR X8, [X8 + 0xB8]
+	0x032F60E0 STRH W9, [X8]
+	0x032F60E4 LDR X8, [X19]
+	0x032F60E8 LDR X1, [X20]
+	0x032F60EC LDR X0, [X8 + 0xB8]
+	0x032F60F0 BL 0x2865240
+	0x032F60F4 LDP X20, X19, [X31 + 0x10]
+	0x032F60F8 AND W0, W0, 0x1
+	0x032F60FC LDR X30, [X31], #0x20
+	0x032F6100 RET
+	0x032F6104 STR X30, [X31 - 0x20]!
+	0x032F6108 STP X20, X19, [X31 + 0x10]
+	0x032F610C ADRP X19, 0xB9A000
+	0x032F6110 ADRP X20, 0x911000
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W8, [X0+208]
+	005 Move X19, X0
+	006 Move X20, X1
+	007 Compare W8, 0
+	008 JumpIfNotEqual {14}
+	009 Move W9, [X19+80]
+	010 Move W8, [X19+84]
+	011 NotImplemented "Instruction CMP not yet implemented."
+	012 Move X0, X19
+	013 Call XmlEncodedRawTextWriterIndent.WriteIndent, X0
+	014 Move X0, X19
+	015 Move X1, X20
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X30, [X31+32]
+	019 Call XmlEncodedRawTextWriter.WriteComment, X0, X1
+	020 Return 
+
+Method: System.Void WriteProcessingInstruction(System.String target, System.String text)
+
+Disassembly:
+	0x032F6114 LDRB W8, [X19 + 0xAB1]
+	0x032F6118 LDR X20, [X20 + 0xE28]
+	0x032F611C TBNZ X8, 0x0, 0x32F6134
+	0x032F6120 ADRP X0, 0x911000
+	0x032F6124 LDR X0, [X0 + 0xE28]
+	0x032F6128 BL 0x19C5C00
+	0x032F612C MOVZ W8, 0x1
+	0x032F6130 STRB W8, [X19 + 0xAB1]
+	0x032F6134 LDR X0, [X20]
+	0x032F6138 BL 0x19C5E68
+	0x032F613C MOV X1, X31
+	0x032F6140 MOV X19, X0
+	0x032F6144 BL 0x33438A0
+	0x032F6148 MOV X0, X19
+	0x032F614C LDP X20, X19, [X31 + 0x10]
+	0x032F6150 LDR X30, [X31], #0x20
+	0x032F6154 RET
+	0x032F6158 STR X30, [X31 - 0x30]!
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W8, [X0+208]
+	006 Move X19, X2
+	007 Move X20, X0
+	008 Move X21, X1
+	009 Compare W8, 0
+	010 JumpIfNotEqual {16}
+	011 Move W9, [X20+80]
+	012 Move W8, [X20+84]
+	013 NotImplemented "Instruction CMP not yet implemented."
+	014 Move X0, X20
+	015 Call XmlEncodedRawTextWriterIndent.WriteIndent, X0
+	016 Move X0, X20
+	017 Move X2, X19
+	018 Move X1, X21
+	019 Move X20, [X31+16]
+	020 Move X19, [X31+24]
+	021 Move X30, [X31+32]
+	022 Move X21, [X31+40]
+	023 Call XmlEncodedRawTextWriter.WriteProcessingInstruction, X0, X1, X2
+	024 Return 
+
+Method: System.Void WriteEntityRef(System.String name)
+
+Disassembly:
+	0x032F615C STP X22, X21, [X31 + 0x10]
+	0x032F6160 STP X20, X19, [X31 + 0x20]
+	0x032F6164 ADRP X21, 0xB9A000
+
+ISIL:
+	001 Move W8, 1
+	002 Move [X0+208], W8
+	003 Call XmlEncodedRawTextWriter.WriteEntityRef, X0, X1
+	004 Return 
+
+Method: System.Void WriteCharEntity(System.Char ch)
+
+Disassembly:
+	0x032F6168 ADRP X22, 0x914000
+	0x032F616C MOV X19, X1
+	0x032F6170 LDRB W8, [X21 + 0xAB3]
+
+ISIL:
+	001 Move W8, 1
+	002 Move [X0+208], W8
+	003 Call XmlEncodedRawTextWriter.WriteCharEntity, X0, X1
+	004 Return 
+
+Method: System.Void WriteSurrogateCharEntity(System.Char lowChar, System.Char highChar)
+
+Disassembly:
+	0x032F6174 LDR X22, [X22 + 0x9E8]
+	0x032F6178 MOV X20, X0
+	0x032F617C TBNZ X8, 0x0, 0x32F6194
+
+ISIL:
+	001 Move W8, 1
+	002 Move [X0+208], W8
+	003 Call XmlEncodedRawTextWriter.WriteSurrogateCharEntity, X0, X1, X2
+	004 Return 
+
+Method: System.Void WriteWhitespace(System.String ws)
+
+Disassembly:
+	0x032F6180 ADRP X0, 0x914000
+	0x032F6184 LDR X0, [X0 + 0x9E8]
+	0x032F6188 BL 0x19C5C00
+
+ISIL:
+	001 Move W8, 1
+	002 Move [X0+208], W8
+	003 Call XmlEncodedRawTextWriter.WriteWhitespace, X0, X1
+	004 Return 
+
+Method: System.Void WriteString(System.String text)
+
+Disassembly:
+	0x032F618C MOVZ W8, 0x1
+	0x032F6190 STRB W8, [X21 + 0xAB3]
+	0x032F6194 LDR X0, [X22]
+
+ISIL:
+	001 Move W8, 1
+	002 Move [X0+208], W8
+	003 Call XmlEncodedRawTextWriter.WriteString, X0, X1
+	004 Return 
+
+Method: System.Void WriteChars(System.Char[] buffer, System.Int32 index, System.Int32 count)
+
+Disassembly:
+	0x032F6198 LDR X21, [X20 + 0x60]
+	0x032F619C LDR W20, [X20 + 0x54]
+	0x032F61A0 BL 0x19C5E68
+
+ISIL:
+	001 Move W8, 1
+	002 Move [X0+208], W8
+	003 Call XmlEncodedRawTextWriter.WriteChars, X0, X1, X2, X3
+	004 Return 
+
+Method: System.Void WriteRaw(System.Char[] buffer, System.Int32 index, System.Int32 count)
+
+Disassembly:
+	0x032F61A4 UBFM W3, W20, 0x3, 0x3
+	0x032F61A8 MOV X1, X19
+	0x032F61AC MOV X2, X21
+
+ISIL:
+	001 Move W8, 1
+	002 Move [X0+208], W8
+	003 Call XmlEncodedRawTextWriter.WriteRaw, X0, X1, X2, X3
+	004 Return 
+
+Method: System.Void WriteRaw(System.String data)
+
+Disassembly:
+	0x032F61B0 MOV X4, X31
+	0x032F61B4 MOV X20, X0
+	0x032F61B8 BL 0x3301A1C
+
+ISIL:
+	001 Move W8, 1
+	002 Move [X0+208], W8
+	003 Call XmlEncodedRawTextWriter.WriteRaw, X0, X1
+	004 Return 
+
+Method: System.Void WriteBase64(System.Byte[] buffer, System.Int32 index, System.Int32 count)
+
+Disassembly:
+	0x032F61BC MOV X0, X20
+	0x032F61C0 LDP X20, X19, [X31 + 0x20]
+	0x032F61C4 LDP X22, X21, [X31 + 0x10]
+
+ISIL:
+	001 Move W8, 1
+	002 Move [X0+208], W8
+
+Method: System.Void Init(System.Xml.XmlWriterSettings settings)
+
+Disassembly:
+	0x032F5CE0 MOVZ W8, 0x1
+	0x032F5CE4 STRB W8, [X22 + 0xAA9]
+	0x032F5CE8 LDR X1, [X21]
+	0x032F5CEC MOV X0, X19
+	0x032F5CF0 AND W20, W20, 0x1
+	0x032F5CF4 BL 0x32F55A4
+	0x032F5CF8 STRB W20, [X19 + 0x68]
+	0x032F5CFC LDP X20, X19, [X31 + 0x20]
+	0x032F5D00 LDP X22, X21, [X31 + 0x10]
+	0x032F5D04 LDR X30, [X31], #0x30
+	0x032F5D08 RET
+	0x032F5D0C LDR W0, [X0 + 0x50]
+	0x032F5D10 RET
+	0x032F5D14 STR X30, [X31 - 0x30]!
+	0x032F5D18 STP X22, X21, [X31 + 0x10]
+	0x032F5D1C STP X20, X19, [X31 + 0x20]
+	0x032F5D20 ADRP X21, 0xB9B000
+	0x032F5D24 ADRP X22, 0x915000
+	0x032F5D28 MOV W19, W1
+	0x032F5D2C LDRB W8, [X21 + 0xAAA]
+	0x032F5D30 LDR X22, [X22 + 0x9C0]
+	0x032F5D34 MOV X20, X0
+	0x032F5D38 TBNZ X8, 0x0, 0x32F5D50
+	0x032F5D3C ADRP X0, 0x915000
+	0x032F5D40 LDR X0, [X0 + 0x9C0]
+	0x032F5D44 BL 0x19C5C00
+	0x032F5D48 MOVZ W8, 0x1
+	0x032F5D4C STRB W8, [X21 + 0xAAA]
+	0x032F5D50 LDR X1, [X22]
+	0x032F5D54 MOV X0, X20
+	0x032F5D58 BL 0x32F55A4
+	0x032F5D5C CMP W19, 0x5
+	0x032F5D60 B.CS 0x32F5D78
+	0x032F5D64 STR W19, [X20 + 0x50]
+	0x032F5D68 LDP X20, X19, [X31 + 0x20]
+	0x032F5D6C LDP X22, X21, [X31 + 0x10]
+	0x032F5D70 LDR X30, [X31], #0x30
+	0x032F5D74 RET
+	0x032F5D78 ADRP X0, 0x8E1000
+	0x032F5D7C LDR X0, [X0 + 0x310]
+	0x032F5D80 BL 0x19C5C14
+	0x032F5D84 BL 0x19C5E68
+	0x032F5D88 MOV X19, X0
+	0x032F5D8C ADRP X0, 0x8E0000
+	0x032F5D90 LDR X0, [X0 + 0x8]
+	0x032F5D94 BL 0x19C5C14
+	0x032F5D98 MOV X1, X0
+	0x032F5D9C MOV X0, X19
+	0x032F5DA0 MOV X2, X31
+	0x032F5DA4 BL 0x2D67DFC
+	0x032F5DA8 ADRP X0, 0x915000
+	0x032F5DAC LDR X0, [X0 + 0x9C8]
+	0x032F5DB0 BL 0x19C5C14
+	0x032F5DB4 MOV X1, X0
+	0x032F5DB8 MOV X0, X19
+	0x032F5DBC BL 0x19C5D3C
+	0x032F5DC0 LDR W0, [X0 + 0x54]
+	0x032F5DC4 RET
+	0x032F5DC8 STR X30, [X31 - 0x30]!
+	0x032F5DCC STP X22, X21, [X31 + 0x10]
+	0x032F5DD0 STP X20, X19, [X31 + 0x20]
+	0x032F5DD4 ADRP X21, 0xB9B000
+	0x032F5DD8 ADRP X22, 0x915000
+	0x032F5DDC MOV W19, W1
+	0x032F5DE0 LDRB W8, [X21 + 0xAAB]
+	0x032F5DE4 LDR X22, [X22 + 0x9D0]
+	0x032F5DE8 MOV X20, X0
+	0x032F5DEC TBNZ X8, 0x0, 0x32F5E04
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X19, X0
+	007 Move W8, [0xB9FA83]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {20}
+	012 Move X0, [0x919688]
+	013 Call 0x19C9C00
+	014 Move X0, [0x9197A8]
+	015 Call 0x19C9C00
+	016 Move X0, [0x919818]
+	017 Call 0x19C9C00
+	018 Move W8, 1
+	019 Move [X21+2691], W8
+	020 Move [X19+192], W31
+	021 Compare X20, 0
+	022 JumpIfEqual {74}
+	023 Move X1, [X20+56]
+	024 Move X0, X19
+	025 Move X21, [0x919688]
+	026 Move [X0+200], X1
+	027 Call 0x19C9BAC
+	028 Move W8, [X20+64]
+	029 Move X0, [X21]
+	030 Move [X19+196], W8
+	031 Call 0x19C9E68
+	032 Move X1, X31
+	033 Move X20, X0
+	034 Call BitStack..ctor, X0
+	035 Move X21, X19
+	036 Move X1, X20
+	037 Move [X21+216], X20
+	038 Move X0, X21
+	039 Call 0x19C9BAC
+	040 NotImplemented "Instruction LDURB not yet implemented."
+	041 Compare W8, 0
+	042 JumpIfEqual {69}
+	043 Move X0, X19
+	044 Move X8, [0x919818]
+	045 Move W20, [X19+196]
+	046 Move X1, [X19+200]
+	047 Move X2, [X8]
+	048 Compare W20, 0
+	049 JumpIfEqual {52}
+	050 Move W3, 1
+	051 Call XmlEncodedRawTextWriter.ValidateContentChars, X0, X1, X2, X3
+	052 Move W3, W31
+	053 Call XmlEncodedRawTextWriter.ValidateContentChars, X0, X1, X2, X3
+	054 Move W8, [X19+160]
+	055 Compare W8, 0
+	056 JumpIfEqual {69}
+	057 NotImplemented "Instruction CMP not yet implemented."
+	058 Move X0, X19
+	059 Move X8, [0x9197A8]
+	060 Move X1, [X19+168]
+	061 NotImplemented "Instruction CSET not yet implemented."
+	062 Move X20, [X31+16]
+	063 Move X19, [X31+24]
+	064 Move X2, [X8]
+	065 Move X30, [X31+32]
+	066 Move X21, [X31+40]
+	067 Call XmlEncodedRawTextWriter.ValidateContentChars, X0, X1, X2, X3
+	068 Return 
+	069 Move X20, [X31+16]
+	070 Move X19, [X31+24]
+	071 Move X30, [X31+32]
+	072 Move X21, [X31+40]
+	073 Return 
+	074 Call 0x19C9E78
+
+Method: System.Void WriteIndent()
+
+Disassembly:
+	0x032F5E78 STP X20, X19, [X31 + 0x10]
+	0x032F5E7C ADRP X20, 0xB9B000
+	0x032F5E80 MOV X19, X0
+	0x032F5E84 LDRB W8, [X20 + 0xAAC]
+	0x032F5E88 TBNZ X8, 0x0, 0x32F5EA0
+	0x032F5E8C ADRP X0, 0x90D000
+	0x032F5E90 LDR X0, [X0 + 0xEA0]
+	0x032F5E94 BL 0x19C5C00
+	0x032F5E98 MOVZ W8, 0x1
+	0x032F5E9C STRB W8, [X20 + 0xAAC]
+	0x032F5EA0 LDR X0, [X19 + 0x58]!
+	0x032F5EA4 CBNZ X0, 0x32F5ED8
+	0x032F5EA8 ADRP X8, 0x90D000
+	0x032F5EAC LDR X8, [X8 + 0xEA0]
+	0x032F5EB0 LDR X0, [X8]
+	0x032F5EB4 BL 0x19C5E68
+	0x032F5EB8 MOV X1, X31
+	0x032F5EBC MOV X20, X0
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X1, [X0+168]
+	005 Move X19, X0
+	006 Call XmlEncodedRawTextWriter.RawText, X0, X1
+	007 Move W8, [X19+192]
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 Add W20, W8, 1
+	010 Move X1, [X19+200]
+	011 Move X0, X19
+	012 Call XmlEncodedRawTextWriter.RawText, X0, X1
+	013 Subtract W20, W20, 1
+	014 NotImplemented "Instruction CMP not yet implemented."
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move X30, [X31+32]
+	018 Return 
+

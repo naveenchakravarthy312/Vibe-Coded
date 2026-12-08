@@ -1,0 +1,61 @@
+Type: System.Linq.Expressions.Interpreter.LocalVariables+VariableScope
+
+Method: System.Void .ctor(System.Linq.Expressions.Interpreter.LocalVariable variable, System.Int32 start, System.Linq.Expressions.Interpreter.LocalVariables+VariableScope parent)
+
+Disassembly:
+	0x030C920C ADD X8, X0, 0x135
+	0x030C9210 LDRH W8, [X8]
+	0x030C9214 TBNZ X8, 0x0, 0x30C921C
+	0x030C9218 BL 0x19FEE18
+	0x030C921C LDR W8, [X0 + 0xE4]
+	0x030C9220 CBNZ W8, 0x30C9228
+	0x030C9224 BL 0x19C5D4C
+	0x030C9228 LDR X8, [X19 + 0x38]
+	0x030C922C LDR X0, [X8 + 0x10]
+	0x030C9230 ADD X8, X0, 0x135
+	0x030C9234 LDRH W8, [X8]
+	0x030C9238 TBNZ X8, 0x0, 0x30C9240
+	0x030C923C BL 0x19FEE18
+	0x030C9240 LDR X8, [X0 + 0xB8]
+	0x030C9244 LDR X20, [X8]
+	0x030C9248 MOV X0, X20
+	0x030C924C LDP X20, X19, [X31 + 0x40]
+	0x030C9250 LDP X22, X21, [X31 + 0x30]
+	0x030C9254 LDP X24, X23, [X31 + 0x20]
+	0x030C9258 LDP X26, X25, [X31 + 0x10]
+	0x030C925C LDP X30, X27, [X31], #0x50
+	0x030C9260 RET
+	0x030C9264 BL 0x19C5E78
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X21, X1
+	007 Move TEMP, 0x80000000
+	008 Not TEMP
+	009 Move W8, TEMP
+	010 Move X1, X31
+	011 Move X19, X3
+	012 Move W20, W2
+	013 Move X22, X0
+	014 Move [X0+20], W8
+	015 Call Object..ctor, X0
+	016 Move X0, X22
+	017 Move X1, X21
+	018 Move [X0+24], X21
+	019 Call 0x19C9BAC
+	020 Move [X22+32], X19
+	021 Move X0, X22
+	022 Move X1, X19
+	023 Move [X22-16], W20
+	024 Move X20, [X31+32]
+	025 Move X19, [X31+40]
+	026 Move X22, [X31+16]
+	027 Move X21, [X31+24]
+	028 Move X30, [X31+48]
+	029 Call 0x19C9BAC
+	030 Return 
+

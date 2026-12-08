@@ -1,0 +1,61 @@
+Type: UnityEngine.UIElements.BaseCompositeField`3+FieldDescription
+
+Method: System.Void .ctor(System.String name, System.String ussName, System.Func`2<TValueType, TFieldValue> read, UnityEngine.UIElements.BaseCompositeField`3+FieldDescription+WriteDelegate<TValueType, TField, TFieldValue> write)
+
+Disassembly:
+	0x024FF76C CBZ W1, 0x24FF778
+	0x024FF770 MOV W0, W31
+	0x024FF774 RET
+	0x024FF778 STP X30, X19, [X31 - 0x10]!
+	0x024FF77C LDR S2, [X0 + 0x28]
+	0x024FF780 MOV X19, X0
+	0x024FF784 FCMP S2, 0x0
+	0x024FF788 B.MI 0x24FF7D4
+	0x024FF78C LDR S2, [X19 + 0x2C]
+	0x024FF790 FCMP S2, 0x0
+	0x024FF794 B.MI 0x24FF7D4
+	0x024FF798 LDR X0, [X19 + 0x18]
+	0x024FF79C MOV X1, X31
+	0x024FF7A0 BL 0x3856688
+	0x024FF7A4 LDR S2, [X19 + 0x20]
+	0x024FF7A8 FCMP S0, S2
+	0x024FF7AC B.LT 0x24FF7CC
+	0x024FF7B0 LDR S3, [X19 + 0x28]
+	0x024FF7B4 FADD S2, S2, S3
+	0x024FF7B8 FCMP S0, S2
+	0x024FF7BC B.PL 0x24FF7CC
+	0x024FF7C0 LDR S0, [X19 + 0x24]
+	0x024FF7C4 FCMP S1, S0
+	0x024FF7C8 B.GE 0x24FF7E0
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X4
+	007 Move X20, X3
+	008 Move X21, X2
+	009 Move X22, X0
+	010 Move [X0], X1
+	011 Call 0x19C9BAC
+	012 Move X0, X22
+	013 Move X1, X21
+	014 Move [X0+8], X21
+	015 Call 0x19C9BAC
+	016 Move X0, X22
+	017 Move X1, X20
+	018 Move [X0+16], X20
+	019 Call 0x19C9BAC
+	020 Move [X22+24], X19
+	021 Move X0, X22
+	022 Move X1, X19
+	023 Move X20, [X31+32]
+	024 Move X19, [X31+40]
+	025 Move X22, [X31+16]
+	026 Move X21, [X31+24]
+	027 Move X30, [X31+48]
+	028 Call 0x19C9BAC
+	029 Return 
+

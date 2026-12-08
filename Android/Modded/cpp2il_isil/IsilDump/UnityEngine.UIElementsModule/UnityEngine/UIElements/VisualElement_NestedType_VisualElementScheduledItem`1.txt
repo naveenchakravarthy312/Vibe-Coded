@@ -1,0 +1,35 @@
+Type: UnityEngine.UIElements.VisualElement+VisualElementScheduledItem`1
+
+Method: System.Void .ctor(UnityEngine.UIElements.VisualElement handler, ActionType upEvent)
+
+Disassembly:
+	0x02181504 MOV X1, X20
+	0x02181508 STR X20, [X0 + 0x28]!
+	0x0218150C BL 0x19C5BAC
+	0x02181510 STR X19, [X21 + 0x30]!
+	0x02181514 MOV X1, X19
+	0x02181518 LDP X20, X19, [X31 + 0x10]
+	0x0218151C MOV X0, X21
+	0x02181520 LDP X30, X21, [X31], #0x20
+	0x02181524 B 0x19C5BAC
+	0x02181528 STP X30, X21, [X31 - 0x20]!
+	0x0218152C STP X20, X19, [X31 + 0x10]
+	0x02181530 LDR X9, [X1 + 0x20]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X2
+	005 Move X2, X31
+	006 Move X20, X0
+	007 Call BaseVisualElementScheduledItem..ctor, X0, X1
+	008 Move [X20+96], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+

@@ -1,0 +1,29 @@
+Type: System.Buffers.MemoryManager`1
+
+Method: System.Span`1<T> GetSpan()
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.Buffers.MemoryHandle Pin(System.Int32 elementIndex = 0)
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.Boolean TryGetArray(out System.ArraySegment`1<T> segment)
+
+Disassembly:
+	0x027E7D5C LDR X8, [X21]
+	0x027E7D60 LDR X9, [X1 + 0x40]
+	0x027E7D64 LDR X8, [X8 + 0x40]
+
+ISIL:
+	001 Move W0, W31
+	002 Move [X1], X31
+	003 Move [X1+8], X31
+	004 Return X0
+

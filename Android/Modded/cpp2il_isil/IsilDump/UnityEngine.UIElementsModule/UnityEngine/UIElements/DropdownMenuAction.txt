@@ -1,0 +1,183 @@
+Type: UnityEngine.UIElements.DropdownMenuAction
+
+Method: System.String get_name()
+
+Disassembly:
+	0x03923C7C BL 0x19FF14C
+	0x03923C80 B 0x3923C90
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_status(UnityEngine.UIElements.DropdownMenuAction+Status value)
+
+Disassembly:
+	0x03923C84 LDRSW X9, [X10]
+	0x03923C88 ADD X8, X8, X9, 0x4, LSL
+
+ISIL:
+	001 Move [X0+24], W1
+	002 Return 
+
+Method: System.Void set_eventInfo(UnityEngine.UIElements.DropdownMenuEventInfo value)
+
+Disassembly:
+	0x03923C8C ADD X0, X8, 0x138
+	0x03923C90 LDP X8, X1, [X0]
+
+ISIL:
+	001 Move [X0+32], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Void set_userData(System.Object value)
+
+Disassembly:
+	0x03923C94 MOV X0, X23
+	0x03923C98 BLR X8
+
+ISIL:
+	001 Move [X0+40], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: UnityEngine.UIElements.DropdownMenuAction+Status AlwaysEnabled(UnityEngine.UIElements.DropdownMenuAction a)
+
+Disassembly:
+	0x03923C9C CBNZ X22, 0x3923DA0
+	0x03923CA0 CMP W24, 0x5
+
+ISIL:
+	001 Move W0, 1
+	002 Return X0
+
+Method: UnityEngine.UIElements.DropdownMenuAction+Status AlwaysDisabled(UnityEngine.UIElements.DropdownMenuAction a)
+
+Disassembly:
+	0x03923CA4 B.EQ 0x3923CAC
+	0x03923CA8 CBNZ W24, 0x3923D74
+
+ISIL:
+	001 Move W0, 2
+	002 Return X0
+
+Method: System.Void .ctor(System.String actionName, System.Action`1<UnityEngine.UIElements.DropdownMenuAction> actionCallback, System.Func`2<UnityEngine.UIElements.DropdownMenuAction, UnityEngine.UIElements.DropdownMenuAction+Status> actionStatusCallback, System.Object userData = null)
+
+Disassembly:
+	0x03923CAC CBZ X19, 0x3923D74
+	0x03923CB0 ADRP X8, 0x30E000
+	0x03923CB4 FMOV S0, S9
+	0x03923CB8 FMOV S1, S8
+	0x03923CBC LDR X8, [X8 + 0x988]
+	0x03923CC0 MOV X0, X21
+	0x03923CC4 MOV W1, W20
+	0x03923CC8 LDR X2, [X8]
+	0x03923CCC BL 0x28C4554
+	0x03923CD0 ADD X8, X31, 0x18
+	0x03923CD4 STR X0, [X31 + 0x18]
+	0x03923CD8 STP X31, X8, [X31 + 0x8]
+	0x03923CDC CBZ X0, 0x3923D90
+	0x03923CE0 STR X19, [X0 + 0x38]!
+	0x03923CE4 MOV X1, X19
+	0x03923CE8 BL 0x19C5BAC
+	0x03923CEC LDR X8, [X19]
+	0x03923CF0 LDR X1, [X31 + 0x18]
+	0x03923CF4 LDP X9, X2, [X8 + 0x188]
+	0x03923CF8 MOV X0, X19
+	0x03923CFC BLR X9
+	0x03923D00 MOV X19, X31
+	0x03923D04 ADD X8, X31, 0x18
+	0x03923D08 LDR X20, [X8]
+	0x03923D0C CBZ X20, 0x3923D70
+	0x03923D10 ADRP X10, 0x2B1000
+	0x03923D14 LDR X8, [X20]
+	0x03923D18 LDR X10, [X10 + 0xD60]
+	0x03923D1C LDRH W9, [X8 + 0x12E]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move X22, X1
+	008 Move X1, X31
+	009 Move X19, X4
+	010 Move X20, X3
+	011 Move X21, X2
+	012 Move X23, X0
+	013 Call Object..ctor, X0
+	014 Move X0, X23
+	015 Move X1, X22
+	016 Move [X0+16], X22
+	017 Call 0x19C9BAC
+	018 Move X0, X23
+	019 Move X1, X21
+	020 Move [X0+48], X21
+	021 Call 0x19C9BAC
+	022 Move X0, X23
+	023 Move X1, X20
+	024 Move [X0+56], X20
+	025 Call 0x19C9BAC
+	026 Move [X23+40], X19
+	027 Move X1, X19
+	028 Move X20, [X31+32]
+	029 Move X19, [X31+40]
+	030 Move X0, X23
+	031 Move X22, [X31+16]
+	032 Move X21, [X31+24]
+	033 Move X30, [X31+48]
+	034 Move X23, [X31+56]
+	035 Call 0x19C9BAC
+	036 Return 
+
+Method: System.Void UpdateActionStatus(UnityEngine.UIElements.DropdownMenuEventInfo eventInfo)
+
+Disassembly:
+	0x03923D20 LDR X1, [X10]
+	0x03923D24 CBZ X9, 0x3923D48
+	0x03923D28 LDR X10, [X8 + 0xB0]
+	0x03923D2C ADD X10, X10, 0x8
+	0x03923D30 LDUR X11, [X10 - 0x8]
+	0x03923D34 CMP X11, X1
+	0x03923D38 B.EQ 0x3923D58
+	0x03923D3C SUBS X9, X9, 0x1
+	0x03923D40 ADD X10, X10, 0x10
+	0x03923D44 B.NE 0x3923D30
+	0x03923D48 MOV X0, X20
+	0x03923D4C MOV W2, W31
+	0x03923D50 BL 0x19FF14C
+	0x03923D54 B 0x3923D64
+	0x03923D58 LDRSW X9, [X10]
+	0x03923D5C ADD X8, X8, X9, 0x4, LSL
+	0x03923D60 ADD X0, X8, 0x138
+	0x03923D64 LDP X8, X1, [X0]
+	0x03923D68 MOV X0, X20
+	0x03923D6C BLR X8
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X20, X0
+	005 Move X19, X0
+	006 Move [X20+32], X1
+	007 Move X0, X20
+	008 Call 0x19C9BAC
+	009 Move X8, [X20+24]
+	010 Compare X8, 0
+	011 JumpIfEqual {17}
+	012 Move X9, [X8+24]
+	013 Move X0, [X8+64]
+	014 Move X1, X19
+	015 Move X2, [X8+40]
+	016 NotImplemented "Instruction BLR not yet implemented."
+	017 Move W0, 8
+	018 Move [X19+24], W0
+	019 Move X20, [X31+16]
+	020 Move X19, [X31+24]
+	021 Move X30, [X31+32]
+	022 Return 
+

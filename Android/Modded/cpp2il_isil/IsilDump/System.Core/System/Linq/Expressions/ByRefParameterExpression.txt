@@ -1,0 +1,45 @@
+Type: System.Linq.Expressions.ByRefParameterExpression
+
+Method: System.Void .ctor(System.Type type, System.String name)
+
+Disassembly:
+	0x0309AB74 CMP W0, 0x6
+	0x0309AB78 B.EQ 0x309AC60
+	0x0309AB7C CMP W0, 0x7
+	0x0309AB80 B.NE 0x309AD84
+	0x0309AB84 ADRP X20, 0xB65000
+	0x0309AB88 LDR X20, [X20 + 0xB88]
+	0x0309AB8C LDR X8, [X20]
+	0x0309AB90 LDR X8, [X8 + 0xB8]
+	0x0309AB94 LDR X19, [X8 + 0x8]
+	0x0309AB98 CBNZ X19, 0x309AD74
+	0x0309AB9C ADRP X8, 0xB65000
+	0x0309ABA0 LDR X8, [X8 + 0xB90]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X2
+	006 Move X20, X0
+	007 Call ParameterExpression..ctor, X0, X1
+	008 Move [X20+24], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+
+Method: System.Boolean GetIsByRef()
+
+Disassembly:
+	0x0309AC44 MOV X1, X31
+	0x0309AC48 MOV X19, X0
+
+ISIL:
+	001 Move W0, 1
+	002 Return X0
+

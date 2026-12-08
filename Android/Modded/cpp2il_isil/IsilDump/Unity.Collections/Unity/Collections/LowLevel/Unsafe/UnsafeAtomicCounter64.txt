@@ -1,0 +1,244 @@
+Type: Unity.Collections.LowLevel.Unsafe.UnsafeAtomicCounter64
+
+Method: System.Void .ctor(System.Void* ptr)
+
+Disassembly:
+	0x0351D684 MOVZ W11, 0xA0F5
+	0x0351D688 ANDS X31, X0, 0x1FFFF
+
+ISIL:
+	001 Move [X0], X1
+	002 Return 
+
+Method: System.Void Reset(System.Int64 value = 0)
+
+Disassembly:
+	0x0351D68C MOVK W10, 0xE3600000
+	0x0351D690 MOVK W11, 0x95360000
+	0x0351D694 CSEL W10, W11, W10, EQ
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move [X8], X1
+	003 Return 
+
+Method: System.Int64 Add(System.Int64 value)
+
+Disassembly:
+	0x0351D698 ADD W8, W9, W8
+	0x0351D69C ADD W0, W8, W10
+	0x0351D6A0 RET
+	0x0351D6A4 MOVZ W8, 0x1389
+	0x0351D6A8 MOVZ W9, 0x300D
+	0x0351D6AC MOVZ X10, 0x165B
+	0x0351D6B0 MOVK W8, 0xAE130000
+	0x0351D6B4 MOVK W9, 0x5F170000
+	0x0351D6B8 ANDS X31, X0, 0x1
+	0x0351D6BC MOVZ X11, 0x6809
+	0x0351D6C0 MOVK X10, 0x5D1B0000
+	0x0351D6C4 CSEL X8, X9, X8, EQ
+	0x0351D6C8 MOVK X11, 0x670D0000
+	0x0351D6CC ANDS X31, X0, 0x1FF
+	0x0351D6D0 CSEL X9, X11, X10, EQ
+	0x0351D6D4 MOVZ W10, 0x6CD7
+	0x0351D6D8 MOVZ W11, 0x2C49
+	0x0351D6DC ANDS X31, X0, 0x1FFFF
+	0x0351D6E0 MOVK W10, 0x87090000
+	0x0351D6E4 MOVK W11, 0x7AF30000
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X1
+	006 Move X20, X0
+	007 Move W8, [0x978B2D]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x6FFF50]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+2861], W8
+	016 Move X0, [X20]
+	017 Move X1, X19
+	018 Move X2, X31
+	019 Call Interlocked.Add, X0, X1
+	020 Subtract X0, X0, X19
+	021 Move X20, [X31+16]
+	022 Move X19, [X31+24]
+	023 Move X30, [X31+32]
+	024 Move X21, [X31+40]
+	025 Return X0
+
+Method: System.Int64 Sub(System.Int64 value)
+
+Disassembly:
+	0x0351D6E8 CSEL X1, X11, X10, EQ
+	0x0351D6EC ORR X0, X9, X8, 0x0
+
+ISIL:
+	001 Subtract X1, X31, X1
+	002 Call UnsafeAtomicCounter64.Add, X0, X1
+	003 Return X0
+
+Method: System.Int64 AddSat(System.Int64 value, System.Int64 max = 9223372036854775807)
+
+Disassembly:
+	0x0351D6F0 RET
+	0x0351D6F4 AND X0, X0, 0xFFFFFF
+	0x0351D6F8 AND X1, X1, 0xFFFFFF
+	0x0351D6FC MOV X3, X31
+	0x0351D700 B 0x354AFF4
+	0x0351D704 STR X30, [X31 - 0x30]!
+	0x0351D708 STP X22, X21, [X31 + 0x10]
+	0x0351D70C STP X20, X19, [X31 + 0x20]
+	0x0351D710 MOV W19, W3
+	0x0351D714 MOV X20, X1
+	0x0351D718 MOV X21, X0
+	0x0351D71C AND X0, X0, 0xFFFFFF
+	0x0351D720 AND X1, X1, 0xFFFFFF
+	0x0351D724 MOV X3, X31
+	0x0351D728 BL 0x354AFF4
+	0x0351D72C MOV W22, W0
+	0x0351D730 AND X0, X21, 0xFFFFFF
+	0x0351D734 AND X1, X20, 0xFFFFFF
+	0x0351D738 MOV W2, W19
+	0x0351D73C MOV X3, X31
+	0x0351D740 BL 0x354AFF4
+	0x0351D744 MOVZ W8, 0x100
+	0x0351D748 ANDS W31, W0, 0x1
+	0x0351D74C CSEL W0, W8, W31, NE
+	0x0351D750 LDP X20, X19, [X31 + 0x20]
+	0x0351D754 BFM W0, W22, 0x0, 0x0
+	0x0351D758 LDP X22, X21, [X31 + 0x10]
+	0x0351D75C LDR X30, [X31], #0x30
+	0x0351D760 RET
+	0x0351D764 STP X30, X23, [X31 - 0x30]!
+	0x0351D768 STP X22, X21, [X31 + 0x10]
+	0x0351D76C STP X20, X19, [X31 + 0x20]
+	0x0351D770 MOV W20, W3
+	0x0351D774 MOV X21, X1
+	0x0351D778 MOV X22, X0
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X2
+	007 Move X20, X1
+	008 Move W8, [0x978B2E]
+	009 Move X21, X0
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {18}
+	014 Move X0, [0x6FFF50]
+	015 Call 0x19C9C00
+	016 Move W8, 1
+	017 Move [X22+2862], W8
+	018 Move X8, [X21]
+	019 Move X0, [X8]
+	020 Add X8, X0, X20
+	021 Move X22, X0
+	022 Move X3, X31
+	023 NotImplemented "Instruction CMP not yet implemented."
+	024 Move X2, X22
+	025 NotImplemented "Instruction CSEL not yet implemented."
+	026 NotImplemented "Instruction CMP not yet implemented."
+	027 Move X0, [X21]
+	028 NotImplemented "Instruction CSEL not yet implemented."
+	029 Call Interlocked.CompareExchange, X0, X1, X2
+	030 NotImplemented "Instruction CMP not yet implemented."
+	031 NotImplemented "Instruction CMP not yet implemented."
+	032 Move X0, X22
+	033 Move X20, [X31+32]
+	034 Move X19, [X31+40]
+	035 Move X22, [X31+16]
+	036 Move X21, [X31+24]
+	037 Move X30, [X31+48]
+	038 Return X0
+
+Method: System.Int64 SubSat(System.Int64 value, System.Int64 min = -9223372036854775808)
+
+Disassembly:
+	0x0351D77C AND X0, X0, 0xFFFFFF
+	0x0351D780 AND X1, X1, 0xFFFFFF
+	0x0351D784 MOV X3, X31
+	0x0351D788 MOV W19, W4
+	0x0351D78C BL 0x354AFF4
+	0x0351D790 MOV W23, W0
+	0x0351D794 AND X0, X22, 0xFFFFFF
+	0x0351D798 AND X1, X21, 0xFFFFFF
+	0x0351D79C MOV W2, W20
+	0x0351D7A0 MOV X3, X31
+	0x0351D7A4 BL 0x354AFF4
+	0x0351D7A8 MOV W20, W0
+	0x0351D7AC AND X0, X22, 0xFFFFFF
+	0x0351D7B0 AND X1, X21, 0xFFFFFF
+	0x0351D7B4 MOV W2, W19
+	0x0351D7B8 MOV X3, X31
+	0x0351D7BC BL 0x354AFF4
+	0x0351D7C0 MOVZ W8, 0x10000
+	0x0351D7C4 ANDS W31, W0, 0x1
+	0x0351D7C8 MOVZ W9, 0x100
+	0x0351D7CC CSEL W8, W8, W31, NE
+	0x0351D7D0 ANDS W31, W20, 0x1
+	0x0351D7D4 CSEL W9, W9, W31, NE
+	0x0351D7D8 LDP X20, X19, [X31 + 0x20]
+	0x0351D7DC BFM W9, W23, 0x0, 0x0
+	0x0351D7E0 LDP X22, X21, [X31 + 0x10]
+	0x0351D7E4 ORR W0, W9, W8, 0x0
+	0x0351D7E8 LDP X30, X23, [X31], #0x30
+	0x0351D7EC RET
+	0x0351D7F0 STR X30, [X31 - 0x40]!
+	0x0351D7F4 STP X24, X23, [X31 + 0x10]
+	0x0351D7F8 STP X22, X21, [X31 + 0x20]
+	0x0351D7FC STP X20, X19, [X31 + 0x30]
+	0x0351D800 MOV W21, W3
+	0x0351D804 MOV X22, X1
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X2
+	007 Move X20, X1
+	008 Move W8, [0x978B2F]
+	009 Move X21, X0
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {18}
+	014 Move X0, [0x6FFF50]
+	015 Call 0x19C9C00
+	016 Move W8, 1
+	017 Move [X22+2863], W8
+	018 Move X8, [X21]
+	019 Move X0, [X8]
+	020 Subtract X8, X0, X20
+	021 Move X22, X0
+	022 Move X3, X31
+	023 NotImplemented "Instruction CMP not yet implemented."
+	024 Move X2, X22
+	025 NotImplemented "Instruction CSEL not yet implemented."
+	026 NotImplemented "Instruction CMP not yet implemented."
+	027 Move X0, [X21]
+	028 NotImplemented "Instruction CSEL not yet implemented."
+	029 Call Interlocked.CompareExchange, X0, X1, X2
+	030 NotImplemented "Instruction CMP not yet implemented."
+	031 NotImplemented "Instruction CMP not yet implemented."
+	032 Move X0, X22
+	033 Move X20, [X31+32]
+	034 Move X19, [X31+40]
+	035 Move X22, [X31+16]
+	036 Move X21, [X31+24]
+	037 Move X30, [X31+48]
+	038 Return X0
+

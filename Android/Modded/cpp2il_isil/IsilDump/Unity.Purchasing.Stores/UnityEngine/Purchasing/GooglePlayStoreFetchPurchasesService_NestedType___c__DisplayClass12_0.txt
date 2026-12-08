@@ -1,0 +1,139 @@
+Type: UnityEngine.Purchasing.GooglePlayStoreFetchPurchasesService+<>c__DisplayClass12_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0363B684 B 0x363B68C
+	0x0363B688 B 0x363B68C
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: UnityEngine.Purchasing.Product <BuildProductsFromPurchase>b__0(System.String sku)
+
+Disassembly:
+	0x0363C52C ADD W9, W10, 0x1
+	0x0363C530 STR W9, [X19 + 0x18]
+	0x0363C534 STR X1, [X0 + 0x20]!
+	0x0363C538 BL 0x19C5BAC
+	0x0363C53C B 0x363C384
+	0x0363C540 LDUR V0, [X31 + 0x98]
+	0x0363C544 LDR W8, [X31 + 0xA8]
+	0x0363C548 STR V0, [X31 + 0x2]
+	0x0363C54C STR W8, [X31 + 0x30]
+	0x0363C550 ADD X5, X31, 0x20
+	0x0363C554 MOV X0, X21
+	0x0363C558 MOV X1, X24
+	0x0363C55C MOV X2, X23
+	0x0363C560 MOV X3, X25
+	0x0363C564 MOV W4, W27
+	0x0363C568 MOV X6, X26
+	0x0363C56C MOV X7, X22
+	0x0363C570 BL 0x363B8F8
+	0x0363C574 MOV X1, X0
+	0x0363C578 CBZ X19, 0x363C62C
+	0x0363C57C ADRP X9, 0x5E0000
+	0x0363C580 LDR W10, [X19 + 0x1C]
+	0x0363C584 LDR X8, [X19 + 0x10]
+	0x0363C588 LDR X9, [X9 + 0xD20]
+	0x0363C58C ADD W10, W10, 0x1
+	0x0363C590 LDR X9, [X9]
+	0x0363C594 STR W10, [X19 + 0x1C]
+	0x0363C598 CBZ X8, 0x363C62C
+	0x0363C59C LDRSW X10, [X19 + 0x18]
+	0x0363C5A0 LDR W11, [X8 + 0x18]
+	0x0363C5A4 CMP W10, W11
+	0x0363C5A8 B.CS 0x363C5DC
+	0x0363C5AC ADD X0, X8, X10, 0x3, LSL
+	0x0363C5B0 ADD W9, W10, 0x1
+	0x0363C5B4 STR W9, [X19 + 0x18]
+	0x0363C5B8 STR X1, [X0 + 0x20]!
+	0x0363C5BC BL 0x19C5BAC
+	0x0363C5C0 B 0x363C384
+	0x0363C5C4 LDR X8, [X9 + 0x20]
+	0x0363C5C8 LDR X8, [X8 + 0xC0]
+	0x0363C5CC LDR X2, [X8 + 0x70]
+	0x0363C5D0 MOV X0, X19
+	0x0363C5D4 BL 0x26D92D0
+	0x0363C5D8 B 0x363C384
+	0x0363C5DC LDR X8, [X9 + 0x20]
+	0x0363C5E0 LDR X8, [X8 + 0xC0]
+	0x0363C5E4 LDR X2, [X8 + 0x70]
+	0x0363C5E8 MOV X0, X19
+	0x0363C5EC BL 0x26D92D0
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X1
+	006 Move X20, X0
+	007 Move W8, [0x85A0C4]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x5E2BA0]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+196], W8
+	016 Move X8, [X20+16]
+	017 Compare X8, 0
+	018 JumpIfEqual {56}
+	019 Move X20, [X8+32]
+	020 Compare X20, 0
+	021 JumpIfEqual {37}
+	022 Move X8, [X20]
+	023 Move X10, [0x5E2BA0]
+	024 NotImplemented "Instruction LDRH not yet implemented."
+	025 Move X1, [X10]
+	026 Compare X9, 0
+	027 JumpIfEqual {34}
+	028 Move X10, [X8+176]
+	029 Add X10, X10, 8
+	030 NotImplemented "Instruction LDUR not yet implemented."
+	031 NotImplemented "Instruction CMP not yet implemented."
+	032 Subtract X9, X9, 1
+	033 Add X10, X10, 16
+	034 Move X0, X20
+	035 Move W2, 1
+	036 Call 0x1A0314C
+	037 Move X20, [X31+16]
+	038 Move X19, [X31+24]
+	039 Move X0, X31
+	040 Move X30, [X31+32]
+	041 Move X21, [X31+40]
+	042 Return X0
+	043 Move W9, [X10]
+	044 Add W9, W9, 1
+	045 Add X8, X8, W9
+	046 Add X0, X8, 312
+	047 Move X3, [X0]
+	048 Move X2, [X0+8]
+	049 Move X0, X20
+	050 Move X1, X19
+	051 Move X20, [X31+16]
+	052 Move X19, [X31+24]
+	053 Move X30, [X31+32]
+	054 Move X21, [X31+40]
+	055 CallNoReturn X3
+	056 Call 0x19C9E78
+
+Method: UnityEngine.Purchasing.Product <BuildProductsFromPurchase>b__1(UnityEngine.Purchasing.Product product)
+
+Disassembly:
+	0x0363C5F0 B 0x363C384
+	0x0363C5F4 ADRP X8, 0x59C000
+	0x0363C5F8 ADD X0, X31, 0xB0
+	0x0363C5FC LDR X8, [X8 + 0xDE8]
+
+ISIL:
+	001 Move X8, [X0+24]
+	002 Move X0, X1
+	003 Move X1, X8
+	004 Call GooglePlayStoreFetchPurchasesService.CompleteProductInfoWithPurchase, X0, X1
+	005 Return X0
+

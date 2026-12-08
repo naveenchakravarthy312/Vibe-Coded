@@ -1,0 +1,29 @@
+Type: UnityEngine.Purchasing.NullReceiptException
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x03607F6C TBZ X0, 0x0, 0x3607F94
+
+ISIL:
+	001 Call IapException..ctor, X0
+	002 Return 
+
+Method: System.Void .ctor(System.String message)
+
+Disassembly:
+	0x036081D0 LDUR X11, [X10 - 0x8]
+
+ISIL:
+	001 Call IapException..ctor, X0, X1
+	002 Return 
+
+Method: System.Void .ctor(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)
+
+Disassembly:
+	0x036081D4 CMP X11, X1
+
+ISIL:
+	001 Call IapException..ctor, X0, X1, X2
+	002 Return 
+

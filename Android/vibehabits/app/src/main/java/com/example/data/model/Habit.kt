@@ -13,6 +13,37 @@ data class Habit(
     val totalCompletions: Int
         get() = completionDates.size
 
+    private val sortedCompletionDates: List<LocalDate> by lazy(LazyThreadSafetyMode.NONE) {
+        completionDates.mapNotNull {
+            try {
+                LocalDate.parse(it, DateTimeFormatter.ISO_LOCAL_DATE)
+            } catch (_: Exception) {
+                null
+            }
+        }.distinct().sorted()
+    }
+
+    private val cachedLongestStreak: Int by lazy(LazyThreadSafetyMode.NONE) {
+        if (sortedCompletionDates.isEmpty()) return@lazy 0
+
+        var maxStreak = 1
+        var currentRunningStreak = 1
+
+        for (i in 1 until sortedCompletionDates.size) {
+            val prev = sortedCompletionDates[i - 1]
+            val curr = sortedCompletionDates[i]
+            if (curr == prev.plusDays(1)) {
+                currentRunningStreak++
+                if (currentRunningStreak > maxStreak) {
+                    maxStreak = currentRunningStreak
+                }
+            } else {
+                currentRunningStreak = 1
+            }
+        }
+        maxStreak
+    }
+
     fun isCompletedOn(date: String): Boolean = completionDates.contains(date)
 
     fun isCompletedToday(today: LocalDate = LocalDate.now()): Boolean =
@@ -53,35 +84,7 @@ data class Habit(
     /**
      * Calculates the best / longest historical streak of consecutive days.
      */
-    fun longestStreak(): Int {
-        if (completionDates.isEmpty()) return 0
-        val sortedDates = completionDates.mapNotNull {
-            try {
-                LocalDate.parse(it, DateTimeFormatter.ISO_LOCAL_DATE)
-            } catch (_: Exception) {
-                null
-            }
-        }.sorted()
-
-        if (sortedDates.isEmpty()) return 0
-
-        var maxStreak = 1
-        var currentRunningStreak = 1
-
-        for (i in 1 until sortedDates.size) {
-            val prev = sortedDates[i - 1]
-            val curr = sortedDates[i]
-            if (curr == prev.plusDays(1)) {
-                currentRunningStreak++
-                if (currentRunningStreak > maxStreak) {
-                    maxStreak = currentRunningStreak
-                }
-            } else if (curr != prev) {
-                currentRunningStreak = 1
-            }
-        }
-        return maxStreak
-    }
+    fun longestStreak(): Int = cachedLongestStreak
 
     /**
      * Trailing 7-day completion status: returns 7 items from (today - 6 days) to today.

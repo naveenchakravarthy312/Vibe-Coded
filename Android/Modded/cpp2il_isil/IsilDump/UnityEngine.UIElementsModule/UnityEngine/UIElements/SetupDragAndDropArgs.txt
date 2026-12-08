@@ -1,0 +1,56 @@
+Type: UnityEngine.UIElements.SetupDragAndDropArgs
+
+Method: System.Void .ctor(UnityEngine.UIElements.VisualElement draggedElement, System.Collections.Generic.IEnumerable`1<System.Int32> selectedIds, UnityEngine.UIElements.StartDragArgs startDragArgs)
+
+Disassembly:
+	0x0391B870 BL 0x19FF14C
+	0x0391B874 B 0x391B888
+	0x0391B878 LDR W9, [X10]
+	0x0391B87C ADD W9, W9, 0xA1
+	0x0391B880 ADD X8, X8, W9, 0x4, SXTW
+	0x0391B884 ADD X0, X8, 0x138
+	0x0391B888 LDP X8, X2, [X0]
+	0x0391B88C MOV X0, X20
+	0x0391B890 MOV X1, X21
+	0x0391B894 BLR X8
+	0x0391B898 LDR X0, [X19 + 0x60]
+	0x0391B89C CBZ X0, 0x391B930
+	0x0391B8A0 MOV X1, X31
+	0x0391B8A4 BL 0x37FEBD4
+	0x0391B8A8 ADRP X8, 0x30D000
+	0x0391B8AC MOV X19, X0
+	0x0391B8B0 MOVZ W0, 0x1
+	0x0391B8B4 LDR X8, [X8 + 0xA58]
+	0x0391B8B8 LDR X1, [X8]
+	0x0391B8BC BL 0x2A23274
+	0x0391B8C0 CBZ X19, 0x391B958
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X3
+	006 Move X20, X2
+	007 Move X21, X0
+	008 Move [X0], X1
+	009 Call 0x19C9BAC
+	010 Move [X21+8], X20
+	011 Move X0, X21
+	012 Move X1, X20
+	013 Call 0x19C9BAC
+	014 Move V1, [X19]
+	015 Move V0, [X19+16]
+	016 Move X1, X31
+	017 Move X8, [X19+32]
+	018 Move X20, [X31+16]
+	019 Move X19, [X31+24]
+	020 Add X0, X21, 8
+	021 Move [X21+40], X8
+	022 Move [X21+24], V0
+	023 Move [X21+8], V1
+	024 Move X30, [X31+32]
+	025 Move X21, [X31+40]
+	026 Call 0x19C9BAC
+	027 Return 
+

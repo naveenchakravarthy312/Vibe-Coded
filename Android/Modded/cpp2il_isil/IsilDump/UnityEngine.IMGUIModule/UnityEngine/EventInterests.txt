@@ -1,0 +1,206 @@
+Type: UnityEngine.EventInterests
+
+Method: System.Boolean get_wantsMouseMove()
+
+Disassembly:
+	0x037163A4 TBZ X22, 0x0, 0x3716518
+	0x037163A8 B 0x3716460
+
+ISIL:
+	001 Move W0, [X0]
+	002 Return X0
+
+Method: System.Void set_wantsMouseMove(System.Boolean value)
+
+Disassembly:
+	0x037163AC LDR X0, [X26]
+	0x037163B0 LDR W8, [X0 + 0xE4]
+
+ISIL:
+	001 Move [X0], W1
+	002 Return 
+
+Method: System.Boolean get_wantsMouseEnterLeaveWindow()
+
+Disassembly:
+	0x037163B4 CBNZ W8, 0x37163C0
+	0x037163B8 BL 0x19C5D4C
+
+ISIL:
+	001 Move W0, [X0+1]
+	002 Return X0
+
+Method: System.Void set_wantsMouseEnterLeaveWindow(System.Boolean value)
+
+Disassembly:
+	0x037163BC LDR X0, [X26]
+	0x037163C0 LDR X8, [X27]
+
+ISIL:
+	001 Move [X0+1], W1
+	002 Return 
+
+Method: System.Boolean get_wantsLessLayoutEvents()
+
+Disassembly:
+	0x037163C4 LDR X9, [X0 + 0xB8]
+	0x037163C8 LDR W10, [X8 + 0xE4]
+
+ISIL:
+	001 Move W0, [X0+2]
+	002 Return X0
+
+Method: System.Boolean WantsEvent(UnityEngine.EventType type)
+
+Disassembly:
+	0x037163CC LDR W21, [X9 + 0x1C]
+	0x037163D0 CBNZ W10, 0x37163DC
+	0x037163D4 MOV X0, X8
+	0x037163D8 BL 0x19C5D4C
+	0x037163DC MOV W0, W21
+	0x037163E0 MOVZ W1, 0x2
+	0x037163E4 BL 0x3713D9C
+	0x037163E8 LDR X8, [X26]
+	0x037163EC MOVZ W1, 0x2
+	0x037163F0 LDR X8, [X8 + 0xB8]
+	0x037163F4 LDR W0, [X8 + 0x10]
+	0x037163F8 BL 0x3713D9C
+
+ISIL:
+	001 NotImplemented "Instruction CMP not yet implemented."
+	002 And W8, W1, 0xFFFFFFFE
+	003 NotImplemented "Instruction CMP not yet implemented."
+	004 Add X0, X0, 1
+	005 Move W8, [X0]
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 Return X0
+	009 Move W0, 1
+	010 Return X0
+
+Method: System.Boolean WantsLayoutPass(UnityEngine.EventType type)
+
+Disassembly:
+	0x037163FC LDR X8, [X26]
+	0x03716400 MOVZ W1, 0x2
+	0x03716404 LDR X8, [X8 + 0xB8]
+	0x03716408 LDR W0, [X8 + 0x10]
+	0x0371640C BL 0x3713D9C
+	0x03716410 ADRP X8, 0x50B000
+	0x03716414 LDR X8, [X8 + 0xFF8]
+	0x03716418 LDR X0, [X8]
+	0x0371641C LDR W8, [X0 + 0xE4]
+	0x03716420 CBNZ W8, 0x3716428
+	0x03716424 BL 0x19C5D4C
+	0x03716428 BL 0x37168F4
+	0x0371642C MOVI D9, 0x0
+	0x03716430 CMP X0, X20
+	0x03716434 B.EQ 0x3716440
+	0x03716438 TBNZ X22, 0x0, 0x3716460
+	0x0371643C B 0x3716518
+	0x03716440 FSUB S0, S15, S13
+	0x03716444 MOVI D1, 0x0
+	0x03716448 FMAXNM S0, S0, S1
+	0x0371644C FCMP S12, S0
+	0x03716450 FCSEL S0, S0, S12, GT
+	0x03716454 FCMP S12, 0x0
+	0x03716458 FCSEL S9, S1, S0, MI
+	0x0371645C TBZ X22, 0x0, 0x3716518
+	0x03716460 ADRP X8, 0x50B000
+	0x03716464 LDR X8, [X8 + 0xFF8]
+	0x03716468 LDR X0, [X8]
+	0x0371646C LDR W8, [X0 + 0xE4]
+	0x03716470 CBNZ W8, 0x3716478
+	0x03716474 BL 0x19C5D4C
+	0x03716478 BL 0x37168F4
+	0x0371647C CMP X0, X19
+	0x03716480 B.EQ 0x3716518
+	0x03716484 CBZ X19, 0x37167EC
+	0x03716488 MOV X0, X19
+	0x0371648C BL 0x371685C
+	0x03716490 CBZ X0, 0x37167EC
+	0x03716494 LDR S0, [X31 + 0x14]
+	0x03716498 LDR S13, [X31 + 0x8]
+	0x0371649C MOV X1, X31
+	0x037164A0 FADD S10, S0, S13
+	0x037164A4 BL 0x36BD0D8
+	0x037164A8 MOV W20, W0
+	0x037164AC MOV X0, X19
+	0x037164B0 BL 0x3715CA8
+	0x037164B4 LDR S3, [X31 + 0xC]
+	0x037164B8 SCVTF S1, W20
+	0x037164BC LDR X0, [X26]
+	0x037164C0 FMOV S12, S0
+	0x037164C4 FCMP S3, S14
+	0x037164C8 LDR W8, [X0 + 0xE4]
+	0x037164CC FADD S10, S10, S1
+	0x037164D0 FCSEL S11, S3, S14, MI
+	0x037164D4 CBNZ W8, 0x37164E0
+	0x037164D8 BL 0x19C5D4C
+	0x037164DC LDR S3, [X31 + 0xC]
+	0x037164E0 MOVI D6, 0x0
+	0x037164E4 FMOV S0, S10
+	0x037164E8 LDR S1, [X31 + 0x10]
+	0x037164EC FMOV S2, S12
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W20, W1
+	006 Move X19, X0
+	007 Move W8, [0x782AB8]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x50FF98]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+2744], W8
+	016 Move W8, [X19+2]
+	017 Compare W8, 0
+	018 JumpIfEqual {33}
+	019 NotImplemented "Instruction CMP not yet implemented."
+	020 Move W0, 1
+	021 Move W9, 76
+	022 NotImplemented "Instruction LSLV not yet implemented."
+	023 And W31, W8, W9
+	024 Move W8, 1
+	025 NotImplemented "Instruction LSLV not yet implemented."
+	026 And W31, W8, 48
+	027 Move W9, 0x4080
+	028 And W31, W8, W9
+	029 NotImplemented "Instruction CMP not yet implemented."
+	030 Move W8, [X19]
+	031 NotImplemented "Instruction CMP not yet implemented."
+	032 NotImplemented "Instruction CSET not yet implemented."
+	033 Move W0, 1
+	034 Move X8, [0x50FF98]
+	035 Move X0, [X8]
+	036 Move W8, [X0+228]
+	037 Compare W8, 0
+	038 Invalid "Jump target not found in method."
+	039 Call 0x19C9D4C
+	040 Move X0, [0x782D70]
+	041 Compare X0, 0
+	042 JumpIfNotEqual {46}
+	043 Add X0, X0, 3266
+	044 Call 0x19C9BC4
+	045 Move [X19+3440], X0
+	046 Move X20, [X31+16]
+	047 Move X19, [X31+24]
+	048 Move X30, [X31+32]
+	049 Move X21, [X31+40]
+	050 CallNoReturn X0
+	051 And W8, W20, 0xFFFFFFFE
+	052 NotImplemented "Instruction CMP not yet implemented."
+	053 Move W8, [0x782001]
+	054 Move W0, W31
+	055 Move X20, [X31+16]
+	056 Move X19, [X31+24]
+	057 Move X30, [X31+32]
+	058 Move X21, [X31+40]
+	059 Return X0
+

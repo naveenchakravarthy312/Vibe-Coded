@@ -1,0 +1,268 @@
+Type: System.Data.SqlTypes.SqlNullValueException
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0319ED98 STP X30, X23, [X31 - 0x30]!
+	0x0319ED9C STP X22, X21, [X31 + 0x10]
+	0x0319EDA0 STP X20, X19, [X31 + 0x20]
+	0x0319EDA4 ADRP X23, 0xCF2000
+	0x0319EDA8 MOV X21, X3
+	0x0319EDAC MOV W22, W2
+	0x0319EDB0 LDRB W8, [X23 + 0x78]
+	0x0319EDB4 MOV X19, X1
+	0x0319EDB8 MOV X20, X0
+	0x0319EDBC TBNZ X8, 0x0, 0x319EDD4
+	0x0319EDC0 ADRP X0, 0xA42000
+	0x0319EDC4 LDR X0, [X0 + 0x6B0]
+	0x0319EDC8 BL 0x19C5C00
+	0x0319EDCC MOVZ W8, 0x1
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move X0, X31
+	005 Call SQLResource.get_NullValueMessage
+	006 Move X1, X0
+	007 Move X0, X19
+	008 Move X2, X31
+	009 Move X3, X31
+	010 Call SystemException..ctor, X0, X1, X2
+	011 Move W8, 0x1931
+	012 NotImplemented "Instruction MOVK not yet implemented."
+	013 Move [X19+96], W8
+	014 Move X30, [X31+16]
+	015 Move X19, [X31+24]
+	016 Return 
+
+Method: System.Void .ctor(System.String message)
+
+Disassembly:
+	0x031B30D8 B.NE 0x31B30FC
+	0x031B30DC MOV X0, X22
+	0x031B30E0 BL 0x39BAC10
+	0x031B30E4 LDR X8, [X0]
+	0x031B30E8 STR X8, [X31 + 0x38]
+	0x031B30EC BL 0x39BAC20
+	0x031B30F0 MOV W23, W31
+	0x031B30F4 B 0x31B2FB8
+	0x031B30F8 MOV X22, X0
+	0x031B30FC ADD X0, X31, 0x38
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X2, X31
+	004 Move X3, X31
+	005 Move X19, X0
+	006 Call SystemException..ctor, X0, X1, X2
+	007 Move W8, 0x1931
+	008 NotImplemented "Instruction MOVK not yet implemented."
+	009 Move [X19+96], W8
+	010 Move X30, [X31+16]
+	011 Move X19, [X31+24]
+	012 Return 
+
+Method: System.Void .ctor(System.String message, System.Exception e)
+
+Disassembly:
+	0x031B30B4 BL 0x39BAC20
+	0x031B30B8 LDR X0, [X31 + 0x10]
+	0x031B30BC MOV W23, W31
+	0x031B30C0 B 0x31B2E30
+	0x031B30C4 MOV X23, X1
+	0x031B30C8 MOV X22, X0
+	0x031B30CC ADD X0, X31, 0x8
+	0x031B30D0 BL 0x196B744
+	0x031B30D4 CMP W23, 0x1
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X3, X31
+	004 Move X19, X0
+	005 Call SystemException..ctor, X0, X1, X2
+	006 Move W8, 0x1931
+	007 NotImplemented "Instruction MOVK not yet implemented."
+	008 Move [X19+96], W8
+	009 Move X30, [X31+16]
+	010 Move X19, [X31+24]
+	011 Return 
+
+Method: System.Void .ctor(System.Runtime.Serialization.SerializationInfo si, System.Runtime.Serialization.StreamingContext sc)
+
+Disassembly:
+	0x031B3100 BL 0x177EF70
+	0x031B3104 MOV X0, X22
+	0x031B3108 BL 0x1AB470C
+	0x031B310C BL 0x177D140
+	0x031B3110 SUB X31, X31, 0x50
+	0x031B3114 STP X30, X23, [X31 + 0x20]
+	0x031B3118 STP X22, X21, [X31 + 0x30]
+	0x031B311C STP X20, X19, [X31 + 0x40]
+	0x031B3120 ADRP X21, 0xCDD000
+	0x031B3124 MOV X19, X1
+	0x031B3128 MOV X20, X0
+	0x031B312C LDRB W8, [X21 + 0x177]
+	0x031B3130 TBNZ X8, 0x0, 0x31B31A8
+	0x031B3134 ADRP X0, 0xA2C000
+	0x031B3138 LDR X0, [X0 + 0x6C8]
+	0x031B313C BL 0x19C5C00
+	0x031B3140 ADRP X0, 0xA21000
+	0x031B3144 LDR X0, [X0 + 0x9B0]
+	0x031B3148 BL 0x19C5C00
+	0x031B314C ADRP X0, 0xA23000
+	0x031B3150 LDR X0, [X0 + 0x650]
+	0x031B3154 BL 0x19C5C00
+	0x031B3158 ADRP X0, 0xA4F000
+	0x031B315C LDR X0, [X0 + 0xD40]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X20, X2
+	007 Move X21, X1
+	008 Move X22, X0
+	009 Move X0, X1
+	010 Move X1, X2
+	011 Move X2, X3
+	012 Move X19, X3
+	013 Call SqlNullValueException.SqlNullValueExceptionSerialization, X0, X1
+	014 Move X0, X21
+	015 Move X1, X20
+	016 Move X2, X19
+	017 Call SqlTypeException.SqlTypeExceptionSerialization, X0, X1
+	018 Move X0, X22
+	019 Move X1, X21
+	020 Move X2, X20
+	021 Move X3, X19
+	022 Move X20, [X31+32]
+	023 Move X19, [X31+40]
+	024 Move X22, [X31+16]
+	025 Move X21, [X31+24]
+	026 Move X4, X31
+	027 Move X30, [X31+48]
+	028 Call SystemException..ctor, X0, X1, X2
+	029 Return 
+
+Method: System.Runtime.Serialization.SerializationInfo SqlNullValueExceptionSerialization(System.Runtime.Serialization.SerializationInfo si, System.Runtime.Serialization.StreamingContext sc)
+
+Disassembly:
+	0x031B3160 BL 0x19C5C00
+	0x031B3164 ADRP X0, 0xA21000
+	0x031B3168 LDR X0, [X0 + 0xD60]
+	0x031B316C BL 0x19C5C00
+	0x031B3170 ADRP X0, 0xA52000
+	0x031B3174 LDR X0, [X0 + 0xB80]
+	0x031B3178 BL 0x19C5C00
+	0x031B317C ADRP X0, 0xA52000
+	0x031B3180 LDR X0, [X0 + 0xB60]
+	0x031B3184 BL 0x19C5C00
+	0x031B3188 ADRP X0, 0xA2E000
+	0x031B318C LDR X0, [X0 + 0xD0]
+	0x031B3190 BL 0x19C5C00
+	0x031B3194 ADRP X0, 0xA4F000
+	0x031B3198 LDR X0, [X0 + 0xED0]
+	0x031B319C BL 0x19C5C00
+	0x031B31A0 MOVZ W8, 0x1
+	0x031B31A4 STRB W8, [X21 + 0x177]
+	0x031B31A8 ADRP X23, 0xA21000
+	0x031B31AC LDR X23, [X23 + 0xE38]
+	0x031B31B0 STR X31, [X31 + 0x18]
+	0x031B31B4 CBZ X19, 0x31B329C
+	0x031B31B8 LDR X8, [X20 + 0x40]
+	0x031B31BC CMP X8, X19
+	0x031B31C0 B.EQ 0x31B329C
+	0x031B31C4 ADRP X8, 0xA2C000
+	0x031B31C8 LDR X0, [X23 + 0xE0]
+	0x031B31CC LDR X8, [X8 + 0x6C8]
+	0x031B31D0 LDR X21, [X20 + 0x20]
+	0x031B31D4 LDR W9, [X0 + 0xE4]
+	0x031B31D8 LDR X22, [X8]
+	0x031B31DC CBNZ W9, 0x31B31E4
+	0x031B31E0 BL 0x19C5D4C
+	0x031B31E4 MOV X0, X22
+	0x031B31E8 MOV X1, X31
+	0x031B31EC BL 0x2DF8B00
+	0x031B31F0 MOV X1, X0
+	0x031B31F4 MOV X0, X21
+	0x031B31F8 MOV X2, X31
+	0x031B31FC BL 0x2E0174C
+	0x031B3200 TBNZ X0, 0x0, 0x31B3250
+	0x031B3204 LDR X0, [X23 + 0xE0]
+	0x031B3208 LDR X22, [X23 + 0x10]
+	0x031B320C LDR W8, [X0 + 0xE4]
+	0x031B3210 CBNZ W8, 0x31B3218
+	0x031B3214 BL 0x19C5D4C
+	0x031B3218 ADD X0, X22, 0x20
+	0x031B321C MOV X1, X31
+	0x031B3220 BL 0x2DF8B00
+	0x031B3224 MOV X1, X0
+	0x031B3228 MOV X0, X21
+	0x031B322C MOV X2, X31
+	0x031B3230 BL 0x2E0174C
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move X20, X2
+	008 Move X21, X1
+	009 Move W8, [0xCE1159]
+	010 Move X19, X0
+	011 Move TEMP, X8
+	012 And TEMP, TEMP, 1
+	013 Compare TEMP, 1
+	014 JumpIfEqual {21}
+	015 Move X0, [0xA56680]
+	016 Call 0x19C9C00
+	017 Move X0, [0xA56A80]
+	018 Call 0x19C9C00
+	019 Move W8, 1
+	020 Move [X22+345], W8
+	021 Compare X19, 0
+	022 JumpIfEqual {51}
+	023 Move W8, [X19+48]
+	024 NotImplemented "Instruction CMP not yet implemented."
+	025 Move X0, X19
+	026 Move X2, X31
+	027 Move X8, [0xA56A80]
+	028 Move X1, [X8]
+	029 Call SerializationInfo.GetString, X0, X1
+	030 Move X22, X0
+	031 Move X8, [0xA56680]
+	032 Move X8, [X8]
+	033 Move X0, X8
+	034 Call 0x19C9E68
+	035 Move X1, X22
+	036 Move X2, X31
+	037 Move X3, X31
+	038 Move X23, X0
+	039 Call SystemException..ctor, X0, X1, X2
+	040 Move X8, [X23]
+	041 Move W9, 0x1931
+	042 Move X0, X23
+	043 NotImplemented "Instruction MOVK not yet implemented."
+	044 Move X1, X19
+	045 Move X2, X21
+	046 Move X10, [X8+488]
+	047 Move X4, [X8+496]
+	048 Move X3, X20
+	049 Move [X23+96], W9
+	050 NotImplemented "Instruction BLR not yet implemented."
+	051 Move X0, X19
+	052 Move X20, [X31+32]
+	053 Move X19, [X31+40]
+	054 Move X22, [X31+16]
+	055 Move X21, [X31+24]
+	056 Move X30, [X31+48]
+	057 Move X23, [X31+56]
+	058 Return X0
+

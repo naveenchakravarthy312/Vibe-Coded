@@ -1,0 +1,32 @@
+Type: UnityEngine.UIElements.TreeViewItemData`1
+
+Method: System.Int32 get_id()
+
+Disassembly:
+	0x02AE8B34 LDRB W10, [X8 + 0x130]
+	0x02AE8B38 CMP W10, W9
+
+ISIL:
+	001 Move W0, [X0]
+	002 Return X0
+
+Method: T get_data()
+
+Disassembly:
+	0x02AE8B3C B.CC 0x2AE8CC0
+	0x02AE8B40 LDR X8, [X8 + 0xC8]
+
+ISIL:
+	001 Move X0, [X0+8]
+	002 Return X0
+
+Method: System.Collections.Generic.IEnumerable`1<UnityEngine.UIElements.TreeViewItemData`1<T>> get_children()
+
+Disassembly:
+	0x02AE8B44 ADD X8, X8, X9, 0x3, LSL
+	0x02AE8B48 LDUR X8, [X8 - 0x8]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+

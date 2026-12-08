@@ -14,12 +14,129 @@ Design Aesthetic (matching the Linux Scratchpad & Auto-Clicker):
 
 from __future__ import annotations
 
+import os
+import sys
+
+
+def _get_daemon_socket_path() -> str:
+    if sys.platform == "darwin":
+        return f"/tmp/sp-{os.getuid()}.sock"
+    display = os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY") or "default"
+    tag = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in display)
+    runtime_dir = os.environ.get("XDG_RUNTIME_DIR") or f"/tmp/scratchpad-{os.getuid()}"
+    runtime_dir = os.path.join(runtime_dir.rstrip(os.sep), f"scratchpad-{os.getuid()}")
+    os.makedirs(runtime_dir, mode=0o700, exist_ok=True)
+    return os.path.join(runtime_dir, f"ephemeral-pad-{tag}.sock")
+
+
+def _try_fast_daemon_dispatch() -> int | None:
+    """Connect to a pre-warmed Scratchpad daemon before importing PyQt6."""
+    if __name__ != "__main__":
+        return None
+    argv = sys.argv[1:]
+    if "--daemon" in argv or "--no-daemon" in argv:
+        return None
+    if os.environ.get("QT_QPA_PLATFORM") == "offscreen":
+        return None
+    if sys.platform != "darwin" and not (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
+        return None
+    if sys.platform == "darwin" and os.environ.get("SSH_TTY") and not os.environ.get("DISPLAY"):
+        return None
+    # Preserve macOS LaunchServices AppleEvents (Finder Open With / Dock file drop deliver QFileOpenEvent post-launch)
+    if sys.platform == "darwin":
+        if any(a.startswith("-psn_") for a in argv):
+            return None
+        if not argv and not sys.stdin.isatty() and not os.environ.get("TERM"):
+            return None
+
+    import json
+    import socket
+
+    sock_path = _get_daemon_socket_path()
+
+    if "--stop-daemon" in argv:
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+                s.settimeout(1.0)
+                s.connect(sock_path)
+                s.sendall(b'{"cmd":"stop"}\n')
+        except OSError:
+            pass
+        return 0
+
+    def _argv_expects_wait(args: list[str]) -> bool:
+        skip_next = False
+        _valued = {"-T", "-r", "-C", "-s", "-o", "-Q", "-X", "-Y"}
+        for arg in args:
+            if skip_next:
+                skip_next = False
+                continue
+            if arg in ("--editor", "-e", "--wait"):
+                return True
+            if arg in _valued:
+                skip_next = True
+                continue
+            if arg and not arg.startswith("-") and not arg.startswith("+"):
+                return True
+        return False
+
+    def _send_open_request() -> int | None:
+        wait_for_close = _argv_expects_wait(argv)
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.settimeout(2.0)
+            s.connect(sock_path)
+            s.settimeout(None if wait_for_close else 3.0)
+            payload = json.dumps({"cmd": "open", "argv": argv, "cwd": os.getcwd()}) + "\n"
+            s.sendall(payload.encode("utf-8"))
+            data = s.recv(64)
+            if not data:
+                return 0
+            try:
+                return int(data.decode("utf-8", errors="ignore").strip().splitlines()[0])
+            except (ValueError, IndexError):
+                return 0
+
+    try:
+        return _send_open_request()
+    except OSError:
+        import subprocess
+        import time
+
+        script_path = os.path.realpath(__file__)
+        venv_py = os.path.join(os.path.dirname(script_path), ".venv", "bin", "python3")
+        py_bin = venv_py if os.path.isfile(venv_py) and os.access(venv_py, os.X_OK) else sys.executable
+        try:
+            subprocess.Popen(
+                [py_bin, script_path, "--daemon"],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+                close_fds=True,
+            )
+        except OSError:
+            return None
+
+        deadline = time.monotonic() + 2.5
+        while time.monotonic() < deadline:
+            if os.path.exists(sock_path):
+                try:
+                    return _send_open_request()
+                except OSError:
+                    pass
+            time.sleep(0.01)
+        return None
+
+
+_fast_rc = _try_fast_daemon_dispatch()
+if _fast_rc is not None:
+    sys.exit(_fast_rc)
+
 import datetime
 import gc
-import os
 from pathlib import Path
+import re
 import sqlite3
-import sys
 from dataclasses import dataclass
 from typing import Any
 
@@ -29,6 +146,8 @@ try:
         QMimeData,
         QObject,
         QPoint,
+        QRect,
+        QSocketNotifier,
         Qt,
         QTimer,
         pyqtSignal,
@@ -271,7 +390,7 @@ class ScratchpadRepository:
         is_pinned: bool = False,
     ) -> int:
         now_ms = int(datetime.datetime.now().timestamp() * 1000)
-        words = len(content.split()) if content.strip() else 0
+        words = sum(1 for _ in re.finditer(r"\S+", content)) if content else 0
         chars = len(content)
         existing = self.get_note_by_id(note_id) if note_id is not None else None
 
@@ -353,23 +472,54 @@ def load_app_icon() -> QIcon:
 
 
 _fonts_loaded = False
+_extra_fonts_loaded = False
+_FONT_DIRS = (
+    APP_DIR / "fonts",
+    APP_DIR.parent.parent / "Android" / "scratchpad" / "app" / "src" / "main" / "res" / "font",
+)
 
 
-def load_bundled_fonts() -> None:
-    """Load bundled TTF fonts synchronously on the Qt main GUI thread."""
-    global _fonts_loaded
-    if _fonts_loaded or QApplication.instance() is None:
-        return
-    _fonts_loaded = True
-
-    candidate_dirs = [
-        APP_DIR / "fonts",
-        APP_DIR.parent.parent / "Android" / "scratchpad" / "app" / "src" / "main" / "res" / "font",
-    ]
-    for folder in candidate_dirs:
+def _iter_bundled_ttfs() -> list[Path]:
+    ttfs: list[Path] = []
+    for folder in _FONT_DIRS:
         if folder.is_dir():
-            for ttf in sorted(folder.glob("*.ttf")):
+            ttfs.extend(sorted(folder.glob("*.ttf")))
+    return ttfs
+
+
+def load_remaining_bundled_fonts() -> None:
+    """Load remaining bundled font weights/families after the first window paint."""
+    global _extra_fonts_loaded
+    if _extra_fonts_loaded or QApplication.instance() is None:
+        return
+    _extra_fonts_loaded = True
+    for ttf in _iter_bundled_ttfs():
+        if ttf.name not in ("jetbrains_mono_regular.ttf", "roboto_regular.ttf"):
+            QFontDatabase.addApplicationFont(str(ttf))
+
+
+def load_bundled_fonts(is_monospace: bool = True, load_all: bool = False) -> None:
+    """Load only the active primary TTF synchronously; defer extra weights after show()."""
+    global _fonts_loaded
+    if QApplication.instance() is None:
+        return
+    if not _fonts_loaded:
+        _fonts_loaded = True
+        primary_name = "jetbrains_mono_regular.ttf" if is_monospace else "roboto_regular.ttf"
+        fallback_name = "roboto_regular.ttf" if is_monospace else "jetbrains_mono_regular.ttf"
+        ttfs = _iter_bundled_ttfs()
+        loaded_primary = False
+        for ttf in ttfs:
+            if ttf.name == primary_name:
                 QFontDatabase.addApplicationFont(str(ttf))
+                loaded_primary = True
+        if not loaded_primary:
+            for ttf in ttfs:
+                if ttf.name == fallback_name:
+                    QFontDatabase.addApplicationFont(str(ttf))
+        QTimer.singleShot(25, load_remaining_bundled_fonts)
+    if load_all:
+        load_remaining_bundled_fonts()
 
 
 def select_font(size: int = DEFAULT_FONT_SIZE, is_monospace: bool = True) -> QFont:
@@ -780,7 +930,9 @@ class ShortcutsHelpView(QWidget):
             row.setContentsMargins(0, 0, 0, 0)
             row.setSpacing(0)
             k_lbl = QLabel(f"{key_text:<18}")
+            k_lbl.setObjectName("helpKey")
             v_lbl = QLabel(val_text)
+            v_lbl.setObjectName("helpVal")
             row.addWidget(k_lbl)
             row.addWidget(v_lbl, 1)
             layout.addLayout(row)
@@ -790,21 +942,25 @@ class ShortcutsHelpView(QWidget):
         layout.addStretch()
 
         self.hint_label = QLabel("shortcuts · press esc, cmd+/, or f1 to return")
+        self.hint_label.setObjectName("helpKey")
         self.hint_label.setAlignment(
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         )
         layout.addWidget(self.hint_label)
 
     def apply_theme_and_font(self, palette: dict[str, str], font: QFont, meta_font: QFont) -> None:
-        self.setStyleSheet(f"background-color: {palette['canvas']}; border: none;")
         for k_lbl in self.key_labels:
             k_lbl.setFont(font)
-            k_lbl.setStyleSheet(f"color: {palette['meta']}; background: transparent;")
         for v_lbl in self.val_labels:
             v_lbl.setFont(font)
-            v_lbl.setStyleSheet(f"color: {palette['fg']}; background: transparent;")
         self.hint_label.setFont(meta_font)
-        self.hint_label.setStyleSheet(f"color: {palette['meta']}; background: transparent;")
+        self.setStyleSheet(
+            f"""
+            QWidget {{ background-color: {palette['canvas']}; border: none; }}
+            QLabel#helpKey {{ color: {palette['meta']}; background: transparent; }}
+            QLabel#helpVal {{ color: {palette['fg']}; background: transparent; }}
+            """
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -817,9 +973,18 @@ class EphemeralPadWindow(QMainWindow):
     zero-chrome inline prompts that vanish when not in use.
     """
 
-    def __init__(self, initial_file: str | None = None, start_frameless: bool = False) -> None:
+    def __init__(
+        self,
+        initial_file: str | Path | None = None,
+        start_frameless: bool = False,
+        editor_mode: bool = False,
+        jump_line: int | None = None,
+        jump_col: int | None = None,
+        daemon_mode: bool = False,
+        owns_draft: bool = True,
+        on_closed: Any = None,
+    ) -> None:
         super().__init__()
-        load_bundled_fonts()
         self.repo = ScratchpadRepository()
 
         # Load persisted typography & theme preferences
@@ -831,7 +996,12 @@ class EphemeralPadWindow(QMainWindow):
 
         self._is_monospace = self.repo.get_pref("is_monospace", "1") != "0"
         self._is_dark = self.repo.get_pref("is_dark", "1") != "0"
+        load_bundled_fonts(is_monospace=self._is_monospace)
         self._frameless = start_frameless
+        self._editor_mode: bool = editor_mode or (initial_file is not None)
+        self._daemon_mode: bool = daemon_mode
+        self._owns_draft: bool = owns_draft
+        self._on_closed = on_closed
         self._stat_display_mode = 0
 
         # Active note / file state
@@ -850,12 +1020,29 @@ class EphemeralPadWindow(QMainWindow):
         self._suppress_find_recompute: bool = False
         self._has_closed: bool = False
         self._manual_drag_offset: QPoint | None = None
+        self._manual_resize_edges: Qt.Edge = Qt.Edge(0)
+        self._manual_resize_origin_pos: QPoint | None = None
+        self._manual_resize_origin_geom: QRect | None = None
 
         # Inline Save Note prompt state
         self._show_save_prompt: bool = False
 
+        # Lazily constructed secondary views & inline bars
+        self._find_bar: QWidget | None = None
+        self._lbl_find_key: QLabel | None = None
+        self._find_input: QLineEdit | None = None
+        self._match_count_lbl: QLabel | None = None
+        self._lbl_replace_key: QLabel | None = None
+        self._replace_input: QLineEdit | None = None
+        self._save_bar: QWidget | None = None
+        self._lbl_save_key: QLabel | None = None
+        self._save_title_input: QLineEdit | None = None
+        self._library_view: SavedNotesView | None = None
+        self._help_view: ShortcutsHelpView | None = None
+
         self.setWindowTitle("Scratchpad")
-        self.setWindowIcon(load_app_icon())
+        app_icon = QApplication.windowIcon()
+        self.setWindowIcon(app_icon if not app_icon.isNull() else load_app_icon())
         self.resize(760, 520)
         self.setMinimumSize(320, 200)
 
@@ -865,20 +1052,29 @@ class EphemeralPadWindow(QMainWindow):
             )
 
         self._build_ui()
-        self._apply_theme_and_typography()
+        self._apply_theme_and_typography(persist=False)
         self._setup_shortcuts()
 
         # Install event filters for Option+drag and frameless edge drag/resize
+        self.setMouseTracking(True)
+        self.editor.setMouseTracking(True)
         self.installEventFilter(self)
         self.editor.installEventFilter(self)
         viewport = self.editor.viewport()
         if viewport is not None:
+            viewport.setMouseTracking(True)
             viewport.installEventFilter(self)
 
-        # Load CLI file if passed, else restore draft if any
-        if initial_file and Path(initial_file).is_file():
-            self.load_file_from_path(Path(initial_file))
-        else:
+        # Load existing or new CLI file if passed; otherwise restore scratchpad draft
+        if initial_file is not None:
+            target_path = Path(initial_file).expanduser()
+            if target_path.exists():
+                self.load_file_from_path(target_path)
+            else:
+                self._init_new_file_path(target_path)
+            if jump_line is not None:
+                self._jump_to_line_col(jump_line, jump_col or 1)
+        elif self._owns_draft and not self._editor_mode:
             draft_text = self.repo.get_pref("draft_text", "")
             draft_title = self.repo.get_pref("draft_title", "Untitled")
             draft_id_str = self.repo.get_pref("draft_note_id", "")
@@ -894,7 +1090,7 @@ class EphemeralPadWindow(QMainWindow):
         self.editor.setFocus(Qt.FocusReason.OtherFocusReason)
 
     # -----------------------------------------------------------------------
-    # Zero-Chrome UI Construction
+    # Zero-Chrome UI Construction (Minimal Eager Path + Lazy Secondary Views)
     # -----------------------------------------------------------------------
     def _build_ui(self) -> None:
         central = QWidget(self)
@@ -902,73 +1098,18 @@ class EphemeralPadWindow(QMainWindow):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
-        # Stacked widget switching between:
-        #   0: 100% Full-bleed Editor
-        #   1: Zero-chrome Saved Notes Library (Cmd+L)
-        #   2: Zero-chrome Shortcuts Reference (F1 / Cmd+/)
         self.stack = QStackedWidget(central)
 
-        # Page 0: Editor container
+        # Page 0: Editor container (only widget tree created on startup)
         self.editor_page = QWidget()
-        ed_layout = QVBoxLayout(self.editor_page)
-        ed_layout.setContentsMargins(0, 0, 0, 0)
-        ed_layout.setSpacing(0)
+        self._ed_layout = QVBoxLayout(self.editor_page)
+        self._ed_layout.setContentsMargins(0, 0, 0, 0)
+        self._ed_layout.setSpacing(0)
 
         self.editor = EphemeralEditor(self.editor_page)
         self.editor.textChanged.connect(self._on_editor_text_changed)
         self.editor.fileDropped.connect(lambda p: self.load_file_from_path(Path(p)))
-        ed_layout.addWidget(self.editor, 1)
-
-        # Minimal zero-chrome inline Find & Replace strip (hidden unless Cmd+F/Cmd+H pressed)
-        self.find_bar = QWidget(self.editor_page)
-        self.find_bar.setVisible(False)
-        find_layout = QHBoxLayout(self.find_bar)
-        find_layout.setContentsMargins(PADDING_PX, 4, PADDING_PX, 10)
-        find_layout.setSpacing(8)
-
-        self.lbl_find_key = QLabel("find")
-        find_layout.addWidget(self.lbl_find_key)
-
-        self.find_input = QLineEdit(self.find_bar)
-        self.find_input.setFrame(False)
-        self.find_input.setPlaceholderText("text…")
-        self.find_input.textChanged.connect(lambda _text: self._recompute_find_matches())
-        self.find_input.installEventFilter(self)
-        find_layout.addWidget(self.find_input, 1)
-
-        self.match_count_lbl = QLabel("0/0", self.find_bar)
-        find_layout.addWidget(self.match_count_lbl)
-
-        self.lbl_replace_key = QLabel("  replace")
-        find_layout.addWidget(self.lbl_replace_key)
-
-        self.replace_input = QLineEdit(self.find_bar)
-        self.replace_input.setFrame(False)
-        self.replace_input.setPlaceholderText("with… (cmd+enter / cmd+opt+enter all)")
-        self.replace_input.installEventFilter(self)
-        find_layout.addWidget(self.replace_input, 1)
-
-        ed_layout.addWidget(self.find_bar)
-
-        # Minimal zero-chrome inline Save Note title strip (hidden unless Cmd+S on untitled note)
-        self.save_bar = QWidget(self.editor_page)
-        self.save_bar.setVisible(False)
-        save_layout = QHBoxLayout(self.save_bar)
-        save_layout.setContentsMargins(PADDING_PX, 4, PADDING_PX, 10)
-        save_layout.setSpacing(8)
-
-        self.lbl_save_key = QLabel("save as")
-        save_layout.addWidget(self.lbl_save_key)
-
-        self.save_title_input = QLineEdit(self.save_bar)
-        self.save_title_input.setFrame(False)
-        self.save_title_input.setPlaceholderText(
-            "note title (leave blank to auto-name · enter to save · esc cancel)"
-        )
-        self.save_title_input.installEventFilter(self)
-        save_layout.addWidget(self.save_title_input, 1)
-
-        ed_layout.addWidget(self.save_bar)
+        self._ed_layout.addWidget(self.editor, 1)
 
         # Whisper-quiet bottom-right metadata counter (#585858)
         self.word_count_label = ClickableLabel("0 words", self.editor)
@@ -979,23 +1120,6 @@ class EphemeralPadWindow(QMainWindow):
         self.word_count_label.clicked.connect(self.cycle_stat_display_mode)
 
         self.stack.addWidget(self.editor_page)
-
-        # Page 1: Saved Notes Library (Cmd+L)
-        self.library_view = SavedNotesView(
-            repo=self.repo,
-            on_select_note=self._on_note_selected_from_library,
-            on_export_note=self.export_saved_note_to_file,
-            on_delete_note=self.delete_saved_note,
-            on_close=self._return_to_editor,
-            on_undo_delete=self.undo_delete_note,
-            parent=self.stack,
-        )
-        self.stack.addWidget(self.library_view)
-
-        # Page 2: Shortcuts Help View (F1 / Cmd+/)
-        self.help_view = ShortcutsHelpView(self.stack)
-        self.stack.addWidget(self.help_view)
-
         layout.addWidget(self.stack)
         self.setCentralWidget(central)
 
@@ -1014,6 +1138,135 @@ class EphemeralPadWindow(QMainWindow):
         self._stats_timer.setSingleShot(True)
         self._stats_timer.timeout.connect(self._update_word_count)
 
+    def _ensure_find_bar(self) -> QWidget:
+        if self._find_bar is None:
+            self._find_bar = QWidget(self.editor_page)
+            self._find_bar.setVisible(False)
+            find_layout = QHBoxLayout(self._find_bar)
+            find_layout.setContentsMargins(PADDING_PX, 4, PADDING_PX, 10)
+            find_layout.setSpacing(8)
+
+            self._lbl_find_key = QLabel("find", self._find_bar)
+            find_layout.addWidget(self._lbl_find_key)
+
+            self._find_input = QLineEdit(self._find_bar)
+            self._find_input.setFrame(False)
+            self._find_input.setPlaceholderText("text…")
+            self._find_input.textChanged.connect(lambda _text: self._recompute_find_matches())
+            self._find_input.installEventFilter(self)
+            find_layout.addWidget(self._find_input, 1)
+
+            self._match_count_lbl = QLabel("0/0", self._find_bar)
+            find_layout.addWidget(self._match_count_lbl)
+
+            self._lbl_replace_key = QLabel("  replace", self._find_bar)
+            find_layout.addWidget(self._lbl_replace_key)
+
+            self._replace_input = QLineEdit(self._find_bar)
+            self._replace_input.setFrame(False)
+            self._replace_input.setPlaceholderText("with… (cmd+enter / cmd+opt+enter all)")
+            self._replace_input.installEventFilter(self)
+            find_layout.addWidget(self._replace_input, 1)
+
+            for w in (
+                self._lbl_find_key,
+                self._find_input,
+                self._match_count_lbl,
+                self._lbl_replace_key,
+                self._replace_input,
+            ):
+                w.setFont(self._meta_font)
+
+            self._ed_layout.addWidget(self._find_bar)
+        return self._find_bar
+
+    def _ensure_save_bar(self) -> QWidget:
+        if self._save_bar is None:
+            self._save_bar = QWidget(self.editor_page)
+            self._save_bar.setVisible(False)
+            save_layout = QHBoxLayout(self._save_bar)
+            save_layout.setContentsMargins(PADDING_PX, 4, PADDING_PX, 10)
+            save_layout.setSpacing(8)
+
+            self._lbl_save_key = QLabel("save as", self._save_bar)
+            save_layout.addWidget(self._lbl_save_key)
+
+            self._save_title_input = QLineEdit(self._save_bar)
+            self._save_title_input.setFrame(False)
+            self._save_title_input.setPlaceholderText(
+                "note title (leave blank to auto-name · enter to save · esc cancel)"
+            )
+            self._save_title_input.installEventFilter(self)
+            save_layout.addWidget(self._save_title_input, 1)
+
+            self._lbl_save_key.setFont(self._meta_font)
+            self._save_title_input.setFont(self._meta_font)
+            self._ed_layout.addWidget(self._save_bar)
+        return self._save_bar
+
+    def _ensure_library_view(self) -> SavedNotesView:
+        if self._library_view is None:
+            load_bundled_fonts(is_monospace=self._is_monospace, load_all=True)
+            self._library_view = SavedNotesView(
+                repo=self.repo,
+                on_select_note=self._on_note_selected_from_library,
+                on_export_note=self.export_saved_note_to_file,
+                on_delete_note=self.delete_saved_note,
+                on_close=self._return_to_editor,
+                on_undo_delete=self.undo_delete_note,
+                parent=self.stack,
+            )
+            self._library_view.apply_theme_and_font(self.palette_dict, self._font, self._meta_font)
+            self.stack.addWidget(self._library_view)
+        return self._library_view
+
+    def _ensure_help_view(self) -> ShortcutsHelpView:
+        if self._help_view is None:
+            self._help_view = ShortcutsHelpView(self.stack)
+            self._help_view.apply_theme_and_font(self.palette_dict, self._font, self._meta_font)
+            self.stack.addWidget(self._help_view)
+        return self._help_view
+
+    @property
+    def find_bar(self) -> QWidget:
+        return self._ensure_find_bar()
+
+    @property
+    def find_input(self) -> QLineEdit:
+        self._ensure_find_bar()
+        assert self._find_input is not None
+        return self._find_input
+
+    @property
+    def replace_input(self) -> QLineEdit:
+        self._ensure_find_bar()
+        assert self._replace_input is not None
+        return self._replace_input
+
+    @property
+    def match_count_lbl(self) -> QLabel:
+        self._ensure_find_bar()
+        assert self._match_count_lbl is not None
+        return self._match_count_lbl
+
+    @property
+    def save_bar(self) -> QWidget:
+        return self._ensure_save_bar()
+
+    @property
+    def save_title_input(self) -> QLineEdit:
+        self._ensure_save_bar()
+        assert self._save_title_input is not None
+        return self._save_title_input
+
+    @property
+    def library_view(self) -> SavedNotesView:
+        return self._ensure_library_view()
+
+    @property
+    def help_view(self) -> ShortcutsHelpView:
+        return self._ensure_help_view()
+
     # -----------------------------------------------------------------------
     # Palette & Typography (Matte Dark #141414 / Soft Light #f2f2f0)
     # -----------------------------------------------------------------------
@@ -1021,7 +1274,7 @@ class EphemeralPadWindow(QMainWindow):
     def palette_dict(self) -> dict[str, str]:
         return PALETTE_DARK if self._is_dark else PALETTE_LIGHT
 
-    def _apply_theme_and_typography(self) -> None:
+    def _apply_theme_and_typography(self, persist: bool = True) -> None:
         p = self.palette_dict
         self._font = select_font(self._font_size, is_monospace=self._is_monospace)
         self._meta_font = QFont(self._font)
@@ -1032,15 +1285,16 @@ class EphemeralPadWindow(QMainWindow):
         self.word_count_label.setFont(self._meta_font)
 
         for w in (
-            self.lbl_find_key,
-            self.find_input,
-            self.match_count_lbl,
-            self.lbl_replace_key,
-            self.replace_input,
-            self.lbl_save_key,
-            self.save_title_input,
+            self._lbl_find_key,
+            self._find_input,
+            self._match_count_lbl,
+            self._lbl_replace_key,
+            self._replace_input,
+            self._lbl_save_key,
+            self._save_title_input,
         ):
-            w.setFont(self._meta_font)
+            if w is not None:
+                w.setFont(self._meta_font)
 
         self.setStyleSheet(
             f"""
@@ -1071,12 +1325,19 @@ class EphemeralPadWindow(QMainWindow):
             """
         )
 
-        self.library_view.apply_theme_and_font(p, self._font, self._meta_font)
-        self.help_view.apply_theme_and_font(p, self._font, self._meta_font)
+        if self._library_view is not None:
+            self._library_view.apply_theme_and_font(p, self._font, self._meta_font)
+        if self._help_view is not None:
+            self._help_view.apply_theme_and_font(p, self._font, self._meta_font)
 
-        self.repo.set_pref("font_size", str(self._font_size))
-        self.repo.set_pref("is_monospace", "1" if self._is_monospace else "0")
-        self.repo.set_pref("is_dark", "1" if self._is_dark else "0")
+        if persist:
+            self.repo.set_prefs(
+                {
+                    "font_size": str(self._font_size),
+                    "is_monospace": "1" if self._is_monospace else "0",
+                    "is_dark": "1" if self._is_dark else "0",
+                }
+            )
 
         self._update_word_count()
 
@@ -1092,6 +1353,7 @@ class EphemeralPadWindow(QMainWindow):
     def set_monospace(self, is_mono: bool) -> None:
         if is_mono != self._is_monospace:
             self._is_monospace = is_mono
+            load_bundled_fonts(is_monospace=self._is_monospace, load_all=True)
             self._apply_theme_and_typography()
             mode_name = "monospace" if self._is_monospace else "sans-serif"
             self.show_status(f"font: {mode_name}")
@@ -1116,7 +1378,7 @@ class EphemeralPadWindow(QMainWindow):
             self.toggle_find_bar()
         if self._show_save_prompt:
             self._close_save_prompt()
-        if self.stack.currentIndex() != 0:
+        if self.stack.currentWidget() is not self.editor_page:
             self._return_to_editor()
 
     # -----------------------------------------------------------------------
@@ -1137,6 +1399,37 @@ class EphemeralPadWindow(QMainWindow):
         if file_path:
             self.load_file_from_path(Path(file_path))
 
+    def _init_new_file_path(self, path: Path) -> None:
+        """Bind a not-yet-existing file path cleanly without creating it until Cmd+S."""
+        self._suppress_modified = True
+        self.editor.clear()
+        doc = self.editor.document()
+        if doc is not None:
+            doc.clearUndoRedoStacks()
+        self._suppress_modified = False
+
+        self._active_file_path = path
+        self._active_note_id = None
+        self._active_note_title = path.name
+        self._is_modified = False
+        self._return_to_editor()
+        self.show_status(f"new {path.name}")
+
+    def _jump_to_line_col(self, line: int, col: int = 1) -> None:
+        """Move cursor to 1-based line and column (supports +LINE[,COL] CLI args)."""
+        doc = self.editor.document()
+        if doc is None:
+            return
+        block_idx = max(0, min(line - 1, doc.blockCount() - 1))
+        block = doc.findBlockByNumber(block_idx)
+        if not block.isValid():
+            return
+        col_offset = max(0, min(col - 1, len(block.text())))
+        cursor = QTextCursor(block)
+        cursor.setPosition(block.position() + col_offset)
+        self.editor.setTextCursor(cursor)
+        self.editor.centerCursor()
+
     def load_file_from_path(self, path: Path) -> None:
         try:
             content = path.read_text(encoding="utf-8", errors="replace")
@@ -1146,6 +1439,9 @@ class EphemeralPadWindow(QMainWindow):
 
         self._suppress_modified = True
         self.editor.setPlainText(content)
+        doc = self.editor.document()
+        if doc is not None:
+            doc.clearUndoRedoStacks()
         self._suppress_modified = False
 
         self._active_file_path = path
@@ -1190,6 +1486,7 @@ class EphemeralPadWindow(QMainWindow):
             )
 
         try:
+            target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(self.editor.toPlainText(), encoding="utf-8")
         except Exception:
             self.show_status("failed to save file")
@@ -1238,6 +1535,7 @@ class EphemeralPadWindow(QMainWindow):
         """
         if self._active_file_path is not None:
             try:
+                self._active_file_path.parent.mkdir(parents=True, exist_ok=True)
                 self._active_file_path.write_text(
                     self.editor.toPlainText(), encoding="utf-8"
                 )
@@ -1295,20 +1593,22 @@ class EphemeralPadWindow(QMainWindow):
         self.show_status(f"saved {final_title.lower()}")
 
     def toggle_saved_notes_view(self) -> None:
-        if self.stack.currentIndex() == 1:
+        if self._library_view is not None and self.stack.currentWidget() is self._library_view:
             self._return_to_editor()
         else:
-            self.library_view.open_view(self._active_note_id)
-            self.stack.setCurrentIndex(1)
+            view = self._ensure_library_view()
+            view.open_view(self._active_note_id)
+            self.stack.setCurrentWidget(view)
 
     def toggle_help_view(self) -> None:
-        if self.stack.currentIndex() == 2:
+        if self._help_view is not None and self.stack.currentWidget() is self._help_view:
             self._return_to_editor()
         else:
-            self.stack.setCurrentIndex(2)
+            view = self._ensure_help_view()
+            self.stack.setCurrentWidget(view)
 
     def _return_to_editor(self) -> None:
-        self.stack.setCurrentIndex(0)
+        self.stack.setCurrentWidget(self.editor_page)
         self.editor.setFocus()
         self._update_word_count()
 
@@ -1319,6 +1619,9 @@ class EphemeralPadWindow(QMainWindow):
     def load_saved_note(self, note: SavedNote) -> None:
         self._suppress_modified = True
         self.editor.setPlainText(note.content)
+        doc = self.editor.document()
+        if doc is not None:
+            doc.clearUndoRedoStacks()
         self._suppress_modified = False
 
         self._active_note_id = note.id
@@ -1343,8 +1646,8 @@ class EphemeralPadWindow(QMainWindow):
             restored = self._last_deleted_note
             self._last_deleted_note = None
             self.repo.restore_note(restored)
-            if self.stack.currentIndex() == 1:
-                self.library_view.refresh_list()
+            if self._library_view is not None and self.stack.currentWidget() is self._library_view:
+                self._library_view.refresh_list()
             self.show_status(f"restored {restored.title.lower()}")
             return True
         return False
@@ -1536,7 +1839,8 @@ class EphemeralPadWindow(QMainWindow):
         if not self._suppress_modified:
             self._is_modified = True
             # Debounce disk persistence to prevent fsync on every keystroke
-            self._draft_timer.start(750)
+            if self._owns_draft and not self._editor_mode:
+                self._draft_timer.start(750)
         if self._show_find_bar and not self._suppress_find_recompute:
             self._recompute_find_matches(scroll_to_active=False)
         doc = self.editor.document()
@@ -1550,10 +1854,13 @@ class EphemeralPadWindow(QMainWindow):
     def _save_draft_state(self) -> None:
         """Immediately schedule/flush draft persistence."""
         self._draft_timer.stop()
-        self._flush_draft_state()
+        if self._owns_draft and not self._editor_mode:
+            self._flush_draft_state()
 
     def _flush_draft_state(self) -> None:
         """Flushes draft state to SQLite preferences in a single transaction."""
+        if not self._owns_draft or self._editor_mode:
+            return
         self.repo.set_prefs(
             {
                 "draft_text": self.editor.toPlainText(),
@@ -1582,8 +1889,15 @@ class EphemeralPadWindow(QMainWindow):
         # characterCount() includes end-of-block characters, max(0, -1) gives exact text length
         chars = max(0, doc.characterCount() - 1) if doc is not None else 0
         lines = max(1, doc.blockCount()) if doc is not None else 1
-        text = self.editor.toPlainText()
-        words = len(text.split()) if text.strip() else 0
+        words = 0
+        if doc is not None:
+            word_re = re.compile(r"\S+")
+            block = doc.begin()
+            while block.isValid():
+                btext = block.text()
+                if btext and not btext.isspace():
+                    words += sum(1 for _ in word_re.finditer(btext))
+                block = block.next()
 
         if self._stat_display_mode == 0:
             stats_part = "1 word" if words == 1 else f"{words} words"
@@ -1746,7 +2060,7 @@ class EphemeralPadWindow(QMainWindow):
         )
 
     def _handle_escape(self) -> None:
-        if self.stack.currentIndex() != 0:
+        if self.stack.currentWidget() is not self.editor_page:
             self._return_to_editor()
             return
         if self._show_save_prompt:
@@ -1792,6 +2106,47 @@ class EphemeralPadWindow(QMainWindow):
         # Fallback manual drag for macOS Cocoa frameless windows
         self._manual_drag_offset = global_pos - self.frameGeometry().topLeft()
 
+    def _update_frameless_resize_cursor(self, watched: Any, win_pos: QPoint) -> None:
+        edges = self._detect_resize_edges(win_pos)
+        if edges == (Qt.Edge.LeftEdge | Qt.Edge.TopEdge) or edges == (
+            Qt.Edge.RightEdge | Qt.Edge.BottomEdge
+        ):
+            shape = Qt.CursorShape.SizeFDiagCursor
+        elif edges == (Qt.Edge.RightEdge | Qt.Edge.TopEdge) or edges == (
+            Qt.Edge.LeftEdge | Qt.Edge.BottomEdge
+        ):
+            shape = Qt.CursorShape.SizeBDiagCursor
+        elif edges & (Qt.Edge.LeftEdge | Qt.Edge.RightEdge):
+            shape = Qt.CursorShape.SizeHorCursor
+        elif edges & (Qt.Edge.TopEdge | Qt.Edge.BottomEdge):
+            shape = Qt.CursorShape.SizeVerCursor
+        else:
+            viewport = self.editor.viewport()
+            if watched is self.editor or (viewport is not None and watched is viewport):
+                shape = Qt.CursorShape.IBeamCursor
+            else:
+                shape = Qt.CursorShape.ArrowCursor
+        self.setCursor(shape)
+
+    def _apply_manual_resize(self, global_pt: QPoint) -> None:
+        if self._manual_resize_origin_pos is None or self._manual_resize_origin_geom is None:
+            return
+        delta = global_pt - self._manual_resize_origin_pos
+        orig: QRect = self._manual_resize_origin_geom
+        left, top, right, bottom = orig.left(), orig.top(), orig.right(), orig.bottom()
+        min_w = max(200, self.minimumWidth())
+        min_h = max(140, self.minimumHeight())
+        edges = self._manual_resize_edges
+        if edges & Qt.Edge.LeftEdge:
+            left = min(right - min_w + 1, left + delta.x())
+        if edges & Qt.Edge.RightEdge:
+            right = max(left + min_w - 1, right + delta.x())
+        if edges & Qt.Edge.TopEdge:
+            top = min(bottom - min_h + 1, top + delta.y())
+        if edges & Qt.Edge.BottomEdge:
+            bottom = max(top + min_h - 1, bottom + delta.y())
+        self.setGeometry(QRect(left, top, right - left + 1, bottom - top + 1))
+
     def eventFilter(self, a0: Any, a1: Any) -> bool:
         watched, event = a0, a1
         # Handle inline Find & Replace and Save prompt keyboard actions
@@ -1800,7 +2155,7 @@ class EphemeralPadWindow(QMainWindow):
             mods = event.modifiers()
             has_cmd = bool(mods & CMD_MODS)
 
-            if watched is self.find_input:
+            if self._find_input is not None and watched is self._find_input:
                 if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
                     if mods & Qt.KeyboardModifier.ShiftModifier:
                         self.find_previous()
@@ -1813,7 +2168,7 @@ class EphemeralPadWindow(QMainWindow):
                     self.toggle_find_bar()
                     return True
 
-            if watched is self.replace_input:
+            if self._replace_input is not None and watched is self._replace_input:
                 if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
                     if has_cmd and (mods & Qt.KeyboardModifier.AltModifier):
                         self.replace_all_matches()
@@ -1824,9 +2179,9 @@ class EphemeralPadWindow(QMainWindow):
                     self.toggle_find_bar()
                     return True
 
-            if watched is self.save_title_input:
+            if self._save_title_input is not None and watched is self._save_title_input:
                 if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-                    self.save_current_note(self.save_title_input.text())
+                    self.save_current_note(self._save_title_input.text())
                     return True
                 if key == Qt.Key.Key_Escape:
                     self._close_save_prompt()
@@ -1834,7 +2189,8 @@ class EphemeralPadWindow(QMainWindow):
 
             # Allow Cmd+Z to undo note deletion when inside the Saved Notes Library
             if (
-                self.stack.currentIndex() == 1
+                self._library_view is not None
+                and self.stack.currentWidget() is self._library_view
                 and has_cmd
                 and key == Qt.Key.Key_Z
                 and self._last_deleted_note is not None
@@ -1854,7 +2210,12 @@ class EphemeralPadWindow(QMainWindow):
                     win_pos = self.mapFromGlobal(global_pt)
                     edges = self._detect_resize_edges(win_pos)
                     win_handle = self.windowHandle()
-                    if edges and win_handle is not None and win_handle.startSystemResize(edges):
+                    if edges:
+                        if win_handle is not None and win_handle.startSystemResize(edges):
+                            return True
+                        self._manual_resize_edges = edges
+                        self._manual_resize_origin_pos = global_pt
+                        self._manual_resize_origin_geom = self.geometry()
                         return True
                     if (
                         win_pos.x() < PADDING_PX
@@ -1865,14 +2226,28 @@ class EphemeralPadWindow(QMainWindow):
                         self._start_window_move(global_pt)
                         return True
 
-        if event.type() == QEvent.Type.MouseMove and self._manual_drag_offset is not None:
-            if event.buttons() & Qt.MouseButton.LeftButton:
-                self.move(event.globalPosition().toPoint() - self._manual_drag_offset)
-                return True
-            self._manual_drag_offset = None
+        if event.type() == QEvent.Type.MouseMove:
+            if self._manual_resize_origin_pos is not None:
+                if event.buttons() & Qt.MouseButton.LeftButton:
+                    self._apply_manual_resize(event.globalPosition().toPoint())
+                    return True
+                self._manual_resize_edges = Qt.Edge(0)
+                self._manual_resize_origin_pos = None
+                self._manual_resize_origin_geom = None
+            elif self._manual_drag_offset is not None:
+                if event.buttons() & Qt.MouseButton.LeftButton:
+                    self.move(event.globalPosition().toPoint() - self._manual_drag_offset)
+                    return True
+                self._manual_drag_offset = None
+            elif self._frameless and not (event.buttons() & Qt.MouseButton.LeftButton):
+                win_pos = self.mapFromGlobal(event.globalPosition().toPoint())
+                self._update_frameless_resize_cursor(watched, win_pos)
 
         if event.type() == QEvent.Type.MouseButtonRelease:
             self._manual_drag_offset = None
+            self._manual_resize_edges = Qt.Edge(0)
+            self._manual_resize_origin_pos = None
+            self._manual_resize_origin_geom = None
 
         return super().eventFilter(watched, event)
 
@@ -1895,33 +2270,268 @@ class EphemeralPadWindow(QMainWindow):
         self._stats_timer.stop()
         self._save_draft_state()
         self._wipe_memory()
+        if self._on_closed is not None:
+            try:
+                self._on_closed(self)
+            except Exception:
+                pass
 
     def instant_quit(self) -> None:
         self._finalize_close()
         self.close()
-        QApplication.quit()
+        if self._daemon_mode:
+            self.deleteLater()
+        else:
+            QApplication.quit()
 
     def closeEvent(self, a0: Any) -> None:
         event = a0
         self._finalize_close()
         event.accept()
+        if self._daemon_mode:
+            self.deleteLater()
 
 
 class MacFileOpenFilter(QObject):
     """Intercepts macOS Finder / Dock QFileOpenEvent to open dropped .txt/.md files."""
 
-    def __init__(self, window: EphemeralPadWindow) -> None:
-        super().__init__(window)
-        self._window = window
+    def __init__(self, handler: Any) -> None:
+        parent = handler if isinstance(handler, QObject) else QApplication.instance()
+        super().__init__(parent)
+        self._handler = handler if callable(handler) else handler.load_file_from_path
 
     def eventFilter(self, a0: Any, a1: Any) -> bool:
         event = a1
         if event is not None and event.type() == QEvent.Type.FileOpen:
             file_str = getattr(event, "file", lambda: "")()
             if file_str and Path(file_str).is_file():
-                self._window.load_file_from_path(Path(file_str))
+                self._handler(Path(file_str))
                 return True
         return super().eventFilter(a0, a1)
+
+
+def _parse_cli_args(
+    argv: list[str], cwd: str | None = None
+) -> tuple[bool, bool, str | None, int | None, int | None]:
+    """Parse Scratchpad CLI flags: returns (frameless, editor_mode, initial_file, line, col)."""
+    start_frameless = False
+    editor_mode = False
+    jump_line: int | None = None
+    jump_col: int | None = None
+    file_candidates: list[str] = []
+
+    skip_next_val = False
+    _valued_nano_flags = {"-T", "-r", "-C", "-s", "-o", "-Q", "-X", "-Y"}
+    for arg in argv:
+        if skip_next_val:
+            skip_next_val = False
+            continue
+        if arg in ("--frameless", "-f"):
+            start_frameless = True
+        elif arg in ("--editor", "-e", "--wait"):
+            editor_mode = True
+        elif arg in ("--daemon", "--no-daemon", "--stop-daemon"):
+            continue
+        elif arg.startswith("-psn_"):
+            continue
+        elif arg in _valued_nano_flags:
+            skip_next_val = True
+            continue
+        elif arg.startswith("+") and len(arg) > 1:
+            parts = arg[1:].split(",", 1)
+            if parts[0].isdigit():
+                jump_line = max(1, int(parts[0]))
+                if len(parts) > 1 and parts[1].isdigit():
+                    jump_col = max(1, int(parts[1]))
+        elif not arg.startswith("-"):
+            file_candidates.append(arg)
+
+    initial_file: str | None = None
+    if file_candidates:
+        raw_path = file_candidates[0]
+        p = Path(raw_path).expanduser()
+        if not p.is_absolute() and cwd:
+            p = (Path(cwd) / p).resolve()
+        initial_file = str(p)
+
+    return start_frameless, editor_mode, initial_file, jump_line, jump_col
+
+
+def _run_daemon(app: QApplication) -> int:
+    """Keep PyQt6 warm in the background and open Scratchpad windows instantaneously."""
+    import json
+    import socket
+
+    app.setQuitOnLastWindowClosed(False)
+    sock_path = _get_daemon_socket_path()
+    try:
+        os.unlink(sock_path)
+    except OSError:
+        pass
+
+    server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        server.bind(sock_path)
+        os.chmod(sock_path, 0o600)
+        server.listen(16)
+        server.setblocking(False)
+    except OSError:
+        return 1
+
+    active_windows: set[EphemeralPadWindow] = set()
+    idle_timer = QTimer()
+    idle_timer.setSingleShot(True)
+    idle_timer.setInterval(30 * 60 * 1000)
+
+    def _shutdown_daemon() -> None:
+        try:
+            notifier.setEnabled(False)
+        except Exception:
+            pass
+        try:
+            server.close()
+        except OSError:
+            pass
+        try:
+            os.unlink(sock_path)
+        except OSError:
+            pass
+        app.quit()
+
+    idle_timer.timeout.connect(_shutdown_daemon)
+    idle_timer.start()
+
+    def _spawn_window(
+        start_frameless: bool,
+        editor_mode: bool,
+        initial_file: str | None,
+        jump_line: int | None,
+        jump_col: int | None,
+        conn: socket.socket | None = None,
+    ) -> None:
+        def _on_closed(win: EphemeralPadWindow) -> None:
+            active_windows.discard(win)
+            if conn is not None:
+                try:
+                    conn.sendall(b"0\n")
+                    conn.close()
+                except OSError:
+                    pass
+            if not active_windows:
+                idle_timer.start()
+
+        idle_timer.stop()
+        owns_draft = (not editor_mode) and (initial_file is None) and not any(
+            getattr(w, "_owns_draft", False) for w in active_windows
+        )
+        win = EphemeralPadWindow(
+            initial_file=initial_file,
+            start_frameless=start_frameless,
+            editor_mode=editor_mode,
+            jump_line=jump_line,
+            jump_col=jump_col,
+            daemon_mode=True,
+            owns_draft=owns_draft,
+            on_closed=_on_closed,
+        )
+        active_windows.add(win)
+        win.show()
+        win.raise_()
+        win.activateWindow()
+
+    def _handle_mac_file_open(path: Path) -> None:
+        empty_target = next(
+            (
+                w
+                for w in active_windows
+                if not w._is_modified
+                and w._active_file_path is None
+                and not w._editor_mode
+                and not w.editor.toPlainText().strip()
+            ),
+            None,
+        )
+        if empty_target is not None:
+            empty_target.load_file_from_path(path)
+            empty_target.raise_()
+            empty_target.activateWindow()
+        else:
+            _spawn_window(False, True, str(path), None, None)
+
+    file_open_filter = MacFileOpenFilter(_handle_mac_file_open)
+    app.installEventFilter(file_open_filter)
+
+    def _on_accept() -> None:
+        try:
+            conn, _ = server.accept()
+        except OSError:
+            return
+        try:
+            conn.settimeout(1.0)
+            chunks: list[bytes] = []
+            while True:
+                data = conn.recv(4096)
+                if not data:
+                    break
+                chunks.append(data)
+                if b"\n" in data:
+                    break
+            req = json.loads(b"".join(chunks).decode("utf-8", errors="ignore").strip() or "{}")
+        except Exception:
+            try:
+                conn.close()
+            except OSError:
+                pass
+            return
+
+        cmd = req.get("cmd", "open")
+        if cmd == "stop":
+            try:
+                conn.sendall(b"0\n")
+                conn.close()
+            except OSError:
+                pass
+            _shutdown_daemon()
+            return
+
+        req_argv = [str(a) for a in req.get("argv", [])]
+        req_cwd = req.get("cwd")
+        start_frameless, editor_mode, initial_file, jump_line, jump_col = _parse_cli_args(
+            req_argv, cwd=req_cwd
+        )
+        wait_for_close = editor_mode or ("--wait" in req_argv)
+        _spawn_window(
+            start_frameless,
+            editor_mode,
+            initial_file,
+            jump_line,
+            jump_col,
+            conn=conn if wait_for_close else None,
+        )
+        if not wait_for_close:
+            try:
+                conn.sendall(b"0\n")
+                conn.close()
+            except OSError:
+                pass
+
+    notifier = QSocketNotifier(server.fileno(), QSocketNotifier.Type.Read, app)
+    notifier.activated.connect(_on_accept)
+
+    # Pre-warm remaining bundled fonts after event loop starts
+    QTimer.singleShot(50, load_remaining_bundled_fonts)
+
+    try:
+        return app.exec()
+    finally:
+        try:
+            server.close()
+        except OSError:
+            pass
+        try:
+            os.unlink(sock_path)
+        except OSError:
+            pass
 
 
 def main() -> int:
@@ -1938,19 +2548,23 @@ def main() -> int:
     app.commitDataRequest.connect(commit_data_noop)
     app.saveStateRequest.connect(lambda manager: None)
 
-    start_frameless = "--frameless" in sys.argv or "-f" in sys.argv
-    file_args = [
-        arg for arg in sys.argv[1:] if not arg.startswith("-") and Path(arg).exists()
-    ]
-    initial_file = file_args[0] if file_args else None
+    if "--daemon" in sys.argv[1:]:
+        return _run_daemon(app)
+
+    start_frameless, editor_mode, initial_file, jump_line, jump_col = _parse_cli_args(sys.argv[1:])
 
     window = EphemeralPadWindow(
-        initial_file=initial_file, start_frameless=start_frameless
+        initial_file=initial_file,
+        start_frameless=start_frameless,
+        editor_mode=editor_mode,
+        jump_line=jump_line,
+        jump_col=jump_col,
     )
-    file_open_filter = MacFileOpenFilter(window)
+    file_open_filter = MacFileOpenFilter(window.load_file_from_path)
     app.installEventFilter(file_open_filter)
 
     window.show()
+    QTimer.singleShot(25, load_remaining_bundled_fonts)
     return app.exec()
 
 

@@ -1,0 +1,18 @@
+Type: Unity.Collections.LowLevel.Unsafe.UnsafeParallelHashMapBucketData
+
+Method: System.Void .ctor(System.Byte* v, System.Byte* k, System.Byte* n, System.Byte* b, System.Int32 bcm)
+
+Disassembly:
+	0x0351E538 ORR X0, X10, X8, 0x0
+	0x0351E53C CSEL X11, X12, X11, EQ
+	0x0351E540 ORR X1, X9, X11, 0x0
+	0x0351E544 RET
+
+ISIL:
+	001 Move [X0], X1
+	002 Move [X0+8], X2
+	003 Move [X0+16], X3
+	004 Move [X0+24], X4
+	005 Move [X0+32], W5
+	006 Return 
+

@@ -275,14 +275,14 @@ ALL_UNITS: list[UnitDef] = [
     _linear_unit("ml", "Milliliter", "mL", "volume", 0.001, ("milliliter", "milliliters", "millilitre", "millilitres")),
     _linear_unit("cu_m", "Cubic Meter", "m³", "volume", 1000.0, ("m3", "m³", "cum")),
     _linear_unit("cu_cm", "Cubic Centimeter", "cm³", "volume", 0.001, ("cm3", "cm³", "cc")),
-    _linear_unit("gal_us", "Gallon (US)", "gal", "volume", 3.785411784, ("gal", "gallon", "gallons")),
+    _linear_unit("gal_us", "Gallon (US)", "gal", "volume", 3.785411784, ("gal", "gallon", "gallons", "us gal")),
     _linear_unit("qt_us", "Quart (US)", "qt", "volume", 0.946352946, ("qt", "quart", "quarts")),
     _linear_unit("pt_us", "Pint (US)", "pt", "volume", 0.473176473, ("pt", "pint", "pints")),
     _linear_unit("cup_us", "Cup (US)", "cup", "volume", 0.2365882365, ("cup", "cups")),
-    _linear_unit("fl_oz_us", "Fluid Ounce (US)", "fl oz", "volume", 0.0295735295625, ("floz", "fl_oz", "fluidounce")),
+    _linear_unit("fl_oz_us", "Fluid Ounce (US)", "fl oz", "volume", 0.0295735295625, ("fl oz", "floz", "fl_oz", "fluid ounce", "fluid ounces", "fluidounce")),
     _linear_unit("tbsp_us", "Tablespoon (US)", "tbsp", "volume", 0.01478676478125, ("tbsp", "tablespoon", "tablespoons")),
     _linear_unit("tsp_us", "Teaspoon (US)", "tsp", "volume", 0.00492892159375, ("tsp", "teaspoon", "teaspoons")),
-    _linear_unit("gal_uk", "Gallon (UK)", "imp gal", "volume", 4.54609, ("impgal", "ukgal")),
+    _linear_unit("gal_uk", "Gallon (UK)", "imp gal", "volume", 4.54609, ("imp gal", "impgal", "uk gal", "ukgal", "imperial gallon", "imperial gallons")),
 
     # 6. Speed (base: m/s)
     _linear_unit("m_s", "Meter / second", "m/s", "speed", 1.0, ("m/s", "mps")),
@@ -348,18 +348,18 @@ ALL_UNITS: list[UnitDef] = [
         name="MPG (US)",
         symbol="mpg",
         category="fuel",
-        aliases=("mpg", "mpgus"),
-        to_base=lambda v: 235.214583 / v if v > 0 else 0.0,
-        from_base=lambda v: 235.214583 / v if v > 0 else 0.0,
+        aliases=("mpg", "mpgus", "mpg us"),
+        to_base=lambda v: (235.214583 / v) if v > 0 else (float("inf") if v == 0 else math.nan),
+        from_base=lambda v: (235.214583 / v) if v > 0 else (float("inf") if v == 0 else math.nan),
     ),
     UnitDef(
         id="mpg_imp",
         name="MPG (Imp)",
         symbol="mpg Imp",
         category="fuel",
-        aliases=("mpgimp", "imp_mpg"),
-        to_base=lambda v: 282.481 / v if v > 0 else 0.0,
-        from_base=lambda v: 282.481 / v if v > 0 else 0.0,
+        aliases=("mpg imp", "mpgimp", "imp_mpg", "imp mpg"),
+        to_base=lambda v: (282.481 / v) if v > 0 else (float("inf") if v == 0 else math.nan),
+        from_base=lambda v: (282.481 / v) if v > 0 else (float("inf") if v == 0 else math.nan),
     ),
     UnitDef(
         id="km_l",
@@ -367,8 +367,8 @@ ALL_UNITS: list[UnitDef] = [
         symbol="km/L",
         category="fuel",
         aliases=("km/l", "kml"),
-        to_base=lambda v: 100.0 / v if v > 0 else 0.0,
-        from_base=lambda v: 100.0 / v if v > 0 else 0.0,
+        to_base=lambda v: (100.0 / v) if v > 0 else (float("inf") if v == 0 else math.nan),
+        from_base=lambda v: (100.0 / v) if v > 0 else (float("inf") if v == 0 else math.nan),
     ),
 ]
 
@@ -638,6 +638,8 @@ class ExpressionParser:
             return math.cos(rad)
         if name == "tan":
             rad = math.radians(a) if self.angle_mode == "DEG" else a
+            if abs(math.cos(rad)) < 1e-12:
+                raise ValueError("Undefined tangent")
             return math.tan(rad)
         if name == "asin":
             if a < -1.0 or a > 1.0:
@@ -696,12 +698,22 @@ class ExpressionParser:
             return math.pow(args[0], args[1])
         if name == "gcd":
             if len(args) < 2:
-                raise ValueError("gcd requires 2 arguments")
-            return float(math.gcd(int(args[0]), int(args[1])))
+                raise ValueError("gcd requires at least 2 arguments")
+            int_args: list[int] = []
+            for arg in args:
+                if not math.isfinite(arg) or arg != math.floor(arg):
+                    raise ValueError("gcd requires integer arguments")
+                int_args.append(int(arg))
+            return float(math.gcd(*int_args))
         if name == "lcm":
             if len(args) < 2:
-                raise ValueError("lcm requires 2 arguments")
-            return float(math.lcm(int(args[0]), int(args[1])))
+                raise ValueError("lcm requires at least 2 arguments")
+            int_args_lcm: list[int] = []
+            for arg in args:
+                if not math.isfinite(arg) or arg != math.floor(arg):
+                    raise ValueError("lcm requires integer arguments")
+                int_args_lcm.append(int(arg))
+            return float(math.lcm(*int_args_lcm))
 
         raise ValueError(f"Unknown function: {name}")
 
@@ -714,12 +726,41 @@ class ExpressionParser:
         return float(math.factorial(int(n)))
 
 
-_CONVERSION_PATTERN = re.compile(
-    r"^(?P<expr>.+?)\s+(?P<from_unit>[°µa-zA-Z0-9_/\²\³]+)\s+(?:in|to|as|->|→)\s+(?P<to_unit>[°µa-zA-Z0-9_/\²\³]+(?:\s+imp|\s+us|\s+oz)?)$",
-    re.IGNORECASE,
-)
+_CONVERSION_SEP_RE = re.compile(r"\s+(?:in|to|as|->|→)\s+", re.IGNORECASE)
 
 _ASSIGNMENT_PATTERN = re.compile(r"^(?P<var>[a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(?P<expr>.+)$")
+
+
+def _parse_conversion(code_part: str) -> tuple[str, UnitDef, UnitDef] | None:
+    sep_matches = list(_CONVERSION_SEP_RE.finditer(code_part))
+    if not sep_matches:
+        return None
+    for m in reversed(sep_matches):
+        rhs = code_part[m.end():].strip()
+        lhs = code_part[:m.start()].strip()
+        if not rhs or not lhs:
+            continue
+        to_u = lookup_unit(rhs)
+        if to_u is None:
+            continue
+        tokens = lhs.split()
+        # Longest multi-word unit match first (e.g. "fl oz", "imp gal", "mpg imp")
+        for count in range(min(3, len(tokens) - 1), 0, -1):
+            from_u = lookup_unit(" ".join(tokens[-count:]))
+            if from_u is not None and from_u.category == to_u.category:
+                expr_str = " ".join(tokens[:-count]).strip()
+                if expr_str:
+                    return expr_str, from_u, to_u
+        # Fallback for unit directly attached to number/paren, e.g. "100km in mi"
+        suffix_m = re.match(
+            r"^(?P<expr>.+?[\d\)\.\!])\s*(?P<unit>[°µa-zA-Z][°µa-zA-Z0-9_/\²\³]*)$",
+            lhs,
+        )
+        if suffix_m:
+            from_u = lookup_unit(suffix_m.group("unit"))
+            if from_u is not None and from_u.category == to_u.category:
+                return suffix_m.group("expr").strip(), from_u, to_u
+    return None
 
 
 @dataclass
@@ -756,7 +797,7 @@ class OmniCalcEngine:
 
     @classmethod
     def evaluate_document(cls, text: str, angle_mode: str = "DEG") -> list[LineEval]:
-        lines = text.splitlines()
+        lines = [line.rstrip("\r") for line in text.split("\n")]
         results: list[LineEval] = []
         variables: dict[str, float] = {}
         numeric_history: list[float] = []
@@ -812,35 +853,39 @@ class OmniCalcEngine:
             ):
                 code_part = f"ans {code_part}"
 
-            # 1. Try Unit Conversion: e.g. "100 km in mi" or "(12 + 8) C to F"
-            conv_match = _CONVERSION_PATTERN.match(code_part)
-            if conv_match:
-                from_u = lookup_unit(conv_match.group("from_unit"))
-                to_u = lookup_unit(conv_match.group("to_unit"))
-                if from_u is not None and to_u is not None and from_u.category == to_u.category:
-                    expr_str = cls.sanitize_expression(conv_match.group("expr"))
-                    try:
-                        val = ExpressionParser(expr_str, angle_mode, variables).parse()
-                        base_val = from_u.to_base(val)
-                        out_val = to_u.from_base(base_val)
-                        if not (math.isnan(out_val) or math.isinf(out_val)):
-                            formatted_conv = f"{format_number(out_val, 6)} {to_u.symbol}"
-                            if assigned_var:
-                                variables[assigned_var] = out_val
+            # 1. Try Unit Conversion: e.g. "100 km in mi", "10 fl oz in ml", or "(12 + 8) C to F"
+            conv_parsed = _parse_conversion(code_part)
+            if conv_parsed is not None:
+                conv_expr, from_u, to_u = conv_parsed
+                expr_str = cls.sanitize_expression(conv_expr)
+                try:
+                    val = ExpressionParser(expr_str, angle_mode, variables).parse()
+                    base_val = from_u.to_base(val)
+                    out_val = to_u.from_base(base_val)
+                    if not math.isnan(out_val):
+                        is_inf = math.isinf(out_val)
+                        formatted_conv = (
+                            ("infinity" if out_val > 0 else "-infinity")
+                            if is_inf
+                            else f"{format_number(out_val, 6)} {to_u.symbol}"
+                        )
+                        if assigned_var and not is_inf:
+                            variables[assigned_var] = out_val
+                        if not is_inf:
                             numeric_history.append(out_val)
-                            results.append(
-                                LineEval(
-                                    line_index=idx,
-                                    raw_text=raw_line,
-                                    display_result=formatted_conv,
-                                    numeric_value=out_val,
-                                    assigned_var=assigned_var,
-                                    is_conversion=True,
-                                )
+                        results.append(
+                            LineEval(
+                                line_index=idx,
+                                raw_text=raw_line,
+                                display_result=formatted_conv,
+                                numeric_value=None if is_inf else out_val,
+                                assigned_var=assigned_var,
+                                is_conversion=True,
                             )
-                            continue
-                    except Exception:
-                        pass
+                        )
+                        continue
+                except Exception:
+                    pass
 
             # 2. Standard / Scientific Math Expression
             sanitized = cls.sanitize_expression(code_part)
@@ -1135,8 +1180,8 @@ def format_timestamp(epoch_ms: int) -> str:
 
 
 def auto_generate_title(text: str) -> str:
-    for line in text.splitlines():
-        cleaned = line.strip().lstrip("#").strip()
+    for line in text.split("\n"):
+        cleaned = line.rstrip("\r").strip().lstrip("#").strip()
         if cleaned:
             return cleaned[:28] + ("…" if len(cleaned) > 28 else "")
     now_str = datetime.datetime.now().strftime("%b %d, %H:%M")
@@ -1225,17 +1270,26 @@ class OmniCalcEditor(QPlainTextEdit):
                 if ev.display_result:
                     res_text = f"= {ev.display_result}"
                     res_width = fm.horizontalAdvance(res_text)
-                    line_text = block.text()
-                    input_width = input_fm.horizontalAdvance(line_text)
+                    layout = block.layout()
+                    draw_top = rect.top()
+                    draw_height = rect.height()
+                    if layout is not None and layout.lineCount() > 0:
+                        last_line = layout.lineAt(layout.lineCount() - 1)
+                        input_width = last_line.naturalTextWidth()
+                        line_rect = last_line.rect()
+                        draw_top = rect.top() + line_rect.top()
+                        draw_height = line_rect.height()
+                    else:
+                        input_width = input_fm.horizontalAdvance(block.text())
 
                     # Only draw right-aligned result if it does not collide with typed math
                     available_x = vp_width - res_width - 4
                     if available_x > input_width + 24:
                         draw_rect = QRect(
                             int(available_x),
-                            int(rect.top()),
+                            int(draw_top),
                             int(res_width + 4),
-                            int(rect.height()),
+                            int(max(1.0, draw_height)),
                         )
                         painter.drawText(
                             draw_rect,
@@ -1430,7 +1484,9 @@ class SavedCalculationsView(QWidget):
             pin_tag = "* " if sheet.is_pinned else ""
             title_col = f"{marker}{pin_tag}{sheet.title[:22]:<24}"
             preview = " ; ".join(
-                line.strip() for line in sheet.content.strip().splitlines() if line.strip()
+                line.rstrip("\r").strip()
+                for line in sheet.content.strip().split("\n")
+                if line.rstrip("\r").strip()
             )[:32]
             res_str = f"= {sheet.last_result}" if sheet.last_result else ""
             meta_str = f"{res_str:<16}  {format_timestamp(sheet.updated_at)}"
@@ -1515,17 +1571,18 @@ class SavedCalculationsView(QWidget):
                 if self._sheets:
                     self._on_export_sheet(self._sheets[self._selected_idx])
                 return True
-            if key == Qt.Key.Key_Delete or (
-                (mods & Qt.KeyboardModifier.ControlModifier) and key == Qt.Key.Key_D
-            ):
-                if self._sheets:
-                    self._on_delete_sheet(self._sheets[self._selected_idx])
-                    self.refresh_list()
+            if key == Qt.Key.Key_Delete:
+                self.delete_selected_sheet()
                 return True
             if (mods & Qt.KeyboardModifier.ControlModifier) and key == Qt.Key.Key_Z:
                 if self._on_undo_delete is not None and self._on_undo_delete():
                     return True
         return super().eventFilter(watched, event)
+
+    def delete_selected_sheet(self) -> None:
+        if self._sheets:
+            self._on_delete_sheet(self._sheets[self._selected_idx])
+            self.refresh_list()
 
 
 class ShortcutsHelpView(QWidget):
@@ -1800,6 +1857,11 @@ class OmniCalcWindow(QMainWindow):
         self._draft_timer.setSingleShot(True)
         self._draft_timer.timeout.connect(self._flush_draft_state)
 
+        self._prefs_timer = QTimer(self)
+        self._prefs_timer.setSingleShot(True)
+        self._prefs_timer.setInterval(300)
+        self._prefs_timer.timeout.connect(self._save_appearance_prefs)
+
     # -----------------------------------------------------------------------
     # Palette & Typography
     # -----------------------------------------------------------------------
@@ -1807,7 +1869,17 @@ class OmniCalcWindow(QMainWindow):
     def palette_dict(self) -> dict[str, str]:
         return PALETTES[self._theme_idx]
 
-    def _apply_theme_and_typography(self) -> None:
+    def _save_appearance_prefs(self) -> None:
+        self.repo.set_prefs(
+            {
+                "font_size": str(self._font_size),
+                "is_monospace": "1" if self._is_monospace else "0",
+                "theme_idx": str(self._theme_idx),
+                "angle_mode": self._angle_mode,
+            }
+        )
+
+    def _apply_theme_and_typography(self, persist: bool = True, debounce_persist: bool = False) -> None:
         p = self.palette_dict
         self._font = select_font(self._font_size, is_monospace=self._is_monospace)
         self._meta_font = QFont(self._font)
@@ -1857,23 +1929,21 @@ class OmniCalcWindow(QMainWindow):
 
         self.library_view.apply_theme_and_font(p, self._font, self._meta_font)
         self.help_view.apply_theme_and_font(p, self._font, self._meta_font)
+        self.editor.set_evaluations(self._current_evals, p["result"])
 
-        self.repo.set_prefs(
-            {
-                "font_size": str(self._font_size),
-                "is_monospace": "1" if self._is_monospace else "0",
-                "theme_idx": str(self._theme_idx),
-                "angle_mode": self._angle_mode,
-            }
-        )
-
-        self._recalculate_math()
+        if persist:
+            if debounce_persist:
+                self._prefs_timer.start()
+            else:
+                if self._prefs_timer.isActive():
+                    self._prefs_timer.stop()
+                self._save_appearance_prefs()
 
     def adjust_font_size(self, delta: int) -> None:
         new_size = max(MIN_FONT_SIZE, min(MAX_FONT_SIZE, self._font_size + delta))
         if new_size != self._font_size:
             self._font_size = new_size
-            self._apply_theme_and_typography()
+            self._apply_theme_and_typography(persist=True, debounce_persist=True)
 
     def reset_typography(self) -> None:
         self._font_size = DEFAULT_FONT_SIZE
@@ -2473,10 +2543,8 @@ class OmniCalcWindow(QMainWindow):
             [QKeySequence("Ctrl+Return"), QKeySequence("Ctrl+Enter")],
             self.commit_current_line_result,
         )
-        self._bind_shortcuts(
-            [QKeySequence("Ctrl+D"), QKeySequence("Alt+D")],
-            self.toggle_angle_mode,
-        )
+        self._bind_shortcuts([QKeySequence("Ctrl+D")], self._handle_ctrl_d)
+        self._bind_shortcuts([QKeySequence("Alt+D")], self.toggle_angle_mode)
         self._bind_shortcuts([QKeySequence("Ctrl+Shift+C")], self.copy_all_with_results)
 
         # Clear / Wipe buffer
@@ -2520,6 +2588,12 @@ class OmniCalcWindow(QMainWindow):
             [QKeySequence(Qt.Key.Key_F1), QKeySequence("Ctrl+/")],
             self.toggle_help_view,
         )
+
+    def _handle_ctrl_d(self) -> None:
+        if self.stack.currentIndex() == 1:
+            self.library_view.delete_selected_sheet()
+            return
+        self.toggle_angle_mode()
 
     def _handle_escape(self) -> None:
         if self.stack.currentIndex() != 0:
@@ -2678,6 +2752,16 @@ def run_self_tests() -> int:
             "100 C to F",
             "0 C to K",
             "2.5 kg in g",
+            "10 fl oz in ml",
+            "2 imp gal to l",
+            "35 mpg imp to km/l",
+            "10 l in imp gal",
+            "0 mpg in L/100km",
+            "0 L/100km in mpg",
+            "gcd(12, 18, 6)",
+            "lcm(4, 6, 8)",
+            "tan(90)",
+            "gcd(4.5, 2)",
         ]
     )
     evals = OmniCalcEngine.evaluate_document(sample, angle_mode="DEG")
@@ -2696,11 +2780,24 @@ def run_self_tests() -> int:
         11: "212 °F",
         12: "273.15 K",
         13: "2500 g",
+        14: "295.735296 mL",
+        15: "9.09218 L",
+        16: "12.390214 km/L",
+        17: "2.199692 imp gal",
+        18: "infinity",
+        19: "infinity",
+        20: "6",
+        21: "24",
+        22: None,
+        23: None,
     }
     for idx, exp_str in expected.items():
         got = evals[idx].display_result
         assert got == exp_str, f"Line {idx} ({evals[idx].raw_text}): expected '{exp_str}', got '{got}'"
-    print("OmniCalc self-test passed (14/14 assertions).")
+
+    ff_evals = OmniCalcEngine.evaluate_document("1 + 1\f2 + 2\n3 + 3", angle_mode="DEG")
+    assert len(ff_evals) == 2 and ff_evals[1].display_result == "6", f"Form-feed broke line alignment: {ff_evals}"
+    print(f"OmniCalc self-test passed ({len(expected) + 1}/{len(expected) + 1} assertions).")
     return 0
 
 

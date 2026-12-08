@@ -1,0 +1,82 @@
+Type: UnityEngine.Accessibility.AccessibilityNotificationContext
+
+Method: UnityEngine.Accessibility.AccessibilityNotification get_notification()
+
+Disassembly:
+	0x03693D08 LDR X8, [X19]
+	0x03693D0C MOV X1, X0
+
+ISIL:
+	001 Move W0, [X0]
+	002 Return X0
+
+Method: System.Void set_notification(UnityEngine.Accessibility.AccessibilityNotification value)
+
+Disassembly:
+	0x03693D10 MOV X0, X19
+	0x03693D14 LDR X9, [X8 + 0x938]
+
+ISIL:
+	001 Move [X0], W1
+	002 Return 
+
+Method: System.Boolean get_isScreenReaderEnabled()
+
+Disassembly:
+	0x03693D18 LDR X2, [X8 + 0x940]
+	0x03693D1C BLR X9
+
+ISIL:
+	001 Move W0, [X0+4]
+	002 Return X0
+
+Method: System.String get_announcement()
+
+Disassembly:
+	0x03693D20 TBZ X0, 0x0, 0x3693EA8
+	0x03693D24 ADRP X8, 0x54B000
+
+ISIL:
+	001 Move X0, [X0+8]
+	002 Return X0
+
+Method: System.Boolean get_wasAnnouncementSuccessful()
+
+Disassembly:
+	0x03693D28 LDR X8, [X8 + 0x50]
+	0x03693D2C B 0x3694210
+
+ISIL:
+	001 Move W0, [X0+16]
+	002 Return X0
+
+Method: System.Int32 get_currentNodeId()
+
+Disassembly:
+	0x03693D30 ADRP X8, 0x545000
+	0x03693D34 LDR X8, [X8 + 0x9F8]
+
+ISIL:
+	001 Move W0, [X0+20]
+	002 Return X0
+
+Method: System.Int32 get_nextNodeId()
+
+Disassembly:
+	0x03693D38 LDR X9, [X20]
+	0x03693D3C LDR X8, [X8]
+
+ISIL:
+	001 Move W0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_nextNodeId(System.Int32 value)
+
+Disassembly:
+	0x03693D40 LDRB W11, [X9 + 0x130]
+	0x03693D44 LDRB W10, [X8 + 0x130]
+
+ISIL:
+	001 Move [X0+24], W1
+	002 Return 
+

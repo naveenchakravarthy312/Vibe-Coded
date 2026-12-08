@@ -1,0 +1,2215 @@
+Type: Unity.Collections.DataStreamWriter
+
+Method: System.Boolean get_IsLittleEndian()
+
+Disassembly:
+	0x034FB93C ADRP X21, 0x71E000
+	0x034FB940 MOV X19, X1
+
+ISIL:
+	001 Move W0, 1
+	002 Return X0
+
+Method: System.Void .ctor(System.Int32 length, Unity.Collections.AllocatorManager+AllocatorHandle allocator)
+
+Disassembly:
+	0x034FC9C0 STRB W31, [X9, X20, LSL]
+	0x034FC9C4 LDP X20, X19, [X31 + 0x10]
+	0x034FC9C8 LDR X30, [X31], #0x20
+	0x034FC9CC RET
+	0x034FC9D0 STR X30, [X31 - 0x30]!
+	0x034FC9D4 STP X22, X21, [X31 + 0x10]
+	0x034FC9D8 STP X20, X19, [X31 + 0x20]
+	0x034FC9DC MOVI V0.2D, 0x0
+	0x034FC9E0 MOV X19, X0
+	0x034FC9E4 STR X1, [X31 + 0x8]
+	0x034FC9E8 MOV X1, X31
+	0x034FC9EC STP V0, V0, [X0]
+	0x034FC9F0 STP V0, V0, [X0 + 0x20]
+	0x034FC9F4 STP V0, V0, [X0 + 0x40]
+	0x034FC9F8 STP V0, V0, [X0 + 0x60]
+	0x034FC9FC ADD X0, X31, 0x8
+	0x034FCA00 BL 0x3511578
+	0x034FCA04 ADRP X22, 0x98F000
+	0x034FCA08 LDR X21, [X31 + 0x8]
+	0x034FCA0C MOV X20, X0
+	0x034FCA10 LDRB W8, [X22 + 0x2A8]
+	0x034FCA14 CBNZ W8, 0x34FCA2C
+	0x034FCA18 ADRP X0, 0x6E4000
+	0x034FCA1C LDR X0, [X0 + 0xD48]
+	0x034FCA20 BL 0x19C5C00
+	0x034FCA24 MOVZ W8, 0x1
+	0x034FCA28 STRB W8, [X22 + 0x2A8]
+	0x034FCA2C ADRP X22, 0x98F000
+	0x034FCA30 LDR W21, [X21 + 0x8]
+	0x034FCA34 LDRB W8, [X22 + 0x2A9]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move X21, X2
+	008 Move W8, [0x9999B7]
+	009 Move X23, [0x721130]
+	010 Move W20, W1
+	011 Move X19, X0
+	012 Move TEMP, X8
+	013 And TEMP, TEMP, 1
+	014 Compare TEMP, 1
+	015 JumpIfEqual {20}
+	016 Move X0, [0x721130]
+	017 Call 0x19C9C00
+	018 Move W8, 1
+	019 Move [X22+2487], W8
+	020 Move X3, [X23]
+	021 And X1, X21, 0
+	022 Move W0, W20
+	023 Move W2, 1
+	024 Call 0x1E0DBDC, X0, X1, X2
+	025 Move X2, X0
+	026 Move X0, X19
+	027 Move X3, X1
+	028 Move X20, [X31+32]
+	029 Move X19, [X31+40]
+	030 Move X1, X2
+	031 Move X22, [X31+16]
+	032 Move X21, [X31+24]
+	033 Move X2, X3
+	034 Move X30, [X31+48]
+	035 Move X23, [X31+56]
+
+Method: System.Void .ctor(Unity.Collections.NativeArray`1<System.Byte> data)
+
+Disassembly:
+	0x034FCAA8 MOV X1, X31
+
+ISIL:
+	001 Call DataStreamWriter.Initialize, X0, X1
+	002 Return 
+
+Method: System.Void .ctor(System.Byte* data, System.Int32 length)
+
+Disassembly:
+	0x034FCAAC STR V0, [X31]
+	0x034FCAB0 STR X8, [X31 + 0x10]
+	0x034FCAB4 BL 0x350FB30
+	0x034FCAB8 ADRP X22, 0x98F000
+	0x034FCABC MOV X21, X0
+	0x034FCAC0 LDRB W8, [X22 + 0x2A8]
+	0x034FCAC4 CBNZ W8, 0x34FCADC
+	0x034FCAC8 ADRP X0, 0x6E4000
+	0x034FCACC LDR X0, [X0 + 0xD48]
+	0x034FCAD0 BL 0x19C5C00
+	0x034FCAD4 MOVZ W8, 0x1
+	0x034FCAD8 STRB W8, [X22 + 0x2A8]
+	0x034FCADC ADRP X22, 0x98F000
+	0x034FCAE0 LDR W20, [X20 + 0x8]
+	0x034FCAE4 LDRB W8, [X22 + 0x2A9]
+	0x034FCAE8 CBNZ W8, 0x34FCB00
+	0x034FCAEC ADRP X0, 0x6E4000
+	0x034FCAF0 LDR X0, [X0 + 0xD50]
+	0x034FCAF4 BL 0x19C5C00
+	0x034FCAF8 MOVZ W8, 0x1
+	0x034FCAFC STRB W8, [X22 + 0x2A9]
+	0x034FCB00 SUB W2, W20, 0x1
+	0x034FCB04 MOV X0, X19
+	0x034FCB08 MOV X1, X21
+	0x034FCB0C BL 0x34FC96C
+	0x034FCB10 LDP X20, X19, [X31 + 0x40]
+	0x034FCB14 LDR X30, [X31 + 0x20]
+	0x034FCB18 LDP X22, X21, [X31 + 0x30]
+	0x034FCB1C ADD X31, X31, 0x50
+	0x034FCB20 RET
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move W20, W2
+	008 Move W8, [0x9999B8]
+	009 Move X23, [0x71C0B8]
+	010 Move X21, X1
+	011 Move X19, X0
+	012 Move TEMP, X8
+	013 And TEMP, TEMP, 1
+	014 Compare TEMP, 1
+	015 JumpIfEqual {20}
+	016 Move X0, [0x71C0B8]
+	017 Call 0x19C9C00
+	018 Move W8, 1
+	019 Move [X22+2488], W8
+	020 Move X3, [X23]
+	021 Move X0, X21
+	022 Move W1, W20
+	023 Move W2, W31
+	024 Call NativeArrayUnsafeUtility.ConvertExistingDataToNativeArray, X0, X1, X2
+	025 Move X2, X0
+	026 Move X0, X19
+	027 Move X3, X1
+	028 Move X20, [X31+32]
+	029 Move X19, [X31+40]
+	030 Move X1, X2
+	031 Move X22, [X31+16]
+	032 Move X21, [X31+24]
+	033 Move X2, X3
+	034 Move X30, [X31+48]
+	035 Move X23, [X31+56]
+	036 Call DataStreamWriter.Initialize, X0, X1
+	037 Return 
+
+Method: Unity.Collections.NativeArray`1<System.Byte> AsNativeArray()
+
+Disassembly:
+	0x034FCB24 STR X30, [X31 - 0x30]!
+	0x034FCB28 STP X22, X21, [X31 + 0x10]
+	0x034FCB2C STP X20, X19, [X31 + 0x20]
+	0x034FCB30 ADRP X21, 0x995000
+	0x034FCB34 ADRP X22, 0x71D000
+	0x034FCB38 MOV X19, X1
+	0x034FCB3C LDRB W8, [X21 + 0x9F8]
+	0x034FCB40 LDR X22, [X22 + 0x350]
+	0x034FCB44 MOV X20, X0
+	0x034FCB48 TBNZ X8, 0x0, 0x34FCB60
+	0x034FCB4C ADRP X0, 0x71D000
+	0x034FCB50 LDR X0, [X0 + 0x350]
+	0x034FCB54 BL 0x19C5C00
+	0x034FCB58 MOVZ W8, 0x1
+	0x034FCB5C STRB W8, [X21 + 0x9F8]
+	0x034FCB60 LDR X2, [X22]
+	0x034FCB64 MOV X0, X20
+	0x034FCB68 MOV X1, X19
+	0x034FCB6C LDP X20, X19, [X31 + 0x20]
+	0x034FCB70 LDP X22, X21, [X31 + 0x10]
+	0x034FCB74 LDR X30, [X31], #0x30
+	0x034FCB78 B 0x1E744B4
+	0x034FCB7C STR X30, [X31 - 0x30]!
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0x9999B9]
+	007 Move X21, [0x71C0B8]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x71C0B8]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X20+2489], W8
+	016 Move X20, [X19]
+	017 Move X0, X19
+	018 Call DataStreamWriter.get_Length, X0
+	019 Move W1, W0
+	020 Move X0, X20
+	021 Move X3, [X21]
+	022 Move X20, [X31+16]
+	023 Move X19, [X31+24]
+	024 Move W2, W31
+	025 Move X30, [X31+32]
+	026 Move X21, [X31+40]
+	027 Call NativeArrayUnsafeUtility.ConvertExistingDataToNativeArray, X0, X1, X2
+	028 Return X0
+
+Method: System.Void Initialize(out Unity.Collections.DataStreamWriter self, Unity.Collections.NativeArray`1<System.Byte> data)
+
+Disassembly:
+	0x034FCA38 CBNZ W8, 0x34FCA50
+	0x034FCA3C ADRP X0, 0x6E4000
+	0x034FCA40 LDR X0, [X0 + 0xD50]
+	0x034FCA44 BL 0x19C5C00
+	0x034FCA48 MOVZ W8, 0x1
+	0x034FCA4C STRB W8, [X22 + 0x2A9]
+	0x034FCA50 SUB W2, W21, 0x1
+	0x034FCA54 MOV X0, X19
+	0x034FCA58 MOV X1, X20
+	0x034FCA5C BL 0x34FC96C
+	0x034FCA60 LDP X20, X19, [X31 + 0x20]
+	0x034FCA64 LDP X22, X21, [X31 + 0x10]
+	0x034FCA68 LDR X30, [X31], #0x30
+	0x034FCA6C RET
+	0x034FCA70 SUB X31, X31, 0x50
+	0x034FCA74 STR X30, [X31 + 0x20]
+	0x034FCA78 STP X22, X21, [X31 + 0x30]
+	0x034FCA7C STP X20, X19, [X31 + 0x40]
+	0x034FCA80 MOVI V0.2D, 0x0
+	0x034FCA84 MOV X20, X1
+	0x034FCA88 MOV X19, X0
+	0x034FCA8C STP V0, V0, [X0]
+	0x034FCA90 STP V0, V0, [X0 + 0x20]
+	0x034FCA94 STP V0, V0, [X0 + 0x40]
+	0x034FCA98 STP V0, V0, [X0 + 0x60]
+	0x034FCA9C ADD X0, X31, 0x0
+	0x034FCAA0 LDR V0, [X1]
+	0x034FCAA4 LDR X8, [X1 + 0x10]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move X20, X2
+	008 Move W8, [0x9999BA]
+	009 Move X22, [0x71CAD0]
+	010 Move X21, X1
+	011 Move X19, X0
+	012 Move TEMP, X8
+	013 And TEMP, TEMP, 1
+	014 Compare TEMP, 1
+	015 JumpIfEqual {20}
+	016 Move X0, [0x71CAD0]
+	017 Call 0x19C9C00
+	018 Move W8, 1
+	019 Move [X23+2490], W8
+	020 Move X2, [X22]
+	021 Move X0, X21
+	022 Move X1, X20
+	023 Move [X19+32], X31
+	024 Move [X19+8], W31
+	025 Move [X19+12], W20
+	026 Call 0x1ED3AD8, X0
+	027 Move [X19+16], X31
+	028 Move [X19+24], X31
+	029 Move X22, [X31+16]
+	030 Move X21, [X31+24]
+	031 Move [X19], X0
+	032 Move X20, [X31+32]
+	033 Move X19, [X31+40]
+	034 Move X30, [X31+48]
+	035 Move X23, [X31+56]
+	036 Return 
+
+Method: System.Int16 ByteSwap(System.Int16 val)
+
+Disassembly:
+	0x034FCBD0 MOV X1, X19
+	0x034FCBD4 LDP X20, X19, [X31 + 0x20]
+	0x034FCBD8 LDP X22, X21, [X31 + 0x10]
+
+ISIL:
+	001 NotImplemented "Instruction REV not yet implemented."
+	002 Move W0, W8
+	003 ShiftRight W0, 16
+	004 And W0, W0, 0x7FFFFFFF
+	005 Return X0
+
+Method: System.Int32 ByteSwap(System.Int32 val)
+
+Disassembly:
+	0x034FCBDC LDR X30, [X31], #0x30
+	0x034FCBE0 B 0x34FC96C
+
+ISIL:
+	001 NotImplemented "Instruction REV not yet implemented."
+	002 Return X0
+
+Method: System.Boolean get_IsCreated()
+
+Disassembly:
+	0x034FCBE4 STP X30, X23, [X31 - 0x30]!
+	0x034FCBE8 STP X22, X21, [X31 + 0x10]
+	0x034FCBEC STP X20, X19, [X31 + 0x20]
+	0x034FCBF0 ADRP X22, 0x995000
+
+ISIL:
+	001 Move X8, [X0]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Boolean get_HasFailedWrites()
+
+Disassembly:
+	0x034FCBF4 ADRP X21, 0x71D000
+	0x034FCBF8 MOV X19, X1
+	0x034FCBFC LDRB W8, [X22 + 0x9FA]
+	0x034FCC00 LDR X21, [X21 + 0x1D8]
+
+ISIL:
+	001 Move W8, [X0+28]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Int32 get_Capacity()
+
+Disassembly:
+	0x034FCC04 MOV X20, X0
+	0x034FCC08 TBNZ X8, 0x0, 0x34FCC2C
+
+ISIL:
+	001 Move W0, [X0+12]
+	002 Return X0
+
+Method: System.Int32 get_Length()
+
+Disassembly:
+	0x034FCB80 STP X22, X21, [X31 + 0x10]
+	0x034FCB84 STP X20, X19, [X31 + 0x20]
+	0x034FCB88 ADRP X21, 0x995000
+	0x034FCB8C ADRP X22, 0x71D000
+	0x034FCB90 MOV X19, X1
+	0x034FCB94 LDRB W8, [X21 + 0x9F9]
+	0x034FCB98 LDR X22, [X22 + 0x198]
+	0x034FCB9C MOV X20, X0
+	0x034FCBA0 TBNZ X8, 0x0, 0x34FCBB8
+	0x034FCBA4 ADRP X0, 0x71D000
+	0x034FCBA8 LDR X0, [X0 + 0x198]
+	0x034FCBAC BL 0x19C5C00
+	0x034FCBB0 MOVZ W8, 0x1
+	0x034FCBB4 STRB W8, [X21 + 0x9F9]
+	0x034FCBB8 LDR X0, [X22]
+	0x034FCBBC LDR X8, [X0 + 0x38]
+	0x034FCBC0 CBNZ X8, 0x34FCBC8
+	0x034FCBC4 BL 0x19FEE74
+	0x034FCBC8 LDRH W2, [X19], #0x2
+	0x034FCBCC MOV X0, X20
+
+ISIL:
+	001 Move W8, [X0+24]
+	002 Subtract W9, W8, 1
+	003 Move W10, W9
+	004 ShiftRight W10, 3
+	005 And W10, W10, 0x7FFFFFFF
+	006 Move X9, [X0+16]
+	007 Move W8, W31
+	008 Add W10, W10, 1
+	009 Move W11, [X0+8]
+	010 Move X12, [X0]
+	011 Add W11, W8, W11
+	012 Add W8, W8, 1
+	013 Move [X12], W9
+	014 Move X9, X9
+	015 ShiftRight X9, 8
+	016 And X9, X9, 0x7FFFFFFF
+	017 NotImplemented "Instruction CMP not yet implemented."
+	018 Move W8, [X0+24]
+	019 Move W9, [X0+8]
+	020 Add W8, W8, 7
+	021 Add W0, W9, W8
+	022 Return X0
+
+Method: System.Int32 get_LengthInBits()
+
+Disassembly:
+	0x034FCC4C LDR X0, [X23]
+	0x034FCC50 LDR X8, [X0 + 0x38]
+	0x034FCC54 CBNZ X8, 0x34FCC5C
+	0x034FCC58 BL 0x19FEE74
+	0x034FCC5C ADD X0, X20, 0x2
+	0x034FCC60 ADD X2, X19, 0x2
+	0x034FCC64 MOV W1, W21
+	0x034FCC68 MOV W3, W22
+	0x034FCC6C LDP X20, X19, [X31 + 0x20]
+	0x034FCC70 LDP X22, X21, [X31 + 0x10]
+	0x034FCC74 MOV X4, X31
+	0x034FCC78 LDP X30, X23, [X31], #0x30
+	0x034FCC7C B 0x35108F8
+	0x034FCC80 STR X30, [X31 - 0x10]!
+	0x034FCC84 BL 0x34FCBE4
+	0x034FCC88 MOVZ W8, 0x1
+	0x034FCC8C BIC W0, W8, W0, 0x0
+	0x034FCC90 LDR X30, [X31], #0x10
+	0x034FCC94 RET
+
+ISIL:
+	001 Move W8, [X0+24]
+	002 Subtract W9, W8, 1
+	003 Move W10, W9
+	004 ShiftRight W10, 3
+	005 And W10, W10, 0x7FFFFFFF
+	006 Move X9, [X0+16]
+	007 Move W8, W31
+	008 Add W10, W10, 1
+	009 Move W11, [X0+8]
+	010 Move X12, [X0]
+	011 Add W11, W8, W11
+	012 Add W8, W8, 1
+	013 Move [X12], W9
+	014 Move X9, X9
+	015 ShiftRight X9, 8
+	016 And X9, X9, 0x7FFFFFFF
+	017 NotImplemented "Instruction CMP not yet implemented."
+	018 Move W8, [X0+24]
+	019 Move W9, [X0+8]
+	020 Add W0, W8, W9
+	021 Return X0
+
+Method: System.Void SyncBitData()
+
+Disassembly:
+	0x034FCC0C ADRP X0, 0x71D000
+	0x034FCC10 LDR X0, [X0 + 0x1D8]
+	0x034FCC14 BL 0x19C5C00
+	0x034FCC18 ADRP X0, 0x71D000
+	0x034FCC1C LDR X0, [X0 + 0x198]
+	0x034FCC20 BL 0x19C5C00
+	0x034FCC24 MOVZ W8, 0x1
+	0x034FCC28 STRB W8, [X22 + 0x9FA]
+	0x034FCC2C LDR X0, [X21]
+	0x034FCC30 ADRP X23, 0x71D000
+	0x034FCC34 LDR X23, [X23 + 0x198]
+	0x034FCC38 LDRH W21, [X20]
+	0x034FCC3C LDRH W22, [X19]
+	0x034FCC40 LDR X8, [X0 + 0x38]
+	0x034FCC44 CBNZ X8, 0x34FCC4C
+	0x034FCC48 BL 0x19FEE74
+
+ISIL:
+	001 Move W10, [X0+24]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 Move X9, [X0+16]
+	004 Move W8, W31
+	005 Add W10, W10, 8
+	006 Move W11, [X0+8]
+	007 Move X12, [X0]
+	008 Subtract W10, W10, 8
+	009 NotImplemented "Instruction CMP not yet implemented."
+	010 Add W11, W8, W11
+	011 Add W8, W8, 1
+	012 Move [X12], W9
+	013 Move X9, X9
+	014 ShiftRight X9, 8
+	015 And X9, X9, 0x7FFFFFFF
+	016 Return 
+
+Method: System.Void Flush()
+
+Disassembly:
+	0x034FCC98 B 0x34FCBE4
+	0x034FCC9C STR X30, [X31 - 0x30]!
+	0x034FCCA0 STP X22, X21, [X31 + 0x10]
+	0x034FCCA4 STP X20, X19, [X31 + 0x20]
+	0x034FCCA8 ADRP X21, 0x995000
+	0x034FCCAC ADRP X22, 0x71D000
+	0x034FCCB0 MOV X19, X1
+	0x034FCCB4 LDRB W8, [X21 + 0x9FB]
+	0x034FCCB8 LDR X22, [X22 + 0x358]
+	0x034FCCBC MOV X20, X0
+	0x034FCCC0 TBNZ X8, 0x0, 0x34FCCD8
+	0x034FCCC4 ADRP X0, 0x71D000
+	0x034FCCC8 LDR X0, [X0 + 0x358]
+	0x034FCCCC BL 0x19C5C00
+	0x034FCCD0 MOVZ W8, 0x1
+	0x034FCCD4 STRB W8, [X21 + 0x9FB]
+	0x034FCCD8 LDR X2, [X22]
+	0x034FCCDC MOV X0, X20
+	0x034FCCE0 MOV X1, X19
+
+ISIL:
+	001 Move W8, [X0+24]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 Move X8, [X0+16]
+	004 NotImplemented "Instruction LDRSW not yet implemented."
+	005 Move X10, [X0]
+	006 Add W11, W9, 1
+	007 Move [X0+8], W11
+	008 Move [X9], W8
+	009 Move W8, [X0+24]
+	010 Move X9, [X0+16]
+	011 Subtract W10, W8, 8
+	012 Move X8, X9
+	013 ShiftRight X8, 8
+	014 And X8, X8, 0x7FFFFFFF
+	015 NotImplemented "Instruction CMP not yet implemented."
+	016 Move [X0+24], W10
+	017 Move [X0+16], X8
+	018 Move [X0+24], W31
+	019 Return 
+
+Method: System.Boolean WriteBytesInternal(System.Byte* data, System.Int32 bytes)
+
+Disassembly:
+	0x034FCCE4 LDP X20, X19, [X31 + 0x20]
+	0x034FCCE8 LDP X22, X21, [X31 + 0x10]
+	0x034FCCEC LDR X30, [X31], #0x30
+	0x034FCCF0 B 0x1E745BC
+	0x034FCCF4 STR X30, [X31 - 0x30]!
+	0x034FCCF8 STP X22, X21, [X31 + 0x10]
+	0x034FCCFC STP X20, X19, [X31 + 0x20]
+	0x034FCD00 ADRP X21, 0x995000
+	0x034FCD04 ADRP X22, 0x71D000
+	0x034FCD08 MOV X19, X1
+	0x034FCD0C LDRB W8, [X21 + 0x9FC]
+	0x034FCD10 LDR X22, [X22 + 0x1C8]
+	0x034FCD14 MOV X20, X0
+	0x034FCD18 TBNZ X8, 0x0, 0x34FCD30
+	0x034FCD1C ADRP X0, 0x71D000
+	0x034FCD20 LDR X0, [X0 + 0x1C8]
+	0x034FCD24 BL 0x19C5C00
+	0x034FCD28 MOVZ W8, 0x1
+	0x034FCD2C STRB W8, [X21 + 0x9FC]
+	0x034FCD30 LDR X0, [X22]
+	0x034FCD34 LDR X8, [X0 + 0x38]
+	0x034FCD38 CBNZ X8, 0x34FCD40
+	0x034FCD3C BL 0x19FEE74
+	0x034FCD40 LDRH W2, [X19], #0x2
+	0x034FCD44 MOV X0, X20
+	0x034FCD48 MOV X1, X19
+	0x034FCD4C LDP X20, X19, [X31 + 0x20]
+	0x034FCD50 LDP X22, X21, [X31 + 0x10]
+	0x034FCD54 LDR X30, [X31], #0x30
+	0x034FCD58 B 0x34FC96C
+	0x034FCD5C STP X30, X23, [X31 - 0x30]!
+	0x034FCD60 STP X22, X21, [X31 + 0x10]
+	0x034FCD64 STP X20, X19, [X31 + 0x20]
+	0x034FCD68 ADRP X22, 0x995000
+	0x034FCD6C ADRP X21, 0x71D000
+	0x034FCD70 MOV X19, X1
+	0x034FCD74 LDRB W8, [X22 + 0x9FD]
+	0x034FCD78 LDR X21, [X21 + 0x1D8]
+
+ISIL:
+	001 Move [X31-64], X30
+	002 Move [X31+16], X24
+	003 Move [X31+24], X23
+	004 Move [X31+32], X22
+	005 Move [X31+40], X21
+	006 Move [X31+48], X20
+	007 Move [X31+56], X19
+	008 Move X22, X0
+	009 Move X20, X0
+	010 Add X22, X22, 8
+	011 Move W8, [X22]
+	012 Move W9, [X22+16]
+	013 Move W23, [X22+4]
+	014 Add W9, W9, 7
+	015 Add W8, W8, W2
+	016 Add W24, W8, W9
+	017 NotImplemented "Instruction CMP not yet implemented."
+	018 Move X0, X20
+	019 Move W19, W2
+	020 Move X21, X1
+	021 Call DataStreamWriter.Flush, X0
+	022 Move X8, [X20]
+	023 NotImplemented "Instruction LDRSW not yet implemented."
+	024 Move X2, W19
+	025 Move X1, X21
+	026 Move X3, X31
+	027 Add X0, X9, X8
+	028 Call UnsafeUtility.MemCpy, X0, X1, X2
+	029 Add X22, X20, 28
+	030 Move W19, 1
+	031 Move W8, [X22]
+	032 NotImplemented "Instruction CMP not yet implemented."
+	033 Move X24, [X31+16]
+	034 Move X23, [X31+24]
+	035 NotImplemented "Instruction CSET not yet implemented."
+	036 Add W8, W8, W19
+	037 Move X20, [X31+48]
+	038 Move X19, [X31+56]
+	039 Move [X22], W8
+	040 Move X22, [X31+32]
+	041 Move X21, [X31+40]
+	042 Move X30, [X31+64]
+	043 Return X0
+
+Method: System.Boolean WriteByte(System.Byte value)
+
+Disassembly:
+	0x034FCD7C MOV X20, X0
+	0x034FCD80 TBNZ X8, 0x0, 0x34FCDA4
+	0x034FCD84 ADRP X0, 0x71D000
+	0x034FCD88 LDR X0, [X0 + 0x1D8]
+	0x034FCD8C BL 0x19C5C00
+	0x034FCD90 ADRP X0, 0x71D000
+	0x034FCD94 LDR X0, [X0 + 0x1C8]
+	0x034FCD98 BL 0x19C5C00
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31+12], W1
+	003 Add X1, X31, 12
+	004 Move W2, 1
+	005 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	006 And W0, W0, 1
+	007 Move X30, [X31+16]
+	008 Return X0
+
+Method: System.Boolean WriteBytes(Unity.Collections.NativeArray`1<System.Byte> value)
+
+Disassembly:
+	0x034FCD9C MOVZ W8, 0x1
+	0x034FCDA0 STRB W8, [X22 + 0x9FD]
+	0x034FCDA4 LDR X0, [X21]
+	0x034FCDA8 ADRP X23, 0x71D000
+	0x034FCDAC LDR X23, [X23 + 0x1C8]
+	0x034FCDB0 LDRH W21, [X20]
+	0x034FCDB4 LDRH W22, [X19]
+	0x034FCDB8 LDR X8, [X0 + 0x38]
+	0x034FCDBC CBNZ X8, 0x34FCDC4
+	0x034FCDC0 BL 0x19FEE74
+	0x034FCDC4 LDR X0, [X23]
+	0x034FCDC8 LDR X8, [X0 + 0x38]
+	0x034FCDCC CBNZ X8, 0x34FCDD4
+	0x034FCDD0 BL 0x19FEE74
+	0x034FCDD4 ADD X0, X20, 0x2
+	0x034FCDD8 ADD X2, X19, 0x2
+	0x034FCDDC MOV W1, W21
+	0x034FCDE0 MOV W3, W22
+	0x034FCDE4 LDP X20, X19, [X31 + 0x20]
+	0x034FCDE8 LDP X22, X21, [X31 + 0x10]
+	0x034FCDEC MOV X4, X31
+	0x034FCDF0 LDP X30, X23, [X31], #0x30
+	0x034FCDF4 B 0x35108F8
+	0x034FCDF8 STR X30, [X31 - 0x10]!
+	0x034FCDFC BL 0x34FCD5C
+	0x034FCE00 MOVZ W8, 0x1
+	0x034FCE04 BIC W0, W8, W0, 0x0
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move X19, X2
+	008 Move W8, [0x9999BB]
+	009 Move X22, [0x71C0C0]
+	010 Move X20, X1
+	011 Move X21, X0
+	012 Move TEMP, X8
+	013 And TEMP, TEMP, 1
+	014 Compare TEMP, 1
+	015 JumpIfEqual {20}
+	016 Move X0, [0x71C0C0]
+	017 Call 0x19C9C00
+	018 Move W8, 1
+	019 Move [X23+2491], W8
+	020 Move X2, [X22]
+	021 Move X0, X20
+	022 Move X1, X19
+	023 Call NativeArrayUnsafeUtility.GetUnsafeReadOnlyPtr, X0
+	024 Move X1, X0
+	025 Move X0, X21
+	026 Move W2, W19
+	027 Move X20, [X31+32]
+	028 Move X19, [X31+40]
+	029 Move X22, [X31+16]
+	030 Move X21, [X31+24]
+	031 Move X30, [X31+48]
+	032 Move X23, [X31+56]
+	033 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	034 Return X0
+
+Method: System.Boolean WriteBytes(System.Span`1<System.Byte> value)
+
+Disassembly:
+	0x034FCE08 LDR X30, [X31], #0x10
+	0x034FCE0C RET
+	0x034FCE10 B 0x34FCD5C
+	0x034FCE14 STR X30, [X31 - 0x30]!
+	0x034FCE18 STP X22, X21, [X31 + 0x10]
+	0x034FCE1C STP X20, X19, [X31 + 0x20]
+	0x034FCE20 ADRP X21, 0x995000
+	0x034FCE24 ADRP X22, 0x71D000
+	0x034FCE28 MOV X19, X1
+	0x034FCE2C LDRB W8, [X21 + 0x9FE]
+	0x034FCE30 LDR X22, [X22 + 0x360]
+	0x034FCE34 MOV X20, X0
+	0x034FCE38 TBNZ X8, 0x0, 0x34FCE50
+	0x034FCE3C ADRP X0, 0x71D000
+	0x034FCE40 LDR X0, [X0 + 0x360]
+	0x034FCE44 BL 0x19C5C00
+	0x034FCE48 MOVZ W8, 0x1
+	0x034FCE4C STRB W8, [X21 + 0x9FE]
+	0x034FCE50 LDR X2, [X22]
+	0x034FCE54 MOV X0, X20
+	0x034FCE58 MOV X1, X19
+	0x034FCE5C LDP X20, X19, [X31 + 0x20]
+	0x034FCE60 LDP X22, X21, [X31 + 0x10]
+	0x034FCE64 LDR X30, [X31], #0x30
+	0x034FCE68 B 0x1E7445C
+	0x034FCE6C MOVI V0.2D, 0x0
+	0x034FCE70 STP V0, V0, [X0]
+	0x034FCE74 STP V0, V0, [X0 + 0x20]
+	0x034FCE78 STP V0, V0, [X0 + 0x40]
+	0x034FCE7C STP V0, V0, [X0 + 0x60]
+
+ISIL:
+	001 Subtract X31, X31, 48
+	002 Move [X31+16], X30
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X0
+	007 Move W8, [0x9999BC]
+	008 Move X21, [0x721118]
+	009 Move [X31], X1
+	010 Move [X31+8], X2
+	011 Move TEMP, X8
+	012 And TEMP, TEMP, 1
+	013 Compare TEMP, 1
+	014 JumpIfEqual {21}
+	015 Move X0, [0x721118]
+	016 Call 0x19C9C00
+	017 Move X0, [0x6EF280]
+	018 Call 0x19C9C00
+	019 Move W8, 1
+	020 Move [X20+2492], W8
+	021 Move X1, [X21]
+	022 Add X0, X31, 0
+	023 Call Span`1<Byte>.GetPinnableReference, X0
+	024 Move W2, [X31+8]
+	025 Move X1, X0
+	026 Move X0, X19
+	027 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	028 Move X20, [X31+32]
+	029 Move X19, [X31+40]
+	030 And W0, W0, 1
+	031 Move X30, [X31+16]
+	032 Move X21, [X31+24]
+	033 Add X31, X31, 48
+	034 Return X0
+
+Method: System.Boolean WriteShort(System.Int16 value)
+
+Disassembly:
+	0x034FCE80 B 0x34FCE84
+	0x034FCE84 STR X30, [X31 - 0x30]!
+	0x034FCE88 STP X22, X21, [X31 + 0x10]
+	0x034FCE8C STP X20, X19, [X31 + 0x20]
+	0x034FCE90 ADRP X21, 0x995000
+	0x034FCE94 ADRP X22, 0x71D000
+	0x034FCE98 MOV X19, X1
+	0x034FCE9C LDRB W8, [X21 + 0x9FF]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 NotImplemented "Instruction STRH not yet implemented."
+	003 Add X1, X31, 12
+	004 Move W2, 2
+	005 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	006 And W0, W0, 1
+	007 Move X30, [X31+16]
+	008 Return X0
+
+Method: System.Boolean WriteUShort(System.UInt16 value)
+
+Disassembly:
+	0x034FCEA0 LDR X22, [X22 + 0x1D8]
+	0x034FCEA4 MOV X20, X0
+	0x034FCEA8 TBNZ X8, 0x0, 0x34FCEC0
+	0x034FCEAC ADRP X0, 0x71D000
+	0x034FCEB0 LDR X0, [X0 + 0x1D8]
+	0x034FCEB4 BL 0x19C5C00
+	0x034FCEB8 MOVZ W8, 0x1
+	0x034FCEBC STRB W8, [X21 + 0x9FF]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 NotImplemented "Instruction STRH not yet implemented."
+	003 Add X1, X31, 12
+	004 Move W2, 2
+	005 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	006 And W0, W0, 1
+	007 Move X30, [X31+16]
+	008 Return X0
+
+Method: System.Boolean WriteInt(System.Int32 value)
+
+Disassembly:
+	0x034FCEC0 LDR X0, [X22]
+	0x034FCEC4 LDR X8, [X0 + 0x38]
+	0x034FCEC8 CBNZ X8, 0x34FCED0
+	0x034FCECC BL 0x19FEE74
+	0x034FCED0 LDRH W2, [X19], #0x2
+	0x034FCED4 MOV X0, X20
+	0x034FCED8 MOV X1, X19
+	0x034FCEDC LDP X20, X19, [X31 + 0x20]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31+12], W1
+	003 Add X1, X31, 12
+	004 Move W2, 4
+	005 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	006 And W0, W0, 1
+	007 Move X30, [X31+16]
+	008 Return X0
+
+Method: System.Boolean WriteUInt(System.UInt32 value)
+
+Disassembly:
+	0x034FCEE0 LDP X22, X21, [X31 + 0x10]
+	0x034FCEE4 LDR X30, [X31], #0x30
+	0x034FCEE8 B 0x34FC96C
+	0x034FCEEC STP X30, X23, [X31 - 0x30]!
+	0x034FCEF0 STP X22, X21, [X31 + 0x10]
+	0x034FCEF4 STP X20, X19, [X31 + 0x20]
+	0x034FCEF8 ADRP X21, 0x995000
+	0x034FCEFC ADRP X23, 0x71D000
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31+12], W1
+	003 Add X1, X31, 12
+	004 Move W2, 4
+	005 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	006 And W0, W0, 1
+	007 Move X30, [X31+16]
+	008 Return X0
+
+Method: System.Boolean WriteLong(System.Int64 value)
+
+Disassembly:
+	0x034FCF00 MOV X19, X1
+	0x034FCF04 LDRB W8, [X21 + 0xA00]
+	0x034FCF08 LDR X23, [X23 + 0x1D8]
+	0x034FCF0C MOV X20, X0
+	0x034FCF10 TBNZ X8, 0x0, 0x34FCF28
+	0x034FCF14 ADRP X0, 0x71D000
+	0x034FCF18 LDR X0, [X0 + 0x1D8]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X1
+	003 Add X1, X31, 8
+	004 Move W2, 8
+	005 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	006 And W0, W0, 1
+	007 Move X30, [X31+16]
+	008 Return X0
+
+Method: System.Boolean WriteULong(System.UInt64 value)
+
+Disassembly:
+	0x034FCF1C BL 0x19C5C00
+	0x034FCF20 MOVZ W8, 0x1
+	0x034FCF24 STRB W8, [X21 + 0xA00]
+	0x034FCF28 LDR X0, [X23]
+	0x034FCF2C LDRH W21, [X20]
+	0x034FCF30 LDRH W22, [X19]
+	0x034FCF34 LDR X8, [X0 + 0x38]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X1
+	003 Add X1, X31, 8
+	004 Move W2, 8
+	005 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	006 And W0, W0, 1
+	007 Move X30, [X31+16]
+	008 Return X0
+
+Method: System.Boolean WriteShortNetworkByteOrder(System.Int16 value)
+
+Disassembly:
+	0x034FCF38 CBNZ X8, 0x34FCF50
+	0x034FCF3C BL 0x19FEE74
+	0x034FCF40 LDR X0, [X23]
+	0x034FCF44 LDR X8, [X0 + 0x38]
+	0x034FCF48 CBNZ X8, 0x34FCF50
+	0x034FCF4C BL 0x19FEE74
+	0x034FCF50 ADD X0, X20, 0x2
+	0x034FCF54 ADD X2, X19, 0x2
+	0x034FCF58 MOV W1, W21
+	0x034FCF5C MOV W3, W22
+
+ISIL:
+	001 Move [X31-16], X30
+	002 NotImplemented "Instruction REV not yet implemented."
+	003 Add X1, X31, 12
+	004 Move W2, 2
+	005 Move W8, W8
+	006 ShiftRight W8, 16
+	007 And W8, W8, 0x7FFFFFFF
+	008 NotImplemented "Instruction STRH not yet implemented."
+	009 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	010 And W0, W0, 1
+	011 Move X30, [X31+16]
+	012 Return X0
+
+Method: System.Boolean WriteUShortNetworkByteOrder(System.UInt16 value)
+
+Disassembly:
+	0x034FCF60 LDP X20, X19, [X31 + 0x20]
+	0x034FCF64 LDP X22, X21, [X31 + 0x10]
+	0x034FCF68 MOV X4, X31
+	0x034FCF6C LDP X30, X23, [X31], #0x30
+	0x034FCF70 B 0x35108F8
+	0x034FCF74 STR X30, [X31 - 0x10]!
+	0x034FCF78 BL 0x34FCEEC
+	0x034FCF7C MOVZ W8, 0x1
+	0x034FCF80 BIC W0, W8, W0, 0x0
+	0x034FCF84 LDR X30, [X31], #0x10
+
+ISIL:
+	001 Move [X31-16], X30
+	002 NotImplemented "Instruction REV not yet implemented."
+	003 Add X1, X31, 12
+	004 Move W2, 2
+	005 Move W8, W8
+	006 ShiftRight W8, 16
+	007 And W8, W8, 0x7FFFFFFF
+	008 NotImplemented "Instruction STRH not yet implemented."
+	009 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	010 And W0, W0, 1
+	011 Move X30, [X31+16]
+	012 Return X0
+
+Method: System.Boolean WriteIntNetworkByteOrder(System.Int32 value)
+
+Disassembly:
+	0x034FCF88 RET
+	0x034FCF8C B 0x34FCEEC
+	0x034FCF90 STR X30, [X31 - 0x30]!
+	0x034FCF94 STP X22, X21, [X31 + 0x10]
+	0x034FCF98 STP X20, X19, [X31 + 0x20]
+	0x034FCF9C ADRP X21, 0x995000
+	0x034FCFA0 ADRP X22, 0x71D000
+	0x034FCFA4 MOV X19, X1
+	0x034FCFA8 LDRB W8, [X21 + 0xA01]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 NotImplemented "Instruction REV not yet implemented."
+	003 Add X1, X31, 12
+	004 Move W2, 4
+	005 Move [X31+12], W8
+	006 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	007 And W0, W0, 1
+	008 Move X30, [X31+16]
+	009 Return X0
+
+Method: System.Boolean WriteUIntNetworkByteOrder(System.UInt32 value)
+
+Disassembly:
+	0x034FCFAC LDR X22, [X22 + 0x368]
+	0x034FCFB0 MOV X20, X0
+	0x034FCFB4 TBNZ X8, 0x0, 0x34FCFCC
+	0x034FCFB8 ADRP X0, 0x71D000
+	0x034FCFBC LDR X0, [X0 + 0x368]
+	0x034FCFC0 BL 0x19C5C00
+	0x034FCFC4 MOVZ W8, 0x1
+	0x034FCFC8 STRB W8, [X21 + 0xA01]
+	0x034FCFCC LDR X2, [X22]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 NotImplemented "Instruction REV not yet implemented."
+	003 Add X1, X31, 12
+	004 Move W2, 4
+	005 Move [X31+12], W8
+	006 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	007 And W0, W0, 1
+	008 Move X30, [X31+16]
+	009 Return X0
+
+Method: System.Boolean WriteFloat(System.Single value)
+
+Disassembly:
+	0x034FCFD0 MOV X0, X20
+	0x034FCFD4 MOV X1, X19
+	0x034FCFD8 LDP X20, X19, [X31 + 0x20]
+	0x034FCFDC LDP X22, X21, [X31 + 0x10]
+	0x034FCFE0 LDR X30, [X31], #0x30
+	0x034FCFE4 B 0x1E74564
+	0x034FCFE8 MOVI V0.2D, 0x0
+	0x034FCFEC STP V0, V0, [X0]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Add X1, X31, 12
+	003 Move W2, 4
+	004 Move [X31+12], S0
+	005 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	006 And W0, W0, 1
+	007 Move X30, [X31+16]
+	008 Return X0
+
+Method: System.Boolean WriteDouble(System.Double value)
+
+Disassembly:
+	0x034FCFF0 STP V0, V0, [X0 + 0x20]
+	0x034FCFF4 STP V0, V0, [X0 + 0x40]
+	0x034FCFF8 STP V0, V0, [X0 + 0x60]
+	0x034FCFFC B 0x34FD000
+	0x034FD000 STR X30, [X31 - 0x30]!
+	0x034FD004 STP X22, X21, [X31 + 0x10]
+	0x034FD008 STP X20, X19, [X31 + 0x20]
+	0x034FD00C ADRP X21, 0x994000
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Add X1, X31, 8
+	003 Move W2, 8
+	004 Move [X31+8], D0
+	005 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	006 And W0, W0, 1
+	007 Move X30, [X31+16]
+	008 Return X0
+
+Method: System.Void FlushBits()
+
+Disassembly:
+	0x034FD010 ADRP X22, 0x71C000
+	0x034FD014 MOV X19, X1
+	0x034FD018 LDRB W8, [X21 + 0xA02]
+	0x034FD01C LDR X22, [X22 + 0x1E8]
+	0x034FD020 MOV X20, X0
+	0x034FD024 TBNZ X8, 0x0, 0x34FD03C
+	0x034FD028 ADRP X0, 0x71C000
+	0x034FD02C LDR X0, [X0 + 0x1E8]
+	0x034FD030 BL 0x19C5C00
+	0x034FD034 MOVZ W8, 0x1
+	0x034FD038 STRB W8, [X21 + 0xA02]
+	0x034FD03C LDR X0, [X22]
+	0x034FD040 LDR X8, [X0 + 0x38]
+	0x034FD044 CBNZ X8, 0x34FD04C
+	0x034FD048 BL 0x19FEE74
+	0x034FD04C LDRH W2, [X19], #0x2
+	0x034FD050 MOV X0, X20
+	0x034FD054 MOV X1, X19
+
+ISIL:
+	001 Move W8, [X0+24]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 Move X8, [X0+16]
+	004 NotImplemented "Instruction LDRSW not yet implemented."
+	005 Move X10, [X0]
+	006 Add W11, W9, 1
+	007 Move [X0+8], W11
+	008 Move [X9], W8
+	009 Move W8, [X0+24]
+	010 Move X9, [X0+16]
+	011 Subtract W10, W8, 8
+	012 Move X8, X9
+	013 ShiftRight X8, 8
+	014 And X8, X8, 0x7FFFFFFF
+	015 NotImplemented "Instruction CMP not yet implemented."
+	016 Move [X0+24], W10
+	017 Move [X0+16], X8
+	018 Return 
+
+Method: System.Void WriteRawBitsInternal(System.UInt32 value, System.Int32 numbits)
+
+Disassembly:
+	0x034FD058 LDP X20, X19, [X31 + 0x20]
+	0x034FD05C LDP X22, X21, [X31 + 0x10]
+	0x034FD060 LDR X30, [X31], #0x30
+	0x034FD064 B 0x34FC96C
+	0x034FD068 STP X30, X23, [X31 - 0x30]!
+	0x034FD06C STP X22, X21, [X31 + 0x10]
+	0x034FD070 STP X20, X19, [X31 + 0x20]
+	0x034FD074 ADRP X22, 0x994000
+	0x034FD078 ADRP X21, 0x71C000
+
+ISIL:
+	001 Move W8, [X0+24]
+	002 Move W9, W1
+	003 Move X10, [X0+16]
+	004 NotImplemented "Instruction LSLV not yet implemented."
+	005 Add W8, W8, W2
+	006 Move [X0+24], W8
+	007 Or X9, X9, X10
+	008 Move [X0+16], X9
+	009 Return 
+
+Method: System.Boolean WriteRawBits(System.UInt32 value, System.Int32 numbits)
+
+Disassembly:
+	0x034FD07C MOV X19, X1
+	0x034FD080 LDRB W8, [X22 + 0xA03]
+	0x034FD084 LDR X21, [X21 + 0x1D8]
+	0x034FD088 MOV X20, X0
+	0x034FD08C TBNZ X8, 0x0, 0x34FD0B0
+	0x034FD090 ADRP X0, 0x71C000
+	0x034FD094 LDR X0, [X0 + 0x1D8]
+	0x034FD098 BL 0x19C5C00
+	0x034FD09C ADRP X0, 0x71C000
+	0x034FD0A0 LDR X0, [X0 + 0x1E8]
+	0x034FD0A4 BL 0x19C5C00
+	0x034FD0A8 MOVZ W8, 0x1
+	0x034FD0AC STRB W8, [X22 + 0xA03]
+	0x034FD0B0 LDR X0, [X21]
+	0x034FD0B4 ADRP X23, 0x71C000
+	0x034FD0B8 LDR X23, [X23 + 0x1E8]
+	0x034FD0BC LDRH W21, [X20]
+	0x034FD0C0 LDRH W22, [X19]
+	0x034FD0C4 LDR X8, [X0 + 0x38]
+	0x034FD0C8 CBNZ X8, 0x34FD0D0
+	0x034FD0CC BL 0x19FEE74
+	0x034FD0D0 LDR X0, [X23]
+	0x034FD0D4 LDR X8, [X0 + 0x38]
+	0x034FD0D8 CBNZ X8, 0x34FD0E0
+	0x034FD0DC BL 0x19FEE74
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W8, [X0+24]
+	005 Move W10, [X0+8]
+	006 Move W19, [X0+12]
+	007 Add W9, W8, W2
+	008 Add W11, W9, 7
+	009 Add W20, W10, W11
+	010 NotImplemented "Instruction CMP not yet implemented."
+	011 Move W10, W1
+	012 Move X11, [X0+16]
+	013 Move [X0+24], W9
+	014 NotImplemented "Instruction LSLV not yet implemented."
+	015 Or X8, X11, X8
+	016 Move [X0+16], X8
+	017 Call DataStreamWriter.FlushBits, X0
+	018 Move W8, [X0+28]
+	019 Add W8, W8, 1
+	020 Move [X0+28], W8
+	021 NotImplemented "Instruction CMP not yet implemented."
+	022 Move X20, [X31+16]
+	023 Move X19, [X31+24]
+	024 NotImplemented "Instruction CSET not yet implemented."
+	025 Move X30, [X31+32]
+	026 Return X0
+
+Method: System.Boolean WritePackedUInt(System.UInt32 value, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD0E0 ADD X0, X20, 0x2
+	0x034FD0E4 ADD X2, X19, 0x2
+	0x034FD0E8 MOV W1, W21
+	0x034FD0EC MOV W3, W22
+	0x034FD0F0 LDP X20, X19, [X31 + 0x20]
+	0x034FD0F4 LDP X22, X21, [X31 + 0x10]
+	0x034FD0F8 MOV X4, X31
+	0x034FD0FC LDP X30, X23, [X31], #0x30
+	0x034FD100 B 0x35108F8
+	0x034FD104 STR X30, [X31 - 0x10]!
+	0x034FD108 BL 0x34FD068
+	0x034FD10C MOVZ W8, 0x1
+	0x034FD110 BIC W0, W8, W0, 0x0
+	0x034FD114 LDR X30, [X31], #0x10
+	0x034FD118 RET
+	0x034FD11C B 0x34FD068
+	0x034FD120 STR X30, [X31 - 0x20]!
+	0x034FD124 STP X20, X19, [X31 + 0x10]
+	0x034FD128 MOV X19, X0
+	0x034FD12C MOV X0, X8
+	0x034FD130 MOV W1, W31
+	0x034FD134 MOVZ W2, 0x200
+	0x034FD138 MOV X20, X8
+	0x034FD13C BL 0x39BACA0
+	0x034FD140 MOV X0, X20
+	0x034FD144 MOV X1, X19
+	0x034FD148 LDP X20, X19, [X31 + 0x10]
+	0x034FD14C LDR X30, [X31], #0x20
+	0x034FD150 B 0x34FE454
+	0x034FD154 STR X30, [X31 - 0x20]!
+	0x034FD158 STP X20, X19, [X31 + 0x10]
+	0x034FD15C MOV X19, X1
+	0x034FD160 MOV W1, W31
+	0x034FD164 MOVZ W2, 0x200
+	0x034FD168 MOV X20, X0
+	0x034FD16C BL 0x39BACA0
+	0x034FD170 MOV X0, X20
+	0x034FD174 MOV X1, X19
+	0x034FD178 LDP X20, X19, [X31 + 0x10]
+	0x034FD17C LDR X30, [X31], #0x20
+	0x034FD180 B 0x34FE454
+	0x034FD184 STR X30, [X31 - 0x30]!
+	0x034FD188 STP X22, X21, [X31 + 0x10]
+	0x034FD18C STP X20, X19, [X31 + 0x20]
+	0x034FD190 ADRP X21, 0x994000
+	0x034FD194 ADRP X22, 0x71C000
+	0x034FD198 MOV X19, X1
+	0x034FD19C LDRB W8, [X21 + 0xA04]
+	0x034FD1A0 LDR X22, [X22 + 0x370]
+	0x034FD1A4 MOV X20, X0
+	0x034FD1A8 TBNZ X8, 0x0, 0x34FD1C0
+	0x034FD1AC ADRP X0, 0x71C000
+	0x034FD1B0 LDR X0, [X0 + 0x370]
+	0x034FD1B4 BL 0x19C5C00
+	0x034FD1B8 MOVZ W8, 0x1
+	0x034FD1BC STRB W8, [X21 + 0xA04]
+	0x034FD1C0 LDR X2, [X22]
+	0x034FD1C4 MOV X0, X20
+	0x034FD1C8 MOV X1, X19
+	0x034FD1CC LDP X20, X19, [X31 + 0x20]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move X21, X2
+	008 Move W8, [0x9989BD]
+	009 Move X23, [0x720138]
+	010 Move W20, W1
+	011 Move X19, X0
+	012 Move TEMP, X8
+	013 And TEMP, TEMP, 1
+	014 Compare TEMP, 1
+	015 JumpIfEqual {20}
+	016 Move X0, [0x720138]
+	017 Call 0x19C9C00
+	018 Move W8, 1
+	019 Move [X22+2493], W8
+	020 Move X0, [X23]
+	021 Move W8, [X0+228]
+	022 Compare W8, 0
+	023 JumpIfNotEqual {25}
+	024 Call 0x19C9D4C
+	025 Move X0, X21
+	026 Move W1, W20
+	027 Move X2, X31
+	028 Call StreamCompressionModel.CalculateBucket, X0, X1
+	029 Add X9, X21, W0
+	030 Move W8, [X19+24]
+	031 Add X10, X21, W0
+	032 Move W12, [X19+8]
+	033 Move W22, [X19+12]
+	034 NotImplemented "Instruction LDRH not yet implemented."
+	035 Move W9, [X10+162]
+	036 Add W10, W8, W11
+	037 Add W9, W10, W9
+	038 Add W13, W9, 7
+	039 Add W23, W12, W13
+	040 NotImplemented "Instruction CMP not yet implemented."
+	041 Move X12, W0
+	042 Move X11, X11
+	043 ShiftRight X11, 8
+	044 And X11, X11, 0x7FFFFFFF
+	045 Move X13, [X19+16]
+	046 Move X0, X19
+	047 Add X12, X21, X12
+	048 NotImplemented "Instruction LSLV not yet implemented."
+	049 Move W12, [X12+180]
+	050 Or X8, X13, X8
+	051 Move [X19+24], W9
+	052 Subtract W11, W20, W12
+	053 NotImplemented "Instruction LSLV not yet implemented."
+	054 Or X8, X10, X8
+	055 Move [X19+16], X8
+	056 Call DataStreamWriter.FlushBits, X0
+	057 Move W8, [X19+28]
+	058 Add W8, W8, 1
+	059 Move [X19+28], W8
+	060 NotImplemented "Instruction CMP not yet implemented."
+	061 Move X20, [X31+32]
+	062 Move X19, [X31+40]
+	063 Move X22, [X31+16]
+	064 Move X21, [X31+24]
+	065 NotImplemented "Instruction CSET not yet implemented."
+	066 Move X30, [X31+48]
+	067 Move X23, [X31+56]
+	068 Return X0
+
+Method: System.Boolean WritePackedULong(System.UInt64 value, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD1D0 LDP X22, X21, [X31 + 0x10]
+	0x034FD1D4 LDR X30, [X31], #0x30
+	0x034FD1D8 B 0x1E7450C
+	0x034FD1DC MOVI V0.2D, 0x0
+	0x034FD1E0 STP V0, V0, [X0]
+	0x034FD1E4 STP V0, V0, [X0 + 0x20]
+	0x034FD1E8 STP V0, V0, [X0 + 0x40]
+	0x034FD1EC STP V0, V0, [X0 + 0x60]
+	0x034FD1F0 B 0x34FD1F4
+	0x034FD1F4 STR X30, [X31 - 0x30]!
+	0x034FD1F8 STP X22, X21, [X31 + 0x10]
+	0x034FD1FC STP X20, X19, [X31 + 0x20]
+	0x034FD200 ADRP X21, 0x994000
+	0x034FD204 ADRP X22, 0x71C000
+	0x034FD208 MOV X19, X1
+	0x034FD20C LDRB W8, [X21 + 0xA05]
+	0x034FD210 LDR X22, [X22 + 0x1F8]
+	0x034FD214 MOV X20, X0
+
+ISIL:
+	001 Subtract X31, X31, 48
+	002 Move [X31+16], X30
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X2
+	007 Move X20, X0
+	008 Move [X31+8], X1
+	009 Call DataStreamWriter.WritePackedUInt, X0, X1, X2
+	010 Move W1, [X31+12]
+	011 Move W21, W0
+	012 Move X0, X20
+	013 Move X2, X19
+	014 Call DataStreamWriter.WritePackedUInt, X0, X1, X2
+	015 And W8, W21, W0
+	016 Move X20, [X31+32]
+	017 Move X19, [X31+40]
+	018 Move X30, [X31+16]
+	019 Move X21, [X31+24]
+	020 And W0, W8, 1
+	021 Add X31, X31, 48
+	022 Return X0
+
+Method: System.Boolean WritePackedInt(System.Int32 value, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD218 TBNZ X8, 0x0, 0x34FD230
+	0x034FD21C ADRP X0, 0x71C000
+	0x034FD220 LDR X0, [X0 + 0x1F8]
+
+ISIL:
+	001 NotImplemented "Instruction SBFM not yet implemented."
+	002 Xor W1, W8, W1
+	003 Call DataStreamWriter.WritePackedUInt, X0, X1, X2
+	004 Return X0
+
+Method: System.Boolean WritePackedLong(System.Int64 value, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD224 BL 0x19C5C00
+	0x034FD228 MOVZ W8, 0x1
+	0x034FD22C STRB W8, [X21 + 0xA05]
+
+ISIL:
+	001 NotImplemented "Instruction SBFM not yet implemented."
+	002 Xor X1, X8, X1
+	003 Call DataStreamWriter.WritePackedULong, X0, X1, X2
+	004 Return X0
+
+Method: System.Boolean WritePackedFloat(System.Single value, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD230 LDR X0, [X22]
+	0x034FD234 LDR X8, [X0 + 0x38]
+
+ISIL:
+	001 NotImplemented "Instruction MOVI not yet implemented."
+
+Method: System.Boolean WritePackedDouble(System.Double value, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD2C4 LDR X0, [X23]
+	0x034FD2C8 LDR X8, [X0 + 0x38]
+
+ISIL:
+	001 NotImplemented "Instruction MOVI not yet implemented."
+
+Method: System.Boolean WritePackedUIntDelta(System.UInt32 value, System.UInt32 baseline, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD39C MOV X20, X1
+	0x034FD3A0 MOV X19, X0
+	0x034FD3A4 STR X8, [X31 + 0x108]
+	0x034FD3A8 LDRB W8, [X23 + 0xA07]
+	0x034FD3AC LDR X22, [X22 + 0x330]
+
+ISIL:
+	001 Subtract W8, W2, W1
+	002 Move X2, X3
+	003 NotImplemented "Instruction SBFM not yet implemented."
+	004 Xor W1, W9, W8
+	005 Call DataStreamWriter.WritePackedUInt, X0, X1, X2
+	006 Return X0
+
+Method: System.Boolean WritePackedIntDelta(System.Int32 value, System.Int32 baseline, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD3B0 TBNZ X8, 0x0, 0x34FD3C8
+	0x034FD3B4 ADRP X0, 0x6D8000
+	0x034FD3B8 LDR X0, [X0 + 0x330]
+	0x034FD3BC BL 0x19C5C00
+	0x034FD3C0 MOVZ W8, 0x1
+
+ISIL:
+	001 Subtract W8, W2, W1
+	002 Move X2, X3
+	003 NotImplemented "Instruction SBFM not yet implemented."
+	004 Xor W1, W9, W8
+	005 Call DataStreamWriter.WritePackedUInt, X0, X1, X2
+	006 Return X0
+
+Method: System.Boolean WritePackedLongDelta(System.Int64 value, System.Int64 baseline, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD3C4 STRB W8, [X23 + 0xA07]
+	0x034FD3C8 MOVI V0.2D, 0x0
+	0x034FD3CC LDR X8, [X22]
+	0x034FD3D0 CMP X20, 0x0
+	0x034FD3D4 ADD X0, X31, 0x0
+
+ISIL:
+	001 Subtract X8, X2, X1
+	002 Move X2, X3
+	003 NotImplemented "Instruction SBFM not yet implemented."
+	004 Xor X1, X9, X8
+	005 Call DataStreamWriter.WritePackedULong, X0, X1, X2
+	006 Return X0
+
+Method: System.Boolean WritePackedULongDelta(System.UInt64 value, System.UInt64 baseline, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD3D8 CSEL X1, X8, X20, EQ
+	0x034FD3DC STP V0, V0, [X31]
+	0x034FD3E0 STP V0, V0, [X31 + 0x20]
+	0x034FD3E4 STP V0, V0, [X31 + 0x40]
+	0x034FD3E8 STP V0, V0, [X31 + 0x60]
+
+ISIL:
+	001 Subtract X8, X2, X1
+	002 Move X2, X3
+	003 NotImplemented "Instruction SBFM not yet implemented."
+	004 Xor X1, X9, X8
+	005 Call DataStreamWriter.WritePackedULong, X0, X1, X2
+	006 Return X0
+
+Method: System.Boolean WritePackedFloatDelta(System.Single value, System.Single baseline, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD238 CBNZ X8, 0x34FD240
+	0x034FD23C BL 0x19FEE74
+	0x034FD240 LDRH W2, [X19], #0x2
+	0x034FD244 MOV X0, X20
+	0x034FD248 MOV X1, X19
+	0x034FD24C LDP X20, X19, [X31 + 0x20]
+	0x034FD250 LDP X22, X21, [X31 + 0x10]
+	0x034FD254 LDR X30, [X31], #0x30
+	0x034FD258 B 0x34FC96C
+	0x034FD25C STP X30, X23, [X31 - 0x30]!
+	0x034FD260 STP X22, X21, [X31 + 0x10]
+	0x034FD264 STP X20, X19, [X31 + 0x20]
+	0x034FD268 ADRP X22, 0x994000
+	0x034FD26C ADRP X21, 0x71C000
+	0x034FD270 MOV X19, X1
+	0x034FD274 LDRB W8, [X22 + 0xA06]
+	0x034FD278 LDR X21, [X21 + 0x1D8]
+	0x034FD27C MOV X20, X0
+	0x034FD280 TBNZ X8, 0x0, 0x34FD2A4
+	0x034FD284 ADRP X0, 0x71C000
+	0x034FD288 LDR X0, [X0 + 0x1D8]
+	0x034FD28C BL 0x19C5C00
+	0x034FD290 ADRP X0, 0x71C000
+	0x034FD294 LDR X0, [X0 + 0x1F8]
+	0x034FD298 BL 0x19C5C00
+	0x034FD29C MOVZ W8, 0x1
+	0x034FD2A0 STRB W8, [X22 + 0xA06]
+	0x034FD2A4 LDR X0, [X21]
+	0x034FD2A8 ADRP X23, 0x71C000
+	0x034FD2AC LDR X23, [X23 + 0x1F8]
+	0x034FD2B0 LDRH W21, [X20]
+	0x034FD2B4 LDRH W22, [X19]
+	0x034FD2B8 LDR X8, [X0 + 0x38]
+	0x034FD2BC CBNZ X8, 0x34FD2C4
+	0x034FD2C0 BL 0x19FEE74
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 NotImplemented "Instruction FCMP not yet implemented."
+	005 Move W10, [X0+24]
+	006 Move W11, [X0+8]
+	007 Move W19, [X0+12]
+	008 Add W8, W10, 1
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Add W9, W8, W9
+	011 Add W12, W9, 7
+	012 Add W20, W11, W12
+	013 NotImplemented "Instruction CMP not yet implemented."
+	014 NotImplemented "Instruction FCMP not yet implemented."
+	015 Move W11, S0
+	016 Move W12, 1
+	017 Move X13, [X0+16]
+	018 NotImplemented "Instruction LSLV not yet implemented."
+	019 Move [X0+24], W8
+	020 NotImplemented "Instruction LSLV not yet implemented."
+	021 Or X10, X13, X10
+	022 Or X8, X10, X11
+	023 Move [X0+16], X8
+	024 Move W8, W9
+	025 Move [X0+24], W8
+	026 Call DataStreamWriter.FlushBits, X0
+	027 Move W8, [X0+28]
+	028 Add W8, W8, 1
+	029 Move [X0+28], W8
+	030 NotImplemented "Instruction CMP not yet implemented."
+	031 Move X20, [X31+16]
+	032 Move X19, [X31+24]
+	033 NotImplemented "Instruction CSET not yet implemented."
+	034 Move X30, [X31+32]
+	035 Return X0
+
+Method: System.Boolean WritePackedDoubleDelta(System.Double value, System.Double baseline, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD2CC CBNZ X8, 0x34FD2D4
+	0x034FD2D0 BL 0x19FEE74
+	0x034FD2D4 ADD X0, X20, 0x2
+	0x034FD2D8 ADD X2, X19, 0x2
+	0x034FD2DC MOV W1, W21
+	0x034FD2E0 MOV W3, W22
+	0x034FD2E4 LDP X20, X19, [X31 + 0x20]
+	0x034FD2E8 LDP X22, X21, [X31 + 0x10]
+	0x034FD2EC MOV X4, X31
+	0x034FD2F0 LDP X30, X23, [X31], #0x30
+	0x034FD2F4 B 0x35108F8
+	0x034FD2F8 STR X30, [X31 - 0x10]!
+	0x034FD2FC BL 0x34FD25C
+	0x034FD300 MOVZ W8, 0x1
+	0x034FD304 BIC W0, W8, W0, 0x0
+	0x034FD308 LDR X30, [X31], #0x10
+	0x034FD30C RET
+	0x034FD310 B 0x34FD25C
+	0x034FD314 STR X30, [X31 - 0x20]!
+	0x034FD318 STP X20, X19, [X31 + 0x10]
+	0x034FD31C MOV X19, X0
+	0x034FD320 MOV X0, X8
+	0x034FD324 MOV W1, W31
+	0x034FD328 MOVZ W2, 0x1000
+	0x034FD32C MOV X20, X8
+	0x034FD330 BL 0x39BACA0
+	0x034FD334 MOV X0, X20
+	0x034FD338 MOV X1, X19
+	0x034FD33C LDP X20, X19, [X31 + 0x10]
+	0x034FD340 LDR X30, [X31], #0x20
+	0x034FD344 B 0x34FFA14
+	0x034FD348 STR X30, [X31 - 0x20]!
+	0x034FD34C STP X20, X19, [X31 + 0x10]
+	0x034FD350 MOV X19, X1
+	0x034FD354 MOV W1, W31
+	0x034FD358 MOVZ W2, 0x1000
+	0x034FD35C MOV X20, X0
+	0x034FD360 BL 0x39BACA0
+	0x034FD364 MOV X0, X20
+	0x034FD368 MOV X1, X19
+	0x034FD36C LDP X20, X19, [X31 + 0x10]
+	0x034FD370 LDR X30, [X31], #0x20
+	0x034FD374 B 0x34FFA14
+	0x034FD378 SUB X31, X31, 0x150
+	0x034FD37C STR X29, [X31 + 0x110]
+	0x034FD380 STP X30, X23, [X31 + 0x120]
+	0x034FD384 STP X22, X21, [X31 + 0x130]
+	0x034FD388 STP X20, X19, [X31 + 0x140]
+	0x034FD38C MRS X21, 0xC000
+	0x034FD390 ADRP X23, 0x994000
+	0x034FD394 ADRP X22, 0x6D8000
+	0x034FD398 LDR X8, [X21 + 0x28]
+
+ISIL:
+	001 Subtract X31, X31, 48
+	002 Move [X31+16], X30
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 NotImplemented "Instruction FCMP not yet implemented."
+	007 Move W8, [X0+24]
+	008 Move W10, 71
+	009 Move W11, 7
+	010 Move X19, X0
+	011 Move [X31+8], X31
+	012 Add W9, W8, 1
+	013 NotImplemented "Instruction CSEL not yet implemented."
+	014 Move W11, [X0+8]
+	015 Move W20, [X0+12]
+	016 Add W10, W10, W9
+	017 Add W21, W11, W10
+	018 NotImplemented "Instruction CMP not yet implemented."
+	019 NotImplemented "Instruction FCMP not yet implemented."
+	020 Move X11, D0
+	021 Move W10, 1
+	022 Move X12, [X19+16]
+	023 NotImplemented "Instruction LSLV not yet implemented."
+	024 Add W8, W8, 33
+	025 Move X0, X19
+	026 Move [X31+8], D0
+	027 And X11, X11, 0
+	028 Or X10, X12, X10
+	029 Move [X19+24], W8
+	030 NotImplemented "Instruction LSLV not yet implemented."
+	031 Or X9, X9, X10
+	032 Move [X19+16], X9
+	033 Call DataStreamWriter.FlushBits, X0
+	034 Move W8, [X31+12]
+	035 Move W9, [X19+24]
+	036 Move X10, [X19+16]
+	037 NotImplemented "Instruction LSLV not yet implemented."
+	038 Add W9, W9, 32
+	039 Or X8, X8, X10
+	040 Move [X19+16], X8
+	041 Move X0, X19
+	042 Move [X19+24], W9
+	043 Call DataStreamWriter.FlushBits, X0
+	044 Move W8, [X19+28]
+	045 Add W8, W8, 1
+	046 Move [X19+28], W8
+	047 NotImplemented "Instruction CMP not yet implemented."
+	048 Move X20, [X31+32]
+	049 Move X19, [X31+40]
+	050 Move X30, [X31+16]
+	051 Move X21, [X31+24]
+	052 NotImplemented "Instruction CSET not yet implemented."
+	053 Add X31, X31, 48
+	054 Return X0
+
+Method: System.Boolean WriteFixedString32(Unity.Collections.FixedString32Bytes str)
+
+Disassembly:
+	0x034FD3EC STP V0, V0, [X31 + 0x80]
+	0x034FD3F0 STP V0, V0, [X31 + 0xA0]
+	0x034FD3F4 STP V0, V0, [X31 + 0xC0]
+
+ISIL:
+	001 NotImplemented "Instruction LDRH not yet implemented."
+	002 Add W2, W8, 2
+	003 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	004 Return X0
+
+Method: System.Boolean WriteFixedString64(Unity.Collections.FixedString64Bytes str)
+
+Disassembly:
+	0x034FD3F8 STP V0, V0, [X31 + 0xE0]
+	0x034FD3FC BL 0x34FC884
+	0x034FD400 ADD X0, X31, 0x80
+
+ISIL:
+	001 NotImplemented "Instruction LDRH not yet implemented."
+	002 Add W2, W8, 2
+	003 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	004 Return X0
+
+Method: System.Boolean WriteFixedString128(Unity.Collections.FixedString128Bytes str)
+
+Disassembly:
+	0x034FD404 ADD X1, X31, 0x0
+	0x034FD408 MOVZ W2, 0x80
+	0x034FD40C BL 0x39BAC70
+
+ISIL:
+	001 NotImplemented "Instruction LDRH not yet implemented."
+	002 Add W2, W8, 2
+	003 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	004 Return X0
+
+Method: System.Boolean WriteFixedString512(Unity.Collections.FixedString512Bytes str)
+
+Disassembly:
+	0x034FD410 ADD X1, X31, 0x80
+	0x034FD414 MOV X0, X19
+	0x034FD418 BL 0x34FCEEC
+
+ISIL:
+	001 NotImplemented "Instruction LDRH not yet implemented."
+	002 Add W2, W8, 2
+	003 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	004 Return X0
+
+Method: System.Boolean WriteFixedString4096(Unity.Collections.FixedString4096Bytes str)
+
+Disassembly:
+	0x034FD41C LDR X8, [X21 + 0x28]
+	0x034FD420 LDR X9, [X31 + 0x108]
+	0x034FD424 CMP X8, X9
+
+ISIL:
+	001 NotImplemented "Instruction LDRH not yet implemented."
+	002 Add W2, W8, 2
+	003 Call DataStreamWriter.WriteBytesInternal, X0, X1, X2
+	004 Return X0
+
+Method: System.Boolean WritePackedFixedString32Delta(Unity.Collections.FixedString32Bytes str, Unity.Collections.FixedString32Bytes baseline, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD428 B.NE 0x34FD448
+	0x034FD42C LDP X20, X19, [X31 + 0x140]
+	0x034FD430 AND W0, W0, 0x1
+	0x034FD434 LDP X22, X21, [X31 + 0x130]
+	0x034FD438 LDR X29, [X31 + 0x110]
+
+ISIL:
+	001 Move X5, X3
+	002 Move X3, X2
+	003 NotImplemented "Instruction LDRH not yet implemented."
+	004 NotImplemented "Instruction LDRH not yet implemented."
+
+Method: System.Boolean WritePackedFixedString64Delta(Unity.Collections.FixedString64Bytes str, Unity.Collections.FixedString64Bytes baseline, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD58C BL 0x19C5C00
+	0x034FD590 ADRP X0, 0x71C000
+	0x034FD594 LDR X0, [X0 + 0x218]
+	0x034FD598 BL 0x19C5C00
+	0x034FD59C ADRP X0, 0x71C000
+
+ISIL:
+	001 Move X5, X3
+	002 Move X3, X2
+	003 NotImplemented "Instruction LDRH not yet implemented."
+	004 NotImplemented "Instruction LDRH not yet implemented."
+	005 Call DataStreamWriter.WritePackedFixedStringDelta, X0, X1, X2, X3, X4, X5
+	006 Return X0
+
+Method: System.Boolean WritePackedFixedString128Delta(Unity.Collections.FixedString128Bytes str, Unity.Collections.FixedString128Bytes baseline, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD5A0 LDR X0, [X0 + 0x220]
+	0x034FD5A4 BL 0x19C5C00
+	0x034FD5A8 ADRP X0, 0x71C000
+	0x034FD5AC LDR X0, [X0 + 0x228]
+	0x034FD5B0 BL 0x19C5C00
+
+ISIL:
+	001 Move X5, X3
+	002 Move X3, X2
+	003 NotImplemented "Instruction LDRH not yet implemented."
+	004 NotImplemented "Instruction LDRH not yet implemented."
+	005 Call DataStreamWriter.WritePackedFixedStringDelta, X0, X1, X2, X3, X4, X5
+	006 Return X0
+
+Method: System.Boolean WritePackedFixedString512Delta(Unity.Collections.FixedString512Bytes str, Unity.Collections.FixedString512Bytes baseline, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD5B4 MOVZ W8, 0x1
+	0x034FD5B8 STRB W8, [X22 + 0xA0A]
+	0x034FD5BC CBZ X20, 0x34FD63C
+	0x034FD5C0 ADRP X8, 0x6D7000
+	0x034FD5C4 LDR X8, [X8 + 0xE38]
+
+ISIL:
+	001 Move X5, X3
+	002 Move X3, X2
+	003 NotImplemented "Instruction LDRH not yet implemented."
+	004 NotImplemented "Instruction LDRH not yet implemented."
+	005 Call DataStreamWriter.WritePackedFixedStringDelta, X0, X1, X2, X3, X4, X5
+	006 Return X0
+
+Method: System.Boolean WritePackedFixedString4096Delta(Unity.Collections.FixedString4096Bytes str, Unity.Collections.FixedString4096Bytes baseline, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD5C8 LDR X1, [X20]
+	0x034FD5CC LDR X8, [X8 + 0x90]
+	0x034FD5D0 CMP X1, X8
+	0x034FD5D4 B.EQ 0x34FD644
+	0x034FD5D8 ADRP X8, 0x71C000
+
+ISIL:
+	001 Move X5, X3
+	002 Move X3, X2
+	003 NotImplemented "Instruction LDRH not yet implemented."
+	004 NotImplemented "Instruction LDRH not yet implemented."
+	005 Call DataStreamWriter.WritePackedFixedStringDelta, X0, X1, X2, X3, X4, X5
+	006 Return X0
+
+Method: System.Boolean WritePackedFixedStringDelta(System.Byte* data, System.UInt32 length, System.Byte* baseData, System.UInt32 baseLength, in Unity.Collections.StreamCompressionModel model)
+
+Disassembly:
+	0x034FD43C LDP X30, X23, [X31 + 0x120]
+	0x034FD440 ADD X31, X31, 0x150
+	0x034FD444 RET
+	0x034FD448 BL 0x39BAC80
+	0x034FD44C MOVI V0.2D, 0x0
+	0x034FD450 MOV X1, X0
+	0x034FD454 MOV X0, X8
+	0x034FD458 STP V0, V0, [X8]
+	0x034FD45C STP V0, V0, [X8 + 0x20]
+	0x034FD460 STP V0, V0, [X8 + 0x40]
+	0x034FD464 STP V0, V0, [X8 + 0x60]
+	0x034FD468 B 0x34FC884
+	0x034FD46C SUB X31, X31, 0x130
+	0x034FD470 STP X29, X30, [X31 + 0x110]
+	0x034FD474 STP X20, X19, [X31 + 0x120]
+	0x034FD478 MOVI V0.2D, 0x0
+	0x034FD47C MRS X20, 0xC000
+	0x034FD480 MOV X19, X0
+	0x034FD484 LDR X8, [X20 + 0x28]
+	0x034FD488 ADD X0, X31, 0x0
+	0x034FD48C STR X8, [X31 + 0x108]
+	0x034FD490 STP V0, V0, [X31]
+	0x034FD494 STP V0, V0, [X31 + 0x20]
+	0x034FD498 STP V0, V0, [X31 + 0x40]
+	0x034FD49C STP V0, V0, [X31 + 0x60]
+	0x034FD4A0 STP V0, V0, [X31 + 0x80]
+	0x034FD4A4 STP V0, V0, [X31 + 0xA0]
+	0x034FD4A8 STP V0, V0, [X31 + 0xC0]
+	0x034FD4AC STP V0, V0, [X31 + 0xE0]
+	0x034FD4B0 BL 0x34FC884
+	0x034FD4B4 ADD X0, X31, 0x80
+	0x034FD4B8 ADD X1, X31, 0x0
+	0x034FD4BC MOVZ W2, 0x80
+	0x034FD4C0 BL 0x39BAC70
+	0x034FD4C4 ADD X1, X31, 0x80
+	0x034FD4C8 MOV X0, X19
+	0x034FD4CC BL 0x34FCEEC
+	0x034FD4D0 LDR X8, [X20 + 0x28]
+	0x034FD4D4 LDR X9, [X31 + 0x108]
+	0x034FD4D8 CMP X8, X9
+	0x034FD4DC B.NE 0x34FD4F8
+	0x034FD4E0 LDP X20, X19, [X31 + 0x120]
+	0x034FD4E4 EOR W8, W0, 0x1
+	0x034FD4E8 LDP X29, X30, [X31 + 0x110]
+	0x034FD4EC AND W0, W8, 0x1
+	0x034FD4F0 ADD X31, X31, 0x130
+	0x034FD4F4 RET
+	0x034FD4F8 BL 0x39BAC80
+	0x034FD4FC STP X30, X21, [X31 - 0x20]!
+	0x034FD500 STP X20, X19, [X31 + 0x10]
+	0x034FD504 ADRP X20, 0x994000
+	0x034FD508 ADRP X21, 0x71C000
+	0x034FD50C MOV X19, X0
+	0x034FD510 LDRB W8, [X20 + 0xA09]
+	0x034FD514 LDR X21, [X21 + 0x378]
+	0x034FD518 TBNZ X8, 0x0, 0x34FD530
+	0x034FD51C ADRP X0, 0x71C000
+	0x034FD520 LDR X0, [X0 + 0x378]
+	0x034FD524 BL 0x19C5C00
+	0x034FD528 MOVZ W8, 0x1
+	0x034FD52C STRB W8, [X20 + 0xA09]
+	0x034FD530 MOV X0, X19
+	0x034FD534 LDP X20, X19, [X31 + 0x10]
+	0x034FD538 LDR X1, [X21]
+	0x034FD53C LDP X30, X21, [X31], #0x20
+	0x034FD540 B 0x1E75C1C
+	0x034FD544 STP X29, X30, [X31 - 0x30]!
+	0x034FD548 STP X22, X21, [X31 + 0x10]
+	0x034FD54C STP X20, X19, [X31 + 0x20]
+	0x034FD550 SUB X31, X31, 0x1000
+	0x034FD554 SUB X31, X31, 0x2F0
+	0x034FD558 MRS X21, 0xC000
+	0x034FD55C ADRP X22, 0x994000
+	0x034FD560 MOV X20, X1
+	0x034FD564 LDR X8, [X21 + 0x28]
+	0x034FD568 MOV X19, X0
+	0x034FD56C STR X8, [X31 + 0x12E8]
+	0x034FD570 LDRB W8, [X22 + 0xA0A]
+	0x034FD574 TBNZ X8, 0x0, 0x34FD5BC
+	0x034FD578 ADRP X0, 0x71C000
+	0x034FD57C LDR X0, [X0 + 0x208]
+	0x034FD580 BL 0x19C5C00
+	0x034FD584 ADRP X0, 0x71C000
+	0x034FD588 LDR X0, [X0 + 0x210]
+
+ISIL:
+	001 Subtract X31, X31, 112
+	002 Move [X31+32], X30
+	003 Move [X31+40], X27
+	004 Move [X31+48], X26
+	005 Move [X31+56], X25
+	006 Move [X31+64], X24
+	007 Move [X31+72], X23
+	008 Move [X31+80], X22
+	009 Move [X31+88], X21
+	010 Move [X31+96], X20
+	011 Move [X31+104], X19
+	012 Subtract W8, W4, W2
+	013 Move V0, [X0]
+	014 Move V1, [X0+16]
+	015 NotImplemented "Instruction SBFM not yet implemented."
+	016 Move X21, X1
+	017 Move W24, W2
+	018 Move X2, X5
+	019 Move X20, X5
+	020 Move W23, W4
+	021 Xor W1, W9, W8
+	022 Move X22, X3
+	023 Move X19, X0
+	024 Move [X31], V0
+	025 Move [X31+8], V1
+	026 Call DataStreamWriter.WritePackedUInt, X0, X1, X2
+	027 Move TEMP, X0
+	028 And TEMP, TEMP, 1
+	029 Compare TEMP, 1
+	030 JumpIfNotEqual {61}
+	031 Subtract W25, W24, W23
+	032 Move W24, W31
+	033 Compare W23, 0
+	034 JumpIfEqual {48}
+	035 Move W26, W23
+	036 Move X27, X21
+	037 Move W8, [X27+1]
+	038 Move X0, X19
+	039 Move W9, [X22+1]
+	040 Move X2, X20
+	041 Subtract W8, W9, W8
+	042 NotImplemented "Instruction SBFM not yet implemented."
+	043 Xor W1, W9, W8
+	044 Call DataStreamWriter.WritePackedUInt, X0, X1, X2
+	045 Xor W8, W0, 1
+	046 Subtract X26, X26, 1
+	047 Or W24, W24, W8
+	048 Add X21, X21, W23
+	049 Move W1, [X21+1]
+	050 Move X0, X19
+	051 Move X2, X20
+	052 Call DataStreamWriter.WritePackedUInt, X0, X1, X2
+	053 Xor W8, W0, 1
+	054 Subtract W25, W25, 1
+	055 Or W24, W24, W8
+	056 Move TEMP, X24
+	057 And TEMP, TEMP, 1
+	058 Compare TEMP, 1
+	059 JumpIfEqual {79}
+	060 Move W23, 1
+	061 Move W23, W31
+	062 Move W23, 1
+	063 Compare W24, 0
+	064 JumpIfEqual {87}
+	065 Move W25, W31
+	066 Move W24, W24
+	067 Move W8, [X21+1]
+	068 Move X0, X19
+	069 Move W9, [X22+1]
+	070 Move X2, X20
+	071 Subtract W8, W9, W8
+	072 NotImplemented "Instruction SBFM not yet implemented."
+	073 Xor W1, W9, W8
+	074 Call DataStreamWriter.WritePackedUInt, X0, X1, X2
+	075 NotImplemented "Instruction BIC not yet implemented."
+	076 Subtract X24, X24, 1
+	077 Or W25, W25, W8
+	078 And W31, W25, 255
+	079 Move V1, [X31]
+	080 Move V0, [X31+16]
+	081 Move W23, W31
+	082 Move [X19], V1
+	083 Move [X19+8], V0
+	084 Move W8, [X19+28]
+	085 Add W8, W8, 1
+	086 Move [X19+28], W8
+	087 Move W0, W23
+	088 Move X20, [X31+96]
+	089 Move X19, [X31+104]
+	090 Move X22, [X31+80]
+	091 Move X21, [X31+88]
+	092 Move X24, [X31+64]
+	093 Move X23, [X31+72]
+	094 Move X26, [X31+48]
+	095 Move X25, [X31+56]
+	096 Move X30, [X31+32]
+	097 Move X27, [X31+40]
+	098 Add X31, X31, 112
+	099 Return X0
+
+Method: System.Void Clear()
+
+Disassembly:
+	0x034FD5DC LDR X8, [X8 + 0x210]
+	0x034FD5E0 LDR X8, [X8]
+	0x034FD5E4 CMP X1, X8
+
+ISIL:
+	001 Move [X0+8], W31
+	002 Move [X0+16], X31
+	003 Move [X0+24], X31
+	004 Return 
+
+Method: System.Void CheckRead()
+
+Disassembly:
+	0x034FD5E8 B.EQ 0x34FD674
+
+ISIL:
+	001 Return 
+
+Method: System.Void CheckWrite()
+
+Disassembly:
+	0x034FD5EC ADRP X8, 0x71C000
+
+ISIL:
+	001 Return 
+
+Method: System.Void CheckAllocator(Unity.Collections.AllocatorManager+AllocatorHandle allocator)
+
+Disassembly:
+	0x034FD5F0 LDR X8, [X8 + 0x228]
+	0x034FD5F4 LDR X8, [X8]
+	0x034FD5F8 CMP X1, X8
+	0x034FD5FC B.EQ 0x34FD69C
+	0x034FD600 ADRP X8, 0x71C000
+	0x034FD604 LDR X8, [X8 + 0x208]
+	0x034FD608 LDR X8, [X8]
+	0x034FD60C CMP X1, X8
+	0x034FD610 B.EQ 0x34FD6D0
+	0x034FD614 ADRP X8, 0x71C000
+	0x034FD618 LDR X8, [X8 + 0x220]
+	0x034FD61C LDR X8, [X8]
+	0x034FD620 CMP X1, X8
+	0x034FD624 B.EQ 0x34FD700
+	0x034FD628 ADRP X8, 0x71C000
+	0x034FD62C LDR X8, [X8 + 0x218]
+	0x034FD630 LDR X8, [X8]
+	0x034FD634 CMP X1, X8
+	0x034FD638 B.EQ 0x34FD728
+	0x034FD63C MOV W0, W31
+	0x034FD640 B 0x34FD74C
+	0x034FD644 LDR X8, [X21 + 0x28]
+
+ISIL:
+	001 NotImplemented "Instruction CMP not yet implemented."
+	002 Return 
+	003 Move [X31-16], X30
+	004 Move [X31-8], X19
+	005 Move X0, [0x6DBD30]
+	006 Call 0x19C9C14
+	007 Call 0x19C9E68
+	008 Move X19, X0
+	009 Move X0, [0x720140]
+	010 Call 0x19C9C14
+	011 Move X1, X0
+	012 Move X0, X19
+	013 Move X2, X31
+	014 Call InvalidOperationException..ctor, X0, X1
+	015 Move X0, [0x720148]
+	016 Call 0x19C9C14
+	017 Move X1, X0
+	018 Move X0, X19
+	019 Call 0x19C9D3C
+
+Method: System.Void CheckBits(System.UInt32 value, System.Int32 numBits)
+
+Disassembly:
+	0x034FD648 LDR X9, [X31 + 0x12E8]
+	0x034FD64C CMP X8, X9
+	0x034FD650 B.NE 0x34FD778
+	0x034FD654 MOV X0, X19
+	0x034FD658 MOV X1, X20
+	0x034FD65C ADD X31, X31, 0x1000
+	0x034FD660 ADD X31, X31, 0x2F0
+	0x034FD664 LDP X20, X19, [X31 + 0x20]
+	0x034FD668 LDP X22, X21, [X31 + 0x10]
+	0x034FD66C LDP X29, X30, [X31], #0x30
+	0x034FD670 B 0x34FC79C
+	0x034FD674 MOV X0, X20
+	0x034FD678 BL 0x19C5D58
+	0x034FD67C LDP V0, V1, [X0]
+	0x034FD680 ADD X1, X31, 0x1000
+	0x034FD684 ADD X1, X1, 0x2C0
+	0x034FD688 MOV X0, X19
+	0x034FD68C STR V0, [X31 + 0x12C]
+	0x034FD690 STR V1, [X31 + 0x12D]
+	0x034FD694 BL 0x34FCBE4
+	0x034FD698 B 0x34FD74C
+	0x034FD69C MOV X0, X20
+	0x034FD6A0 BL 0x19C5D58
+	0x034FD6A4 LDP V1, V0, [X0 + 0x20]
+	0x034FD6A8 ADD X1, X31, 0x1000
+	0x034FD6AC LDP V3, V2, [X0]
+	0x034FD6B0 ADD X1, X1, 0x280
+	0x034FD6B4 MOV X0, X19
+	0x034FD6B8 STR V0, [X31 + 0x12B]
+	0x034FD6BC STR V1, [X31 + 0x12A]
+	0x034FD6C0 STR V3, [X31 + 0x128]
+	0x034FD6C4 STR V2, [X31 + 0x129]
+	0x034FD6C8 BL 0x34FCD5C
+	0x034FD6CC B 0x34FD74C
+	0x034FD6D0 MOV X0, X20
+	0x034FD6D4 BL 0x178A390
+	0x034FD6D8 MOV X1, X0
+	0x034FD6DC ADD X0, X31, 0x1000
+	0x034FD6E0 MOVZ W2, 0x80
+	0x034FD6E4 ADD X0, X0, 0x200
+	0x034FD6E8 BL 0x39BACB0
+	0x034FD6EC ADD X1, X31, 0x1000
+	0x034FD6F0 MOV X0, X19
+	0x034FD6F4 ADD X1, X1, 0x200
+	0x034FD6F8 BL 0x34FCEEC
+	0x034FD6FC B 0x34FD74C
+	0x034FD700 MOV X0, X20
+	0x034FD704 BL 0x178A390
+	0x034FD708 MOV X1, X0
+	0x034FD70C ADD X0, X31, 0x1000
+	0x034FD710 MOVZ W2, 0x200
+	0x034FD714 BL 0x39BACB0
+	0x034FD718 ADD X1, X31, 0x1000
+	0x034FD71C MOV X0, X19
+	0x034FD720 BL 0x34FD068
+	0x034FD724 B 0x34FD74C
+	0x034FD728 MOV X0, X20
+	0x034FD72C BL 0x178A390
+	0x034FD730 MOV X1, X0
+	0x034FD734 ADD X0, X31, 0x0
+	0x034FD738 MOVZ W2, 0x1000
+	0x034FD73C BL 0x39BACB0
+	0x034FD740 ADD X1, X31, 0x0
+	0x034FD744 MOV X0, X19
+	0x034FD748 BL 0x34FD25C
+	0x034FD74C LDR X8, [X21 + 0x28]
+	0x034FD750 LDR X9, [X31 + 0x12E8]
+	0x034FD754 CMP X8, X9
+	0x034FD758 B.NE 0x34FD778
+	0x034FD75C AND W0, W0, 0x1
+	0x034FD760 ADD X31, X31, 0x1000
+	0x034FD764 ADD X31, X31, 0x2F0
+
+ISIL:
+	001 Subtract X31, X31, 64
+	002 Move [X31+16], X30
+	003 Move [X31+32], X22
+	004 Move [X31+40], X21
+	005 Move [X31+48], X20
+	006 Move [X31+56], X19
+	007 NotImplemented "Instruction CMP not yet implemented."
+	008 Move W8, 1
+	009 NotImplemented "Instruction LSLV not yet implemented."
+	010 NotImplemented "Instruction CMP not yet implemented."
+	011 Move X20, [X31+48]
+	012 Move X19, [X31+56]
+	013 Move X30, [X31+16]
+	014 Move X22, [X31+32]
+	015 Move X21, [X31+40]
+	016 Add X31, X31, 64
+	017 Return 
+	018 Move X8, [0x6DBE38]
+	019 Move [X31+8], W1
+	020 Add X1, X31, 8
+	021 Move X0, [X8+72]
+	022 Call 0x19C9D54
+	023 Move X19, X0
+	024 Move X0, [0x720120]
+	025 Call 0x19C9C14
+	026 Move X1, X19
+	027 Move X2, X31
+	028 Call String.Format, X0, X1
+	029 Move X20, X1
+	030 Add X1, X31, 28
+	031 Move X22, [0x6DBE38]
+	032 Move [X31+28], W0
+	033 Move X8, [X22+80]
+	034 Move X0, X8
+	035 Call 0x19C9D54
+	036 Move X19, X0
+	037 Move X0, [X22+72]
+	038 Add X1, X31, 24
+	039 Move [X31+24], W20
+	040 Call 0x19C9D54
+	041 Move X20, X0
+	042 Move X0, [X22+112]
+	043 Subtract X8, X21, 1
+	044 Add X1, X31, 8
+	045 Move [X31+8], X8
+	046 Call 0x19C9D54
+	047 Move X21, X0
+	048 Move X0, [0x720150]
+	049 Call 0x19C9C14
+	050 Move X1, X19
+	051 Move X2, X20
+	052 Move X3, X21
+	053 Move X4, X31
+	054 Call String.Format, X0, X1, X2, X3
+	055 Move X19, X0
+	056 Move X0, [0x6DD310]
+	057 Call 0x19C9C14
+	058 Call 0x19C9E68
+	059 Move X1, X19
+	060 Move X2, X31
+	061 Move X20, X0
+	062 Call ArgumentOutOfRangeException..ctor, X0, X1
+	063 Move X0, [0x720158]
+	064 Call 0x19C9C14
+	065 Move X1, X0
+	066 Move X0, X20
+	067 Call 0x19C9D3C
+

@@ -1,0 +1,114 @@
+Type: UnityEngine.Experimental.GlobalIllumination.Lightmapping+RequestLightsDelegate
+
+Method: System.Void .ctor(System.Object object, System.IntPtr method)
+
+Disassembly:
+	0x03705A70 BL 0x2DCAC60
+	0x03705A74 ADRP X8, 0x51C000
+	0x03705A78 MOV X23, X0
+	0x03705A7C LDR X8, [X8 + 0x9E8]
+	0x03705A80 LDR X0, [X8]
+	0x03705A84 BL 0x19C5E68
+	0x03705A88 MOVZ X8, 0x40590000
+	0x03705A8C MOV X22, X0
+	0x03705A90 FMOV D0, X8
+	0x03705A94 FCMP D8, D0
+	0x03705A98 CSET W24, GE
+	0x03705A9C MOV X1, X31
+	0x03705AA0 BL 0x2E2B20C
+	0x03705AA4 MOV X0, X22
+	0x03705AA8 STR X21, [X0 + 0x20]!
+	0x03705AAC MOV X1, X21
+	0x03705AB0 BL 0x19C5BAC
+	0x03705AB4 STR D8, [X22 + 0x28]
+	0x03705AB8 STRB W24, [X22 + 0x10]
+	0x03705ABC STRB W31, [X22 + 0x11]
+	0x03705AC0 STR X23, [X22 + 0x18]
+	0x03705AC4 LDR X0, [X20 + 0x28]
+	0x03705AC8 CBZ X0, 0x3705BE0
+	0x03705ACC ADRP X9, 0x51C000
+	0x03705AD0 LDR X9, [X9 + 0xA20]
+	0x03705AD4 LDR W10, [X0 + 0x1C]
+	0x03705AD8 LDR X8, [X0 + 0x10]
+	0x03705ADC LDR X9, [X9]
+	0x03705AE0 ADD W10, W10, 0x1
+	0x03705AE4 STR W10, [X0 + 0x1C]
+	0x03705AE8 CBZ X8, 0x3705BE0
+	0x03705AEC LDRSW X10, [X0 + 0x18]
+	0x03705AF0 LDR W11, [X8 + 0x18]
+	0x03705AF4 CMP W10, W11
+	0x03705AF8 B.CS 0x3705B78
+	0x03705AFC ADD X8, X8, X10, 0x3, LSL
+	0x03705B00 ADD W9, W10, 0x1
+	0x03705B04 STR W9, [X0 + 0x18]
+	0x03705B08 STR X22, [X8 + 0x20]!
+	0x03705B0C MOV X0, X8
+	0x03705B10 MOV X1, X22
+	0x03705B14 BL 0x19C5BAC
+	0x03705B18 B 0x3705B8C
+	0x03705B1C ADRP X8, 0x51C000
+	0x03705B20 ADD X0, X31, 0x20
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X8, [X2+8]
+	007 Move X21, X2
+	008 Move X20, X1
+	009 Move X19, X0
+	010 Move [X0+40], X2
+	011 Move [X0+16], X8
+	012 Move [X0+32], X1
+	013 Call 0x19C9BAC
+	014 Move W22, [X21+82]
+	015 Move X0, X21
+	016 Move [X19+64], X19
+	017 Call 0x19C9CD4
+	018 Move TEMP, X0
+	019 And TEMP, TEMP, 1
+	020 Compare TEMP, 1
+	021 JumpIfNotEqual {24}
+	022 NotImplemented "Instruction CMP not yet implemented."
+	023 Add X8, X8, 1440
+	024 NotImplemented "Instruction CMP not yet implemented."
+	025 Add X8, X8, 1404
+	026 Move [X19+24], X8
+	027 Compare X20, 0
+	028 Invalid "Jump target not found in method."
+	029 Move X8, [X19+16]
+	030 Move X9, [X19+32]
+	031 Move [X19+24], X8
+	032 Move [X19+64], X9
+	033 Add X8, X8, 1308
+	034 Move [X19+56], X8
+	035 Move X20, [X31+32]
+	036 Move X19, [X31+40]
+	037 Move X22, [X31+16]
+	038 Move X21, [X31+24]
+	039 Move X30, [X31+48]
+	040 Return 
+	041 Add X1, X1, 805
+	042 Move X0, X31
+	043 Call 0x19C9E94
+	044 Move X1, X31
+	045 Call 0x19C9D3C
+
+Method: System.Void Invoke(UnityEngine.Light[] requests, Unity.Collections.NativeArray`1<UnityEngine.Experimental.GlobalIllumination.LightDataGI> lightsOutput)
+
+Disassembly:
+	0x03705B24 LDR X8, [X8 + 0x9F8]
+	0x03705B28 LDR X1, [X8]
+	0x03705B2C BL 0x23BAE68
+	0x03705B30 ADRP X8, 0x4CF000
+	0x03705B34 LDR X8, [X8 + 0xBE8]
+
+ISIL:
+	001 Move X8, [X0+64]
+	002 Move X4, [X0+40]
+	003 Move X5, [X0+24]
+	004 Move X0, X8
+	005 CallNoReturn X5
+

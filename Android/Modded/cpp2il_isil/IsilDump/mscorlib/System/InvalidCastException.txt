@@ -1,0 +1,121 @@
+Type: System.InvalidCastException
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02DED710 STRB W8, [X9 + 0x650]
+	0x02DED714 LDRSW X8, [X22 + 0x18]
+	0x02DED718 LDR W9, [X22 + 0x10]
+	0x02DED71C LDUR W23, [X29 - 0x24]
+	0x02DED720 CMP W8, W9
+	0x02DED724 B.GE 0x2DED8C0
+	0x02DED728 CMP W8, W9
+	0x02DED72C B.CS 0x2DEDDF4
+	0x02DED730 LDR X9, [X22 + 0x8]
+	0x02DED734 ADD W10, W8, 0x1
+	0x02DED738 STR W10, [X22 + 0x18]
+	0x02DED73C STRH W26, [X9, X8, LSL #1]
+	0x02DED740 B 0x2DED8D0
+	0x02DED744 LDUR W8, [X29 - 0x24]
+	0x02DED748 ADD W8, W8, 0x2
+	0x02DED74C CMP W8, W28
+	0x02DED750 B.GE 0x2DEDC14
+	0x02DED754 LDUR X9, [X29 - 0x58]
+	0x02DED758 LDRH W9, [X9, W27, SXTW]
+	0x02DED75C CMP W9, 0x2D
+	0x02DED760 B.EQ 0x2DEDBF8
+	0x02DED764 CMP W9, 0x2B
+	0x02DED768 B.NE 0x2DEDC14
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0x10A5159]
+	007 Move X21, [0xE06DD0]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0xE06DD0]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X20+345], W8
+	016 Move X1, [X21]
+	017 Move X0, X19
+	018 Move X2, X31
+	019 Call SystemException..ctor, X0, X1
+	020 Move W8, 0x4002
+	021 NotImplemented "Instruction MOVK not yet implemented."
+	022 Move [X19+96], W8
+	023 Move X20, [X31+16]
+	024 Move X19, [X31+24]
+	025 Move X30, [X31+32]
+	026 Move X21, [X31+40]
+	027 Return 
+
+Method: System.Void .ctor(System.String message)
+
+Disassembly:
+	0x02DEAD80 BL 0x19C5C14
+	0x02DEAD84 MOV X2, X0
+	0x02DEAD88 MOV X0, X19
+	0x02DEAD8C MOV X1, X20
+	0x02DEAD90 MOV X3, X31
+	0x02DEAD94 BL 0x2D635DC
+	0x02DEAD98 ADRP X0, 0xE05000
+	0x02DEAD9C LDR X0, [X0 + 0xE30]
+	0x02DEADA0 BL 0x19C5C14
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X2, X31
+	004 Move X19, X0
+	005 Call SystemException..ctor, X0, X1
+	006 Move W8, 0x4002
+	007 NotImplemented "Instruction MOVK not yet implemented."
+	008 Move [X19+96], W8
+	009 Move X30, [X31+16]
+	010 Move X19, [X31+24]
+	011 Return 
+
+Method: System.Void .ctor(System.String message, System.Exception innerException)
+
+Disassembly:
+	0x02DED76C LDUR X9, [X29 - 0x58]
+	0x02DED770 LDRH W9, [X9, W8, SXTW]
+	0x02DED774 CMP W9, 0x30
+	0x02DED778 B.NE 0x2DEDC14
+	0x02DED77C MOV W9, W31
+	0x02DED780 MOVZ W5, 0x1
+	0x02DED784 B 0x2DED500
+	0x02DED788 CBZ X24, 0x2DEDE0C
+	0x02DED78C ADRP X8, 0x10A1000
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X3, X31
+	004 Move X19, X0
+	005 Call SystemException..ctor, X0, X1, X2
+	006 Move W8, 0x4002
+	007 NotImplemented "Instruction MOVK not yet implemented."
+	008 Move [X19+96], W8
+	009 Move X30, [X31+16]
+	010 Move X19, [X31+24]
+	011 Return 
+
+Method: System.Void .ctor(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)
+
+Disassembly:
+	0x02DED790 LDR X26, [X24 + 0x90]
+	0x02DED794 LDRB W8, [X8 + 0x1D6]
+
+ISIL:
+	001 Move X4, X31
+	002 Call SystemException..ctor, X0, X1, X2
+	003 Return 
+

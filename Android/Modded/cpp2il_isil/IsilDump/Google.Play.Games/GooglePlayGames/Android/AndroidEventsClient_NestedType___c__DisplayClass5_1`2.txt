@@ -1,0 +1,49 @@
+Type: GooglePlayGames.Android.AndroidEventsClient+<>c__DisplayClass5_1`2
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x020E421C MOV X20, X0
+	0x020E4220 LDRB W8, [X19 + 0x351]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void <ToOnGameThread>b__1()
+
+Disassembly:
+	0x020E4224 TBNZ X8, 0x0, 0x20E423C
+	0x020E4228 ADRP X0, 0x1AF0000
+	0x020E422C LDR X0, [X0 + 0xD60]
+	0x020E4230 BL 0x19C5C00
+	0x020E4234 MOVZ W8, 0x1
+	0x020E4238 STRB W8, [X19 + 0x351]
+	0x020E423C LDR X19, [X20 + 0x48]
+	0x020E4240 MOVN W8, 0x0
+	0x020E4244 STR W8, [X20 + 0x10]
+	0x020E4248 CBZ X19, 0x20E4294
+	0x020E424C ADRP X10, 0x1AF0000
+	0x020E4250 LDR X8, [X19]
+	0x020E4254 LDR X10, [X10 + 0xD60]
+	0x020E4258 LDRH W9, [X8 + 0x12E]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X8, [X0+32]
+	003 Compare X8, 0
+	004 JumpIfEqual {16}
+	005 Move X9, [X8+16]
+	006 Compare X9, 0
+	007 JumpIfEqual {16}
+	008 Move X8, [X9+64]
+	009 Move X2, [X0+24]
+	010 Move W1, [X0+16]
+	011 Move X3, [X9+40]
+	012 Move X4, [X9+24]
+	013 Move X0, X8
+	014 Move X30, [X31+16]
+	015 CallNoReturn X4
+	016 Call 0x19C9E78
+

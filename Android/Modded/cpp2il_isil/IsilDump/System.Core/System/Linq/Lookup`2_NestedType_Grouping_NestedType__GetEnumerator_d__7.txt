@@ -1,0 +1,176 @@
+Type: System.Linq.Lookup`2+Grouping+<GetEnumerator>d__7
+
+Method: System.Void .ctor(System.Int32 <>1__state)
+
+Disassembly:
+	0x020F0340 LDP X20, X19, [X31 + 0x40]
+	0x020F0344 LDP X30, X21, [X31 + 0x30]
+	0x020F0348 ADD X31, X31, 0x50
+	0x020F034C RET
+	0x020F0350 BL 0x19C5E78
+	0x020F0354 BL 0x19C5E78
+	0x020F0358 BL 0x19C5E78
+	0x020F035C B 0x20F037C
+	0x020F0360 B 0x20F037C
+	0x020F0364 B 0x20F037C
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W19, W1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], W19
+	009 Move X20, [X31+16]
+	010 Move X19, [X31+24]
+	011 Move X30, [X31+32]
+	012 Return 
+
+Method: System.Void System.IDisposable.Dispose()
+
+Disassembly:
+	0x020F0368 B 0x20F037C
+
+ISIL:
+	001 Return 
+
+Method: System.Boolean MoveNext()
+
+Disassembly:
+	0x020F036C B 0x20F037C
+	0x020F0370 B 0x20F037C
+	0x020F0374 B 0x20F037C
+	0x020F0378 B 0x20F037C
+	0x020F037C MOV X19, X0
+	0x020F0380 CMP W1, 0x1
+	0x020F0384 B.NE 0x20F03B8
+	0x020F0388 MOV X0, X19
+	0x020F038C BL 0x39BAC10
+	0x020F0390 LDR X19, [X0]
+	0x020F0394 STR X19, [X31 + 0x8]
+	0x020F0398 BL 0x39BAC20
+	0x020F039C CBZ X19, 0x20F02CC
+	0x020F03A0 ADD X8, X31, 0x8
+	0x020F03A4 ADD X0, X8, 0x8
+	0x020F03A8 BL 0x1790AFC
+	0x020F03AC MOV X0, X19
+	0x020F03B0 BL 0x19C5E70
+	0x020F03B4 MOV X19, X0
+	0x020F03B8 ADD X0, X31, 0x8
+	0x020F03BC BL 0x178D090
+	0x020F03C0 MOV X0, X19
+	0x020F03C4 BL 0x1AB470C
+	0x020F03C8 BL 0x177D140
+	0x020F03CC STP X30, X21, [X31 - 0x20]!
+	0x020F03D0 STP X20, X19, [X31 + 0x10]
+	0x020F03D4 ADRP X21, 0x1D9B000
+	0x020F03D8 ADRP X20, 0x1AE4000
+	0x020F03DC MOV X19, X0
+	0x020F03E0 LDRB W8, [X21 + 0x36A]
+	0x020F03E4 LDR X20, [X20 + 0xD60]
+	0x020F03E8 TBNZ X8, 0x0, 0x20F0400
+	0x020F03EC ADRP X0, 0x1AE4000
+	0x020F03F0 LDR X0, [X0 + 0xD60]
+	0x020F03F4 BL 0x19C5C00
+	0x020F03F8 MOVZ W8, 0x1
+	0x020F03FC STRB W8, [X21 + 0x36A]
+	0x020F0400 LDR X0, [X19 + 0x38]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move W9, [X0+16]
+	004 Move X8, [X0+32]
+	005 Move X19, X0
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 Compare W9, 0
+	008 JumpIfNotEqual {37}
+	009 Move TEMP, 0
+	010 Not TEMP
+	011 Move W10, TEMP
+	012 Move [X19+40], W31
+	013 Move [X19+16], W10
+	014 Move W9, [X19+40]
+	015 Move TEMP, 0
+	016 Not TEMP
+	017 Move W10, TEMP
+	018 Move [X19+16], W10
+	019 Add W9, W9, 1
+	020 Move [X19+40], W9
+	021 Compare X8, 0
+	022 JumpIfEqual {41}
+	023 Move W10, [X8+40]
+	024 NotImplemented "Instruction CMP not yet implemented."
+	025 Move X8, [X8+32]
+	026 Compare X8, 0
+	027 JumpIfEqual {41}
+	028 Move W10, [X8+24]
+	029 NotImplemented "Instruction CMP not yet implemented."
+	030 Add X8, X8, W9
+	031 Move X1, [X8+32]
+	032 Move [X19+24], X1
+	033 Move X0, X19
+	034 Call 0x19C9BAC
+	035 Move W0, 1
+	036 Move [X19-8], W0
+	037 Move W0, W31
+	038 Move X30, [X31+16]
+	039 Move X19, [X31+24]
+	040 Return X0
+	041 Call 0x19C9E78
+	042 Call 0x19C9E80
+
+Method: TElement System.Collections.Generic.IEnumerator<TElement>.get_Current()
+
+Disassembly:
+	0x020F0404 LDR X1, [X20]
+	0x020F0408 MOVN W8, 0x0
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void System.Collections.IEnumerator.Reset()
+
+Disassembly:
+	0x020F040C STR W8, [X19 + 0x10]
+	0x020F0410 BL 0x19C5D50
+	0x020F0414 CBZ X0, 0x20F045C
+	0x020F0418 LDR X8, [X0]
+	0x020F041C LDR X1, [X20]
+	0x020F0420 MOV X19, X0
+	0x020F0424 LDRH W9, [X8 + 0x12E]
+	0x020F0428 CBZ X9, 0x20F044C
+	0x020F042C LDR X10, [X8 + 0xB0]
+	0x020F0430 ADD X10, X10, 0x8
+	0x020F0434 LDUR X11, [X10 - 0x8]
+	0x020F0438 CMP X11, X1
+	0x020F043C B.EQ 0x20F0468
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X0, [0x1AE8A90]
+	006 Call 0x19C9C14
+	007 Call 0x19C9E68
+	008 Move X1, X31
+	009 Move X20, X0
+	010 Call NotSupportedException..ctor, X0
+	011 Move X0, X20
+	012 Move X1, X19
+	013 Call 0x19C9D3C
+
+Method: System.Object System.Collections.IEnumerator.get_Current()
+
+Disassembly:
+	0x020F0440 SUBS X9, X9, 0x1
+	0x020F0444 ADD X10, X10, 0x10
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+

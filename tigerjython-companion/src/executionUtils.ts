@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from 'child_process';
+import * as fs from 'fs';
 import * as path from 'path';
 
 export interface JvmArgsOptions {
@@ -199,7 +200,7 @@ export function buildJvmArgs(options: JvmArgsOptions): string[] {
  * Strip Python string literals and `#` comments while preserving newlines/spacing
  * so keyword/call checks do not trigger on strings or comments.
  */
-function stripPythonStringsAndComments(source: string): string {
+export function stripPythonStringsAndComments(source: string): string {
   const out: string[] = [];
   let i = 0;
   const len = source.length;
@@ -223,6 +224,9 @@ function stripPythonStringsAndComments(source: string): string {
       out.push(' ');
       while (i < len) {
         if (source[i] === '\\') {
+          if (source[i + 1] === '\n') {
+            out.push('\n');
+          }
           i += 2;
           continue;
         }
@@ -414,4 +418,97 @@ export class TracebackParser {
 
     return [];
   }
+}
+
+export interface DisplayInfo {
+  /** True if a GUI display is available (or the OS always has one). */
+  available: boolean;
+  /** DISPLAY value discovered by scanning X11 sockets, if the env had none. */
+  discoveredDisplay?: string;
+  /** True when running inside GitHub Codespaces. */
+  isCodespaces: boolean;
+}
+
+/**
+ * Detect whether a graphical display is reachable. Windows and macOS always have one.
+ * On Linux, check DISPLAY / WAYLAND_DISPLAY and then scan /tmp/.X11-unix for X servers
+ * (e.g. the Codespaces `desktop-lite` feature exposes :1 even if the extension host
+ * did not inherit DISPLAY).
+ */
+export function detectDisplay(
+  platform: NodeJS.Platform = process.platform,
+  env: NodeJS.ProcessEnv = process.env,
+  socketDir = '/tmp/.X11-unix'
+): DisplayInfo {
+  const isCodespaces = env.CODESPACES === 'true' || Boolean(env.CODESPACE_NAME);
+  if (platform !== 'linux') {
+    return { available: true, isCodespaces };
+  }
+  if ((env.DISPLAY && env.DISPLAY.trim()) || (env.WAYLAND_DISPLAY && env.WAYLAND_DISPLAY.trim())) {
+    return { available: true, isCodespaces };
+  }
+  try {
+    const sockets = fs
+      .readdirSync(socketDir)
+      .filter((n) => /^X\d+$/.test(n))
+      .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+    if (sockets.length > 0) {
+      return { available: true, discoveredDisplay: `:${sockets[0].slice(1)}`, isCodespaces };
+    }
+  } catch {
+    // no X11 socket directory
+  }
+  return { available: false, isCodespaces };
+}
+
+/** Recognize AWT headless crashes in TigerJython output. */
+export function isHeadlessError(text: string): boolean {
+  return /HeadlessException|No X11 DISPLAY variable|headful library support/i.test(text);
+}
+
+function isWindowsPosixShell(shellPath?: string): boolean {
+  const shellName = path.win32.basename(shellPath || '').toLowerCase();
+  return (
+    shellName === 'sh' ||
+    shellName === 'sh.exe' ||
+    shellName.includes('bash') ||
+    shellName.includes('zsh') ||
+    shellName.includes('fish') ||
+    shellName === 'dash' ||
+    shellName === 'dash.exe' ||
+    shellName === 'ash' ||
+    shellName === 'ash.exe'
+  );
+}
+
+export function quoteForShell(arg: string, platform: NodeJS.Platform, shellPath?: string): string {
+  if (platform === 'win32') {
+    const shellName = path.win32.basename(shellPath || '').toLowerCase();
+    if (shellName.includes('cmd')) {
+      return `"${arg.replace(/"/g, '\\"')}"`;
+    }
+    if (isWindowsPosixShell(shellPath)) {
+      return `'${arg.replace(/'/g, "'\\''")}'`;
+    }
+    // Default Windows VS Code shell is PowerShell / pwsh
+    return `'${arg.replace(/'/g, "''")}'`;
+  }
+  // POSIX shells (bash, zsh, sh, fish)
+  return `'${arg.replace(/'/g, "'\\''")}'`;
+}
+
+export function buildTerminalCommand(
+  javaPath: string,
+  args: string[],
+  platform: NodeJS.Platform,
+  shellPath?: string
+): string {
+  const allParts = [javaPath, ...args].map((part) => quoteForShell(part, platform, shellPath));
+  if (platform === 'win32') {
+    const shellName = path.win32.basename(shellPath || '').toLowerCase();
+    if (!shellName.includes('cmd') && !isWindowsPosixShell(shellPath)) {
+      return `& ${allParts.join(' ')}`;
+    }
+  }
+  return allParts.join(' ');
 }

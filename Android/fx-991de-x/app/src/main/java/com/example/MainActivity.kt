@@ -9,9 +9,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -51,6 +54,29 @@ fun Fx991DeXApp(vm: CalculatorViewModel = viewModel()) {
 
     Fx991DeXTheme(themeMode = state.themeMode) {
         val palette = LocalCalculatorPalette.current
+        val activity = LocalContext.current as? ComponentActivity
+        val isLightCanvas = palette.canvasBackground.luminance() > 0.5f
+
+        LaunchedEffect(activity, isLightCanvas) {
+            activity?.enableEdgeToEdge(
+                statusBarStyle = if (isLightCanvas) {
+                    SystemBarStyle.light(
+                        android.graphics.Color.TRANSPARENT,
+                        android.graphics.Color.TRANSPARENT
+                    )
+                } else {
+                    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                },
+                navigationBarStyle = if (isLightCanvas) {
+                    SystemBarStyle.light(
+                        android.graphics.Color.TRANSPARENT,
+                        android.graphics.Color.TRANSPARENT
+                    )
+                } else {
+                    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                }
+            )
+        }
 
         Box(
             modifier = Modifier

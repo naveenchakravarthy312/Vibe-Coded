@@ -109,4 +109,24 @@ class TerminalBufferTest {
         buffer.append("1\n2\n3\n4\n5\n")
         assertEquals("3\n4\n5\n", buffer.getFullText())
     }
+
+    @Test
+    fun testAppendStatusLineStartsOnFreshLine() {
+        val buffer = TerminalBuffer()
+        buffer.append("naveen@MacBookAir > ~ ")
+        buffer.appendStatusLine("\u001B[33mConnecting to naveen@192.168.2.226:22...\u001B[0m")
+        assertEquals(
+            "naveen@MacBookAir > ~ \nConnecting to naveen@192.168.2.226:22...\n",
+            buffer.getPlainText()
+        )
+    }
+
+    @Test
+    fun testCupHomeAndEraseDisplayClearsViewport() {
+        val buffer = TerminalBuffer()
+        buffer.setViewportRows(10)
+        buffer.append("line1\nline2\nline3\n")
+        buffer.append("\u001B[H\u001B[Jprompt$ ")
+        assertEquals("prompt$ ", buffer.getPlainText())
+    }
 }

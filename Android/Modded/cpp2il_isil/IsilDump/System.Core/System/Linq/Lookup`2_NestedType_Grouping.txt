@@ -1,0 +1,469 @@
+Type: System.Linq.Lookup`2+Grouping
+
+Method: System.Void Add(TElement element)
+
+Disassembly:
+	0x025729B4 BLR X22
+	0x025729B8 LDR X8, [X20 + 0x20]
+	0x025729BC MOV W22, W0
+	0x025729C0 ADD X9, X8, 0x135
+	0x025729C4 LDRH W9, [X9]
+	0x025729C8 TBNZ X9, 0x0, 0x25729E4
+	0x025729CC MOV X0, X8
+	0x025729D0 BL 0x19FEE18
+	0x025729D4 LDR X8, [X20 + 0x20]
+	0x025729D8 ADD X9, X8, 0x135
+	0x025729DC LDRH W9, [X9]
+	0x025729E0 B 0x25729E8
+	0x025729E4 MOV X0, X8
+	0x025729E8 LDR X10, [X0 + 0xC0]
+	0x025729EC LDR X10, [X10 + 0x68]
+	0x025729F0 LDR X4, [X10]
+	0x025729F4 TBNZ X9, 0x0, 0x2572A0C
+	0x025729F8 MOV X0, X8
+	0x025729FC STR X4, [X31 + 0x8]
+	0x02572A00 BL 0x19FEE18
+	0x02572A04 LDR X4, [X31 + 0x8]
+	0x02572A08 MOV X8, X0
+	0x02572A0C LDR X8, [X8 + 0xC0]
+	0x02572A10 MOV X0, X19
+	0x02572A14 MOV W1, W21
+	0x02572A18 MOV W2, W22
+	0x02572A1C LDP X20, X19, [X31 + 0x20]
+	0x02572A20 LDP X22, X21, [X31 + 0x10]
+	0x02572A24 LDR X3, [X8 + 0x68]
+	0x02572A28 LDR X30, [X31], #0x30
+	0x02572A2C BR X4
+	0x02572A30 STR X30, [X31 - 0x40]!
+	0x02572A34 STP X24, X23, [X31 + 0x10]
+	0x02572A38 STP X22, X21, [X31 + 0x20]
+	0x02572A3C STP X20, X19, [X31 + 0x30]
+	0x02572A40 LDR X8, [X6 + 0x20]
+	0x02572A44 MOV X19, X5
+	0x02572A48 MOV X20, X4
+	0x02572A4C MOV X21, X3
+	0x02572A50 MOV W23, W2
+	0x02572A54 MOV W22, W1
+	0x02572A58 ADD X9, X8, 0x135
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X21, X0
+	006 Add X21, X21, 32
+	007 Move X8, [X21]
+	008 Compare X8, 0
+	009 JumpIfEqual {43}
+	010 Move W9, [X0+40]
+	011 Move W10, [X8+24]
+	012 Move X19, X0
+	013 Move X20, X1
+	014 NotImplemented "Instruction CMP not yet implemented."
+	015 Move W8, 0xC0000000
+	016 Add W31, W9, W8
+	017 Move X8, [X2+32]
+	018 Move W1, W9
+	019 ShiftRight W1, 31
+	020 And W1, W1, 0x3FFFFFFF
+	021 Move X0, X21
+	022 Move X8, [X8+192]
+	023 Move X2, [X8+16]
+	024 Call Array.Resize, X0, X1
+	025 Move X8, [X21]
+	026 Compare X8, 0
+	027 JumpIfEqual {43}
+	028 NotImplemented "Instruction LDRSW not yet implemented."
+	029 Move W10, [X8+24]
+	030 NotImplemented "Instruction CMP not yet implemented."
+	031 Add X0, X8, X9
+	032 Move X1, X20
+	033 Move [X0+32], X20
+	034 Call 0x19C9BAC
+	035 Move W8, [X19+40]
+	036 Add W8, W8, 1
+	037 Move [X19+40], W8
+	038 Move X20, [X31+16]
+	039 Move X19, [X31+24]
+	040 Move X30, [X31+32]
+	041 Move X21, [X31+40]
+	042 Return 
+	043 Call 0x19C9E78
+	044 Call 0x19C9E80
+	045 Move X19, X2
+	046 Call 0x19C9E88
+	047 Move X1, X19
+	048 Call 0x19C9D3C
+
+Method: System.Collections.Generic.IEnumerator`1<TElement> GetEnumerator()
+
+Disassembly:
+	0x02572A5C MOV W24, W0
+	0x02572A60 LDRH W9, [X9]
+	0x02572A64 TBNZ X9, 0x0, 0x2572A74
+	0x02572A68 MOV X0, X8
+	0x02572A6C BL 0x19FEE18
+	0x02572A70 MOV X8, X0
+	0x02572A74 LDR X8, [X8 + 0xC0]
+	0x02572A78 SXTW X9, W24
+	0x02572A7C LDR X8, [X8 + 0x70]
+	0x02572A80 LDRSW X8, [X8 + 0xFC]
+	0x02572A84 ADD X8, X8, W23, SXTW
+	0x02572A88 ADD X10, X8, 0x4
+	0x02572A8C MUL X8, X8, X9
+	0x02572A90 MUL X10, X10, X9
+	0x02572A94 SMADDL X9, X23, X24, X31
+	0x02572A98 LDP X24, X23, [X31 + 0x10]
+	0x02572A9C ADD X0, X10, W22, 0x2, SXTW
+	0x02572AA0 STR X9, [X21]
+	0x02572AA4 STR X8, [X20]
+	0x02572AA8 LDP X22, X21, [X31 + 0x20]
+	0x02572AAC STR X10, [X19]
+	0x02572AB0 LDP X20, X19, [X31 + 0x30]
+	0x02572AB4 LDR X30, [X31], #0x40
+	0x02572AB8 RET
+	0x02572ABC LDR W8, [X0 + 0x30]
+	0x02572AC0 CMP W8, 0x1
+	0x02572AC4 B.LT 0x2572AE8
+	0x02572AC8 LDR W9, [X0 + 0x34]
+	0x02572ACC TBNZ X9, 0x1F, 0x2572AF0
+	0x02572AD0 LDR X11, [X0 + 0x10]
+	0x02572AD4 MOV W10, W31
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X8, [X1+32]
+	005 Move X20, X1
+	006 Move X19, X0
+	007 Move X8, [X8+192]
+	008 Move X8, [X8+40]
+	009 Add X9, X8, 309
+	010 NotImplemented "Instruction LDRH not yet implemented."
+	011 Move TEMP, X9
+	012 And TEMP, TEMP, 1
+	013 Compare TEMP, 1
+	014 JumpIfEqual {18}
+	015 Move X0, X8
+	016 Call 0x1A02E18
+	017 Move X8, X0
+	018 Move X0, X8
+	019 Call 0x19C9E68
+	020 Move X8, [X20+32]
+	021 Move W1, W31
+	022 Move X20, X0
+	023 Move X8, [X8+192]
+	024 Move X2, [X8+48]
+	025 Call 0x20F0340, X0, X1
+	026 Compare X20, 0
+	027 JumpIfEqual {37}
+	028 Move X0, X20
+	029 Move X1, X19
+	030 Move [X0+32], X19
+	031 Call 0x19C9BAC
+	032 Move X0, X20
+	033 Move X20, [X31+16]
+	034 Move X19, [X31+24]
+	035 Move X30, [X31+32]
+	036 Return X0
+	037 Call 0x19C9E78
+
+Method: System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+
+Disassembly:
+	0x02572AD8 LDR W9, [X11, X9, LSL #2]
+	0x02572ADC ADD W10, W10, 0x1
+	0x02572AE0 TBZ X9, 0x1F, 0x2572AD8
+	0x02572AE4 B 0x2572AF4
+
+ISIL:
+	001 Move X8, [X1+32]
+	002 Move X8, [X8+192]
+	003 Move X1, [X8+64]
+	004 Call 0x2572A5C, X0
+	005 Return X0
+
+Method: System.Int32 System.Collections.Generic.ICollection<TElement>.get_Count()
+
+Disassembly:
+	0x02572AE8 MOV W0, W31
+	0x02572AEC RET
+
+ISIL:
+	001 Move W0, [X0+40]
+	002 Return X0
+
+Method: System.Boolean System.Collections.Generic.ICollection<TElement>.get_IsReadOnly()
+
+Disassembly:
+	0x02572AF0 MOV W10, W31
+	0x02572AF4 LDR W9, [X0 + 0x24]
+
+ISIL:
+	001 Move W0, 1
+	002 Return X0
+
+Method: System.Void System.Collections.Generic.ICollection<TElement>.Add(TElement item)
+
+Disassembly:
+	0x02572AF8 CMP W9, W8
+	0x02572AFC CSEL W8, W9, W8, LT
+	0x02572B00 SUB W0, W8, W10
+	0x02572B04 RET
+	0x02572B08 STP X29, X30, [X31 - 0x50]!
+	0x02572B0C STR X25, [X31 + 0x10]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, X31
+	004 Move X19, X2
+	005 Call Error.NotSupported
+	006 Move X1, X19
+	007 Call 0x19C9D3C
+
+Method: System.Void System.Collections.Generic.ICollection<TElement>.Clear()
+
+Disassembly:
+	0x02572B10 STP X24, X23, [X31 + 0x20]
+	0x02572B14 STP X22, X21, [X31 + 0x30]
+	0x02572B18 STP X20, X19, [X31 + 0x40]
+	0x02572B1C ADD X29, X31, 0x0
+	0x02572B20 SUB X31, X31, 0x10
+	0x02572B24 MRS X25, 0xC000
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, X31
+	004 Move X19, X1
+	005 Call Error.NotSupported
+	006 Move X1, X19
+	007 Call 0x19C9D3C
+
+Method: System.Boolean System.Collections.Generic.ICollection<TElement>.Contains(TElement item)
+
+Disassembly:
+	0x02572B28 MOV X20, X2
+	0x02572B2C MOV X21, X1
+	0x02572B30 LDR X8, [X25 + 0x28]
+	0x02572B34 MOV X19, X0
+	0x02572B38 STUR X8, [X29 - 0x8]
+	0x02572B3C LDR X8, [X2 + 0x20]
+	0x02572B40 ADD X9, X8, 0x135
+	0x02572B44 LDRH W9, [X9]
+	0x02572B48 TBNZ X9, 0x0, 0x2572B64
+	0x02572B4C MOV X0, X8
+	0x02572B50 BL 0x19FEE18
+	0x02572B54 LDR X8, [X20 + 0x20]
+	0x02572B58 ADD X9, X8, 0x135
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X8, [X2+32]
+	003 Move W3, [X0+40]
+	004 Move W2, W31
+	005 Move X9, [X8+192]
+	006 Move X8, [X0+32]
+	007 Move X4, [X9+72]
+	008 Move X0, X8
+	009 Call Array.IndexOf, X0, X1, X2, X3
+	010 NotImplemented "Instruction ORN not yet implemented."
+	011 Move W0, W8
+	012 ShiftRight W0, 31
+	013 And W0, W0, 0x7FFFFFFF
+	014 Move X30, [X31+16]
+	015 Return X0
+
+Method: System.Void System.Collections.Generic.ICollection<TElement>.CopyTo(TElement[] array, System.Int32 arrayIndex)
+
+Disassembly:
+	0x02572B5C LDRH W9, [X9]
+	0x02572B60 B 0x2572B68
+	0x02572B64 MOV X0, X8
+	0x02572B68 LDR X10, [X0 + 0xC0]
+	0x02572B6C LDR X10, [X10 + 0x70]
+	0x02572B70 LDR W24, [X10 + 0xFC]
+	0x02572B74 TBNZ X9, 0x0, 0x2572B84
+	0x02572B78 MOV X0, X8
+
+ISIL:
+	001 Move X8, [X0+32]
+	002 Move W4, [X0+40]
+	003 Move W3, W2
+	004 Move X2, X1
+	005 Move W1, W31
+	006 Move X5, X31
+	007 Move X0, X8
+	008 Call Array.Copy, X0, X1, X2, X3, X4
+	009 Return 
+
+Method: System.Boolean System.Collections.Generic.ICollection<TElement>.Remove(TElement item)
+
+Disassembly:
+	0x02572B7C BL 0x19FEE18
+	0x02572B80 MOV X8, X0
+	0x02572B84 LDR X8, [X8 + 0xC0]
+	0x02572B88 LDR X0, [X8 + 0x70]
+	0x02572B8C ADD X8, X0, 0x135
+	0x02572B90 LDRH W8, [X8]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, X31
+	004 Move X19, X2
+	005 Call Error.NotSupported
+	006 Move X1, X19
+	007 Call 0x19C9D3C
+
+Method: System.Int32 System.Collections.Generic.IList<TElement>.IndexOf(TElement item)
+
+Disassembly:
+	0x02572B94 TBNZ X8, 0x0, 0x2572B9C
+	0x02572B98 BL 0x19FEE18
+	0x02572B9C LDR W8, [X0 + 0xFC]
+	0x02572BA0 ADD X9, X31, 0x0
+	0x02572BA4 ADD W8, W8, 0x10
+	0x02572BA8 ADD X8, X8, 0xF
+	0x02572BAC AND X8, X8, 0x1FFFFFFFF
+	0x02572BB0 SUB X22, X9, X8
+
+ISIL:
+	001 Move X8, [X2+32]
+	002 Move W3, [X0+40]
+	003 Move W2, W31
+	004 Move X9, [X8+192]
+	005 Move X8, [X0+32]
+	006 Move X4, [X9+72]
+	007 Move X0, X8
+	008 Call Array.IndexOf, X0, X1, X2, X3
+	009 Return X0
+
+Method: System.Void System.Collections.Generic.IList<TElement>.Insert(System.Int32 index, TElement item)
+
+Disassembly:
+	0x02572BB4 ADD X31, X22, 0x0
+	0x02572BB8 ADD X9, X24, 0xF
+	0x02572BBC ADD X8, X31, 0x0
+	0x02572BC0 AND X9, X9, 0x1FFFFFFFF
+	0x02572BC4 SUB X23, X8, X9
+	0x02572BC8 ADD X31, X23, 0x0
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, X31
+	004 Move X19, X3
+	005 Call Error.NotSupported
+	006 Move X1, X19
+	007 Call 0x19C9D3C
+
+Method: System.Void System.Collections.Generic.IList<TElement>.RemoveAt(System.Int32 index)
+
+Disassembly:
+	0x02572BCC MOV X0, X23
+	0x02572BD0 MOV X1, X21
+	0x02572BD4 MOV X2, X24
+	0x02572BD8 BL 0x39BAC70
+	0x02572BDC LDR X0, [X20 + 0x20]
+	0x02572BE0 ADD X8, X0, 0x135
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, X31
+	004 Move X19, X2
+	005 Call Error.NotSupported
+	006 Move X1, X19
+	007 Call 0x19C9D3C
+
+Method: TElement System.Collections.Generic.IList<TElement>.get_Item(System.Int32 index)
+
+Disassembly:
+	0x02572BE4 LDRH W8, [X8]
+	0x02572BE8 TBNZ X8, 0x0, 0x2572BF0
+	0x02572BEC BL 0x19FEE18
+	0x02572BF0 LDR X8, [X0 + 0xC0]
+	0x02572BF4 LDR X21, [X8 + 0x70]
+	0x02572BF8 ADD X8, X21, 0x135
+	0x02572BFC LDRH W8, [X8]
+	0x02572C00 TBNZ X8, 0x0, 0x2572C10
+	0x02572C04 MOV X0, X21
+	0x02572C08 BL 0x19FEE18
+	0x02572C0C MOV X21, X0
+	0x02572C10 LDR X0, [X20 + 0x20]
+	0x02572C14 ADD X8, X0, 0x135
+	0x02572C18 LDRH W8, [X8]
+	0x02572C1C TBNZ X8, 0x0, 0x2572C24
+	0x02572C20 BL 0x19FEE18
+	0x02572C24 LDR X8, [X0 + 0xC0]
+	0x02572C28 SUB X5, X29, 0xC
+	0x02572C2C MOV X0, X21
+	0x02572C30 MOV X2, X22
+	0x02572C34 MOV X3, X23
+	0x02572C38 MOV X4, X31
+	0x02572C3C LDR X1, [X8 + 0x88]
+	0x02572C40 BL 0x19C684C
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move TEMP, X1
+	004 And TEMP, TEMP, -2147483648
+	005 Compare TEMP, -2147483648
+	006 Invalid "Jump target not found in method."
+	007 Move W8, [X0+40]
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 Move X8, [X0+32]
+	010 Compare X8, 0
+	011 JumpIfEqual {26}
+	012 Move W9, [X8+24]
+	013 NotImplemented "Instruction CMP not yet implemented."
+	014 Add X8, X8, W1
+	015 Move X0, [X8+32]
+	016 Move X30, [X31+16]
+	017 Move X19, [X31+24]
+	018 Return X0
+	019 Move X19, X2
+	020 Move X0, [0x166CF90]
+	021 Call 0x19C9C14
+	022 Move X1, X31
+	023 Call Error.ArgumentOutOfRange, X0
+	024 Move X1, X19
+	025 Call 0x19C9D3C
+	026 Call 0x19C9E78
+	027 Call 0x19C9E80
+
+Method: System.Void System.Collections.Generic.IList<TElement>.set_Item(System.Int32 index, TElement value)
+
+Disassembly:
+	0x02572C44 LDUR W8, [X29 - 0xC]
+	0x02572C48 LDR W9, [X19 + 0x2C]
+	0x02572C4C LDR X10, [X25 + 0x28]
+	0x02572C50 LDUR X11, [X29 - 0x8]
+	0x02572C54 CMP X10, X11
+	0x02572C58 B.NE 0x2572C80
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, X31
+	004 Move X19, X3
+	005 Call Error.NotSupported
+	006 Move X1, X19
+	007 Call 0x19C9D3C
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02572C5C SUB W9, W9, 0x1
+	0x02572C60 AND W0, W9, W8, 0x0
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+

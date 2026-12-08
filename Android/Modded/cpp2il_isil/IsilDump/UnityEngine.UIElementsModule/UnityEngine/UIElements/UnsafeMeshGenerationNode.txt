@@ -1,0 +1,329 @@
+Type: UnityEngine.UIElements.UnsafeMeshGenerationNode
+
+Method: UnityEngine.UIElements.MeshGenerationNodeImpl GetManaged()
+
+Disassembly:
+	0x03969100 LDP X22, X8, [X21 + 0x18]
+	0x03969104 SUB X8, X19, X8
+	0x03969108 CMP X8, X22
+	0x0396910C B.LT 0x3969160
+	0x03969110 LDR X8, [X31 + 0xA8]
+	0x03969114 LDR X0, [X8 + 0x28]
+	0x03969118 CBZ X0, 0x39691E4
+	0x0396911C LDR X2, [X26]
+	0x03969120 MOV X1, X21
+	0x03969124 BL 0x257A554
+	0x03969128 TBNZ X0, 0x0, 0x3969144
+	0x0396912C LDR X8, [X21]
+	0x03969130 LDP X9, X3, [X8 + 0x178]
+	0x03969134 MOV X0, X21
+	0x03969138 MOV X1, X22
+	0x0396913C MOV X2, X19
+	0x03969140 BLR X9
+	0x03969144 LDR X8, [X21]
+	0x03969148 LDR X9, [X21 + 0x28]
+	0x0396914C LDP X10, X1, [X8 + 0x198]
+	0x03969150 STP X19, X9, [X21 + 0x18]
+	0x03969154 MOV X0, X21
+	0x03969158 BLR X10
+	0x0396915C TBNZ X0, 0x0, 0x3969174
+	0x03969160 LDR X8, [X21 + 0x30]
+	0x03969164 CMP X8, 0x1
+	0x03969168 B.LT 0x396919C
+	0x0396916C CMP X19, X8
+	0x03969170 B.LE 0x396919C
+	0x03969174 LDR X8, [X31 + 0xA8]
+	0x03969178 LDR X0, [X8 + 0x28]
+	0x0396917C CBZ X0, 0x39691E0
+	0x03969180 LDR X2, [X26]
+	0x03969184 MOV X1, X21
+	0x03969188 BL 0x257A554
+	0x0396918C TBNZ X0, 0x0, 0x396919C
+	0x03969190 LDR X0, [X31 + 0xA8]
+	0x03969194 MOV X1, X21
+	0x03969198 BL 0x3968CF8
+	0x0396919C LDR X8, [X31 + 0xA8]
+	0x039691A0 ADD W27, W27, 0x1
+	0x039691A4 CMP W23, W27
+	0x039691A8 STR W20, [X8 + 0x34]
+	0x039691AC B.NE 0x39690D4
+	0x039691B0 ADD X0, X31, 0x0
+	0x039691B4 BL 0x19C059C
+	0x039691B8 LDP X20, X19, [X31 + 0xF0]
+	0x039691BC LDR X29, [X31 + 0xA0]
+	0x039691C0 LDP X22, X21, [X31 + 0xE0]
+	0x039691C4 LDP X24, X23, [X31 + 0xD0]
+	0x039691C8 LDP X26, X25, [X31 + 0xC0]
+	0x039691CC LDP X30, X27, [X31 + 0xB0]
+	0x039691D0 ADD X31, X31, 0x100
+	0x039691D4 RET
+	0x039691D8 BL 0x19C5E78
+	0x039691DC BL 0x19C5E78
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move W8, [0x531DBD]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0x2C55C8]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X20+3517], W8
+	014 Move X0, [X19]
+	015 Compare X0, 0
+	016 Invalid "Jump target not found in method."
+	017 Move X1, X31
+	018 Move TEMP, X0
+	019 And TEMP, TEMP, 1
+	020 Compare TEMP, 1
+	021 JumpIfEqual {26}
+	022 Call IntPtr.op_Explicit, X0
+	023 Move X0, [X0]
+	024 Compare X0, 0
+	025 Invalid "Jump target not found in method."
+	026 Call GCHandle.GetTarget, X0
+	027 Compare X0, 0
+	028 JumpIfEqual {39}
+	029 Move X8, [0x2C55C8]
+	030 Move X1, [X8]
+	031 Move X8, [X0]
+	032 Move W10, [X8+304]
+	033 Move W9, [X1+304]
+	034 NotImplemented "Instruction CMP not yet implemented."
+	035 Move X8, [X8+200]
+	036 Add X8, X8, X9
+	037 NotImplemented "Instruction LDUR not yet implemented."
+	038 NotImplemented "Instruction CMP not yet implemented."
+	039 Move X20, [X31+16]
+	040 Move X19, [X31+24]
+	041 Move X30, [X31+32]
+	042 Return X0
+	043 Call 0x19CA1F8
+	044 Move X0, [0x26FD30]
+	045 Call 0x19C9C14
+	046 Call 0x19C9E68
+	047 Move X19, X0
+	048 Move X0, [0x285060]
+	049 Call 0x19C9C14
+	050 Move X1, X0
+	051 Move X0, X19
+	052 Move X2, X31
+	053 Call InvalidOperationException..ctor, X0, X1
+	054 Move X0, [0x285068]
+	055 Call 0x19C9C14
+	056 Move X1, X0
+	057 Move X0, X19
+	058 Call 0x19C9D3C
+
+Method: System.Void Create(System.Runtime.InteropServices.GCHandle handle, out UnityEngine.UIElements.UnsafeMeshGenerationNode node)
+
+Disassembly:
+	0x039691E0 BL 0x19C5E78
+	0x039691E4 BL 0x19C5E78
+
+ISIL:
+	001 Move [X1], X0
+	002 Return 
+
+Method: System.Void DrawMesh(Unity.Collections.NativeSlice`1<UnityEngine.UIElements.Vertex> vertices, Unity.Collections.NativeSlice`1<System.UInt16> indices, UnityEngine.Texture texture = null)
+
+Disassembly:
+	0x039691E8 BL 0x19C5E78
+	0x039691EC B 0x396921C
+	0x039691F0 B 0x396921C
+	0x039691F4 B 0x396921C
+	0x039691F8 B 0x396921C
+	0x039691FC B 0x396921C
+	0x03969200 B 0x396921C
+	0x03969204 B 0x396921C
+	0x03969208 B 0x396921C
+	0x0396920C B 0x396921C
+	0x03969210 B 0x396921C
+	0x03969214 B 0x396921C
+	0x03969218 B 0x396921C
+	0x0396921C MOV X19, X0
+	0x03969220 CMP W1, 0x1
+	0x03969224 B.NE 0x3969244
+	0x03969228 MOV X0, X19
+	0x0396922C BL 0x39BAC10
+	0x03969230 LDR X8, [X0]
+	0x03969234 STR X8, [X31]
+	0x03969238 BL 0x39BAC20
+	0x0396923C B 0x39691B0
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move X23, X1
+	008 Move X1, X31
+	009 Move X19, X5
+	010 Move X20, X4
+	011 Move X21, X3
+	012 Move X22, X2
+	013 Call 0x383A27C
+	014 Compare X0, 0
+	015 JumpIfEqual {28}
+	016 Move X2, X22
+	017 Move X3, X21
+	018 Move X4, X20
+	019 Move X5, X19
+	020 Move X20, [X31+32]
+	021 Move X19, [X31+40]
+	022 Move X22, [X31+16]
+	023 Move X21, [X31+24]
+	024 Move X1, X23
+	025 Move W6, W31
+	026 Move X30, [X31+48]
+	027 Move X23, [X31+56]
+	028 Call 0x19C9E78
+
+Method: System.Void DrawMeshInternal(Unity.Collections.NativeSlice`1<UnityEngine.UIElements.Vertex> vertices, Unity.Collections.NativeSlice`1<System.UInt16> indices, UnityEngine.Texture texture = null, System.Boolean skipAtlas = False)
+
+Disassembly:
+	0x039692FC LDR X1, [X23]
+	0x03969300 MOV X20, X0
+	0x03969304 BL 0x26D8A68
+	0x03969308 MOV X0, X19
+	0x0396930C MOV X1, X20
+	0x03969310 STR X20, [X0 + 0x20]!
+	0x03969314 BL 0x19C5BAC
+	0x03969318 LDR X0, [X22]
+	0x0396931C BL 0x19C5E68
+	0x03969320 LDR X1, [X21]
+	0x03969324 MOV X20, X0
+	0x03969328 BL 0x2579E50
+	0x0396932C MOV X0, X19
+	0x03969330 MOV X1, X20
+	0x03969334 STR X20, [X0 + 0x28]!
+	0x03969338 BL 0x19C5BAC
+	0x0396933C MOVN W8, 0x0
+	0x03969340 STRB W31, [X19 + 0x30]
+	0x03969344 MOV X0, X19
+	0x03969348 STR W8, [X19 + 0x34]
+	0x0396934C LDP X20, X19, [X31 + 0x30]
+	0x03969350 LDP X22, X21, [X31 + 0x20]
+	0x03969354 MOV X1, X31
+	0x03969358 LDP X24, X23, [X31 + 0x10]
+	0x0396935C LDR X30, [X31], #0x40
+
+ISIL:
+	001 Move [X31-64], X30
+	002 Move [X31+16], X24
+	003 Move [X31+24], X23
+	004 Move [X31+32], X22
+	005 Move [X31+40], X21
+	006 Move [X31+48], X20
+	007 Move [X31+56], X19
+	008 Move X24, X1
+	009 Move X1, X31
+	010 Move W22, W6
+	011 Move X19, X5
+	012 Move X20, X4
+	013 Move X21, X3
+	014 Move X23, X2
+	015 Call 0x383A27C
+	016 Compare X0, 0
+	017 JumpIfEqual {33}
+	018 And W6, W22, 1
+	019 Move X1, X24
+	020 Move X2, X23
+	021 Move X3, X21
+	022 Move X4, X20
+	023 Move X5, X19
+	024 Move X20, [X31+48]
+	025 Move X19, [X31+56]
+	026 Move X22, [X31+32]
+	027 Move X21, [X31+40]
+	028 Move X24, [X31+16]
+	029 Move X23, [X31+24]
+	030 Move X30, [X31+64]
+	031 Call MeshGenerationNodeImpl.DrawMesh, X0, X1, X2, X3, X4
+	032 Return 
+	033 Call 0x19C9E78
+
+Method: System.Void DrawGradientsInternal(Unity.Collections.NativeSlice`1<UnityEngine.UIElements.Vertex> vertices, Unity.Collections.NativeSlice`1<System.UInt16> indices, UnityEngine.UIElements.VectorImage gradientsOwner)
+
+Disassembly:
+	0x03969360 B 0x2E2B20C
+	0x03969364 LDR S0, [X0]
+	0x03969368 LDR S1, [X0 + 0x8]
+	0x0396936C FADD S0, S0, S1
+	0x03969370 RET
+	0x03969374 LDR S0, [X0 + 0x4]
+	0x03969378 LDR S1, [X0 + 0xC]
+	0x0396937C FADD S0, S0, S1
+	0x03969380 RET
+	0x03969384 STP S0, S1, [X0]
+	0x03969388 STP S2, S3, [X0 + 0x8]
+	0x0396938C RET
+	0x03969390 FADD S6, S4, S6
+	0x03969394 FADD S7, S5, S7
+	0x03969398 FADD S0, S0, S4
+	0x0396939C FADD S1, S1, S5
+	0x039693A0 FSUB S2, S2, S6
+	0x039693A4 MOVI D6, 0x0
+	0x039693A8 FSUB S3, S3, S7
+	0x039693AC FCMP S2, 0x0
+	0x039693B0 FCSEL S2, S6, S2, MI
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move X23, X1
+	008 Move X1, X31
+	009 Move X19, X5
+	010 Move X20, X4
+	011 Move X21, X3
+	012 Move X22, X2
+	013 Call 0x383A27C
+	014 Compare X0, 0
+	015 JumpIfEqual {27}
+	016 Move X2, X22
+	017 Move X3, X21
+	018 Move X4, X20
+	019 Move X5, X19
+	020 Move X20, [X31+32]
+	021 Move X19, [X31+40]
+	022 Move X22, [X31+16]
+	023 Move X21, [X31+24]
+	024 Move X1, X23
+	025 Move X30, [X31+48]
+	026 Move X23, [X31+56]
+	027 Call 0x19C9E78
+
+Method: UnityEngine.UIElements.UIR.Entry GetParentEntry()
+
+Disassembly:
+	0x039694A0 FCCMP S0, S1, 0x0, EQ
+	0x039694A4 CSET W0, EQ
+	0x039694A8 RET
+	0x039694AC FMOV S0, W0
+	0x039694B0 FMOV S1, W1
+	0x039694B4 EOR X8, X1, X0, 0x0
+	0x039694B8 UBFM X8, X8, 0x20, 0x3F
+	0x039694BC FCMP S0, S1
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X1, X31
+	003 Call 0x383A27C
+	004 Compare X0, 0
+	005 JumpIfEqual {9}
+	006 Move X0, [X0+24]
+	007 Move X30, [X31+16]
+	008 Return X0
+	009 Call 0x19C9E78
+

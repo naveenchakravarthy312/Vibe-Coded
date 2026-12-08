@@ -1,0 +1,19 @@
+Type: UnityEngine.VFX.VFXEventAttribute+BindingsMarshaller
+
+Method: System.IntPtr ConvertToNative(UnityEngine.VFX.VFXEventAttribute eventAttibute)
+
+Disassembly:
+	0x039BCA20 ADRP X16, 0x27A000
+	0x039BCA24 LDR X17, [X16 + 0x2E0]
+	0x039BCA28 ADD X16, X16, 0x2E0
+	0x039BCA2C BR X17
+	0x039BCA30 ADRP X16, 0x27A000
+
+ISIL:
+	001 Compare X0, 0
+	002 JumpIfEqual {5}
+	003 Move X0, [X0+16]
+	004 Return X0
+	005 Move [X31-16], X30
+	006 Call 0x19C9E78
+

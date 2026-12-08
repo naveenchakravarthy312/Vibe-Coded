@@ -1,0 +1,160 @@
+Type: UnityEngine.UIElements.Layout.LayoutMeasureFunction
+
+Method: System.Void .ctor(System.Object object, System.IntPtr method)
+
+Disassembly:
+	0x0388FEBC LDRB W8, [X21 + 0x4D1]
+	0x0388FEC0 TBNZ X8, 0x0, 0x388FED8
+	0x0388FEC4 ADRP X0, 0x39E000
+	0x0388FEC8 LDR X0, [X0 + 0x558]
+	0x0388FECC BL 0x19C5C00
+	0x0388FED0 MOVZ W8, 0x1
+	0x0388FED4 STRB W8, [X21 + 0x4D1]
+	0x0388FED8 CBZ X20, 0x388FF20
+	0x0388FEDC ADRP X8, 0x39E000
+	0x0388FEE0 LDR X8, [X8 + 0x558]
+	0x0388FEE4 LDR X9, [X20]
+	0x0388FEE8 LDR X8, [X8]
+	0x0388FEEC CMP X9, X8
+	0x0388FEF0 B.NE 0x388FF20
+	0x0388FEF4 MOV X0, X20
+	0x0388FEF8 BL 0x19C5D58
+	0x0388FEFC LDR W9, [X19 + 0x28]
+	0x0388FF00 LDR X8, [X0 + 0x28]
+	0x0388FF04 CMP W9, W8
+	0x0388FF08 B.NE 0x388FF20
+	0x0388FF0C UBFM X8, X8, 0x20, 0x3F
+	0x0388FF10 LDR W9, [X19 + 0x2C]
+	0x0388FF14 CMP W9, W8
+	0x0388FF18 CSET W0, EQ
+	0x0388FF1C B 0x388FF24
+	0x0388FF20 MOV W0, W31
+	0x0388FF24 LDP X20, X19, [X31 + 0x10]
+	0x0388FF28 LDP X30, X21, [X31], #0x20
+	0x0388FF2C RET
+	0x0388FF30 LDP W8, W10, [X0 + 0x28]
+	0x0388FF34 MOVZ W9, 0x18D
+	0x0388FF38 MUL W8, W8, W9
+	0x0388FF3C EOR W0, W8, W10, 0x0
+	0x0388FF40 RET
+	0x0388FF44 SUB X31, X31, 0x60
+	0x0388FF48 STP D9, D8, [X31 + 0x30]
+	0x0388FF4C STP X30, X21, [X31 + 0x40]
+	0x0388FF50 STP X20, X19, [X31 + 0x50]
+	0x0388FF54 FMOV S8, S1
+	0x0388FF58 FMOV S9, S0
+	0x0388FF5C ADRP X21, 0x607000
+	0x0388FF60 ADRP X20, 0x39E000
+	0x0388FF64 LDRB W8, [X21 + 0x4D2]
+	0x0388FF68 MOV X19, X0
+	0x0388FF6C LDR X20, [X20 + 0x560]
+	0x0388FF70 TBNZ X8, 0x0, 0x388FF88
+	0x0388FF74 ADRP X0, 0x39E000
+	0x0388FF78 LDR X0, [X0 + 0x560]
+	0x0388FF7C BL 0x19C5C00
+	0x0388FF80 MOVZ W8, 0x1
+	0x0388FF84 STRB W8, [X21 + 0x4D2]
+	0x0388FF88 LDP V0, V1, [X19]
+	0x0388FF8C MOV X0, X19
+	0x0388FF90 LDR V2, [X19 + 0x2]
+	0x0388FF94 STP V0, V1, [X31]
+	0x0388FF98 STR V2, [X31 + 0x2]
+	0x0388FF9C BL 0x388E6BC
+	0x0388FFA0 MOV X8, X0
+	0x0388FFA4 LDR X0, [X20]
+	0x0388FFA8 LDR W19, [X8]
+	0x0388FFAC LDR W9, [X0 + 0xE4]
+	0x0388FFB0 CBNZ W9, 0x388FFB8
+	0x0388FFB4 BL 0x19C5D4C
+	0x0388FFB8 FMOV S0, S9
+	0x0388FFBC FMOV S1, S8
+	0x0388FFC0 ADD X0, X31, 0x0
+	0x0388FFC4 MOV W1, W19
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X8, [X2+8]
+	007 Move X20, X2
+	008 Move X21, X1
+	009 Move X19, X0
+	010 Move [X0+40], X2
+	011 Move [X0+16], X8
+	012 Move [X0+32], X1
+	013 Call 0x19C9BAC
+	014 Move W22, [X20+82]
+	015 Move X0, X20
+	016 Move [X19+64], X19
+	017 Call 0x19C9CD4
+	018 Move TEMP, X0
+	019 And TEMP, TEMP, 1
+	020 Compare TEMP, 1
+	021 JumpIfNotEqual {24}
+	022 NotImplemented "Instruction CMP not yet implemented."
+	023 Add X8, X8, 1060
+	024 NotImplemented "Instruction CMP not yet implemented."
+	025 Move W8, [X19+112]
+	026 Compare W8, 0
+	027 Invalid "Jump target not found in method."
+	028 Move X0, X20
+	029 Call 0x19C9CCC
+	030 Move W21, W0
+	031 Move X0, X20
+	032 Call 0x19CA250
+	033 Move TEMP, X21
+	034 And TEMP, TEMP, 1
+	035 Compare TEMP, 1
+	036 JumpIfNotEqual {49}
+	037 Move TEMP, X0
+	038 And TEMP, TEMP, 1
+	039 Compare TEMP, 1
+	040 Invalid "Jump target not found in method."
+	041 Add X8, X8, 1484
+	042 Compare X21, 0
+	043 Invalid "Jump target not found in method."
+	044 Move X8, [X19+16]
+	045 Move X9, [X19+32]
+	046 Move [X19+24], X8
+	047 Move [X19+64], X9
+	048 Add X8, X8, 1016
+	049 Move TEMP, X0
+	050 And TEMP, TEMP, 1
+	051 Compare TEMP, 1
+	052 Invalid "Jump target not found in method."
+	053 Add X8, X8, 1148
+	054 Add X8, X8, 1352
+	055 Add X8, X8, 1092
+	056 Move [X19+24], X8
+	057 Add X8, X8, 872
+	058 Move [X19+56], X8
+	059 Move X20, [X31+32]
+	060 Move X19, [X31+40]
+	061 Move X22, [X31+16]
+	062 Move X21, [X31+24]
+	063 Move X30, [X31+48]
+	064 Return 
+	065 Add X1, X1, 805
+	066 Move X0, X31
+	067 Call 0x19C9E94
+	068 Move X1, X31
+	069 Call 0x19C9D3C
+
+Method: System.Void Invoke(UnityEngine.UIElements.VisualElement ve, ref UnityEngine.UIElements.Layout.LayoutNode node, System.Single width, UnityEngine.UIElements.Layout.LayoutMeasureMode widthMode, System.Single height, UnityEngine.UIElements.Layout.LayoutMeasureMode heightMode, out UnityEngine.UIElements.Layout.LayoutSize result)
+
+Disassembly:
+	0x0388FFC8 BL 0x388FFE0
+	0x0388FFCC LDP X20, X19, [X31 + 0x50]
+	0x0388FFD0 LDP X30, X21, [X31 + 0x40]
+	0x0388FFD4 LDP D9, D8, [X31 + 0x30]
+	0x0388FFD8 ADD X31, X31, 0x60
+
+ISIL:
+	001 Move X8, [X0+64]
+	002 Move X7, [X0+24]
+	003 Move X6, [X0+40]
+	004 Move X0, X8
+	005 CallNoReturn X7
+

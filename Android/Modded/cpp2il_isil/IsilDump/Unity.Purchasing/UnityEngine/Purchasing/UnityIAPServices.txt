@@ -1,0 +1,886 @@
+Type: UnityEngine.Purchasing.UnityIAPServices
+
+Method: UnityEngine.Purchasing.IStoreService DefaultStore()
+
+Disassembly:
+	0x03615DF0 LDR X23, [X23 + 0xAC8]
+
+ISIL:
+	001 Call StoreServiceProvider.GetDefaultStoreService
+	002 Return X0
+
+Method: UnityEngine.Purchasing.IStoreService Store(System.String storeName)
+
+Disassembly:
+	0x03615DF4 ADD X0, X19, 0x2D8
+
+ISIL:
+	001 Call StoreServiceProvider.GetStoreService, X0
+	002 Return X0
+
+Method: UnityEngine.Purchasing.IPurchaseService DefaultPurchase()
+
+Disassembly:
+	0x03615DF8 STR X1, [X19 + 0x2D8]
+
+ISIL:
+	001 Call PurchaseServiceProvider.GetDefaultPurchaseService
+	002 Return X0
+
+Method: UnityEngine.Purchasing.IPurchaseService Purchase(System.String storeName)
+
+Disassembly:
+	0x035FE8CC LDR X20, [X20 + 0x10]
+
+ISIL:
+	001 Call PurchaseServiceProvider.GetPurchaseService, X0
+	002 Return X0
+
+Method: UnityEngine.Purchasing.IProductService DefaultProduct()
+
+Disassembly:
+	0x03615DFC BL 0x19C5BAC
+
+ISIL:
+	001 Call ProductServiceProvider.GetDefaultProductService
+	002 Return X0
+
+Method: UnityEngine.Purchasing.IProductService Product(System.String storeName)
+
+Disassembly:
+	0x03615E00 LDR X8, [X20]
+
+ISIL:
+	001 Call ProductServiceProvider.GetProductService, X0
+	002 Return X0
+
+Method: UnityEngine.Purchasing.StoreController StoreController(System.String storeName = null)
+
+Disassembly:
+	0x03615E04 MOV X1, X19
+	0x03615E08 LDR X8, [X8 + 0xB8]
+	0x03615E0C STR X19, [X8]
+	0x03615E10 LDR X8, [X20]
+	0x03615E14 LDR X0, [X8 + 0xB8]
+	0x03615E18 BL 0x19C5BAC
+	0x03615E1C LDR X0, [X21]
+	0x03615E20 MOVZ W1, 0x57
+	0x03615E24 BL 0x19C5CBC
+	0x03615E28 LDR X1, [X22]
+	0x03615E2C MOV X2, X31
+	0x03615E30 MOV X19, X0
+	0x03615E34 BL 0x2D1E938
+	0x03615E38 LDR X8, [X20]
+	0x03615E3C MOV X1, X19
+	0x03615E40 LDR X0, [X8 + 0xB8]
+	0x03615E44 STR X19, [X0 + 0x8]!
+	0x03615E48 BL 0x19C5BAC
+	0x03615E4C LDR X0, [X21]
+	0x03615E50 MOVZ W1, 0x26
+	0x03615E54 BL 0x19C5CBC
+	0x03615E58 LDR X1, [X23]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0x880F5E]
+	007 Move X21, [0x60A898]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x60A898]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X20+3934], W8
+	016 Move X0, [X21]
+	017 Call 0x19C9E68
+	018 Move X1, X19
+	019 Move X20, X0
+	020 Call StoreController..ctor, X0, X1
+	021 Move X0, X20
+	022 Move X20, [X31+16]
+	023 Move X19, [X31+24]
+	024 Move X30, [X31+32]
+	025 Move X21, [X31+40]
+	026 Return X0
+
+Method: System.Void SetStoreAsDefault(System.String storeName)
+
+Disassembly:
+	0x03615E5C MOV X2, X31
+	0x03615E60 MOV X19, X0
+	0x03615E64 BL 0x2D1E938
+	0x03615E68 LDR X8, [X20]
+	0x03615E6C MOV X1, X19
+	0x03615E70 LDP X22, X21, [X31 + 0x10]
+	0x03615E74 LDR X0, [X8 + 0xB8]
+	0x03615E78 STR X19, [X0 + 0x10]!
+	0x03615E7C LDP X20, X19, [X31 + 0x20]
+	0x03615E80 LDP X30, X23, [X31], #0x30
+	0x03615E84 B 0x19C5BAC
+	0x03615E88 BL 0x19C5E80
+	0x03615E8C BL 0x19C5E78
+	0x03615E90 STP X30, X19, [X31 - 0x10]!
+	0x03615E94 ADRP X19, 0x876000
+	0x03615E98 LDRB W8, [X19 + 0x2ED]
+	0x03615E9C CBNZ W8, 0x3615EB4
+	0x03615EA0 ADRP X0, 0x69C000
+	0x03615EA4 ADD X0, X0, 0x6C8
+	0x03615EA8 BL 0x19C5C00
+	0x03615EAC MOVZ W8, 0x1
+	0x03615EB0 STRB W8, [X19 + 0x2ED]
+	0x03615EB4 ADRP X19, 0x69C000
+	0x03615EB8 ADD X19, X19, 0x6C8
+	0x03615EBC LDR X0, [X19]
+	0x03615EC0 LDR W8, [X0 + 0xE4]
+	0x03615EC4 CBNZ W8, 0x3615ED0
+	0x03615EC8 BL 0x19C5D4C
+	0x03615ECC LDR X0, [X19]
+	0x03615ED0 LDR X8, [X0 + 0xB8]
+	0x03615ED4 LDR X0, [X8 + 0x8]
+	0x03615ED8 LDP X30, X19, [X31], #0x10
+	0x03615EDC RET
+	0x03615EE0 STP X30, X19, [X31 - 0x10]!
+	0x03615EE4 ADRP X19, 0x878000
+	0x03615EE8 LDRB W8, [X19 + 0x651]
+	0x03615EEC CBNZ W8, 0x3615F04
+	0x03615EF0 ADRP X0, 0x6A1000
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0x880F5F]
+	007 Move X20, [0x609C40]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x609C40]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+3935], W8
+	016 Move X0, [X20]
+	017 Move W8, [X0+228]
+	018 Compare W8, 0
+	019 Invalid "Jump target not found in method."
+	020 Call 0x19C9D4C
+	021 Move W8, [0x880F8A]
+	022 Compare W8, 0
+	023 JumpIfNotEqual {28}
+	024 Move X0, [0x609C40]
+	025 Call 0x19C9C00
+	026 Move W8, 1
+	027 Move [X21+3978], W8
+	028 Move X0, [X20]
+	029 Move W8, [X0+228]
+	030 Compare W8, 0
+	031 JumpIfNotEqual {34}
+	032 Call 0x19C9D4C
+	033 Move X0, [X20]
+	034 Move X8, [X0+184]
+	035 Move X1, X19
+	036 Move [X8], X19
+	037 Move X8, [X20]
+	038 Move X20, [X31+16]
+	039 Move X19, [X31+24]
+	040 Move X0, [X8+184]
+	041 Move X30, [X31+32]
+	042 Move X21, [X31+40]
+	043 Call 0x19C9BAC
+	044 Return 
+
+Method: System.String GetDefaultStore()
+
+Disassembly:
+	0x03615EF4 ADD X0, X0, 0x8B0
+	0x03615EF8 BL 0x19C5C00
+	0x03615EFC MOVZ W8, 0x1
+	0x03615F00 STRB W8, [X19 + 0x651]
+	0x03615F04 ADRP X19, 0x6A1000
+	0x03615F08 ADD X19, X19, 0x8B0
+	0x03615F0C LDR X0, [X19]
+	0x03615F10 LDR W8, [X0 + 0xE4]
+	0x03615F14 CBNZ W8, 0x3615F20
+	0x03615F18 BL 0x19C5D4C
+	0x03615F1C LDR X0, [X19]
+	0x03615F20 LDR X8, [X0 + 0xB8]
+	0x03615F24 LDR X0, [X8 + 0x30]
+	0x03615F28 LDP X30, X19, [X31], #0x10
+	0x03615F2C RET
+	0x03615F30 SUB X31, X31, 0x50
+	0x03615F34 STP X30, X23, [X31 + 0x20]
+	0x03615F38 STP X22, X21, [X31 + 0x30]
+	0x03615F3C STP X20, X19, [X31 + 0x40]
+	0x03615F40 ADRP X23, 0x87C000
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W8, [0x880F60]
+	005 Move X20, [0x609C40]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0x609C40]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X19+3936], W8
+	014 Move X0, [X20]
+	015 Move W8, [X0+228]
+	016 Compare W8, 0
+	017 JumpIfNotEqual {19}
+	018 Call 0x19C9D4C
+	019 Move X20, [X31+16]
+	020 Move X19, [X31+24]
+	021 Move X0, X31
+	022 Move X30, [X31+32]
+	023 Call DefaultStoreHelper.GetDefaultStoreName
+	024 Return X0
+
+Method: System.Void AddNewCustomStore(UnityEngine.Purchasing.IStoreWrapper customStoreWrapper)
+
+Disassembly:
+	0x03615F44 ADRP X22, 0x5BF000
+	0x03615F48 ADRP X20, 0x606000
+	0x03615F4C ADRP X21, 0x606000
+	0x03615F50 LDR X22, [X22 + 0x9B0]
+	0x03615F54 LDRB W9, [X23 + 0xF8B]
+	0x03615F58 LDR X20, [X20 + 0xB50]
+	0x03615F5C LDR X21, [X21 + 0xB58]
+	0x03615F60 MOV X19, X8
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Call StoreManager.Instance
+	005 Compare X0, 0
+	006 JumpIfEqual {12}
+	007 Move X1, X19
+	008 Move X30, [X31+16]
+	009 Move X19, [X31+24]
+	010 Call StoreManager.AddNewCustomStore, X0, X1
+	011 Return 
+	012 Call 0x19C9E78
+
+Method: System.Void AddNewStoreService(System.String storeName, System.Func`1<UnityEngine.Purchasing.IStoreService> createStoreService)
+
+Disassembly:
+	0x03615F64 TBNZ X9, 0x0, 0x3615F94
+	0x03615F68 ADRP X0, 0x5BF000
+	0x03615F6C LDR X0, [X0 + 0x9B0]
+	0x03615F70 BL 0x19C5C00
+	0x03615F74 ADRP X0, 0x606000
+	0x03615F78 LDR X0, [X0 + 0xB50]
+	0x03615F7C BL 0x19C5C00
+	0x03615F80 ADRP X0, 0x606000
+	0x03615F84 LDR X0, [X0 + 0xB58]
+	0x03615F88 BL 0x19C5C00
+	0x03615F8C MOVZ W8, 0x1
+	0x03615F90 STRB W8, [X23 + 0xF8B]
+	0x03615F94 MOVI V0.2D, 0x0
+	0x03615F98 LDR X0, [X22]
+	0x03615F9C MOVZ W1, 0x5F2
+	0x03615FA0 STP V0, V0, [X31]
+	0x03615FA4 BL 0x19C5CBC
+	0x03615FA8 LDR X1, [X20]
+	0x03615FAC MOV X2, X31
+	0x03615FB0 MOV X20, X0
+	0x03615FB4 BL 0x2D1E938
+	0x03615FB8 ADD X0, X31, 0x0
+	0x03615FBC MOV X1, X20
+	0x03615FC0 STR X20, [X31]
+	0x03615FC4 ADD X23, X31, 0x0
+	0x03615FC8 BL 0x19C5BAC
+	0x03615FCC LDR X0, [X22]
+	0x03615FD0 MOVZ W1, 0x647
+	0x03615FD4 BL 0x19C5CBC
+	0x03615FD8 LDR X1, [X21]
+	0x03615FDC MOV X2, X31
+	0x03615FE0 MOV X20, X0
+	0x03615FE4 BL 0x2D1E938
+	0x03615FE8 ORR X0, X23, 0xF
+	0x03615FEC MOV X1, X20
+	0x03615FF0 STR X20, [X31 + 0x8]
+	0x03615FF4 BL 0x19C5BAC
+	0x03615FF8 ADRP X8, 0xFFFFFFFFFD48D000
+	0x03615FFC STRB W31, [X31 + 0x18]
+	0x03616000 B 0x39BAB44
+	0x03616004 LDP X22, X21, [X31 + 0x30]
+	0x03616008 LDP X30, X23, [X31 + 0x20]
+	0x0361600C STR D0, [X31 + 0x10]
+	0x03616010 LDP V0, V1, [X31]
+	0x03616014 STP V0, V1, [X19]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X1
+	006 Move X20, X0
+	007 Move W8, [0x880F61]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x60A848]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+3937], W8
+	016 Call StoreServiceFactoryManager.Instance
+	017 Compare X0, 0
+	018 JumpIfEqual {50}
+	019 Move X21, [X0+16]
+	020 Compare X21, 0
+	021 JumpIfEqual {50}
+	022 Move X8, [X21]
+	023 Move X10, [0x60A848]
+	024 NotImplemented "Instruction LDRH not yet implemented."
+	025 Move X1, [X10]
+	026 Compare X9, 0
+	027 JumpIfEqual {34}
+	028 Move X10, [X8+176]
+	029 Add X10, X10, 8
+	030 NotImplemented "Instruction LDUR not yet implemented."
+	031 NotImplemented "Instruction CMP not yet implemented."
+	032 Subtract X9, X9, 1
+	033 Add X10, X10, 16
+	034 Move X0, X21
+	035 Move W2, W31
+	036 Call 0x1A0314C
+	037 NotImplemented "Instruction LDRSW not yet implemented."
+	038 Add X8, X8, X9
+	039 Add X0, X8, 312
+	040 Move X4, [X0]
+	041 Move X3, [X0+8]
+	042 Move X1, X20
+	043 Move X2, X19
+	044 Move X20, [X31+16]
+	045 Move X19, [X31+24]
+	046 Move X0, X21
+	047 Move X30, [X31+32]
+	048 Move X21, [X31+40]
+	049 CallNoReturn X4
+	050 Call 0x19C9E78
+
+Method: System.Void AddNewExtendedStoreService(System.String storeName, System.Func`2<UnityEngine.Purchasing.IStoreService, UnityEngine.Purchasing.ExtensibleStoreService> createStoreService)
+
+Disassembly:
+	0x03616018 LDP X20, X19, [X31 + 0x40]
+	0x0361601C ADD X31, X31, 0x50
+	0x03616020 RET
+	0x03616024 MOV X1, X31
+	0x03616028 B 0x2E2B20C
+	0x0361602C MOVZ W10, 0x8
+	0x03616030 MOVZ W9, 0x38
+	0x03616034 MOV W8, W10
+	0x03616038 CBZ W10, 0x3616050
+	0x0361603C AND W10, W9, 0x38
+	0x03616040 SUB W9, W9, 0x8
+	0x03616044 LSRV X11, X0, X10
+	0x03616048 SUB W10, W8, 0x1
+	0x0361604C CBZ X11, 0x3616034
+	0x03616050 MOV W0, W8
+	0x03616054 RET
+	0x03616058 STP X30, X23, [X31 - 0x30]!
+	0x0361605C STP X22, X21, [X31 + 0x10]
+	0x03616060 STP X20, X19, [X31 + 0x20]
+	0x03616064 MOV X19, X1
+	0x03616068 CMP X1, 0x80
+	0x0361606C MOV X20, X0
+	0x03616070 B.CS 0x36160A8
+	0x03616074 CBZ X20, 0x361614C
+	0x03616078 LDR X8, [X20]
+	0x0361607C MOV X0, X20
+	0x03616080 MOV W1, W19
+	0x03616084 LDR X9, [X8 + 0x398]
+	0x03616088 LDR X2, [X8 + 0x3A0]
+	0x0361608C BLR X9
+	0x03616090 MOVZ W21, 0x1
+	0x03616094 MOV W0, W21
+	0x03616098 LDP X20, X19, [X31 + 0x20]
+	0x0361609C LDP X22, X21, [X31 + 0x10]
+	0x036160A0 LDP X30, X23, [X31], #0x30
+	0x036160A4 RET
+	0x036160A8 MOVZ W10, 0x8
+	0x036160AC MOVZ W9, 0x38
+	0x036160B0 MOV W8, W10
+	0x036160B4 CBZ W10, 0x36160CC
+	0x036160B8 AND W10, W9, 0x38
+	0x036160BC SUB W9, W9, 0x8
+	0x036160C0 LSRV X11, X19, X10
+	0x036160C4 SUB W10, W8, 0x1
+	0x036160C8 CBZ X11, 0x36160B0
+	0x036160CC CBZ X20, 0x361614C
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X1
+	006 Move X20, X0
+	007 Move W8, [0x87FF62]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x609848]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+3938], W8
+	016 Call StoreServiceFactoryManager.Instance
+	017 Compare X0, 0
+	018 JumpIfEqual {51}
+	019 Move X21, [X0+16]
+	020 Compare X21, 0
+	021 JumpIfEqual {51}
+	022 Move X8, [X21]
+	023 Move X10, [0x609848]
+	024 NotImplemented "Instruction LDRH not yet implemented."
+	025 Move X1, [X10]
+	026 Compare X9, 0
+	027 JumpIfEqual {34}
+	028 Move X10, [X8+176]
+	029 Add X10, X10, 8
+	030 NotImplemented "Instruction LDUR not yet implemented."
+	031 NotImplemented "Instruction CMP not yet implemented."
+	032 Subtract X9, X9, 1
+	033 Add X10, X10, 16
+	034 Move X0, X21
+	035 Move W2, 1
+	036 Call 0x1A0314C
+	037 Move W9, [X10]
+	038 Add W9, W9, 1
+	039 Add X8, X8, W9
+	040 Add X0, X8, 312
+	041 Move X4, [X0]
+	042 Move X3, [X0+8]
+	043 Move X1, X20
+	044 Move X2, X19
+	045 Move X20, [X31+16]
+	046 Move X19, [X31+24]
+	047 Move X0, X21
+	048 Move X30, [X31+32]
+	049 Move X21, [X31+40]
+	050 CallNoReturn X4
+	051 Call 0x19C9E78
+
+Method: System.Void AddNewProductService(System.String storeName, System.Func`1<UnityEngine.Purchasing.IProductService> createProductService)
+
+Disassembly:
+	0x036160D0 LDR X9, [X20]
+	0x036160D4 ORR W1, W8, 0xFFFFFF80
+	0x036160D8 MOV X0, X20
+	0x036160DC LDR X10, [X9 + 0x398]
+	0x036160E0 LDR X2, [X9 + 0x3A0]
+	0x036160E4 BLR X10
+	0x036160E8 MOVZ W22, 0x48
+	0x036160EC MOVZ W21, 0xA
+	0x036160F0 CMP W21, 0x2
+	0x036160F4 B.EQ 0x3616090
+	0x036160F8 SUB W8, W22, 0x10
+	0x036160FC SUB W22, W22, 0x8
+	0x03616100 SUB W21, W21, 0x1
+	0x03616104 AND W8, W8, 0x38
+	0x03616108 LSRV X8, X19, X8
+	0x0361610C CBZ X8, 0x36160F0
+	0x03616110 SUB W8, W21, 0x1
+	0x03616114 CMP W8, 0x1
+	0x03616118 B.LT 0x3616090
+	0x0361611C SUB W23, W22, 0x8
+	0x03616120 LDR X8, [X20]
+	0x03616124 AND W9, W23, 0x38
+	0x03616128 MOV X0, X20
+	0x0361612C LSRV X1, X19, X9
+	0x03616130 LDR X9, [X8 + 0x398]
+	0x03616134 LDR X2, [X8 + 0x3A0]
+	0x03616138 BLR X9
+	0x0361613C SUB W22, W22, 0x8
+	0x03616140 SUB W23, W23, 0x8
+	0x03616144 CBNZ W22, 0x3616120
+	0x03616148 B 0x3616094
+	0x0361614C BL 0x19C5E78
+	0x03616150 STR X30, [X31 - 0x30]!
+	0x03616154 STP X22, X21, [X31 + 0x10]
+	0x03616158 STP X20, X19, [X31 + 0x20]
+	0x0361615C CBZ X0, 0x3616218
+	0x03616160 LDR X8, [X0]
+	0x03616164 MOV X19, X0
+	0x03616168 LDR X9, [X8 + 0x368]
+	0x0361616C LDR X1, [X8 + 0x370]
+	0x03616170 BLR X9
+	0x03616174 AND W20, W0, 0x7F
+	0x03616178 TBZ X0, 0x7, 0x36161BC
+	0x0361617C CBZ W20, 0x361621C
+	0x03616180 ADD X21, X20, 0x1
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X1
+	006 Move X20, X0
+	007 Move W8, [0x87FF63]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x608C30]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+3939], W8
+	016 Call ProductServiceFactoryManager.Instance
+	017 Compare X0, 0
+	018 JumpIfEqual {50}
+	019 Move X21, [X0+16]
+	020 Compare X21, 0
+	021 JumpIfEqual {50}
+	022 Move X8, [X21]
+	023 Move X10, [0x608C30]
+	024 NotImplemented "Instruction LDRH not yet implemented."
+	025 Move X1, [X10]
+	026 Compare X9, 0
+	027 JumpIfEqual {34}
+	028 Move X10, [X8+176]
+	029 Add X10, X10, 8
+	030 NotImplemented "Instruction LDUR not yet implemented."
+	031 NotImplemented "Instruction CMP not yet implemented."
+	032 Subtract X9, X9, 1
+	033 Add X10, X10, 16
+	034 Move X0, X21
+	035 Move W2, W31
+	036 Call 0x1A0314C
+	037 NotImplemented "Instruction LDRSW not yet implemented."
+	038 Add X8, X8, X9
+	039 Add X0, X8, 312
+	040 Move X4, [X0]
+	041 Move X3, [X0+8]
+	042 Move X1, X20
+	043 Move X2, X19
+	044 Move X20, [X31+16]
+	045 Move X19, [X31+24]
+	046 Move X0, X21
+	047 Move X30, [X31+32]
+	048 Move X21, [X31+40]
+	049 CallNoReturn X4
+	050 Call 0x19C9E78
+
+Method: System.Void AddNewExtendedProductService(System.String storeName, System.Func`2<UnityEngine.Purchasing.IProductService, UnityEngine.Purchasing.ExtensibleProductService> createProductService)
+
+Disassembly:
+	0x03616184 MOVZ X22, 0x1000000
+	0x03616188 MOV X20, X31
+	0x0361618C CMP X20, X22
+	0x03616190 B.GE 0x36161D0
+	0x03616194 LDR X8, [X19]
+	0x03616198 MOV X0, X19
+	0x0361619C LDR X9, [X8 + 0x368]
+	0x036161A0 LDR X1, [X8 + 0x370]
+	0x036161A4 BLR X9
+	0x036161A8 AND W8, W0, 0xFF
+	0x036161AC SUB X21, X21, 0x1
+	0x036161B0 ORR X20, X8, X20, 0x8
+	0x036161B4 CMP X21, 0x1
+	0x036161B8 B.GT 0x361618C
+	0x036161BC MOV X0, X20
+	0x036161C0 LDP X20, X19, [X31 + 0x20]
+	0x036161C4 LDP X22, X21, [X31 + 0x10]
+	0x036161C8 LDR X30, [X31], #0x30
+	0x036161CC RET
+	0x036161D0 ADRP X0, 0x5BE000
+	0x036161D4 LDR X0, [X0 + 0xB60]
+	0x036161D8 BL 0x19C5C14
+	0x036161DC BL 0x19C5E68
+	0x036161E0 MOV X19, X0
+	0x036161E4 ADRP X0, 0x605000
+	0x036161E8 LDR X0, [X0 + 0xB60]
+	0x036161EC BL 0x19C5C14
+	0x036161F0 MOV X1, X0
+	0x036161F4 MOV X0, X19
+	0x036161F8 MOV X2, X31
+	0x036161FC BL 0x2E20750
+	0x03616200 ADRP X0, 0x605000
+	0x03616204 LDR X0, [X0 + 0xB68]
+	0x03616208 BL 0x19C5C14
+	0x0361620C MOV X1, X0
+	0x03616210 MOV X0, X19
+	0x03616214 BL 0x19C5D3C
+	0x03616218 BL 0x19C5E78
+	0x0361621C ADRP X0, 0x5BE000
+	0x03616220 LDR X0, [X0 + 0xB60]
+	0x03616224 BL 0x19C5C14
+	0x03616228 BL 0x19C5E68
+	0x0361622C MOV X19, X0
+	0x03616230 ADRP X0, 0x605000
+	0x03616234 LDR X0, [X0 + 0xB70]
+	0x03616238 B 0x36161EC
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X1
+	006 Move X20, X0
+	007 Move W8, [0x87FF64]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x608C30]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+3940], W8
+	016 Call ProductServiceFactoryManager.Instance
+	017 Compare X0, 0
+	018 JumpIfEqual {51}
+	019 Move X21, [X0+16]
+	020 Compare X21, 0
+	021 JumpIfEqual {51}
+	022 Move X8, [X21]
+	023 Move X10, [0x608C30]
+	024 NotImplemented "Instruction LDRH not yet implemented."
+	025 Move X1, [X10]
+	026 Compare X9, 0
+	027 JumpIfEqual {34}
+	028 Move X10, [X8+176]
+	029 Add X10, X10, 8
+	030 NotImplemented "Instruction LDUR not yet implemented."
+	031 NotImplemented "Instruction CMP not yet implemented."
+	032 Subtract X9, X9, 1
+	033 Add X10, X10, 16
+	034 Move X0, X21
+	035 Move W2, 1
+	036 Call 0x1A0314C
+	037 Move W9, [X10]
+	038 Add W9, W9, 1
+	039 Add X8, X8, W9
+	040 Add X0, X8, 312
+	041 Move X4, [X0]
+	042 Move X3, [X0+8]
+	043 Move X1, X20
+	044 Move X2, X19
+	045 Move X20, [X31+16]
+	046 Move X19, [X31+24]
+	047 Move X0, X21
+	048 Move X30, [X31+32]
+	049 Move X21, [X31+40]
+	050 CallNoReturn X4
+	051 Call 0x19C9E78
+
+Method: System.Void AddNewPurchaseService(System.String storeName, System.Func`1<UnityEngine.Purchasing.IPurchaseService> createPurchaseService)
+
+Disassembly:
+	0x0361623C MOV X1, X31
+	0x03616240 B 0x2E2B20C
+	0x03616244 STP X30, X23, [X31 - 0x30]!
+	0x03616248 STP X22, X21, [X31 + 0x10]
+	0x0361624C STP X20, X19, [X31 + 0x20]
+	0x03616250 ADRP X22, 0x87B000
+	0x03616254 ADRP X23, 0x5BF000
+	0x03616258 MOV X19, X2
+	0x0361625C LDRB W8, [X22 + 0xF8C]
+	0x03616260 LDR X23, [X23 + 0x330]
+	0x03616264 MOV X20, X1
+	0x03616268 MOV X21, X0
+	0x0361626C TBNZ X8, 0x0, 0x3616284
+	0x03616270 ADRP X0, 0x5BF000
+	0x03616274 LDR X0, [X0 + 0x330]
+	0x03616278 BL 0x19C5C00
+	0x0361627C MOVZ W8, 0x1
+	0x03616280 STRB W8, [X22 + 0xF8C]
+	0x03616284 LDR X1, [X23]
+	0x03616288 MOV X0, X21
+	0x0361628C STR X1, [X0 + 0x50]!
+	0x03616290 BL 0x19C5BAC
+	0x03616294 MOVZ W8, 0x1
+	0x03616298 MOV X0, X21
+	0x0361629C MOV X1, X31
+	0x036162A0 STRB W8, [X21 + 0x60]
+	0x036162A4 STRB W8, [X21 + 0x62]
+	0x036162A8 BL 0x2E2B20C
+	0x036162AC MOV X0, X21
+	0x036162B0 BL 0x36162EC
+	0x036162B4 CBZ X20, 0x36162E8
+	0x036162B8 LDR X8, [X20 + 0x48]
+	0x036162BC STR X20, [X21 + 0x58]!
+	0x036162C0 MOV X0, X21
+	0x036162C4 MOV X1, X20
+	0x036162C8 ADD X8, X8, 0x1
+	0x036162CC STUR X8, [X21 - 0x10]
+	0x036162D0 BL 0x19C5BAC
+	0x036162D4 STUR X19, [X21 - 0x40]
+	0x036162D8 LDP X20, X19, [X31 + 0x20]
+	0x036162DC LDP X22, X21, [X31 + 0x10]
+	0x036162E0 LDP X30, X23, [X31], #0x30
+	0x036162E4 RET
+	0x036162E8 BL 0x19C5E78
+	0x036162EC STP X30, X21, [X31 - 0x20]!
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X1
+	006 Move X20, X0
+	007 Move W8, [0x87FF65]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x609510]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+3941], W8
+	016 Call PurchaseServiceFactoryManager.Instance
+	017 Compare X0, 0
+	018 JumpIfEqual {50}
+	019 Move X21, [X0+16]
+	020 Compare X21, 0
+	021 JumpIfEqual {50}
+	022 Move X8, [X21]
+	023 Move X10, [0x609510]
+	024 NotImplemented "Instruction LDRH not yet implemented."
+	025 Move X1, [X10]
+	026 Compare X9, 0
+	027 JumpIfEqual {34}
+	028 Move X10, [X8+176]
+	029 Add X10, X10, 8
+	030 NotImplemented "Instruction LDUR not yet implemented."
+	031 NotImplemented "Instruction CMP not yet implemented."
+	032 Subtract X9, X9, 1
+	033 Add X10, X10, 16
+	034 Move X0, X21
+	035 Move W2, W31
+	036 Call 0x1A0314C
+	037 NotImplemented "Instruction LDRSW not yet implemented."
+	038 Add X8, X8, X9
+	039 Add X0, X8, 312
+	040 Move X4, [X0]
+	041 Move X3, [X0+8]
+	042 Move X1, X20
+	043 Move X2, X19
+	044 Move X20, [X31+16]
+	045 Move X19, [X31+24]
+	046 Move X0, X21
+	047 Move X30, [X31+32]
+	048 Move X21, [X31+40]
+	049 CallNoReturn X4
+	050 Call 0x19C9E78
+
+Method: System.Void AddNewExtendedPurchaseService(System.String storeName, System.Func`2<UnityEngine.Purchasing.IPurchaseService, UnityEngine.Purchasing.ExtensiblePurchaseService> createPurchaseService)
+
+Disassembly:
+	0x036162F0 STP X20, X19, [X31 + 0x10]
+	0x036162F4 ADRP X20, 0x87B000
+	0x036162F8 ADRP X21, 0x5CF000
+	0x036162FC MOV X19, X0
+	0x03616300 LDRB W8, [X20 + 0xF8D]
+	0x03616304 LDR X21, [X21 + 0x558]
+	0x03616308 TBNZ X8, 0x0, 0x3616320
+	0x0361630C ADRP X0, 0x5CF000
+	0x03616310 LDR X0, [X0 + 0x558]
+	0x03616314 BL 0x19C5C00
+	0x03616318 MOVZ W8, 0x1
+	0x0361631C STRB W8, [X20 + 0xF8D]
+	0x03616320 LDR X0, [X21]
+	0x03616324 BL 0x19C5E68
+	0x03616328 MOV X1, X31
+	0x0361632C MOV X20, X0
+	0x03616330 BL 0x2D8F788
+	0x03616334 MOV X21, X19
+	0x03616338 MOV X1, X20
+	0x0361633C STR X20, [X21 + 0x38]!
+	0x03616340 MOV X0, X21
+	0x03616344 BL 0x19C5BAC
+	0x03616348 MOV X20, X19
+	0x0361634C MOV X1, X31
+	0x03616350 STR X31, [X20 + 0x30]!
+	0x03616354 MOV X0, X20
+	0x03616358 BL 0x19C5BAC
+	0x0361635C LDR X0, [X21]
+	0x03616360 MOVZ W8, 0x30
+	0x03616364 STRB W31, [X20 + 0x10]
+	0x03616368 STP X31, X31, [X20 - 0x10]
+	0x0361636C STURB W8, [X20 - 0x20]
+	0x03616370 CBZ X0, 0x36163A0
+	0x03616374 LDR X8, [X0]
+	0x03616378 LDR X9, [X8 + 0x328]
+	0x0361637C LDR X1, [X8 + 0x330]
+	0x03616380 BLR X9
+	0x03616384 STR X31, [X19 + 0x58]!
+	0x03616388 MOV X0, X19
+	0x0361638C STUR X31, [X19 - 0x10]
+	0x03616390 LDP X20, X19, [X31 + 0x10]
+	0x03616394 MOV X1, X31
+	0x03616398 LDP X30, X21, [X31], #0x20
+	0x0361639C B 0x19C5BAC
+	0x036163A0 BL 0x19C5E78
+	0x036163A4 STR X30, [X31 - 0x50]!
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X1
+	006 Move X20, X0
+	007 Move W8, [0x87FF66]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x609510]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+3942], W8
+	016 Call PurchaseServiceFactoryManager.Instance
+	017 Compare X0, 0
+	018 JumpIfEqual {51}
+	019 Move X21, [X0+16]
+	020 Compare X21, 0
+	021 JumpIfEqual {51}
+	022 Move X8, [X21]
+	023 Move X10, [0x609510]
+	024 NotImplemented "Instruction LDRH not yet implemented."
+	025 Move X1, [X10]
+	026 Compare X9, 0
+	027 JumpIfEqual {34}
+	028 Move X10, [X8+176]
+	029 Add X10, X10, 8
+	030 NotImplemented "Instruction LDUR not yet implemented."
+	031 NotImplemented "Instruction CMP not yet implemented."
+	032 Subtract X9, X9, 1
+	033 Add X10, X10, 16
+	034 Move X0, X21
+	035 Move W2, 1
+	036 Call 0x1A0314C
+	037 Move W9, [X10]
+	038 Add W9, W9, 1
+	039 Add X8, X8, W9
+	040 Add X0, X8, 312
+	041 Move X4, [X0]
+	042 Move X3, [X0+8]
+	043 Move X1, X20
+	044 Move X2, X19
+	045 Move X20, [X31+16]
+	046 Move X19, [X31+24]
+	047 Move X0, X21
+	048 Move X30, [X31+32]
+	049 Move X21, [X31+40]
+	050 CallNoReturn X4
+	051 Call 0x19C9E78
+

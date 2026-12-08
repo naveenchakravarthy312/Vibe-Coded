@@ -1,0 +1,505 @@
+Type: UnityEngine.Purchasing.MetricizedGooglePlayStoreService
+
+Method: System.Void .ctor(UnityEngine.Purchasing.GoogleBilling.Interfaces.IBillingClient billingClient, UnityEngine.Purchasing.IGooglePlayStoreConnectionService connectionService, UnityEngine.Purchasing.Interfaces.IQueryProductDetailsService queryProductDetailsService, UnityEngine.Purchasing.Interfaces.IGoogleLastKnownProductService lastKnownProductService, UnityEngine.Purchasing.Interfaces.IGooglePurchaseService purchaseService, UnityEngine.Purchasing.Interfaces.IGoogleFinishTransactionUseCase finishTransactionUseCase, UnityEngine.Purchasing.Interfaces.IGoogleQueryPurchasesUseCase queryPurchasesUseCase, UnityEngine.Purchasing.Interfaces.IGooglePlayCheckEntitlementUseCase googleCheckEntitlementUseCase, UnityEngine.Purchasing.Telemetry.ITelemetryDiagnostics telemetryDiagnostics, UnityEngine.Purchasing.Telemetry.ITelemetryMetricsService telemetryMetricsService)
+
+Disassembly:
+	0x036341E0 CBZ X20, 0x36342A8
+	0x036341E4 ADRP X8, 0x5E8000
+	0x036341E8 LDR X8, [X8 + 0x9F8]
+	0x036341EC LDR X0, [X8]
+	0x036341F0 BL 0x19C5E68
+	0x036341F4 ADRP X8, 0x5E8000
+	0x036341F8 MOV X21, X0
+	0x036341FC LDR X8, [X8 + 0x9F0]
+	0x03634200 LDR X1, [X8]
+	0x03634204 BL 0x26D8A68
+	0x03634208 CBZ X21, 0x3634354
+	0x0363420C ADRP X9, 0x5E8000
+	0x03634210 LDR X9, [X9 + 0x9E8]
+	0x03634214 LDR W10, [X21 + 0x1C]
+	0x03634218 LDR X8, [X21 + 0x10]
+
+ISIL:
+	001 Subtract X31, X31, 64
+	002 Move [X31+32], X30
+	003 Move [X31+48], X20
+	004 Move [X31+56], X19
+	005 Move X9, [X31+72]
+	006 Move X19, [X31+80]
+	007 Move X20, X0
+	008 Move X8, [X31+64]
+	009 Move [X31], X8
+	010 Move [X31+8], X9
+	011 Call GooglePlayStoreService..ctor, X0, X1, X2, X3, X4, X5, X6, X7, X8, X9
+	012 Move [X20+88], X19
+	013 Move X0, X20
+	014 Move X1, X19
+	015 Move X20, [X31+48]
+	016 Move X19, [X31+56]
+	017 Move X30, [X31+32]
+	018 Add X31, X31, 64
+	019 Call 0x19C9BAC
+	020 Return 
+
+Method: System.Void FetchProducts(System.Collections.Generic.IReadOnlyCollection`1<UnityEngine.Purchasing.ProductDefinition> products, System.Action`1<System.Collections.Generic.List`1<UnityEngine.Purchasing.Extension.ProductDescription>> onProductsReceived, System.Action`1<UnityEngine.Purchasing.Exceptions.GoogleFetchProductException> onFetchProductsFailed)
+
+Disassembly:
+	0x0363421C LDR X9, [X9]
+	0x03634220 ADD W10, W10, 0x1
+	0x03634224 STR W10, [X21 + 0x1C]
+	0x03634228 CBZ X8, 0x3634354
+	0x0363422C LDRSW X10, [X21 + 0x18]
+	0x03634230 LDR W11, [X8 + 0x18]
+	0x03634234 CMP W10, W11
+	0x03634238 B.CS 0x36342B4
+	0x0363423C ADD X0, X8, X10, 0x3, LSL
+	0x03634240 ADD W9, W10, 0x1
+	0x03634244 MOV X1, X19
+	0x03634248 STR W9, [X21 + 0x18]
+	0x0363424C STR X19, [X0 + 0x20]!
+	0x03634250 BL 0x19C5BAC
+	0x03634254 B 0x36342CC
+	0x03634258 LDR X20, [X20 + 0x18]
+	0x0363425C CBZ X20, 0x36342A8
+	0x03634260 ADRP X10, 0x5E8000
+	0x03634264 LDR X8, [X20]
+	0x03634268 LDR X10, [X10 + 0x9D8]
+	0x0363426C LDRH W9, [X8 + 0x12E]
+	0x03634270 LDR X1, [X10]
+	0x03634274 CBZ X9, 0x3634298
+	0x03634278 LDR X10, [X8 + 0xB0]
+	0x0363427C ADD X10, X10, 0x8
+	0x03634280 LDUR X11, [X10 - 0x8]
+	0x03634284 CMP X11, X1
+	0x03634288 B.EQ 0x3634314
+	0x0363428C SUBS X9, X9, 0x1
+	0x03634290 ADD X10, X10, 0x10
+	0x03634294 B.NE 0x3634280
+	0x03634298 MOV X0, X20
+	0x0363429C MOV W2, W31
+	0x036342A0 BL 0x19FF14C
+	0x036342A4 B 0x3634320
+	0x036342A8 LDP X20, X19, [X31 + 0x10]
+	0x036342AC LDP X30, X21, [X31], #0x20
+	0x036342B0 RET
+	0x036342B4 LDR X8, [X9 + 0x20]
+	0x036342B8 MOV X0, X21
+	0x036342BC MOV X1, X19
+	0x036342C0 LDR X8, [X8 + 0xC0]
+	0x036342C4 LDR X2, [X8 + 0x70]
+	0x036342C8 BL 0x26D92D0
+	0x036342CC ADRP X10, 0x5E8000
+	0x036342D0 LDR X8, [X20]
+	0x036342D4 LDR X10, [X10 + 0x9E0]
+	0x036342D8 LDRH W9, [X8 + 0x12E]
+	0x036342DC LDR X1, [X10]
+	0x036342E0 CBZ X9, 0x3634304
+	0x036342E4 LDR X10, [X8 + 0xB0]
+	0x036342E8 ADD X10, X10, 0x8
+	0x036342EC LDUR X11, [X10 - 0x8]
+	0x036342F0 CMP X11, X1
+	0x036342F4 B.EQ 0x3634330
+	0x036342F8 SUBS X9, X9, 0x1
+	0x036342FC ADD X10, X10, 0x10
+	0x03634300 B.NE 0x36342EC
+	0x03634304 MOV X0, X20
+	0x03634308 MOV W2, W31
+	0x0363430C BL 0x19FF14C
+	0x03634310 B 0x363433C
+	0x03634314 LDRSW X9, [X10]
+	0x03634318 ADD X8, X8, X9, 0x4, LSL
+	0x0363431C ADD X0, X8, 0x138
+	0x03634320 LDP X3, X2, [X0]
+	0x03634324 MOV X0, X20
+	0x03634328 MOV X1, X19
+	0x0363432C B 0x3634348
+	0x03634330 LDRSW X9, [X10]
+	0x03634334 ADD X8, X8, X9, 0x4, LSL
+	0x03634338 ADD X0, X8, 0x138
+	0x0363433C LDP X3, X2, [X0]
+	0x03634340 MOV X0, X20
+	0x03634344 MOV X1, X21
+	0x03634348 LDP X20, X19, [X31 + 0x10]
+	0x0363434C LDP X30, X21, [X31], #0x20
+	0x03634350 BR X3
+	0x03634354 BL 0x19C5E78
+	0x03634358 STP X30, X21, [X31 - 0x20]!
+	0x0363435C STP X20, X19, [X31 + 0x10]
+	0x03634360 ADRP X21, 0x85E000
+	0x03634364 MOV X20, X1
+	0x03634368 MOV X19, X0
+	0x0363436C LDRB W8, [X21 + 0x8F]
+	0x03634370 TBNZ X8, 0x0, 0x3634394
+	0x03634374 ADRP X0, 0x5E8000
+	0x03634378 LDR X0, [X0 + 0x9D8]
+	0x0363437C BL 0x19C5C00
+	0x03634380 ADRP X0, 0x5A1000
+	0x03634384 LDR X0, [X0 + 0x330]
+	0x03634388 BL 0x19C5C00
+	0x0363438C MOVZ W8, 0x1
+	0x03634390 STRB W8, [X21 + 0x8F]
+	0x03634394 LDR X19, [X19 + 0x18]
+	0x03634398 CBZ X19, 0x3634404
+	0x0363439C CBZ X20, 0x3634438
+	0x036343A0 ADRP X8, 0x5A1000
+	0x036343A4 ADRP X21, 0x5E8000
+	0x036343A8 MOV X0, X20
+	0x036343AC LDR X8, [X8 + 0x330]
+	0x036343B0 LDR X21, [X21 + 0x9D8]
+	0x036343B4 MOV X2, X31
+	0x036343B8 LDR X1, [X8]
+	0x036343BC BL 0x366CA00
+	0x036343C0 LDR X8, [X19]
+	0x036343C4 LDR X1, [X21]
+	0x036343C8 MOV X20, X0
+
+ISIL:
+	001 Move [X31-80], X30
+	002 Move [X31+16], X26
+	003 Move [X31+24], X25
+	004 Move [X31+32], X24
+	005 Move [X31+40], X23
+	006 Move [X31+48], X22
+	007 Move [X31+56], X21
+	008 Move [X31+64], X20
+	009 Move [X31+72], X19
+	010 Move X19, X3
+	011 Move W8, [0x862069]
+	012 Move X24, [0x5EC6A8]
+	013 Move X21, X2
+	014 Move X22, X1
+	015 Move X20, X0
+	016 Move TEMP, X8
+	017 And TEMP, TEMP, 1
+	018 Compare TEMP, 1
+	019 JumpIfEqual {32}
+	020 Move X0, [0x5A6058]
+	021 Call 0x19C9C00
+	022 Move X0, [0x5EC6B0]
+	023 Call 0x19C9C00
+	024 Move X0, [0x5EC6B8]
+	025 Call 0x19C9C00
+	026 Move X0, [0x5EC6C0]
+	027 Call 0x19C9C00
+	028 Move X0, [0x5EC6A8]
+	029 Call 0x19C9C00
+	030 Move W8, 1
+	031 Move [X23+105], W8
+	032 Move X0, [X24]
+	033 Call 0x19C9E68
+	034 Move X1, X31
+	035 Move X23, X0
+	036 Call Object..ctor, X0
+	037 Compare X23, 0
+	038 JumpIfEqual {111}
+	039 Move X25, [0x5A6058]
+	040 Move X26, [0x5EC6C0]
+	041 Move X24, [0x5EC6B8]
+	042 Move X0, X23
+	043 Move X1, X20
+	044 Move [X0+16], X20
+	045 Call 0x19C9BAC
+	046 Move X0, X23
+	047 Move X1, X22
+	048 Move [X0+24], X22
+	049 Call 0x19C9BAC
+	050 Move X0, X23
+	051 Move X1, X21
+	052 Move [X0+32], X21
+	053 Call 0x19C9BAC
+	054 Move X0, X23
+	055 Move X1, X19
+	056 Move [X0+40], X19
+	057 Call 0x19C9BAC
+	058 Move X0, [X25]
+	059 Move X19, [X20+88]
+	060 Call 0x19C9E68
+	061 Move X2, [X26]
+	062 Move X1, X23
+	063 Move X3, X31
+	064 Move X20, X0
+	065 Call Action..ctor, X0, X1, X2
+	066 Move X0, [X24]
+	067 Move W8, [X0+228]
+	068 Compare W8, 0
+	069 JumpIfNotEqual {71}
+	070 Call 0x19C9D4C
+	071 Compare X19, 0
+	072 JumpIfEqual {111}
+	073 Move X9, [X24]
+	074 Move X8, [X19]
+	075 Move X10, [0x5EC6B0]
+	076 Move X11, [X9+184]
+	077 NotImplemented "Instruction LDRH not yet implemented."
+	078 Move X1, [X10]
+	079 Move X22, [X11+176]
+	080 Move X21, [X11+184]
+	081 Compare X9, 0
+	082 JumpIfEqual {89}
+	083 Move X10, [X8+176]
+	084 Add X10, X10, 8
+	085 NotImplemented "Instruction LDUR not yet implemented."
+	086 NotImplemented "Instruction CMP not yet implemented."
+	087 Subtract X9, X9, 1
+	088 Add X10, X10, 16
+	089 Move X0, X19
+	090 Move W2, W31
+	091 Call 0x1A0314C
+	092 NotImplemented "Instruction LDRSW not yet implemented."
+	093 Add X8, X8, X9
+	094 Add X0, X8, 312
+	095 Move X5, [X0]
+	096 Move X4, [X0+8]
+	097 Move X0, X19
+	098 Move X1, X20
+	099 Move X2, X22
+	100 Move X3, X21
+	101 Move X20, [X31+64]
+	102 Move X19, [X31+72]
+	103 Move X22, [X31+48]
+	104 Move X21, [X31+56]
+	105 Move X24, [X31+32]
+	106 Move X23, [X31+40]
+	107 Move X26, [X31+16]
+	108 Move X25, [X31+24]
+	109 Move X30, [X31+80]
+	110 CallNoReturn X5
+	111 Call 0x19C9E78
+
+Method: System.Void Purchase(UnityEngine.Purchasing.ProductDefinition product, UnityEngine.Purchasing.Order currentOrder, System.Nullable`1<UnityEngine.Purchasing.GooglePlayReplacementMode> desiredReplacementMode)
+
+Disassembly:
+	0x036343D4 LDR X10, [X8 + 0xB0]
+	0x036343D8 ADD X10, X10, 0x8
+	0x036343DC LDUR X11, [X10 - 0x8]
+	0x036343E0 CMP X11, X1
+	0x036343E4 B.EQ 0x3634410
+	0x036343E8 SUBS X9, X9, 0x1
+	0x036343EC ADD X10, X10, 0x10
+	0x036343F0 B.NE 0x36343DC
+	0x036343F4 MOV X0, X19
+	0x036343F8 MOVZ W2, 0x1
+	0x036343FC BL 0x19FF14C
+	0x03634400 B 0x3634420
+	0x03634404 LDP X20, X19, [X31 + 0x10]
+	0x03634408 LDP X30, X21, [X31], #0x20
+	0x0363440C RET
+	0x03634410 LDR W9, [X10]
+	0x03634414 ADD W9, W9, 0x1
+	0x03634418 ADD X8, X8, W9, 0x4, SXTW
+	0x0363441C ADD X0, X8, 0x138
+	0x03634420 LDP X3, X2, [X0]
+	0x03634424 MOV X0, X19
+	0x03634428 MOV X1, X20
+	0x0363442C LDP X20, X19, [X31 + 0x10]
+	0x03634430 LDP X30, X21, [X31], #0x20
+	0x03634434 BR X3
+	0x03634438 BL 0x19C5E78
+	0x0363443C STR X30, [X31 - 0x30]!
+	0x03634440 STP X22, X21, [X31 + 0x10]
+	0x03634444 STP X20, X19, [X31 + 0x20]
+	0x03634448 ADRP X21, 0x85E000
+	0x0363444C MOV X20, X1
+	0x03634450 MOV X19, X0
+	0x03634454 LDRB W8, [X21 + 0x90]
+	0x03634458 TBNZ X8, 0x0, 0x3634488
+	0x0363445C ADRP X0, 0x5E6000
+	0x03634460 LDR X0, [X0 + 0xE30]
+	0x03634464 BL 0x19C5C00
+	0x03634468 ADRP X0, 0x5E8000
+	0x0363446C LDR X0, [X0 + 0x9D0]
+	0x03634470 BL 0x19C5C00
+	0x03634474 ADRP X0, 0x5E8000
+	0x03634478 LDR X0, [X0 + 0x9D8]
+	0x0363447C BL 0x19C5C00
+	0x03634480 MOVZ W8, 0x1
+	0x03634484 STRB W8, [X21 + 0x90]
+	0x03634488 LDR X21, [X19 + 0x30]
+	0x0363448C CBZ X21, 0x36345CC
+	0x03634490 ADRP X10, 0x5E8000
+	0x03634494 LDR X8, [X21]
+	0x03634498 LDR X10, [X10 + 0x9D0]
+	0x0363449C LDR X22, [X19 + 0x10]
+	0x036344A0 LDRH W9, [X8 + 0x12E]
+	0x036344A4 LDR X1, [X10]
+	0x036344A8 CBZ X9, 0x36344CC
+	0x036344AC LDR X10, [X8 + 0xB0]
+	0x036344B0 ADD X10, X10, 0x8
+	0x036344B4 LDUR X11, [X10 - 0x8]
+	0x036344B8 CMP X11, X1
+	0x036344BC B.EQ 0x36344DC
+	0x036344C0 SUBS X9, X9, 0x1
+	0x036344C4 ADD X10, X10, 0x10
+	0x036344C8 B.NE 0x36344B4
+	0x036344CC MOV X0, X21
+	0x036344D0 MOV W2, W31
+	0x036344D4 BL 0x19FF14C
+	0x036344D8 B 0x36344E8
+	0x036344DC LDRSW X9, [X10]
+	0x036344E0 ADD X8, X8, X9, 0x4, LSL
+	0x036344E4 ADD X0, X8, 0x138
+	0x036344E8 LDP X8, X3, [X0]
+	0x036344EC MOV X0, X21
+	0x036344F0 MOV X1, X20
+	0x036344F4 MOV X2, X22
+	0x036344F8 BLR X8
+	0x036344FC MOV X20, X0
+	0x03634500 CBZ X0, 0x3634538
+	0x03634504 ADRP X8, 0x5E6000
+	0x03634508 LDR X8, [X8 + 0xE30]
+	0x0363450C LDR X1, [X8]
+	0x03634510 LDR X8, [X20]
+	0x03634514 LDRB W10, [X8 + 0x130]
+	0x03634518 LDRB W9, [X1 + 0x130]
+	0x0363451C CMP W10, W9
+	0x03634520 B.CC 0x36345C4
+	0x03634524 LDR X8, [X8 + 0xC8]
+	0x03634528 ADD X8, X8, X9, 0x3, LSL
+	0x0363452C LDUR X8, [X8 - 0x8]
+	0x03634530 CMP X8, X1
+	0x03634534 B.NE 0x36345C4
+	0x03634538 LDR X19, [X19 + 0x18]
+	0x0363453C CBZ X19, 0x3634588
+	0x03634540 ADRP X10, 0x5E8000
+	0x03634544 LDR X8, [X19]
+	0x03634548 LDR X10, [X10 + 0x9D8]
+	0x0363454C LDRH W9, [X8 + 0x12E]
+	0x03634550 LDR X1, [X10]
+	0x03634554 CBZ X9, 0x3634578
+	0x03634558 LDR X10, [X8 + 0xB0]
+	0x0363455C ADD X10, X10, 0x8
+	0x03634560 LDUR X11, [X10 - 0x8]
+	0x03634564 CMP X11, X1
+	0x03634568 B.EQ 0x3634598
+	0x0363456C SUBS X9, X9, 0x1
+	0x03634570 ADD X10, X10, 0x10
+	0x03634574 B.NE 0x3634560
+
+ISIL:
+	001 Move [X31-80], X30
+	002 Move [X31+16], X26
+	003 Move [X31+24], X25
+	004 Move [X31+32], X24
+	005 Move [X31+40], X23
+	006 Move [X31+48], X22
+	007 Move [X31+56], X21
+	008 Move [X31+64], X20
+	009 Move [X31+72], X19
+	010 Move X19, X3
+	011 Move W8, [0x86206A]
+	012 Move X24, [0x5EC6C8]
+	013 Move X20, X2
+	014 Move X22, X1
+	015 Move X21, X0
+	016 Move TEMP, X8
+	017 And TEMP, TEMP, 1
+	018 Compare TEMP, 1
+	019 JumpIfEqual {32}
+	020 Move X0, [0x5A6058]
+	021 Call 0x19C9C00
+	022 Move X0, [0x5EC6B0]
+	023 Call 0x19C9C00
+	024 Move X0, [0x5EC6B8]
+	025 Call 0x19C9C00
+	026 Move X0, [0x5EC6D0]
+	027 Call 0x19C9C00
+	028 Move X0, [0x5EC6C8]
+	029 Call 0x19C9C00
+	030 Move W8, 1
+	031 Move [X23+106], W8
+	032 Move X0, [X24]
+	033 Call 0x19C9E68
+	034 Move X1, X31
+	035 Move X23, X0
+	036 Call Object..ctor, X0
+	037 Compare X23, 0
+	038 JumpIfEqual {108}
+	039 Move X25, [0x5A6058]
+	040 Move X26, [0x5EC6D0]
+	041 Move X24, [0x5EC6B8]
+	042 Move X0, X23
+	043 Move X1, X21
+	044 Move [X0+16], X21
+	045 Call 0x19C9BAC
+	046 Move X0, X23
+	047 Move X1, X22
+	048 Move [X0+24], X22
+	049 Call 0x19C9BAC
+	050 Move X0, X23
+	051 Move X1, X20
+	052 Move [X0+32], X20
+	053 Call 0x19C9BAC
+	054 Move [X23+40], X19
+	055 Move X0, [X25]
+	056 Move X19, [X21+88]
+	057 Call 0x19C9E68
+	058 Move X2, [X26]
+	059 Move X1, X23
+	060 Move X3, X31
+	061 Move X20, X0
+	062 Call Action..ctor, X0, X1, X2
+	063 Move X0, [X24]
+	064 Move W8, [X0+228]
+	065 Compare W8, 0
+	066 JumpIfNotEqual {68}
+	067 Call 0x19C9D4C
+	068 Compare X19, 0
+	069 JumpIfEqual {108}
+	070 Move X9, [X24]
+	071 Move X8, [X19]
+	072 Move X10, [0x5EC6B0]
+	073 Move X11, [X9+184]
+	074 NotImplemented "Instruction LDRH not yet implemented."
+	075 Move X1, [X10]
+	076 Move X22, [X11+96]
+	077 Move X21, [X11+104]
+	078 Compare X9, 0
+	079 JumpIfEqual {86}
+	080 Move X10, [X8+176]
+	081 Add X10, X10, 8
+	082 NotImplemented "Instruction LDUR not yet implemented."
+	083 NotImplemented "Instruction CMP not yet implemented."
+	084 Subtract X9, X9, 1
+	085 Add X10, X10, 16
+	086 Move X0, X19
+	087 Move W2, W31
+	088 Call 0x1A0314C
+	089 NotImplemented "Instruction LDRSW not yet implemented."
+	090 Add X8, X8, X9
+	091 Add X0, X8, 312
+	092 Move X5, [X0]
+	093 Move X4, [X0+8]
+	094 Move X0, X19
+	095 Move X1, X20
+	096 Move X2, X22
+	097 Move X3, X21
+	098 Move X20, [X31+64]
+	099 Move X19, [X31+72]
+	100 Move X22, [X31+48]
+	101 Move X21, [X31+56]
+	102 Move X24, [X31+32]
+	103 Move X23, [X31+40]
+	104 Move X26, [X31+16]
+	105 Move X25, [X31+24]
+	106 Move X30, [X31+80]
+	107 CallNoReturn X5
+	108 Call 0x19C9E78
+
+Method: System.Void <>n__0(System.Collections.Generic.IReadOnlyCollection`1<UnityEngine.Purchasing.ProductDefinition> products, System.Action`1<System.Collections.Generic.List`1<UnityEngine.Purchasing.Extension.ProductDescription>> onProductsReceived, System.Action`1<UnityEngine.Purchasing.Exceptions.GoogleFetchProductException> onFetchProductsFailed)
+
+Disassembly:
+	0x03634580 BL 0x19FF14C
+
+ISIL:
+	001 Call GooglePlayStoreService.FetchProducts, X0, X1, X2, X3
+	002 Return 
+
+Method: System.Void <>n__1(UnityEngine.Purchasing.ProductDefinition product, UnityEngine.Purchasing.Order currentOrder, System.Nullable`1<UnityEngine.Purchasing.GooglePlayReplacementMode> desiredReplacementMode)
+
+Disassembly:
+	0x03634584 B 0x36345A8
+
+ISIL:
+	001 Call GooglePlayStoreService.Purchase, X0, X1, X2, X3
+	002 Return 
+

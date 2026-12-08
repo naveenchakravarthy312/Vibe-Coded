@@ -1,0 +1,56 @@
+Type: Unity.Collections.RewindableAllocator+Union
+
+Method: System.Int64 get_m_current()
+
+Disassembly:
+	0x0351724C LDP X20, X21, [X21]
+	0x03517250 MOV X3, X31
+	0x03517254 STR X31, [X31 + 0x8]
+
+ISIL:
+	001 Move X8, [X0]
+	002 And X0, X8, 255
+	003 Return X0
+
+Method: System.Void set_m_current(System.Int64 value)
+
+Disassembly:
+	0x03517258 EOR X25, X8, X0, 0x0
+	0x0351725C ADD X8, X9, X19
+	0x03517260 SUB X9, X10, X19
+	0x03517264 EOR X0, X8, X20, 0x0
+
+ISIL:
+	001 Move X8, [X0]
+	002 NotImplemented "Instruction BFM not yet implemented."
+	003 Move [X0], X8
+	004 Return 
+
+Method: System.Int64 get_m_allocCount()
+
+Disassembly:
+	0x03517268 EOR X1, X9, X21, 0x0
+	0x0351726C BL 0x34DD638
+	0x03517270 LDR X8, [X31 + 0x8]
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move X0, X8
+	003 ShiftRight X0, 40
+	004 And X0, X0, 0x7FFFFFFF
+	005 Return X0
+
+Method: System.Void set_m_allocCount(System.Int64 value)
+
+Disassembly:
+	0x03517274 LDP X9, X10, [X22]
+	0x03517278 ADD X11, X21, X20
+	0x0351727C LDP X20, X19, [X31 + 0x40]
+	0x03517280 EOR X8, X8, X0, 0x0
+
+ISIL:
+	001 Move X8, [X0]
+	002 NotImplemented "Instruction BFM not yet implemented."
+	003 Move [X0], X8
+	004 Return 
+

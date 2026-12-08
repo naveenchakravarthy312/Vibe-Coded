@@ -1,0 +1,66 @@
+Type: Newtonsoft.Json.Bson.BsonBinary
+
+Method: Newtonsoft.Json.Bson.BsonBinaryType get_BinaryType()
+
+Disassembly:
+	0x0300AFA8 MUL W13, W11, W1
+	0x0300AFAC CMP W13, W8
+
+ISIL:
+	001 Move W0, [X0+41]
+	002 Return X0
+
+Method: System.Void set_BinaryType(Newtonsoft.Json.Bson.BsonBinaryType value)
+
+Disassembly:
+	0x0300AFB0 B.CS 0x300AFEC
+	0x0300AFB4 MOV W12, W31
+
+ISIL:
+	001 Move [X0+41], W1
+	002 Return 
+
+Method: System.Void .ctor(System.Byte[] value, Newtonsoft.Json.Bson.BsonBinaryType binaryType)
+
+Disassembly:
+	0x0300AFB8 ADD X13, X0, W13, 0x2, SXTW
+	0x0300AFBC LDR S1, [X13 + 0x20]
+	0x0300AFC0 FCMP S1, S0
+	0x0300AFC4 CSEL W9, W10, W9, HI
+	0x0300AFC8 CSEL W12, W12, W11, HI
+	0x0300AFCC CMP W12, W9
+	0x0300AFD0 B.EQ 0x300AFF0
+	0x0300AFD4 ADD W10, W9, W12
+	0x0300AFD8 UBFM W10, W10, 0x1, 0x1F
+	0x0300AFDC ADD W11, W10, 0x1
+	0x0300AFE0 MUL W13, W11, W1
+	0x0300AFE4 CMP W13, W8
+	0x0300AFE8 B.CC 0x300AFB8
+	0x0300AFEC BL 0x19C5E80
+	0x0300AFF0 MADD W1, W1, W9, W1
+	0x0300AFF4 MOV W0, W1
+	0x0300AFF8 LDR X30, [X31], #0x10
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X1, X31
+	007 Move W19, W2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move [X21+32], X20
+	011 Move X0, X21
+	012 Move X1, X20
+	013 Call 0x19C9BAC
+	014 Move [X21+9], W19
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move W8, 5
+	018 Move [X21+8], W8
+	019 Move X30, [X31+32]
+	020 Move X21, [X31+40]
+	021 Return 
+

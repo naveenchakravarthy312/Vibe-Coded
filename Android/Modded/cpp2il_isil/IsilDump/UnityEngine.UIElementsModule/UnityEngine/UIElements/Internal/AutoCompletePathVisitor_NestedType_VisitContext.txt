@@ -1,0 +1,172 @@
+Type: UnityEngine.UIElements.Internal.AutoCompletePathVisitor+VisitContext
+
+Method: System.Collections.Generic.List`1<UnityEngine.UIElements.PropertyPathInfo> get_propertyPathInfos()
+
+Disassembly:
+	0x038AFFEC LDR X8, [X0]
+	0x038AFFF0 LDR X1, [X27]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_propertyPathInfos(System.Collections.Generic.List`1<UnityEngine.UIElements.PropertyPathInfo> value)
+
+Disassembly:
+	0x038AFFF4 MOV X20, X0
+	0x038AFFF8 LDRH W9, [X8 + 0x12E]
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Collections.Generic.HashSet`1<System.Type> get_types()
+
+Disassembly:
+	0x038AFFFC CBZ X9, 0x38B0020
+	0x038B0000 LDR X10, [X8 + 0xB0]
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: Unity.Properties.PropertyPath get_current()
+
+Disassembly:
+	0x038B0004 ADD X10, X10, 0x8
+	0x038B0008 LDUR X11, [X10 - 0x8]
+	0x038B000C CMP X11, X1
+	0x038B0010 B.EQ 0x38B0030
+
+ISIL:
+	001 Add X1, X0, 32
+	002 Move X0, X8
+	003 Move W2, 144
+	004 Call 0x39BEC70
+	005 Return X0
+
+Method: System.Void set_current(Unity.Properties.PropertyPath value)
+
+Disassembly:
+	0x038B0014 SUBS X9, X9, 0x1
+	0x038B0018 ADD X10, X10, 0x10
+	0x038B001C B.NE 0x38B0008
+	0x038B0020 MOV X0, X20
+	0x038B0024 MOV W2, W31
+	0x038B0028 BL 0x19FF14C
+	0x038B002C B 0x38B003C
+	0x038B0030 LDRSW X9, [X10]
+	0x038B0034 ADD X8, X8, X9, 0x4, LSL
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Add X0, X0, 32
+	005 Move W2, 144
+	006 Call 0x39BECB0
+	007 Add X0, X19, 40
+	008 Move X1, X31
+	009 Move X30, [X31+16]
+	010 Move X19, [X31+24]
+	011 Call 0x19C9BAC
+	012 Return 
+
+Method: System.Int32 get_currentDepth()
+
+Disassembly:
+	0x038B0038 ADD X0, X8, 0x138
+	0x038B003C LDP X8, X1, [X0]
+
+ISIL:
+	001 Move W0, [X0+176]
+	002 Return X0
+
+Method: System.Void set_currentDepth(System.Int32 value)
+
+Disassembly:
+	0x038B0040 MOV X0, X20
+	0x038B0044 BLR X8
+
+ISIL:
+	001 Move [X0+176], W1
+	002 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x038AFF64 MOVZ W26, 0x1
+	0x038AFF68 B 0x38AFE6C
+	0x038AFF6C MOV X20, X31
+	0x038AFF70 ADD X8, X31, 0x28
+	0x038AFF74 LDR X21, [X8]
+	0x038AFF78 CBZ X21, 0x38AFFD4
+	0x038AFF7C LDR X8, [X21]
+	0x038AFF80 LDR X1, [X22]
+	0x038AFF84 LDRH W9, [X8 + 0x12E]
+	0x038AFF88 CBZ X9, 0x38AFFAC
+	0x038AFF8C LDR X10, [X8 + 0xB0]
+	0x038AFF90 ADD X10, X10, 0x8
+	0x038AFF94 LDUR X11, [X10 - 0x8]
+	0x038AFF98 CMP X11, X1
+	0x038AFF9C B.EQ 0x38AFFBC
+	0x038AFFA0 SUBS X9, X9, 0x1
+	0x038AFFA4 ADD X10, X10, 0x10
+	0x038AFFA8 B.NE 0x38AFF94
+	0x038AFFAC MOV X0, X21
+	0x038AFFB0 MOV W2, W31
+	0x038AFFB4 BL 0x19FF14C
+	0x038AFFB8 B 0x38AFFC8
+	0x038AFFBC LDRSW X9, [X10]
+	0x038AFFC0 ADD X8, X8, X9, 0x4, LSL
+	0x038AFFC4 ADD X0, X8, 0x138
+	0x038AFFC8 LDP X8, X1, [X0]
+	0x038AFFCC MOV X0, X21
+	0x038AFFD0 BLR X8
+	0x038AFFD4 CBNZ X20, 0x38B0270
+	0x038AFFD8 LDR X0, [X19 + 0x500]
+	0x038AFFDC CBZ X0, 0x38B026C
+	0x038AFFE0 MOV X1, X31
+	0x038AFFE4 BL 0x38DF754
+	0x038AFFE8 CBZ X0, 0x38B026C
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move W8, [0x5EB5EE]
+	007 Move X22, [0x358D70]
+	008 Move X20, [0x358DA8]
+	009 Move X19, X0
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {20}
+	014 Move X0, [0x358DA8]
+	015 Call 0x19C9C00
+	016 Move X0, [0x358D70]
+	017 Call 0x19C9C00
+	018 Move W8, 1
+	019 Move [X21+1518], W8
+	020 Move X0, [X22]
+	021 Call 0x19C9E68
+	022 Move X1, [X20]
+	023 Move X20, X0
+	024 Call HashSet`1<Object>..ctor, X0
+	025 Move X0, X19
+	026 Move X1, X20
+	027 Move [X0+24], X20
+	028 Call 0x19C9BAC
+	029 Move X0, X19
+	030 Move X20, [X31+32]
+	031 Move X19, [X31+40]
+	032 Move X22, [X31+16]
+	033 Move X21, [X31+24]
+	034 Move X1, X31
+	035 Move X30, [X31+48]
+	036 Call Object..ctor, X0
+	037 Return 
+

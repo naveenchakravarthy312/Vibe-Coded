@@ -34,5 +34,7 @@ class ExampleRobolectricTest {
         assertEquals(3, habit.currentStreak(today))
         assertEquals(3, habit.longestStreak())
         assertTrue(habit.isCompletedToday(today))
+        assertEquals(3, habit.currentStreak(today.plusDays(1)))
+        assertEquals(0, habit.currentStreak(today.plusDays(2)))
     }
 }

@@ -29,6 +29,9 @@ object BaseNEngine {
             val tokens = tokenize(cleaned)
             val parser = Parser(tokens, base)
             val result = parser.parseOr()
+            if (parser.hasMore()) {
+                throw IllegalArgumentException("Syntax FEHLER")
+            }
             Result.success(result)
         } catch (e: Exception) {
             Result.failure(IllegalArgumentException("Syntax FEHLER"))
@@ -59,6 +62,7 @@ object BaseNEngine {
 
     private class Parser(private val tokens: List<String>, private val base: NumberBase) {
         private var pos = 0
+        fun hasMore(): Boolean = pos < tokens.size
         private fun peek() = tokens.getOrNull(pos)
         private fun consume() = tokens[pos++]
 
@@ -247,8 +251,11 @@ object VectorEngine {
     }
 
     fun crossProduct(a: DoubleArray, b: DoubleArray): DoubleArray {
-        val ax = a.getOrElse(0) { 0.0 }; val ay = a.getOrElse(1) { 0.0 }; val az = a.getOrElse(2) { 0.0 }
-        val bx = b.getOrElse(0) { 0.0 }; val by = b.getOrElse(1) { 0.0 }; val bz = b.getOrElse(2) { 0.0 }
+        if (a.size != b.size || (a.size != 2 && a.size != 3)) {
+            throw IllegalArgumentException("Dimension FEHLER")
+        }
+        val ax = a[0]; val ay = a[1]; val az = if (a.size == 3) a[2] else 0.0
+        val bx = b[0]; val by = b[1]; val bz = if (b.size == 3) b[2] else 0.0
         return doubleArrayOf(
             ay * bz - az * by,
             az * bx - ax * bz,

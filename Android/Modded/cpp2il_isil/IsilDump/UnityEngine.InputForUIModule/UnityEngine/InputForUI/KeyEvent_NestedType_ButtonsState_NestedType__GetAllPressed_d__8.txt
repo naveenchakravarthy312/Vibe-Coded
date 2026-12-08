@@ -1,0 +1,311 @@
+Type: UnityEngine.InputForUI.KeyEvent+ButtonsState+<GetAllPressed>d__8
+
+Method: System.Void .ctor(System.Int32 <>1__state)
+
+Disassembly:
+	0x03732B48 LDR X0, [X0 + 0x870]
+	0x03732B4C BL 0x19C5C00
+	0x03732B50 ADRP X0, 0x4F0000
+	0x03732B54 LDR X0, [X0 + 0x9D8]
+	0x03732B58 BL 0x19C5C00
+	0x03732B5C ADRP X0, 0x4F0000
+	0x03732B60 LDR X0, [X0 + 0x9E0]
+	0x03732B64 BL 0x19C5C00
+	0x03732B68 MOVZ W8, 0x1
+	0x03732B6C STRB W8, [X20 + 0xEEF]
+	0x03732B70 MOV X20, X19
+	0x03732B74 LDR X22, [X20 + 0x10]!
+	0x03732B78 CBNZ X22, 0x3732BAC
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W19, W1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move X0, X31
+	009 Move [X20+16], W19
+	010 Call Environment.get_CurrentManagedThreadId
+	011 Move [X20+24], W0
+	012 Move X20, [X31+16]
+	013 Move X19, [X31+24]
+	014 Move X30, [X31+32]
+	015 Return 
+
+Method: System.Void System.IDisposable.Dispose()
+
+Disassembly:
+	0x03732D94 LDP X20, X19, [X31 + 0x20]
+
+ISIL:
+	001 Return 
+
+Method: System.Boolean MoveNext()
+
+Disassembly:
+	0x03732D98 LDP X22, X21, [X31 + 0x10]
+	0x03732D9C LDP X30, X23, [X31], #0x30
+	0x03732DA0 B 0x3732DA8
+	0x03732DA4 BL 0x19C5E78
+	0x03732DA8 STP X30, X21, [X31 - 0x20]!
+	0x03732DAC STP X20, X19, [X31 + 0x10]
+	0x03732DB0 ADRP X21, 0x762000
+	0x03732DB4 ADRP X20, 0x4F0000
+	0x03732DB8 MOV X19, X0
+	0x03732DBC LDRB W8, [X21 + 0xF09]
+	0x03732DC0 LDR X20, [X20 + 0x9E0]
+	0x03732DC4 TBNZ X8, 0x0, 0x3732DE8
+	0x03732DC8 ADRP X0, 0x4EE000
+	0x03732DCC LDR X0, [X0 + 0x78]
+	0x03732DD0 BL 0x19C5C00
+	0x03732DD4 ADRP X0, 0x4F0000
+	0x03732DD8 LDR X0, [X0 + 0x9E0]
+	0x03732DDC BL 0x19C5C00
+	0x03732DE0 MOVZ W8, 0x1
+	0x03732DE4 STRB W8, [X21 + 0xF09]
+	0x03732DE8 LDR X0, [X20]
+	0x03732DEC ADRP X20, 0x4EE000
+	0x03732DF0 LDR W8, [X0 + 0xE4]
+	0x03732DF4 LDR X20, [X20 + 0x78]
+	0x03732DF8 CBNZ W8, 0x3732E00
+	0x03732DFC BL 0x19C5D4C
+	0x03732E00 LDR X0, [X20]
+	0x03732E04 STR W31, [X19]
+	0x03732E08 LDR W8, [X0 + 0xE4]
+
+ISIL:
+	001 Move W8, [X0+16]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 Compare W8, 0
+	004 JumpIfNotEqual {28}
+	005 Move TEMP, 0
+	006 Not TEMP
+	007 Move W8, TEMP
+	008 Move W9, W31
+	009 Move [X0+108], W31
+	010 Move [X0+16], W8
+	011 Move W9, [X0+108]
+	012 Move TEMP, 0
+	013 Not TEMP
+	014 Move W8, TEMP
+	015 Move [X0+16], W8
+	016 Move W8, W9
+	017 And W10, W9, 7
+	018 Add X8, X0, X8
+	019 Move W8, [X8+28]
+	020 NotImplemented "Instruction LSRV not yet implemented."
+	021 Move TEMP, X8
+	022 And TEMP, TEMP, 1
+	023 Compare TEMP, 1
+	024 JumpIfEqual {29}
+	025 Add W9, W9, 1
+	026 Move [X0+108], W9
+	027 NotImplemented "Instruction CMP not yet implemented."
+	028 Move W8, W31
+	029 Move W8, 1
+	030 Move [X0+16], W8
+	031 Move [X0+20], W9
+	032 Move W0, W8
+	033 Return X0
+
+Method: UnityEngine.KeyCode System.Collections.Generic.IEnumerator<UnityEngine.KeyCode>.get_Current()
+
+Disassembly:
+	0x03732E0C CBNZ W8, 0x3732E18
+	0x03732E10 BL 0x19C5D4C
+
+ISIL:
+	001 Move W0, [X0+20]
+	002 Return X0
+
+Method: System.Void System.Collections.IEnumerator.Reset()
+
+Disassembly:
+	0x03732E14 LDR X0, [X20]
+	0x03732E18 LDR X8, [X0 + 0xB8]
+	0x03732E1C ADRP X20, 0x756000
+	0x03732E20 LDRB W9, [X20 + 0xA5E]
+	0x03732E24 LDR X8, [X8]
+	0x03732E28 STR W31, [X19 + 0x10]
+	0x03732E2C STR X8, [X19 + 0x8]
+	0x03732E30 CBNZ W9, 0x3732E48
+	0x03732E34 ADRP X0, 0x4A8000
+	0x03732E38 LDR X0, [X0 + 0x670]
+	0x03732E3C BL 0x19C5C00
+	0x03732E40 MOVZ W8, 0x1
+	0x03732E44 STRB W8, [X20 + 0xA5E]
+	0x03732E48 ADRP X8, 0x4A8000
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x4A6A90]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X1, X31
+	007 Move X19, X0
+	008 Call NotSupportedException..ctor, X0
+	009 Move X0, [0x4F4750]
+	010 Call 0x19C9C14
+	011 Move X1, X0
+	012 Move X0, X19
+	013 Call 0x19C9D3C
+
+Method: System.Object System.Collections.IEnumerator.get_Current()
+
+Disassembly:
+	0x03732E4C LDR X8, [X8 + 0x670]
+	0x03732E50 LDR X8, [X8]
+	0x03732E54 LDR X8, [X8 + 0xB8]
+	0x03732E58 LDR D0, [X8]
+	0x03732E5C STR W31, [X19 + 0x1C]
+	0x03732E60 STRB W31, [X19 + 0x20]
+	0x03732E64 STUR D0, [X19 + 0x14]
+	0x03732E68 LDP X20, X19, [X31 + 0x10]
+	0x03732E6C LDP X30, X21, [X31], #0x20
+	0x03732E70 RET
+	0x03732E74 RET
+	0x03732E78 SUB X31, X31, 0x90
+	0x03732E7C STP X30, X23, [X31 + 0x60]
+	0x03732E80 STP X22, X21, [X31 + 0x70]
+	0x03732E84 STP X20, X19, [X31 + 0x80]
+	0x03732E88 ADRP X20, 0x762000
+	0x03732E8C MOV X19, X0
+	0x03732E90 LDRB W8, [X20 + 0xEF0]
+	0x03732E94 TBNZ X8, 0x0, 0x3732EC4
+	0x03732E98 ADRP X0, 0x4F0000
+	0x03732E9C LDR X0, [X0 + 0x9E8]
+	0x03732EA0 BL 0x19C5C00
+	0x03732EA4 ADRP X0, 0x4F0000
+
+ISIL:
+	001 Subtract X31, X31, 48
+	002 Move [X31+16], X30
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X0
+	007 Move W8, [0x766ED7]
+	008 Move X20, [0x4F3DA0]
+	009 Move TEMP, X8
+	010 And TEMP, TEMP, 1
+	011 Compare TEMP, 1
+	012 JumpIfEqual {17}
+	013 Move X0, [0x4F3DA0]
+	014 Call 0x19C9C00
+	015 Move W8, 1
+	016 Move [X21+3799], W8
+	017 Move W8, [X19+20]
+	018 Move X0, [X20]
+	019 Add X1, X31, 12
+	020 Move [X31+12], W8
+	021 Call 0x19C9D54
+	022 Move X20, [X31+32]
+	023 Move X19, [X31+40]
+	024 Move X30, [X31+16]
+	025 Move X21, [X31+24]
+	026 Add X31, X31, 48
+	027 Return X0
+
+Method: System.Collections.Generic.IEnumerator`1<UnityEngine.KeyCode> System.Collections.Generic.IEnumerable<UnityEngine.KeyCode>.GetEnumerator()
+
+Disassembly:
+	0x03732EA8 LDR X0, [X0 + 0x9F0]
+	0x03732EAC BL 0x19C5C00
+	0x03732EB0 ADRP X0, 0x4F0000
+	0x03732EB4 LDR X0, [X0 + 0x9E0]
+	0x03732EB8 BL 0x19C5C00
+	0x03732EBC MOVZ W8, 0x1
+	0x03732EC0 STRB W8, [X20 + 0xEF0]
+	0x03732EC4 MOVI V0.2D, 0x0
+	0x03732EC8 LDR X0, [X19 + 0x10]
+	0x03732ECC STR X31, [X31 + 0x50]
+	0x03732ED0 STP V0, V0, [X31 + 0x30]
+	0x03732ED4 CBZ X0, 0x3733208
+	0x03732ED8 BL 0x3731690
+	0x03732EDC LDR X20, [X19 + 0x60]
+	0x03732EE0 CBZ X20, 0x3733208
+	0x03732EE4 ADRP X10, 0x4F0000
+	0x03732EE8 LDR X8, [X20]
+	0x03732EEC LDR X10, [X10 + 0x9F0]
+	0x03732EF0 LDRH W9, [X8 + 0x12E]
+	0x03732EF4 LDR X1, [X10]
+	0x03732EF8 CBZ X9, 0x3732F1C
+	0x03732EFC LDR X10, [X8 + 0xB0]
+	0x03732F00 ADD X10, X10, 0x8
+	0x03732F04 LDUR X11, [X10 - 0x8]
+	0x03732F08 CMP X11, X1
+	0x03732F0C B.EQ 0x3732F2C
+	0x03732F10 SUBS X9, X9, 0x1
+	0x03732F14 ADD X10, X10, 0x10
+	0x03732F18 B.NE 0x3732F04
+	0x03732F1C MOV X0, X20
+	0x03732F20 MOV W2, W31
+	0x03732F24 BL 0x19FF14C
+	0x03732F28 B 0x3732F38
+	0x03732F2C LDRSW X9, [X10]
+	0x03732F30 ADD X8, X8, X9, 0x4, LSL
+	0x03732F34 ADD X0, X8, 0x138
+	0x03732F38 LDP X8, X1, [X0]
+	0x03732F3C MOV X0, X20
+	0x03732F40 BLR X8
+	0x03732F44 MOV X2, X31
+	0x03732F48 BL 0x36ADE94
+	0x03732F4C MOV X20, X0
+	0x03732F50 MOV X0, X19
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move W8, [0x766ED8]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0x4F4740]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X20+3800], W8
+	014 Move W8, [X19+16]
+	015 Add W31, W8, 2
+	016 Move W20, [X19+24]
+	017 Move X0, X31
+	018 Call Environment.get_CurrentManagedThreadId
+	019 NotImplemented "Instruction CMP not yet implemented."
+	020 Move [X19+16], W31
+	021 Move X20, X19
+	022 Move X8, [0x4F4740]
+	023 Move X0, [X8]
+	024 Call 0x19C9E68
+	025 Move X1, X31
+	026 Move X20, X0
+	027 Call Object..ctor, X0
+	028 Move X0, X31
+	029 Move [X20+16], W31
+	030 Call Environment.get_CurrentManagedThreadId
+	031 Move [X20+24], W0
+	032 NotImplemented "Instruction LDUR not yet implemented."
+	033 NotImplemented "Instruction LDUR not yet implemented."
+	034 Move X0, X20
+	035 NotImplemented "Instruction LDUR not yet implemented."
+	036 Move [X20+60], X8
+	037 Move [X20+44], V0
+	038 Move [X20+28], V1
+	039 Move X20, [X31+16]
+	040 Move X19, [X31+24]
+	041 Move X30, [X31+32]
+	042 Return X0
+
+Method: System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+
+Disassembly:
+	0x03732F54 BL 0x373320C
+
+ISIL:
+	001 Call <GetAllPressed>d__8.System.Collections.Generic.IEnumerable<UnityEngine.KeyCode>.GetEnumerator, X0
+	002 Return X0
+

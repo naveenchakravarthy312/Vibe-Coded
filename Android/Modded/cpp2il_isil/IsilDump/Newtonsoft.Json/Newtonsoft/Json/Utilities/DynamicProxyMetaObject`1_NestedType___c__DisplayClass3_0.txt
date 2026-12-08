@@ -1,0 +1,41 @@
+Type: Newtonsoft.Json.Utilities.DynamicProxyMetaObject`1+<>c__DisplayClass3_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x020E20E4 LDP X30, X19, [X31], #0x10
+	0x020E20E8 BR X3
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Dynamic.DynamicMetaObject <BindGetMember>b__0(System.Dynamic.DynamicMetaObject e)
+
+Disassembly:
+	0x020E20EC BL 0x19C5E78
+	0x020E20F0 MOV X1, X31
+	0x020E20F4 B 0x2E2B20C
+	0x020E20F8 STP X30, X19, [X31 - 0x10]!
+	0x020E20FC LDR X8, [X0 + 0x18]
+	0x020E2100 CBZ X8, 0x20E2134
+	0x020E2104 LDR X19, [X0 + 0x10]
+	0x020E2108 LDR X9, [X8 + 0x18]
+	0x020E210C LDR X0, [X8 + 0x40]
+	0x020E2110 LDR X2, [X8 + 0x28]
+
+ISIL:
+	001 Move X8, X0
+	002 Move X0, [X0+16]
+	003 Compare X0, 0
+	004 JumpIfEqual {11}
+	005 Move X9, [X0]
+	006 Move X2, X1
+	007 Move X1, [X8+24]
+	008 Move X4, [X9+456]
+	009 Move X3, [X9+464]
+	010 CallNoReturn X4
+	011 Move [X31-16], X30
+	012 Call 0x19C9E78
+

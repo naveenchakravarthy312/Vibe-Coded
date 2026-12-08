@@ -1,0 +1,1722 @@
+Type: Unity.Burst.Intrinsics.X86+Fma
+
+Method: System.Boolean get_IsFmaSupported()
+
+Disassembly:
+	0x034ED054 LDRH W9, [X9 + 0x8]
+	0x034ED058 AND W11, W11, 0x6
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+
+Method: System.Single FmaHelper(System.Single a, System.Single b, System.Single c)
+
+Disassembly:
+	0x034ED05C STRH W9, [X31 + 0xA]
+	0x034ED060 ORR X9, X10, X11, 0x0
+	0x034ED064 UBFM W11, W2, 0x5, 0x1F
+	0x034ED068 LDRH W9, [X9 + 0x8]
+	0x034ED06C AND W11, W11, 0x6
+	0x034ED070 STRH W9, [X31 + 0xC]
+	0x034ED074 ORR X9, X10, X11, 0x0
+
+ISIL:
+	001 NotImplemented "Instruction FCVT not yet implemented."
+	002 NotImplemented "Instruction FCVT not yet implemented."
+	003 Multiply D0, D0, D1
+	004 NotImplemented "Instruction FCVT not yet implemented."
+	005 Add D0, D0, D1
+	006 NotImplemented "Instruction INVALID not yet implemented."
+	007 Return V0
+
+Method: System.Single FnmaHelper(System.Single a, System.Single b, System.Single c)
+
+Disassembly:
+	0x034ED078 LDRH W9, [X9 + 0x8]
+	0x034ED07C STRH W9, [X31 + 0xE]
+	0x034ED080 LDP X0, X1, [X31]
+	0x034ED084 LDR X8, [X8 + 0x28]
+	0x034ED088 LDR X9, [X31 + 0x28]
+	0x034ED08C CMP X8, X9
+	0x034ED090 B.NE 0x34ED0A0
+
+ISIL:
+	001 NotImplemented "Instruction FCVT not yet implemented."
+	002 NotImplemented "Instruction FCVT not yet implemented."
+	003 Multiply D0, D0, D1
+	004 NotImplemented "Instruction FCVT not yet implemented."
+	005 Subtract D0, D1, D0
+	006 NotImplemented "Instruction INVALID not yet implemented."
+	007 Return V0
+
+Method: Unity.Burst.Intrinsics.v128 fmadd_pd(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED094 LDR X30, [X31 + 0x30]
+	0x034ED098 ADD X31, X31, 0x40
+	0x034ED09C RET
+	0x034ED0A0 BL 0x39BAC80
+	0x034ED0A4 SUB X31, X31, 0x40
+	0x034ED0A8 STR X30, [X31 + 0x30]
+	0x034ED0AC MRS X8, 0xC000
+	0x034ED0B0 ADD X10, X31, 0x18
+	0x034ED0B4 UBFM W11, W2, 0x1, 0x1F
+	0x034ED0B8 LDR X9, [X8 + 0x28]
+	0x034ED0BC UBFM W12, W2, 0x5, 0x1F
+	0x034ED0C0 AND W11, W11, 0x6
+	0x034ED0C4 STR X9, [X31 + 0x28]
+	0x034ED0C8 UBFM W9, W2, 0x1F, 0x1
+	0x034ED0CC ORR X11, X10, X11, 0x0
+	0x034ED0D0 STP X0, X1, [X31 + 0x18]
+	0x034ED0D4 LDUR V0, [X31 + 0x18]
+	0x034ED0D8 ORR X9, X10, X9, 0x0
+	0x034ED0DC STR V0, [X31]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FCD8]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v256 mm256_fmadd_pd(Unity.Burst.Intrinsics.v256 a, Unity.Burst.Intrinsics.v256 b, Unity.Burst.Intrinsics.v256 c)
+
+Disassembly:
+	0x034ED0E0 LDRH W9, [X9]
+	0x034ED0E4 STRH W9, [X31]
+	0x034ED0E8 UBFM W9, W2, 0x3, 0x1F
+	0x034ED0EC LDRH W11, [X11]
+	0x034ED0F0 AND W9, W9, 0x6
+	0x034ED0F4 ORR X9, X10, X9, 0x0
+	0x034ED0F8 STRH W11, [X31 + 0x2]
+	0x034ED0FC AND W11, W12, 0x6
+	0x034ED100 LDRH W9, [X9]
+	0x034ED104 ORR X10, X10, X11, 0x0
+	0x034ED108 STRH W9, [X31 + 0x4]
+	0x034ED10C LDRH W9, [X10]
+	0x034ED110 STRH W9, [X31 + 0x6]
+	0x034ED114 LDP X0, X1, [X31]
+	0x034ED118 LDR X8, [X8 + 0x28]
+	0x034ED11C LDR X9, [X31 + 0x28]
+	0x034ED120 CMP X8, X9
+	0x034ED124 B.NE 0x34ED134
+	0x034ED128 LDR X30, [X31 + 0x30]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FCE0]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v128 fmadd_ps(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED12C ADD X31, X31, 0x40
+	0x034ED130 RET
+	0x034ED134 BL 0x39BAC80
+	0x034ED138 SUB X31, X31, 0x50
+	0x034ED13C STR X30, [X31 + 0x40]
+	0x034ED140 MRS X8, 0xC000
+	0x034ED144 ADD X11, X31, 0x18
+	0x034ED148 MOV X9, X31
+	0x034ED14C LDR X10, [X8 + 0x28]
+	0x034ED150 ADD X11, X11, 0x8
+	0x034ED154 ADD X12, X31, 0x8
+	0x034ED158 STR X10, [X31 + 0x38]
+	0x034ED15C ADD X10, X31, 0x28
+	0x034ED160 ADD X10, X10, 0x8
+	0x034ED164 STP X0, X1, [X31 + 0x28]
+	0x034ED168 STP X2, X3, [X31 + 0x18]
+	0x034ED16C STP X31, X31, [X31 + 0x8]
+	0x034ED170 LDRB W13, [X10, X9, LSL]
+	0x034ED174 STRB W13, [X12]
+	0x034ED178 LDRB W13, [X11, X9, LSL]
+	0x034ED17C ADD X9, X9, 0x1
+	0x034ED180 CMP X9, 0x8
+	0x034ED184 STRB W13, [X12 + 0x1]
+	0x034ED188 ADD X12, X12, 0x2
+	0x034ED18C B.NE 0x34ED170
+	0x034ED190 LDP X0, X1, [X31 + 0x8]
+	0x034ED194 LDR X8, [X8 + 0x28]
+	0x034ED198 LDR X9, [X31 + 0x38]
+	0x034ED19C CMP X8, X9
+	0x034ED1A0 B.NE 0x34ED1B0
+
+ISIL:
+	001 Move D0, X0
+	002 Move D1, X2
+	003 Move D2, X4
+	004 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	005 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	006 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	007 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	008 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	009 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	010 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	011 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	012 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	013 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	014 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	015 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	016 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	017 NotImplemented "Instruction INVALID not yet implemented."
+	018 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	019 NotImplemented "Instruction INVALID not yet implemented."
+	020 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	021 Add V2, V3, V4
+	022 Add V0, V0, V1
+	023 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	024 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	025 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	026 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	027 Or V0, V0, V1
+	028 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	029 Move X0, D0
+	030 Return X0
+
+Method: Unity.Burst.Intrinsics.v256 mm256_fmadd_ps(Unity.Burst.Intrinsics.v256 a, Unity.Burst.Intrinsics.v256 b, Unity.Burst.Intrinsics.v256 c)
+
+Disassembly:
+	0x034ED1A4 LDR X30, [X31 + 0x40]
+	0x034ED1A8 ADD X31, X31, 0x50
+	0x034ED1AC RET
+	0x034ED1B0 BL 0x39BAC80
+	0x034ED1B4 SUB X31, X31, 0x50
+	0x034ED1B8 STR X30, [X31 + 0x40]
+	0x034ED1BC MRS X8, 0xC000
+	0x034ED1C0 ADD X11, X31, 0x18
+	0x034ED1C4 MOV X9, X31
+	0x034ED1C8 LDR X10, [X8 + 0x28]
+	0x034ED1CC ADD X11, X11, 0x8
+	0x034ED1D0 ADD X12, X31, 0x8
+	0x034ED1D4 STR X10, [X31 + 0x38]
+	0x034ED1D8 ADD X10, X31, 0x28
+	0x034ED1DC ADD X10, X10, 0x8
+	0x034ED1E0 STP X0, X1, [X31 + 0x28]
+	0x034ED1E4 STP X2, X3, [X31 + 0x18]
+	0x034ED1E8 STP X31, X31, [X31 + 0x8]
+	0x034ED1EC LDRH W13, [X10, X9, LSL]
+	0x034ED1F0 STRH W13, [X12]
+	0x034ED1F4 LDRH W13, [X11, X9, LSL]
+	0x034ED1F8 ADD X9, X9, 0x2
+	0x034ED1FC CMP X9, 0x8
+	0x034ED200 STRH W13, [X12 + 0x2]
+	0x034ED204 ADD X12, X12, 0x4
+	0x034ED208 B.NE 0x34ED1EC
+	0x034ED20C LDP X0, X1, [X31 + 0x8]
+	0x034ED210 LDR X8, [X8 + 0x28]
+	0x034ED214 LDR X9, [X31 + 0x38]
+
+ISIL:
+	001 Move V0, [X1]
+	002 Move V3, [X1+16]
+	003 Move V1, [X0]
+	004 Move V2, [X0+16]
+	005 Move V16, [X2]
+	006 Move V17, [X2+16]
+	007 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	008 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	009 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	010 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	011 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	012 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	013 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	014 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	015 NotImplemented "Instruction INVALID not yet implemented."
+	016 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	017 NotImplemented "Instruction INVALID not yet implemented."
+	018 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	019 NotImplemented "Instruction INVALID not yet implemented."
+	020 NotImplemented "Instruction INVALID not yet implemented."
+	021 Add V1, V4, V5
+	022 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	023 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	024 Add V3, V6, V7
+	025 Add V0, V0, V4
+	026 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	027 Add V2, V2, V5
+	028 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	029 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	030 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	031 Move [X8], V1
+	032 Move [X8+8], V3
+	033 Return X0
+
+Method: Unity.Burst.Intrinsics.v128 fmadd_sd(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED218 CMP X8, X9
+	0x034ED21C B.NE 0x34ED22C
+	0x034ED220 LDR X30, [X31 + 0x40]
+	0x034ED224 ADD X31, X31, 0x50
+	0x034ED228 RET
+	0x034ED22C BL 0x39BAC80
+	0x034ED230 MOV X0, X1
+	0x034ED234 MOV X1, X3
+	0x034ED238 BFM X1, X0, 0x20, 0x3F
+	0x034ED23C BFM X0, X3, 0x20, 0x1F
+	0x034ED240 RET
+	0x034ED244 MOV X0, X1
+	0x034ED248 MOV X1, X3
+	0x034ED24C RET
+	0x034ED250 SUB X31, X31, 0x50
+	0x034ED254 STR X30, [X31 + 0x40]
+	0x034ED258 MRS X8, 0xC000
+	0x034ED25C MOV X9, X31
+	0x034ED260 ADD X11, X31, 0x28
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FCE8]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v128 fmadd_ss(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED264 LDR X10, [X8 + 0x28]
+	0x034ED268 ADD X12, X31, 0x18
+	0x034ED26C STR X10, [X31 + 0x38]
+	0x034ED270 ADD X10, X31, 0x8
+	0x034ED274 STP X0, X1, [X31 + 0x28]
+	0x034ED278 STP X2, X3, [X31 + 0x18]
+	0x034ED27C STP X31, X31, [X31 + 0x8]
+	0x034ED280 LDRB W13, [X11, X9, LSL]
+	0x034ED284 STRB W13, [X10]
+	0x034ED288 LDRB W13, [X12, X9, LSL]
+	0x034ED28C ADD X9, X9, 0x1
+	0x034ED290 CMP X9, 0x8
+	0x034ED294 STRB W13, [X10 + 0x1]
+
+ISIL:
+	001 Move S0, W2
+	002 Move S1, W0
+	003 And X9, X0, 0
+	004 Move S2, W4
+	005 NotImplemented "Instruction FCVT not yet implemented."
+	006 NotImplemented "Instruction FCVT not yet implemented."
+	007 Multiply D0, D1, D0
+	008 NotImplemented "Instruction FCVT not yet implemented."
+	009 Add D0, D0, D1
+	010 NotImplemented "Instruction INVALID not yet implemented."
+	011 Move W8, S0
+	012 Or X0, X9, X8
+	013 Return X0
+
+Method: Unity.Burst.Intrinsics.v128 fmaddsub_pd(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED298 ADD X10, X10, 0x2
+	0x034ED29C B.NE 0x34ED280
+	0x034ED2A0 LDP X0, X1, [X31 + 0x8]
+	0x034ED2A4 LDR X8, [X8 + 0x28]
+	0x034ED2A8 LDR X9, [X31 + 0x38]
+	0x034ED2AC CMP X8, X9
+	0x034ED2B0 B.NE 0x34ED2C0
+	0x034ED2B4 LDR X30, [X31 + 0x40]
+	0x034ED2B8 ADD X31, X31, 0x50
+	0x034ED2BC RET
+	0x034ED2C0 BL 0x39BAC80
+	0x034ED2C4 SUB X31, X31, 0x50
+	0x034ED2C8 STR X30, [X31 + 0x40]
+	0x034ED2CC MRS X8, 0xC000
+	0x034ED2D0 MOV X9, X31
+	0x034ED2D4 ADD X11, X31, 0x28
+	0x034ED2D8 LDR X10, [X8 + 0x28]
+	0x034ED2DC ADD X12, X31, 0x18
+	0x034ED2E0 STR X10, [X31 + 0x38]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FCF0]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v256 mm256_fmaddsub_pd(Unity.Burst.Intrinsics.v256 a, Unity.Burst.Intrinsics.v256 b, Unity.Burst.Intrinsics.v256 c)
+
+Disassembly:
+	0x034ED2E4 ADD X10, X31, 0x8
+	0x034ED2E8 STP X0, X1, [X31 + 0x28]
+	0x034ED2EC STP X2, X3, [X31 + 0x18]
+	0x034ED2F0 STP X31, X31, [X31 + 0x8]
+	0x034ED2F4 LDRH W13, [X11, X9, LSL]
+	0x034ED2F8 STRH W13, [X10]
+	0x034ED2FC LDRH W13, [X12, X9, LSL]
+	0x034ED300 ADD X9, X9, 0x2
+	0x034ED304 CMP X9, 0x8
+	0x034ED308 STRH W13, [X10 + 0x2]
+	0x034ED30C ADD X10, X10, 0x4
+	0x034ED310 B.NE 0x34ED2F4
+	0x034ED314 LDP X0, X1, [X31 + 0x8]
+	0x034ED318 LDR X8, [X8 + 0x28]
+	0x034ED31C LDR X9, [X31 + 0x38]
+	0x034ED320 CMP X8, X9
+	0x034ED324 B.NE 0x34ED334
+	0x034ED328 LDR X30, [X31 + 0x40]
+	0x034ED32C ADD X31, X31, 0x50
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FCF8]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v128 fmaddsub_ps(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED330 RET
+	0x034ED334 BL 0x39BAC80
+	0x034ED338 MOV X1, X2
+	0x034ED33C BFM X1, X0, 0x20, 0x3F
+	0x034ED340 BFM X0, X2, 0x20, 0x1F
+	0x034ED344 RET
+	0x034ED348 MOV X1, X2
+	0x034ED34C RET
+	0x034ED350 FMOV D0, X0
+	0x034ED354 FMOV D1, X2
+	0x034ED358 FADD D0, D0, D1
+	0x034ED35C FMOV X0, D0
+	0x034ED360 RET
+	0x034ED364 FMOV D0, X2
+	0x034ED368 FMOV D1, X0
+	0x034ED36C FMOV D2, X1
+	0x034ED370 FMOV D3, X3
+	0x034ED374 FADD D0, D1, D0
+	0x034ED378 FADD D1, D2, D3
+	0x034ED37C FMOV X0, D0
+	0x034ED380 FMOV X1, D1
+	0x034ED384 RET
+	0x034ED388 FMOV D0, X0
+	0x034ED38C FMOV D1, X2
+	0x034ED390 FDIV D0, D0, D1
+	0x034ED394 FMOV X0, D0
+	0x034ED398 RET
+	0x034ED39C FMOV D0, X2
+	0x034ED3A0 FMOV D1, X0
+	0x034ED3A4 FMOV D2, X3
+
+ISIL:
+	001 Move D0, X0
+	002 Move D1, X2
+	003 Move D2, X4
+	004 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	005 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	006 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	007 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	008 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	009 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	010 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	011 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	012 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	013 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	014 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	015 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	016 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	017 NotImplemented "Instruction INVALID not yet implemented."
+	018 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	019 NotImplemented "Instruction INVALID not yet implemented."
+	020 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	021 Subtract V2, V3, V4
+	022 Add V0, V0, V1
+	023 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	024 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	025 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	026 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	027 Or V0, V0, V1
+	028 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	029 Move X0, D0
+	030 Return X0
+
+Method: Unity.Burst.Intrinsics.v256 mm256_fmaddsub_ps(Unity.Burst.Intrinsics.v256 a, Unity.Burst.Intrinsics.v256 b, Unity.Burst.Intrinsics.v256 c)
+
+Disassembly:
+	0x034ED3A8 FDIV D0, D1, D0
+	0x034ED3AC FMOV D1, X1
+	0x034ED3B0 FDIV D1, D1, D2
+	0x034ED3B4 FMOV X0, D0
+	0x034ED3B8 FMOV X1, D1
+	0x034ED3BC RET
+	0x034ED3C0 STP X30, X23, [X31 - 0x30]!
+	0x034ED3C4 STP X22, X21, [X31 + 0x10]
+	0x034ED3C8 STP X20, X19, [X31 + 0x20]
+	0x034ED3CC ADRP X23, 0x9A4000
+	0x034ED3D0 ADRP X22, 0x6E7000
+	0x034ED3D4 MOV X20, X2
+	0x034ED3D8 LDRB W8, [X23 + 0x94F]
+	0x034ED3DC LDR X22, [X22 + 0xC68]
+	0x034ED3E0 MOV X19, X1
+	0x034ED3E4 MOV X21, X0
+	0x034ED3E8 TBNZ X8, 0x0, 0x34ED400
+	0x034ED3EC ADRP X0, 0x6E7000
+	0x034ED3F0 LDR X0, [X0 + 0xC68]
+	0x034ED3F4 BL 0x19C5C00
+	0x034ED3F8 MOVZ W8, 0x1
+	0x034ED3FC STRB W8, [X23 + 0x94F]
+	0x034ED400 LDR X0, [X22]
+	0x034ED404 LDR W8, [X0 + 0xE4]
+	0x034ED408 CBNZ W8, 0x34ED410
+	0x034ED40C BL 0x19C5D4C
+	0x034ED410 FMOV D1, X20
+	0x034ED414 FMOV D0, X21
+	0x034ED418 MOV X0, X31
+	0x034ED41C BL 0x2DEA85C
+	0x034ED420 MOV X1, X19
+	0x034ED424 LDP X20, X19, [X31 + 0x20]
+	0x034ED428 LDP X22, X21, [X31 + 0x10]
+	0x034ED42C FMOV X0, D0
+	0x034ED430 LDP X30, X23, [X31], #0x30
+	0x034ED434 RET
+	0x034ED438 STR X30, [X31 - 0x40]!
+	0x034ED43C STP X24, X23, [X31 + 0x10]
+	0x034ED440 STP X22, X21, [X31 + 0x20]
+	0x034ED444 STP X20, X19, [X31 + 0x30]
+	0x034ED448 ADRP X24, 0x9A4000
+	0x034ED44C ADRP X23, 0x6E7000
+	0x034ED450 MOV X19, X3
+	0x034ED454 LDRB W8, [X24 + 0x950]
+
+ISIL:
+	001 Move V0, [X1]
+	002 Move V5, [X1+16]
+	003 Add X9, X2, 4
+	004 Move V1, [X0]
+	005 Move V4, [X0+16]
+	006 Add X10, X2, 20
+	007 Move S2, [X2]
+	008 Move S3, [X2+16]
+	009 Move S18, [X2+8]
+	010 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	011 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	012 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	013 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	014 NotImplemented "Instruction FNEG not yet implemented."
+	015 NotImplemented "Instruction FNEG not yet implemented."
+	016 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	017 NotImplemented "Instruction FNEG not yet implemented."
+	018 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	019 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	020 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	021 NotImplemented "Instruction INVALID not yet implemented."
+	022 Move S7, [X2+24]
+	023 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	024 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	025 NotImplemented "Instruction INVALID not yet implemented."
+	026 Add X9, X2, 12
+	027 NotImplemented "Instruction FNEG not yet implemented."
+	028 Add X10, X2, 28
+	029 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	030 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	031 NotImplemented "Instruction INVALID not yet implemented."
+	032 NotImplemented "Instruction INVALID not yet implemented."
+	033 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	034 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	035 Add V1, V6, V2
+	036 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	037 Add V3, V16, V3
+	038 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	039 Add V0, V0, V2
+	040 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	041 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	042 Add V2, V4, V5
+	043 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	044 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	045 Move [X8], V1
+	046 Move [X8+8], V3
+	047 Return X0
+
+Method: Unity.Burst.Intrinsics.v128 fmsub_pd(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED458 LDR X23, [X23 + 0xC68]
+	0x034ED45C MOV X21, X2
+	0x034ED460 MOV X20, X1
+	0x034ED464 MOV X22, X0
+	0x034ED468 TBNZ X8, 0x0, 0x34ED480
+	0x034ED46C ADRP X0, 0x6E7000
+	0x034ED470 LDR X0, [X0 + 0xC68]
+	0x034ED474 BL 0x19C5C00
+	0x034ED478 MOVZ W8, 0x1
+	0x034ED47C STRB W8, [X24 + 0x950]
+	0x034ED480 LDR X0, [X23]
+	0x034ED484 LDR W8, [X0 + 0xE4]
+	0x034ED488 CBNZ W8, 0x34ED490
+	0x034ED48C BL 0x19C5D4C
+	0x034ED490 FMOV D1, X21
+	0x034ED494 FMOV D0, X22
+	0x034ED498 MOV X0, X31
+	0x034ED49C BL 0x2DEA85C
+	0x034ED4A0 FMOV D2, X20
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FD00]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v256 mm256_fmsub_pd(Unity.Burst.Intrinsics.v256 a, Unity.Burst.Intrinsics.v256 b, Unity.Burst.Intrinsics.v256 c)
+
+Disassembly:
+	0x034ED4A4 FMOV X20, D0
+	0x034ED4A8 MOV X0, X31
+	0x034ED4AC FMOV D1, X19
+	0x034ED4B0 FMOV D0, D2
+	0x034ED4B4 BL 0x2DEA85C
+	0x034ED4B8 MOV X0, X20
+	0x034ED4BC LDP X20, X19, [X31 + 0x30]
+	0x034ED4C0 LDP X22, X21, [X31 + 0x20]
+	0x034ED4C4 FMOV X1, D0
+	0x034ED4C8 LDP X24, X23, [X31 + 0x10]
+	0x034ED4CC LDR X30, [X31], #0x40
+	0x034ED4D0 RET
+	0x034ED4D4 STP X30, X23, [X31 - 0x30]!
+	0x034ED4D8 STP X22, X21, [X31 + 0x10]
+	0x034ED4DC STP X20, X19, [X31 + 0x20]
+	0x034ED4E0 ADRP X23, 0x9A4000
+	0x034ED4E4 ADRP X22, 0x6E7000
+	0x034ED4E8 MOV X20, X2
+	0x034ED4EC LDRB W8, [X23 + 0x951]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FD08]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v128 fmsub_ps(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED4F0 LDR X22, [X22 + 0xC68]
+	0x034ED4F4 MOV X19, X1
+	0x034ED4F8 MOV X21, X0
+	0x034ED4FC TBNZ X8, 0x0, 0x34ED514
+	0x034ED500 ADRP X0, 0x6E7000
+	0x034ED504 LDR X0, [X0 + 0xC68]
+	0x034ED508 BL 0x19C5C00
+	0x034ED50C MOVZ W8, 0x1
+	0x034ED510 STRB W8, [X23 + 0x951]
+	0x034ED514 LDR X0, [X22]
+	0x034ED518 LDR W8, [X0 + 0xE4]
+	0x034ED51C CBNZ W8, 0x34ED524
+	0x034ED520 BL 0x19C5D4C
+	0x034ED524 FMOV D1, X20
+	0x034ED528 FMOV D0, X21
+	0x034ED52C MOV X0, X31
+	0x034ED530 BL 0x2DEA9AC
+	0x034ED534 MOV X1, X19
+	0x034ED538 LDP X20, X19, [X31 + 0x20]
+	0x034ED53C LDP X22, X21, [X31 + 0x10]
+	0x034ED540 FMOV X0, D0
+	0x034ED544 LDP X30, X23, [X31], #0x30
+	0x034ED548 RET
+	0x034ED54C STR X30, [X31 - 0x40]!
+	0x034ED550 STP X24, X23, [X31 + 0x10]
+	0x034ED554 STP X22, X21, [X31 + 0x20]
+	0x034ED558 STP X20, X19, [X31 + 0x30]
+	0x034ED55C ADRP X24, 0x9A4000
+	0x034ED560 ADRP X23, 0x6E7000
+	0x034ED564 MOV X19, X3
+
+ISIL:
+	001 Move D0, X0
+	002 Move D1, X2
+	003 Move D2, X4
+	004 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	005 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	006 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	007 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	008 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	009 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	010 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	011 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	012 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	013 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	014 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	015 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	016 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	017 NotImplemented "Instruction INVALID not yet implemented."
+	018 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	019 NotImplemented "Instruction INVALID not yet implemented."
+	020 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	021 Subtract V2, V3, V4
+	022 Subtract V0, V0, V1
+	023 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	024 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	025 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	026 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	027 Or V0, V0, V1
+	028 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	029 Move X0, D0
+	030 Return X0
+
+Method: Unity.Burst.Intrinsics.v256 mm256_fmsub_ps(Unity.Burst.Intrinsics.v256 a, Unity.Burst.Intrinsics.v256 b, Unity.Burst.Intrinsics.v256 c)
+
+Disassembly:
+	0x034ED568 LDRB W8, [X24 + 0x952]
+	0x034ED56C LDR X23, [X23 + 0xC68]
+	0x034ED570 MOV X21, X2
+	0x034ED574 MOV X20, X1
+	0x034ED578 MOV X22, X0
+	0x034ED57C TBNZ X8, 0x0, 0x34ED594
+	0x034ED580 ADRP X0, 0x6E7000
+	0x034ED584 LDR X0, [X0 + 0xC68]
+	0x034ED588 BL 0x19C5C00
+	0x034ED58C MOVZ W8, 0x1
+	0x034ED590 STRB W8, [X24 + 0x952]
+	0x034ED594 LDR X0, [X23]
+	0x034ED598 LDR W8, [X0 + 0xE4]
+	0x034ED59C CBNZ W8, 0x34ED5A4
+	0x034ED5A0 BL 0x19C5D4C
+	0x034ED5A4 FMOV D1, X21
+	0x034ED5A8 FMOV D0, X22
+	0x034ED5AC MOV X0, X31
+	0x034ED5B0 BL 0x2DEA9AC
+	0x034ED5B4 FMOV D2, X20
+	0x034ED5B8 FMOV X20, D0
+	0x034ED5BC MOV X0, X31
+	0x034ED5C0 FMOV D1, X19
+	0x034ED5C4 FMOV D0, D2
+	0x034ED5C8 BL 0x2DEA9AC
+	0x034ED5CC MOV X0, X20
+	0x034ED5D0 LDP X20, X19, [X31 + 0x30]
+	0x034ED5D4 LDP X22, X21, [X31 + 0x20]
+	0x034ED5D8 FMOV X1, D0
+
+ISIL:
+	001 Move V0, [X1]
+	002 Move V3, [X1+16]
+	003 Move V1, [X0]
+	004 Move V2, [X0+16]
+	005 Move V16, [X2]
+	006 Move V17, [X2+16]
+	007 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	008 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	009 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	010 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	011 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	012 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	013 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	014 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	015 NotImplemented "Instruction INVALID not yet implemented."
+	016 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	017 NotImplemented "Instruction INVALID not yet implemented."
+	018 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	019 NotImplemented "Instruction INVALID not yet implemented."
+	020 NotImplemented "Instruction INVALID not yet implemented."
+	021 Subtract V1, V4, V5
+	022 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	023 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	024 Subtract V3, V6, V7
+	025 Subtract V0, V0, V4
+	026 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	027 Subtract V2, V2, V5
+	028 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	029 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	030 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	031 Move [X8], V1
+	032 Move [X8+8], V3
+	033 Return X0
+
+Method: Unity.Burst.Intrinsics.v128 fmsub_sd(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED5DC LDP X24, X23, [X31 + 0x10]
+	0x034ED5E0 LDR X30, [X31], #0x40
+	0x034ED5E4 RET
+	0x034ED5E8 FMOV D0, X0
+	0x034ED5EC FMOV D1, X2
+	0x034ED5F0 FMUL D0, D0, D1
+	0x034ED5F4 FMOV X0, D0
+	0x034ED5F8 RET
+	0x034ED5FC FMOV D0, X2
+	0x034ED600 FMOV D1, X0
+	0x034ED604 FMOV D2, X1
+	0x034ED608 FMOV D3, X3
+	0x034ED60C FMUL D0, D1, D0
+	0x034ED610 FMUL D1, D2, D3
+	0x034ED614 FMOV X0, D0
+	0x034ED618 FMOV X1, D1
+	0x034ED61C RET
+	0x034ED620 STR X30, [X31 - 0x30]!
+	0x034ED624 STP X22, X21, [X31 + 0x10]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FD10]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v128 fmsub_ss(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED628 STP X20, X19, [X31 + 0x20]
+	0x034ED62C ADRP X22, 0x9A4000
+	0x034ED630 ADRP X21, 0x6E7000
+	0x034ED634 MOV X19, X2
+	0x034ED638 LDRB W8, [X22 + 0x953]
+	0x034ED63C LDR X21, [X21 + 0xC68]
+	0x034ED640 MOV X20, X1
+	0x034ED644 TBNZ X8, 0x0, 0x34ED65C
+	0x034ED648 ADRP X0, 0x6E7000
+	0x034ED64C LDR X0, [X0 + 0xC68]
+	0x034ED650 BL 0x19C5C00
+	0x034ED654 MOVZ W8, 0x1
+	0x034ED658 STRB W8, [X22 + 0x953]
+
+ISIL:
+	001 Move S0, W2
+	002 Move S1, W0
+	003 And X9, X0, 0
+	004 Move S2, W4
+	005 NotImplemented "Instruction FCVT not yet implemented."
+	006 NotImplemented "Instruction FCVT not yet implemented."
+	007 Multiply D0, D1, D0
+	008 NotImplemented "Instruction FCVT not yet implemented."
+	009 Subtract D0, D0, D1
+	010 NotImplemented "Instruction INVALID not yet implemented."
+	011 Move W8, S0
+	012 Or X0, X9, X8
+	013 Return X0
+
+Method: Unity.Burst.Intrinsics.v128 fmsubadd_pd(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED65C LDR X0, [X21]
+	0x034ED660 LDR W8, [X0 + 0xE4]
+	0x034ED664 CBNZ W8, 0x34ED66C
+	0x034ED668 BL 0x19C5D4C
+	0x034ED66C FMOV D0, X19
+	0x034ED670 MOV X1, X20
+	0x034ED674 LDP X20, X19, [X31 + 0x20]
+	0x034ED678 LDP X22, X21, [X31 + 0x10]
+	0x034ED67C FSQRT D0, D0
+	0x034ED680 FMOV X0, D0
+	0x034ED684 LDR X30, [X31], #0x30
+	0x034ED688 RET
+	0x034ED68C STR X30, [X31 - 0x30]!
+	0x034ED690 STP X22, X21, [X31 + 0x10]
+	0x034ED694 STP X20, X19, [X31 + 0x20]
+	0x034ED698 ADRP X22, 0x9A4000
+	0x034ED69C ADRP X21, 0x6E7000
+	0x034ED6A0 MOV X19, X1
+	0x034ED6A4 LDRB W8, [X22 + 0x954]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FD18]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v256 mm256_fmsubadd_pd(Unity.Burst.Intrinsics.v256 a, Unity.Burst.Intrinsics.v256 b, Unity.Burst.Intrinsics.v256 c)
+
+Disassembly:
+	0x034ED6A8 LDR X21, [X21 + 0xC68]
+	0x034ED6AC MOV X20, X0
+	0x034ED6B0 TBNZ X8, 0x0, 0x34ED6C8
+	0x034ED6B4 ADRP X0, 0x6E7000
+	0x034ED6B8 LDR X0, [X0 + 0xC68]
+	0x034ED6BC BL 0x19C5C00
+	0x034ED6C0 MOVZ W8, 0x1
+	0x034ED6C4 STRB W8, [X22 + 0x954]
+	0x034ED6C8 LDR X0, [X21]
+	0x034ED6CC LDR W8, [X0 + 0xE4]
+	0x034ED6D0 CBNZ W8, 0x34ED6D8
+	0x034ED6D4 BL 0x19C5D4C
+	0x034ED6D8 FMOV D0, X20
+	0x034ED6DC FMOV D1, X19
+	0x034ED6E0 LDP X20, X19, [X31 + 0x20]
+	0x034ED6E4 LDP X22, X21, [X31 + 0x10]
+	0x034ED6E8 FSQRT D0, D0
+	0x034ED6EC FMOV X0, D0
+	0x034ED6F0 FSQRT D1, D1
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FD20]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v128 fmsubadd_ps(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED6F4 FMOV X1, D1
+	0x034ED6F8 LDR X30, [X31], #0x30
+	0x034ED6FC RET
+	0x034ED700 FMOV D0, X0
+	0x034ED704 FMOV D1, X2
+	0x034ED708 FSUB D0, D0, D1
+	0x034ED70C FMOV X0, D0
+	0x034ED710 RET
+	0x034ED714 FMOV D0, X2
+	0x034ED718 FMOV D1, X0
+	0x034ED71C FMOV D2, X1
+	0x034ED720 FMOV D3, X3
+	0x034ED724 FSUB D0, D1, D0
+	0x034ED728 FSUB D1, D2, D3
+	0x034ED72C FMOV X0, D0
+	0x034ED730 FMOV X1, D1
+	0x034ED734 RET
+	0x034ED738 AND X1, X3, X1, 0x0
+	0x034ED73C AND X0, X2, X0, 0x0
+	0x034ED740 RET
+	0x034ED744 BIC X1, X3, X1, 0x0
+	0x034ED748 BIC X0, X2, X0, 0x0
+	0x034ED74C RET
+	0x034ED750 ORR X1, X3, X1, 0x0
+	0x034ED754 ORR X0, X2, X0, 0x0
+	0x034ED758 RET
+	0x034ED75C EOR X1, X3, X1, 0x0
+	0x034ED760 EOR X0, X2, X0, 0x0
+	0x034ED764 RET
+	0x034ED768 FMOV D0, X0
+
+ISIL:
+	001 Move D0, X0
+	002 Move D1, X2
+	003 Move D2, X4
+	004 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	005 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	006 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	007 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	008 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	009 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	010 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	011 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	012 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	013 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	014 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	015 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	016 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	017 NotImplemented "Instruction INVALID not yet implemented."
+	018 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	019 NotImplemented "Instruction INVALID not yet implemented."
+	020 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	021 Add V2, V3, V4
+	022 Subtract V0, V0, V1
+	023 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	024 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	025 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	026 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	027 Or V0, V0, V1
+	028 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	029 Move X0, D0
+	030 Return X0
+
+Method: Unity.Burst.Intrinsics.v256 mm256_fmsubadd_ps(Unity.Burst.Intrinsics.v256 a, Unity.Burst.Intrinsics.v256 b, Unity.Burst.Intrinsics.v256 c)
+
+Disassembly:
+	0x034ED76C FMOV D1, X2
+	0x034ED770 FCMP D0, D1
+	0x034ED774 CSINV X0, X31, X31, NE
+	0x034ED778 RET
+	0x034ED77C FMOV D0, X0
+	0x034ED780 FMOV D1, X2
+	0x034ED784 FCMP D0, D1
+	0x034ED788 CSINV X0, X31, X31, PL
+	0x034ED78C RET
+	0x034ED790 FMOV D0, X0
+	0x034ED794 FMOV D1, X2
+	0x034ED798 FCMP D0, D1
+	0x034ED79C CSINV X0, X31, X31, HI
+	0x034ED7A0 RET
+	0x034ED7A4 FMOV D0, X2
+	0x034ED7A8 FMOV D1, X0
+	0x034ED7AC MOV X1, X3
+	0x034ED7B0 FCMP D0, D1
+	0x034ED7B4 CSINV X0, X31, X31, HI
+	0x034ED7B8 RET
+	0x034ED7BC FMOV D0, X2
+	0x034ED7C0 FMOV D1, X0
+	0x034ED7C4 MOV X1, X3
+	0x034ED7C8 FCMP D0, D1
+	0x034ED7CC CSINV X0, X31, X31, PL
+	0x034ED7D0 RET
+	0x034ED7D4 STR X30, [X31 - 0x20]!
+	0x034ED7D8 STP X20, X19, [X31 + 0x10]
+	0x034ED7DC MOV X19, X1
+	0x034ED7E0 MOV X1, X31
+	0x034ED7E4 MOV X20, X2
+	0x034ED7E8 BL 0x34DF7B4
+	0x034ED7EC MOV W8, W0
+	0x034ED7F0 MOV X0, X31
+	0x034ED7F4 TBNZ X8, 0x0, 0x34ED80C
+	0x034ED7F8 MOV X0, X20
+	0x034ED7FC MOV X1, X31
+	0x034ED800 BL 0x34DF7B4
+	0x034ED804 AND X8, X0, 0x1
+	0x034ED808 SUB X0, X8, 0x1
+	0x034ED80C MOV X1, X19
+	0x034ED810 LDP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Move S0, [X2]
+	002 Move S1, [X2+4]
+	003 Move S3, [X2+20]
+	004 Move S2, [X2+12]
+	005 Move S19, [X2+16]
+	006 Move S6, [X2+28]
+	007 NotImplemented "Instruction FNEG not yet implemented."
+	008 Move S20, [X2+8]
+	009 NotImplemented "Instruction FNEG not yet implemented."
+	010 Move V4, [X0]
+	011 Move V7, [X0+16]
+	012 Move V5, [X1]
+	013 Move V16, [X1+16]
+	014 NotImplemented "Instruction FNEG not yet implemented."
+	015 NotImplemented "Instruction FNEG not yet implemented."
+	016 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	017 Move V19.S[1], V3.S[0]
+	018 Move S3, [X2+24]
+	019 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	020 Move V0.S[1], V1.S[0]
+	021 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	022 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	023 Move V20.S[1], V2.S[0]
+	024 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	025 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	026 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	027 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	028 Move V3.S[1], V6.S[0]
+	029 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	030 NotImplemented "Instruction INVALID not yet implemented."
+	031 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	032 NotImplemented "Instruction INVALID not yet implemented."
+	033 NotImplemented "Instruction INVALID not yet implemented."
+	034 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	035 NotImplemented "Instruction INVALID not yet implemented."
+	036 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	037 Add V0, V17, V0
+	038 Add V1, V1, V6
+	039 Add V2, V2, V4
+	040 Add V3, V5, V3
+	041 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	042 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	043 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	044 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	045 Move [X8], V0
+	046 Move [X8+8], V1
+	047 Return X0
+
+Method: Unity.Burst.Intrinsics.v128 fnmadd_pd(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED814 LDR X30, [X31], #0x20
+	0x034ED818 RET
+	0x034ED81C STR X30, [X31 - 0x20]!
+	0x034ED820 STP X20, X19, [X31 + 0x10]
+	0x034ED824 MOV X19, X1
+	0x034ED828 MOV X1, X31
+	0x034ED82C MOV X20, X2
+	0x034ED830 BL 0x34DF7B4
+	0x034ED834 TBZ X0, 0x0, 0x34ED840
+	0x034ED838 MOVN X0, 0x0
+	0x034ED83C B 0x34ED850
+	0x034ED840 MOV X0, X20
+	0x034ED844 MOV X1, X31
+	0x034ED848 BL 0x34DF7B4
+	0x034ED84C SBFM X0, X0, 0x0, 0x0
+	0x034ED850 MOV X1, X19
+	0x034ED854 LDP X20, X19, [X31 + 0x10]
+	0x034ED858 LDR X30, [X31], #0x20
+	0x034ED85C RET
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FD28]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v256 mm256_fnmadd_pd(Unity.Burst.Intrinsics.v256 a, Unity.Burst.Intrinsics.v256 b, Unity.Burst.Intrinsics.v256 c)
+
+Disassembly:
+	0x034ED860 FMOV D0, X0
+	0x034ED864 FMOV D1, X2
+	0x034ED868 FCMP D0, D1
+	0x034ED86C CSINV X0, X31, X31, EQ
+	0x034ED870 RET
+	0x034ED874 FMOV D0, X0
+	0x034ED878 FMOV D1, X2
+	0x034ED87C FCMP D0, D1
+	0x034ED880 CSINV X0, X31, X31, MI
+	0x034ED884 RET
+	0x034ED888 FMOV D0, X0
+	0x034ED88C FMOV D1, X2
+	0x034ED890 FCMP D0, D1
+	0x034ED894 CSINV X0, X31, X31, LS
+	0x034ED898 RET
+	0x034ED89C FMOV D0, X2
+	0x034ED8A0 FMOV D1, X0
+	0x034ED8A4 MOV X1, X3
+	0x034ED8A8 FCMP D0, D1
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FD30]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v128 fnmadd_ps(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED8AC CSINV X0, X31, X31, MI
+	0x034ED8B0 RET
+	0x034ED8B4 FMOV D0, X2
+	0x034ED8B8 FMOV D1, X0
+	0x034ED8BC MOV X1, X3
+	0x034ED8C0 FCMP D0, D1
+	0x034ED8C4 CSINV X0, X31, X31, LS
+	0x034ED8C8 RET
+	0x034ED8CC FMOV D0, X2
+	0x034ED8D0 FMOV D1, X0
+	0x034ED8D4 FCMP D1, D0
+	0x034ED8D8 FMOV D0, X1
+	0x034ED8DC FMOV D1, X3
+	0x034ED8E0 CSINV X0, X31, X31, NE
+	0x034ED8E4 FCMP D0, D1
+	0x034ED8E8 CSINV X1, X31, X31, NE
+	0x034ED8EC RET
+	0x034ED8F0 FMOV D0, X2
+	0x034ED8F4 FMOV D1, X0
+	0x034ED8F8 FCMP D1, D0
+	0x034ED8FC FMOV D0, X1
+	0x034ED900 FMOV D1, X3
+	0x034ED904 CSINV X0, X31, X31, PL
+	0x034ED908 FCMP D0, D1
+	0x034ED90C CSINV X1, X31, X31, PL
+	0x034ED910 RET
+	0x034ED914 FMOV D0, X2
+	0x034ED918 FMOV D1, X0
+	0x034ED91C FCMP D1, D0
+	0x034ED920 FMOV D0, X1
+
+ISIL:
+	001 Move D0, X0
+	002 Move D1, X2
+	003 Move D2, X4
+	004 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	005 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	006 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	007 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	008 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	009 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	010 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	011 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	012 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	013 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	014 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	015 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	016 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	017 NotImplemented "Instruction INVALID not yet implemented."
+	018 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	019 NotImplemented "Instruction INVALID not yet implemented."
+	020 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	021 Subtract V2, V4, V3
+	022 Subtract V0, V1, V0
+	023 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	024 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	025 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	026 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	027 Or V0, V0, V1
+	028 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	029 Move X0, D0
+	030 Return X0
+
+Method: Unity.Burst.Intrinsics.v256 mm256_fnmadd_ps(Unity.Burst.Intrinsics.v256 a, Unity.Burst.Intrinsics.v256 b, Unity.Burst.Intrinsics.v256 c)
+
+Disassembly:
+	0x034ED924 FMOV D1, X3
+	0x034ED928 CSINV X0, X31, X31, HI
+	0x034ED92C FCMP D0, D1
+	0x034ED930 CSINV X1, X31, X31, HI
+	0x034ED934 RET
+	0x034ED938 FMOV D0, X2
+	0x034ED93C FMOV D1, X0
+	0x034ED940 FCMP D1, D0
+	0x034ED944 FMOV D0, X1
+	0x034ED948 FMOV D1, X3
+	0x034ED94C CSINV X0, X31, X31, LE
+	0x034ED950 FCMP D0, D1
+	0x034ED954 CSINV X1, X31, X31, LE
+	0x034ED958 RET
+	0x034ED95C FMOV D0, X2
+	0x034ED960 FMOV D1, X0
+	0x034ED964 FCMP D1, D0
+	0x034ED968 FMOV D0, X1
+	0x034ED96C FMOV D1, X3
+	0x034ED970 CSINV X0, X31, X31, LT
+	0x034ED974 FCMP D0, D1
+	0x034ED978 CSINV X1, X31, X31, LT
+	0x034ED97C RET
+	0x034ED980 STR X30, [X31 - 0x30]!
+	0x034ED984 STP X22, X21, [X31 + 0x10]
+	0x034ED988 STP X20, X19, [X31 + 0x20]
+	0x034ED98C MOV X21, X1
+	0x034ED990 MOV X1, X31
+	0x034ED994 MOV X19, X3
+
+ISIL:
+	001 Move V0, [X1]
+	002 Move V3, [X1+16]
+	003 Move V1, [X0]
+	004 Move V2, [X0+16]
+	005 Move V16, [X2]
+	006 Move V17, [X2+16]
+	007 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	008 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	009 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	010 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	011 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	012 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	013 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	014 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	015 NotImplemented "Instruction INVALID not yet implemented."
+	016 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	017 NotImplemented "Instruction INVALID not yet implemented."
+	018 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	019 NotImplemented "Instruction INVALID not yet implemented."
+	020 NotImplemented "Instruction INVALID not yet implemented."
+	021 Subtract V1, V5, V4
+	022 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	023 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	024 Subtract V3, V7, V6
+	025 Subtract V0, V4, V0
+	026 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	027 Subtract V2, V5, V2
+	028 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	029 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	030 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	031 Move [X8], V1
+	032 Move [X8+8], V3
+	033 Return X0
+
+Method: Unity.Burst.Intrinsics.v128 fnmadd_sd(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED998 MOV X22, X2
+	0x034ED99C BL 0x34DF7B4
+	0x034ED9A0 MOV X20, X31
+	0x034ED9A4 TBNZ X0, 0x0, 0x34ED9BC
+	0x034ED9A8 MOV X0, X22
+	0x034ED9AC MOV X1, X31
+	0x034ED9B0 BL 0x34DF7B4
+	0x034ED9B4 AND X8, X0, 0x1
+	0x034ED9B8 SUB X20, X8, 0x1
+	0x034ED9BC MOV X0, X21
+	0x034ED9C0 MOV X1, X31
+	0x034ED9C4 BL 0x34DF7B4
+	0x034ED9C8 MOV X1, X31
+	0x034ED9CC TBNZ X0, 0x0, 0x34ED9E4
+	0x034ED9D0 MOV X0, X19
+	0x034ED9D4 MOV X1, X31
+	0x034ED9D8 BL 0x34DF7B4
+	0x034ED9DC AND X8, X0, 0x1
+	0x034ED9E0 SUB X1, X8, 0x1
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FD38]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v128 fnmadd_ss(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034ED9E4 MOV X0, X20
+	0x034ED9E8 LDP X20, X19, [X31 + 0x20]
+	0x034ED9EC LDP X22, X21, [X31 + 0x10]
+	0x034ED9F0 LDR X30, [X31], #0x30
+	0x034ED9F4 RET
+	0x034ED9F8 STP X30, X21, [X31 - 0x20]!
+	0x034ED9FC STP X20, X19, [X31 + 0x10]
+	0x034EDA00 MOV X21, X1
+	0x034EDA04 MOV X1, X31
+	0x034EDA08 MOV X19, X3
+	0x034EDA0C MOV X20, X2
+	0x034EDA10 BL 0x34DF7B4
+	0x034EDA14 TBZ X0, 0x0, 0x34EDA20
+
+ISIL:
+	001 Move S0, W2
+	002 Move S1, W0
+	003 And X9, X0, 0
+	004 Move S2, W4
+	005 NotImplemented "Instruction FCVT not yet implemented."
+	006 NotImplemented "Instruction FCVT not yet implemented."
+	007 Multiply D0, D1, D0
+	008 NotImplemented "Instruction FCVT not yet implemented."
+	009 Subtract D0, D1, D0
+	010 NotImplemented "Instruction INVALID not yet implemented."
+	011 Move W8, S0
+	012 Or X0, X9, X8
+	013 Return X0
+
+Method: Unity.Burst.Intrinsics.v128 fnmsub_pd(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034EDA18 MOVN X20, 0x0
+	0x034EDA1C B 0x34EDA30
+	0x034EDA20 MOV X0, X20
+	0x034EDA24 MOV X1, X31
+	0x034EDA28 BL 0x34DF7B4
+	0x034EDA2C SBFM X20, X0, 0x0, 0x0
+	0x034EDA30 MOV X0, X21
+	0x034EDA34 MOV X1, X31
+	0x034EDA38 BL 0x34DF7B4
+	0x034EDA3C TBZ X0, 0x0, 0x34EDA48
+	0x034EDA40 MOVN X1, 0x0
+	0x034EDA44 B 0x34EDA58
+	0x034EDA48 MOV X0, X19
+	0x034EDA4C MOV X1, X31
+	0x034EDA50 BL 0x34DF7B4
+	0x034EDA54 SBFM X1, X0, 0x0, 0x0
+	0x034EDA58 MOV X0, X20
+	0x034EDA5C LDP X20, X19, [X31 + 0x10]
+	0x034EDA60 LDP X30, X21, [X31], #0x20
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FD40]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v256 mm256_fnmsub_pd(Unity.Burst.Intrinsics.v256 a, Unity.Burst.Intrinsics.v256 b, Unity.Burst.Intrinsics.v256 c)
+
+Disassembly:
+	0x034EDA64 RET
+	0x034EDA68 FMOV D0, X2
+	0x034EDA6C FMOV D1, X0
+	0x034EDA70 FCMP D1, D0
+	0x034EDA74 FMOV D0, X1
+	0x034EDA78 FMOV D1, X3
+	0x034EDA7C CSINV X0, X31, X31, EQ
+	0x034EDA80 FCMP D0, D1
+	0x034EDA84 CSINV X1, X31, X31, EQ
+	0x034EDA88 RET
+	0x034EDA8C FMOV D0, X2
+	0x034EDA90 FMOV D1, X0
+	0x034EDA94 FCMP D1, D0
+	0x034EDA98 FMOV D0, X1
+	0x034EDA9C FMOV D1, X3
+	0x034EDAA0 CSINV X0, X31, X31, MI
+	0x034EDAA4 FCMP D0, D1
+	0x034EDAA8 CSINV X1, X31, X31, MI
+	0x034EDAAC RET
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FD48]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v128 fnmsub_ps(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034EDAB0 FMOV D0, X2
+	0x034EDAB4 FMOV D1, X0
+	0x034EDAB8 FCMP D1, D0
+	0x034EDABC FMOV D0, X1
+	0x034EDAC0 FMOV D1, X3
+	0x034EDAC4 CSINV X0, X31, X31, LS
+	0x034EDAC8 FCMP D0, D1
+	0x034EDACC CSINV X1, X31, X31, LS
+	0x034EDAD0 RET
+	0x034EDAD4 FMOV D0, X2
+	0x034EDAD8 FMOV D1, X0
+	0x034EDADC FCMP D1, D0
+	0x034EDAE0 FMOV D0, X1
+	0x034EDAE4 FMOV D1, X3
+	0x034EDAE8 CSINV X0, X31, X31, GT
+	0x034EDAEC FCMP D0, D1
+	0x034EDAF0 CSINV X1, X31, X31, GT
+	0x034EDAF4 RET
+	0x034EDAF8 FMOV D0, X2
+	0x034EDAFC FMOV D1, X0
+	0x034EDB00 FCMP D1, D0
+	0x034EDB04 FMOV D0, X1
+	0x034EDB08 FMOV D1, X3
+	0x034EDB0C CSINV X0, X31, X31, GE
+	0x034EDB10 FCMP D0, D1
+	0x034EDB14 CSINV X1, X31, X31, GE
+	0x034EDB18 RET
+	0x034EDB1C FMOV D0, X0
+	0x034EDB20 FMOV D1, X2
+	0x034EDB24 FCMP D0, D1
+	0x034EDB28 CSET W0, EQ
+	0x034EDB2C RET
+
+ISIL:
+	001 Move D0, X0
+	002 Move D1, X2
+	003 Move D3, X4
+	004 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	005 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	006 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	007 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	008 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	009 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	010 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	011 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	012 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	013 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	014 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	015 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	016 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	017 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	018 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	019 NotImplemented "Instruction INVALID not yet implemented."
+	020 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	021 NotImplemented "Instruction INVALID not yet implemented."
+	022 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	023 Subtract V0, V0, V1
+	024 Subtract V2, V2, V4
+	025 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	026 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	027 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	028 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	029 Or V0, V0, V1
+	030 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	031 Move X0, D0
+	032 Return X0
+
+Method: Unity.Burst.Intrinsics.v256 mm256_fnmsub_ps(Unity.Burst.Intrinsics.v256 a, Unity.Burst.Intrinsics.v256 b, Unity.Burst.Intrinsics.v256 c)
+
+Disassembly:
+	0x034EDB30 FMOV D0, X0
+	0x034EDB34 FMOV D1, X2
+	0x034EDB38 FCMP D0, D1
+	0x034EDB3C CSET W0, MI
+	0x034EDB40 RET
+	0x034EDB44 FMOV D0, X0
+	0x034EDB48 FMOV D1, X2
+	0x034EDB4C FCMP D0, D1
+	0x034EDB50 CSET W0, LS
+	0x034EDB54 RET
+	0x034EDB58 FMOV D0, X0
+	0x034EDB5C FMOV D1, X2
+	0x034EDB60 FCMP D0, D1
+	0x034EDB64 CSET W0, GT
+	0x034EDB68 RET
+	0x034EDB6C FMOV D0, X0
+	0x034EDB70 FMOV D1, X2
+	0x034EDB74 FCMP D0, D1
+	0x034EDB78 CSET W0, GE
+	0x034EDB7C RET
+	0x034EDB80 FMOV D0, X0
+	0x034EDB84 FMOV D1, X2
+	0x034EDB88 FCMP D0, D1
+	0x034EDB8C CSET W0, NE
+	0x034EDB90 RET
+	0x034EDB94 FMOV D0, X0
+	0x034EDB98 FMOV D1, X2
+	0x034EDB9C FCMP D0, D1
+	0x034EDBA0 CSET W0, EQ
+	0x034EDBA4 RET
+	0x034EDBA8 FMOV D0, X0
+
+ISIL:
+	001 Move V0, [X0]
+	002 Move V1, [X0+16]
+	003 Move V2, [X1]
+	004 Move V3, [X1+16]
+	005 Move V16, [X2]
+	006 Move V17, [X2+16]
+	007 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	008 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	009 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	010 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	011 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	012 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	013 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	014 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	015 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	016 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	017 NotImplemented "Instruction INVALID not yet implemented."
+	018 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	019 NotImplemented "Instruction INVALID not yet implemented."
+	020 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	021 NotImplemented "Instruction INVALID not yet implemented."
+	022 NotImplemented "Instruction INVALID not yet implemented."
+	023 Subtract V2, V4, V5
+	024 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	025 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	026 Subtract V3, V6, V7
+	027 Subtract V0, V0, V4
+	028 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	029 Subtract V1, V1, V5
+	030 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	031 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	032 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	033 Move [X8], V2
+	034 Move [X8+8], V3
+	035 Return X0
+
+Method: Unity.Burst.Intrinsics.v128 fnmsub_sd(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034EDBAC FMOV D1, X2
+	0x034EDBB0 FCMP D0, D1
+	0x034EDBB4 CSET W0, MI
+	0x034EDBB8 RET
+	0x034EDBBC FMOV D0, X0
+	0x034EDBC0 FMOV D1, X2
+	0x034EDBC4 FCMP D0, D1
+	0x034EDBC8 CSET W0, LS
+	0x034EDBCC RET
+	0x034EDBD0 FMOV D0, X0
+	0x034EDBD4 FMOV D1, X2
+	0x034EDBD8 FCMP D0, D1
+	0x034EDBDC CSET W0, GT
+	0x034EDBE0 RET
+	0x034EDBE4 FMOV D0, X0
+	0x034EDBE8 FMOV D1, X2
+	0x034EDBEC FCMP D0, D1
+	0x034EDBF0 CSET W0, GE
+	0x034EDBF4 RET
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x6EBB60]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X19, X0
+	007 Move X0, [0x72FCD0]
+	008 Call 0x19C9C14
+	009 Move X1, X0
+	010 Move X0, X19
+	011 Move X2, X31
+	012 Call Exception..ctor, X0, X1
+	013 Move X0, [0x72FD50]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Call 0x19C9D3C
+
+Method: Unity.Burst.Intrinsics.v128 fnmsub_ss(Unity.Burst.Intrinsics.v128 a, Unity.Burst.Intrinsics.v128 b, Unity.Burst.Intrinsics.v128 c)
+
+Disassembly:
+	0x034EDBF8 FMOV D0, X0
+	0x034EDBFC FMOV D1, X2
+	0x034EDC00 FCMP D0, D1
+	0x034EDC04 CSET W0, NE
+	0x034EDC08 RET
+	0x034EDC0C FMOV D0, X0
+	0x034EDC10 FMOV D1, X1
+	0x034EDC14 MOV X1, X31
+	0x00000000 INVALID
+	0x00000000 INVALID
+	0x034EDC20 FMOV W8, S0
+	0x034EDC24 FMOV W9, S1
+	0x034EDC28 ORR X0, X8, X9, 0x20
+	0x034EDC2C RET
+
+ISIL:
+	001 Xor W8, W0, 0x80000000
+	002 Move S0, W2
+	003 Move S2, W4
+	004 Move S1, W8
+	005 And X9, X0, 0
+	006 NotImplemented "Instruction FCVT not yet implemented."
+	007 NotImplemented "Instruction FCVT not yet implemented."
+	008 Multiply D0, D1, D0
+	009 NotImplemented "Instruction FCVT not yet implemented."
+	010 Subtract D0, D0, D1
+	011 NotImplemented "Instruction INVALID not yet implemented."
+	012 Move W8, S0
+	013 Or X0, X9, X8
+	014 Return X0
+

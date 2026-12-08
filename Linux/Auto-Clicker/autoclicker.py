@@ -119,6 +119,32 @@ VIEWPORT_MARGIN = 24
 RESIZE_EDGE_MARGIN = 8
 
 
+MIN_SUBPROCESS_INTERVAL_MS = 25
+MIN_SUBPROCESS_INTERVAL_SEC = MIN_SUBPROCESS_INTERVAL_MS / 1000.0
+SUBPROCESS_BACKEND_METHODS = ("xdotool", "ydotool")
+
+# Strong global reference to Xlib no-op error handler so ctypes never garbage-collects it
+# and transient X11/XWayland errors do not trigger Xlib's default exit(1).
+_X_ERROR_HANDLER_TYPE = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p)
+
+
+def _noop_x11_error_handler(_display: int, _error_event: int) -> int:
+    return 0
+
+
+_X_NOOP_ERROR_HANDLER = _X_ERROR_HANDLER_TYPE(_noop_x11_error_handler)
+
+
+def _install_x11_error_handler(x11_lib) -> None:
+    """Installs a no-op X11 error handler to prevent Xlib default exit(1) on transient errors."""
+    try:
+        x11_lib.XSetErrorHandler.argtypes = [_X_ERROR_HANDLER_TYPE]
+        x11_lib.XSetErrorHandler.restype = ctypes.c_void_p
+        x11_lib.XSetErrorHandler(_X_NOOP_ERROR_HANDLER)
+    except Exception:
+        pass
+
+
 # ---------------------------------------------------------------------------
 # Wayland / Linux Clicking & Global Hotkey Backends
 # ---------------------------------------------------------------------------
@@ -128,6 +154,7 @@ class ClickerBackend:
     1. Kernel uinput via python3-evdev (fastest, microsecond precision, native Wayland & X11)
     2. Persistent dotool pipe fallback (Wayland/uinput without per-click process spawn)
     3. X11 ctypes libXtst fallback (for X11 and XWayland windows)
+    4. CLI xdotool / ydotool subprocess fallbacks (rate-limited to >=25ms floor)
     """
 
     def __init__(self):
@@ -138,6 +165,7 @@ class ClickerBackend:
         self._x11_display = None
         self._x11_lib = None
         self._xtst_lib = None
+        self._x11_error_handler = _X_NOOP_ERROR_HANDLER
         self._lock = threading.Lock()
         self._init_backends()
 
@@ -179,6 +207,7 @@ class ClickerBackend:
             if x11_path and xtst_path:
                 self._x11_lib = ctypes.cdll.LoadLibrary(x11_path)
                 self._xtst_lib = ctypes.cdll.LoadLibrary(xtst_path)
+                _install_x11_error_handler(self._x11_lib)
                 self._x11_lib.XOpenDisplay.restype = ctypes.c_void_p
                 self._x11_lib.XOpenDisplay.argtypes = [ctypes.c_char_p]
                 self._x11_lib.XCloseDisplay.argtypes = [ctypes.c_void_p]
@@ -197,6 +226,19 @@ class ClickerBackend:
         except Exception:
             self._x11_display = None
 
+        # 4. Fallback to CLI xdotool (if DISPLAY is active) or ydotool (if socket is active)
+        if os.environ.get("DISPLAY") and shutil.which("xdotool"):
+            self.method = "xdotool"
+            self.ready = True
+            return
+
+        if shutil.which("ydotool"):
+            ydotool_sock = os.environ.get("YDOTOOL_SOCKET") or f"/run/user/{os.getuid()}/.ydotool_socket"
+            if os.path.exists(ydotool_sock) or os.path.exists("/tmp/.ydotool_socket"):
+                self.method = "ydotool"
+                self.ready = True
+                return
+
         self.method = "none"
         self.ready = False
 
@@ -211,7 +253,7 @@ class ClickerBackend:
         Dispatches a single or double mouse click.
         Returns True if the click was sent to an active backend, False otherwise.
         """
-        if not self.ready:
+        if not self.ready or self.method == "none":
             return False
 
         btn_code = BUTTON_MAP.get(button_name, BTN_LEFT)
@@ -274,6 +316,35 @@ class ClickerBackend:
             except Exception:
                 return False
 
+        # 4. Subprocess fallbacks (xdotool / ydotool)
+        if self.method == "xdotool":
+            x_btn_str = {"Left": "1", "Middle": "2", "Right": "3"}.get(button_name, "1")
+            try:
+                res = subprocess.run(
+                    ["xdotool", "click", x_btn_str],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=1.0,
+                    check=False,
+                )
+                return res.returncode == 0
+            except Exception:
+                return False
+
+        if self.method == "ydotool":
+            y_btn_str = {"Left": "0xC0", "Right": "0xC1", "Middle": "0xC2"}.get(button_name, "0xC0")
+            try:
+                res = subprocess.run(
+                    ["ydotool", "click", y_btn_str],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=1.0,
+                    check=False,
+                )
+                return res.returncode == 0
+            except Exception:
+                return False
+
         return False
 
     def close(self):
@@ -290,6 +361,7 @@ class ClickerBackend:
                     if self._dotool_proc.stdin:
                         self._dotool_proc.stdin.close()
                     self._dotool_proc.terminate()
+                    self._dotool_proc.wait(timeout=0.5)
                 except Exception:
                     pass
                 self._dotool_proc = None
@@ -389,6 +461,7 @@ class GlobalHotkeyListener:
             x11_path = ctypes.util.find_library("X11")
             if x11_path:
                 x11 = ctypes.cdll.LoadLibrary(x11_path)
+                _install_x11_error_handler(x11)
                 x11.XOpenDisplay.restype = ctypes.c_void_p
                 x11.XOpenDisplay.argtypes = [ctypes.c_char_p]
                 x11.XCloseDisplay.argtypes = [ctypes.c_void_p]
@@ -448,6 +521,7 @@ class AutoClickerApp:
         self.is_dark = True
         self.is_frameless = False
         self._stop_clicking_event = threading.Event()
+        self._backend_init_event = threading.Event()
         self._click_thread: threading.Thread | None = None
 
         # Drag / Resize State (for Frameless Mode & Alt+Drag)
@@ -499,13 +573,16 @@ class AutoClickerApp:
 
     def _init_backends_async(self):
         def _worker():
-            backend = ClickerBackend()
-            listener = GlobalHotkeyListener(
-                self.hotkey_name,
-                lambda: self._schedule_ui(self.toggle_clicking),
-            )
-            self.backend = backend
-            self.hotkey_listener = listener
+            try:
+                backend = ClickerBackend()
+                listener = GlobalHotkeyListener(
+                    self.hotkey_name,
+                    lambda: self._schedule_ui(self.toggle_clicking),
+                )
+                self.backend = backend
+                self.hotkey_listener = listener
+            finally:
+                self._backend_init_event.set()
             self._schedule_ui(self._refresh_metadata)
 
         threading.Thread(target=_worker, daemon=True).start()
@@ -1129,6 +1206,12 @@ class AutoClickerApp:
     # -----------------------------------------------------------------------
     # Core Clicking Engine Loop (Reads Live Configuration)
     # -----------------------------------------------------------------------
+    def _is_subprocess_backend(self) -> bool:
+        return (
+            self.backend is not None
+            and getattr(self.backend, "method", "none") in SUBPROCESS_BACKEND_METHODS
+        )
+
     def _get_live_click_config(self, clamp_ui: bool = False) -> tuple[float, float, str, bool, int]:
         """Reads current UI settings safely so changes take effect immediately while running."""
         if self.speed_mode == "cps":
@@ -1137,6 +1220,9 @@ class AutoClickerApp:
         else:
             ms = self._read_live_int(self.ms_var, default=100, min_val=1, max_val=3600000, clamp_ui=clamp_ui)
             base_interval_sec = float(ms) / 1000.0
+
+        if self._is_subprocess_backend():
+            base_interval_sec = max(MIN_SUBPROCESS_INTERVAL_SEC, base_interval_sec)
 
         jitter_sec = 0.0
         if self.jitter_enabled:
@@ -1162,7 +1248,13 @@ class AutoClickerApp:
     def start_clicking(self):
         if self.is_running:
             return
-        if self.backend is not None and not self.backend.ready:
+        if self.backend is None and not self._backend_init_event.is_set():
+            self._backend_init_event.wait(timeout=0.2)
+        if (
+            self.backend is None
+            or not getattr(self.backend, "ready", True)
+            or getattr(self.backend, "method", "none") == "none"
+        ):
             self._refresh_metadata()
             return
 
@@ -1199,16 +1291,21 @@ class AutoClickerApp:
             # Scale double-click gap dynamically so high CPS (> 65 CPS) is never bottlenecked
             intra_delay = min(0.015, base_interval * 0.35) if is_double else 0.0
 
+            backend = self.backend
             dispatched = False
-            if self.backend:
-                dispatched = self.backend.perform_click(
+            if backend is not None and getattr(backend, "method", "none") != "none":
+                dispatched = backend.perform_click(
                     button_name=button_name,
                     double=is_double,
                     intra_delay=intra_delay,
                     stop_event=self._stop_clicking_event,
                 )
 
-            if dispatched:
+            if (
+                dispatched
+                and self.backend is not None
+                and getattr(self.backend, "method", "none") != "none"
+            ):
                 self.click_count += 1
             else:
                 self._schedule_ui(self.stop_clicking)
@@ -1223,10 +1320,11 @@ class AutoClickerApp:
                 self._schedule_ui(self.stop_clicking)
                 break
 
-            delay = base_interval
+            min_delay = MIN_SUBPROCESS_INTERVAL_SEC if self._is_subprocess_backend() else 0.0005
+            delay = max(min_delay, base_interval)
             if jitter_sec > 0.0:
                 delay += random.uniform(-jitter_sec, jitter_sec)
-                delay = max(0.0005, delay)
+                delay = max(min_delay, delay)
 
             next_time += delay
             sleep_duration = next_time - time.perf_counter()
@@ -1241,6 +1339,8 @@ class AutoClickerApp:
                 next_time = time.perf_counter()
 
         self._schedule_ui(self._refresh_metadata)
+
+    _click_loop = _click_worker
 
     def on_close(self):
         if self._is_closing:

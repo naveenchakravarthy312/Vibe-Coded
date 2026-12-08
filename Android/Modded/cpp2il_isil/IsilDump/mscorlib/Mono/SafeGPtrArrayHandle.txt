@@ -1,0 +1,76 @@
+Type: Mono.SafeGPtrArrayHandle
+
+Method: System.Void .ctor(System.IntPtr ptr)
+
+Disassembly:
+	0x02C6520C LDP X24, X23, [X31 + 0x30]
+	0x02C65210 LDP X26, X25, [X31 + 0x20]
+	0x02C65214 LDP X28, X27, [X31 + 0x10]
+	0x02C65218 LDP X29, X30, [X31], #0x60
+	0x02C6521C RET
+	0x02C65220 BL 0x19C5E80
+	0x02C65224 BL 0x19C5E78
+	0x02C65228 BL 0x19C5E9C
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move X0, X1
+	005 Move X1, X31
+	006 Call IntPtr.op_Explicit, X0
+	007 Move [X19], X0
+	008 Move X30, [X31+16]
+	009 Move X19, [X31+24]
+	010 Return 
+
+Method: System.Void Dispose()
+
+Disassembly:
+	0x02C6522C MOV X1, X31
+	0x02C65230 BL 0x19C5D3C
+	0x02C65234 SUB X31, X31, 0x70
+	0x02C65238 STR X30, [X31 + 0x20]
+	0x02C6523C STP X26, X25, [X31 + 0x30]
+	0x02C65240 STP X24, X23, [X31 + 0x40]
+	0x02C65244 STP X22, X21, [X31 + 0x50]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move X0, [X0]
+	005 Call 0x19CF6FC
+	006 Move [X19], X31
+	007 Move X30, [X31+16]
+	008 Move X19, [X31+24]
+	009 Return 
+
+Method: System.Int32 get_Length()
+
+Disassembly:
+	0x02C65248 STP X20, X19, [X31 + 0x60]
+	0x02C6524C ADRP X26, 0x1228000
+	0x02C65250 ADRP X25, 0xF81000
+	0x02C65254 MOV X19, X5
+	0x02C65258 LDRB W8, [X26 + 0x447]
+	0x02C6525C LDR X25, [X25 + 0x3B8]
+
+ISIL:
+	001 Move X8, [X0]
+	002 Compare X8, 0
+	003 JumpIfEqual {6}
+	004 Move W0, [X8+8]
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+
+Method: System.IntPtr get_Item(System.Int32 i)
+
+Disassembly:
+	0x02C65260 MOV X20, X4
+
+ISIL:
+	001 Call RuntimeGPtrArrayHandle.Lookup, X0, X1
+	002 Return X0
+

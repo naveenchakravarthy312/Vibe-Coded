@@ -1,0 +1,18 @@
+Type: Mono.Globalization.Unicode.SimpleCollator+PreviousInfo
+
+Method: System.Void .ctor(System.Boolean dummy)
+
+Disassembly:
+	0x02C6D6B8 ADRP X21, 0xF79000
+	0x02C6D6BC LDRB W8, [X19 + 0x476]
+	0x02C6D6C0 LDR X21, [X21 + 0x5E8]
+	0x02C6D6C4 TBNZ X8, 0x0, 0x2C6D700
+
+ISIL:
+	001 Move TEMP, 0
+	002 Not TEMP
+	003 Move W8, TEMP
+	004 Move [X0+8], X31
+	005 Move [X0], W8
+	006 Return 
+

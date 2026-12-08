@@ -7,12 +7,13 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.local.AppDatabase
 import com.example.data.model.Habit
 import com.example.data.repository.HabitRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -41,6 +42,8 @@ class HabitViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiMessage = MutableStateFlow<String?>(null)
     val uiMessage: StateFlow<String?> = _uiMessage.asStateFlow()
 
+    private val _isExportSheetOpen = MutableStateFlow(false)
+
     val filteredHabits: StateFlow<List<Habit>> = combine(
         habits,
         _selectedCategoryFilter
@@ -51,12 +54,7 @@ class HabitViewModel(application: Application) : AndroidViewModel(application) {
             val matching = allHabits.filter { habit ->
                 habit.category.equals(categoryFilter, ignoreCase = true)
             }
-            if (matching.isEmpty() && allHabits.isNotEmpty()) {
-                _selectedCategoryFilter.value = null
-                allHabits
-            } else {
-                matching
-            }
+            if (matching.isEmpty()) allHabits else matching
         }
     }.stateIn(
         scope = viewModelScope,
@@ -64,13 +62,20 @@ class HabitViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = emptyList()
     )
 
-    val exportJsonString: StateFlow<String> = habits.map { allHabits ->
-        repository.exportToJson(allHabits)
-    }.stateIn(
+    val exportJsonString: StateFlow<String> = combine(
+        habits,
+        _isExportSheetOpen
+    ) { allHabits, sheetOpen ->
+        if (sheetOpen) repository.exportToJson(allHabits) else "{}"
+    }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = "{}"
     )
+
+    fun setExportSheetOpen(isOpen: Boolean) {
+        _isExportSheetOpen.value = isOpen
+    }
 
     fun setCategoryFilter(category: String?) {
         _selectedCategoryFilter.value = category
@@ -108,6 +113,15 @@ class HabitViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteHabit(id: String) {
         viewModelScope.launch {
             repository.deleteHabit(id)
+            val currentFilter = _selectedCategoryFilter.value
+            if (currentFilter != null) {
+                val remainingInCategory = habits.value.any {
+                    it.id != id && it.category.equals(currentFilter, ignoreCase = true)
+                }
+                if (!remainingInCategory) {
+                    _selectedCategoryFilter.value = null
+                }
+            }
             _uiMessage.value = "Habit deleted"
         }
     }

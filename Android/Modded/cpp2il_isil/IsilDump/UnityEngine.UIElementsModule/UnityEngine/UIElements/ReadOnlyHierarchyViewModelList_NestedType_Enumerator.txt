@@ -1,0 +1,198 @@
+Type: UnityEngine.UIElements.ReadOnlyHierarchyViewModelList+Enumerator
+
+Method: System.Void .ctor(Unity.Hierarchy.HierarchyViewModel hierarchyViewModel)
+
+Disassembly:
+	0x037DF1B0 STR X8, [X19 + 0x74]!
+	0x037DF1B4 LDUR X8, [X19 - 0x44]
+	0x037DF1B8 STUR X10, [X19 - 0xC]
+	0x037DF1BC STUR W9, [X19 - 0x4]
+	0x037DF1C0 CBZ X8, 0x37DF5F4
+	0x037DF1C4 LDR X8, [X8 + 0x30]
+	0x037DF1C8 CBZ X8, 0x37DF5F8
+	0x037DF1CC LDR X0, [X8 + 0x18]
+	0x037DF1D0 MOV X1, X31
+	0x037DF1D4 BL 0x2E3465C
+	0x037DF1D8 MOV X1, X0
+	0x037DF1DC MOV X0, X19
+	0x037DF1E0 MOV X2, X31
+	0x037DF1E4 BL 0x370713C
+	0x037DF1E8 TBNZ X0, 0x0, 0x37DF210
+	0x037DF1EC LDR X8, [X31 + 0xB8]
+	0x037DF1F0 LDR X9, [X8 + 0x30]
+	0x037DF1F4 CBZ X9, 0x37DF644
+	0x037DF1F8 LDR X0, [X9 + 0x30]
+	0x037DF1FC CBZ X0, 0x37DF648
+	0x037DF200 ADD X1, X8, 0x74
+	0x037DF204 MOV X2, X31
+	0x037DF208 BL 0x37099A8
+	0x037DF20C TBNZ X0, 0x0, 0x37DF240
+	0x037DF210 LDR X19, [X31 + 0xB8]
+	0x037DF214 LDR W8, [X19 + 0x50]
+
+ISIL:
+	001 Subtract X31, X31, 80
+	002 Move [X31+48], X30
+	003 Move [X31+64], X20
+	004 Move [X31+72], X19
+	005 Move X20, X1
+	006 Move X19, X0
+	007 Move [X0], X1
+	008 Call 0x19C9BAC
+	009 Compare X20, 0
+	010 JumpIfEqual {29}
+	011 Add X8, X31, 8
+	012 Move X0, X20
+	013 Move X1, X31
+	014 Call HierarchyViewModel.GetEnumerator, X0
+	015 NotImplemented "Instruction LDUR not yet implemented."
+	016 NotImplemented "Instruction LDUR not yet implemented."
+	017 Add X0, X19, 8
+	018 Move X8, [X31+40]
+	019 Move X1, X31
+	020 Move [X19+8], V0
+	021 Move [X19+24], V1
+	022 Move [X19+40], X8
+	023 Call 0x19C9BAC
+	024 Move X20, [X31+64]
+	025 Move X19, [X31+72]
+	026 Move X30, [X31+48]
+	027 Add X31, X31, 80
+	028 Return 
+	029 Call 0x19C9E78
+
+Method: System.Object get_Current()
+
+Disassembly:
+	0x037DF3A0 LDRSW X9, [X10]
+	0x037DF3A4 ADD X8, X8, X9, 0x4, LSL
+	0x037DF3A8 ADD X0, X8, 0x138
+	0x037DF3AC LDP X8, X1, [X0]
+	0x037DF3B0 MOV X0, X19
+	0x037DF3B4 BLR X8
+	0x037DF3B8 MOV W1, W0
+	0x037DF3BC LDR X9, [X31 + 0xB8]
+	0x037DF3C0 LDR X8, [X9 + 0x30]
+	0x037DF3C4 STR W1, [X9 + 0x88]
+	0x037DF3C8 CBZ X8, 0x37DF5E8
+	0x037DF3CC LDR X0, [X8 + 0x48]
+	0x037DF3D0 CBZ X0, 0x37DF5DC
+	0x037DF3D4 LDR X2, [X22]
+	0x037DF3D8 BL 0x22626FC
+	0x037DF3DC LDR X1, [X31 + 0xB8]
+	0x037DF3E0 STR X0, [X1 + 0x8C]!
+	0x037DF3E4 LDUR X8, [X1 - 0x5C]
+	0x037DF3E8 CBZ X8, 0x37DF5EC
+	0x037DF3EC LDR X0, [X8 + 0x30]
+	0x037DF3F0 CBZ X0, 0x37DF5E4
+	0x037DF3F4 MOV X2, X31
+	0x037DF3F8 BL 0x37099A8
+	0x037DF3FC TBZ X0, 0x0, 0x37DF2E8
+	0x037DF400 LDR X9, [X31 + 0xB8]
+	0x037DF404 LDR X8, [X9 + 0x30]
+
+ISIL:
+	001 Subtract X31, X31, 48
+	002 Move [X31+16], X30
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X0
+	007 Move W8, [0x6BAB0E]
+	008 Move X20, [0x446B48]
+	009 Move TEMP, X8
+	010 And TEMP, TEMP, 1
+	011 Compare TEMP, 1
+	012 JumpIfEqual {17}
+	013 Move X0, [0x446B48]
+	014 Call 0x19C9C00
+	015 Move W8, 1
+	016 Move [X21+2830], W8
+	017 Add X0, X19, 8
+	018 Move X1, X31
+	019 Call 0x3712250
+	020 Move X8, [X0]
+	021 Move X0, [X20]
+	022 Add X1, X31, 8
+	023 Move [X31+8], X8
+	024 Call 0x19C9D54
+	025 Move X20, [X31+32]
+	026 Move X19, [X31+40]
+	027 Move X30, [X31+16]
+	028 Move X21, [X31+24]
+	029 Add X31, X31, 48
+	030 Return X0
+
+Method: System.Boolean MoveNext()
+
+Disassembly:
+	0x037DF408 CBZ X8, 0x37DF654
+	0x037DF40C LDR X0, [X8 + 0x38]
+	0x037DF410 CBZ X0, 0x37DF658
+	0x037DF414 ADD X8, X31, 0x40
+	0x037DF418 ADD X1, X9, 0x8C
+	0x037DF41C MOV X2, X31
+	0x037DF420 BL 0x370AF28
+	0x037DF424 LDR V0, [X31 + 0x4]
+
+ISIL:
+	001 Move W9, [X0+40]
+	002 Move W10, [X0+32]
+	003 Move X8, X0
+	004 Add W9, W9, 1
+	005 NotImplemented "Instruction CMP not yet implemented."
+	006 Move [X8+40], W9
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 Return X0
+
+Method: System.Void Reset()
+
+Disassembly:
+	0x037DF428 LDR X8, [X31 + 0x50]
+	0x037DF42C LDR X9, [X31 + 0xB8]
+	0x037DF430 STR V0, [X31 + 0x8]
+	0x037DF434 STR X8, [X31 + 0x90]
+	0x037DF438 STUR V0, [X9 + 0x98]
+	0x037DF43C STR X8, [X9 + 0xA8]
+	0x037DF440 ADD X0, X9, 0x98
+	0x037DF444 MOV X1, X31
+	0x037DF448 BL 0x19C5BAC
+	0x037DF44C LDR X9, [X31 + 0xB8]
+	0x037DF450 ADD X8, X31, 0x8
+	0x037DF454 ADD X0, X9, 0x98
+	0x037DF458 MOV X1, X31
+	0x037DF45C BL 0x3707218
+	0x037DF460 LDUR V0, [X31 + 0x8]
+	0x037DF464 LDUR V1, [X31 + 0x18]
+	0x037DF468 LDUR V2, [X31 + 0x28]
+	0x037DF46C LDR X8, [X31 + 0x38]
+	0x037DF470 LDR X9, [X31 + 0xB8]
+	0x037DF474 STP V0, V1, [X31 + 0x40]
+	0x037DF478 STR V2, [X31 + 0x6]
+
+ISIL:
+	001 Subtract X31, X31, 64
+	002 Move [X31+48], X30
+	003 Move [X31+56], X19
+	004 Move X19, X0
+	005 Move X0, [X0]
+	006 Compare X0, 0
+	007 JumpIfEqual {24}
+	008 Add X8, X31, 8
+	009 Move X1, X31
+	010 Call HierarchyViewModel.GetEnumerator, X0
+	011 NotImplemented "Instruction LDUR not yet implemented."
+	012 NotImplemented "Instruction LDUR not yet implemented."
+	013 Add X0, X19, 8
+	014 Move X8, [X31+40]
+	015 Move X1, X31
+	016 Move [X19+8], V0
+	017 Move [X19+24], V1
+	018 Move [X19+40], X8
+	019 Call 0x19C9BAC
+	020 Move X30, [X31+48]
+	021 Move X19, [X31+56]
+	022 Add X31, X31, 64
+	023 Return 
+	024 Call 0x19C9E78
+

@@ -1,0 +1,21 @@
+Type: System.Linq.Expressions.NewArrayBoundsExpression
+
+Method: System.Void .ctor(System.Type type, System.Collections.ObjectModel.ReadOnlyCollection`1<System.Linq.Expressions.Expression> expressions)
+
+Disassembly:
+	0x0309A3A0 B.CS 0x309A568
+
+ISIL:
+	001 Call NewArrayExpression..ctor, X0, X1, X2
+	002 Return 
+
+Method: System.Linq.Expressions.ExpressionType get_NodeType()
+
+Disassembly:
+	0x0309A3E4 B.NE 0x309A570
+	0x0309A3E8 MOV X0, X21
+
+ISIL:
+	001 Move W0, 33
+	002 Return X0
+

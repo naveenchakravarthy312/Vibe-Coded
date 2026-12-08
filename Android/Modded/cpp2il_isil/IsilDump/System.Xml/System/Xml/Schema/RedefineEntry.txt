@@ -1,0 +1,47 @@
+Type: System.Xml.Schema.RedefineEntry
+
+Method: System.Void .ctor(System.Xml.Schema.XmlSchemaRedefine external, System.Xml.Schema.XmlSchema schema)
+
+Disassembly:
+	0x0324E0DC LDP X9, X1, [X8 + 0x1A8]
+	0x0324E0E0 BLR X9
+	0x0324E0E4 CBZ X0, 0x324E18C
+	0x0324E0E8 LDR X8, [X19]
+	0x0324E0EC LDR X21, [X20 + 0x10]
+	0x0324E0F0 LDP X9, X1, [X8 + 0x1A8]
+	0x0324E0F4 MOV X0, X19
+	0x0324E0F8 BLR X9
+	0x0324E0FC ADRP X8, 0x9AE000
+	0x0324E100 MOV X22, X0
+	0x0324E104 LDR X8, [X8 + 0x250]
+	0x0324E108 LDR X0, [X8]
+	0x0324E10C LDR W8, [X0 + 0xE4]
+	0x0324E110 CBNZ W8, 0x324E118
+	0x0324E114 BL 0x19C5D4C
+	0x0324E118 MOV X0, X22
+	0x0324E11C MOV X1, X31
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X1, X31
+	007 Move X19, X2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move X0, X21
+	011 Move X1, X20
+	012 Move [X0+16], X20
+	013 Call 0x19C9BAC
+	014 Move [X21+24], X19
+	015 Move X1, X19
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X0, X21
+	019 Move X30, [X31+32]
+	020 Move X21, [X31+40]
+	021 Call 0x19C9BAC
+	022 Return 
+

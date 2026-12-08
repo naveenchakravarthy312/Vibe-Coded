@@ -1,0 +1,79 @@
+Type: System.ComponentModel.EventHandlerList
+
+Method: System.Delegate get_Item(System.Object key)
+
+Disassembly:
+	0x0341F804 LDR X0, [X0 + 0x610]
+	0x0341F808 BL 0x19C5C00
+	0x0341F80C ADRP X0, 0x7F1000
+	0x0341F810 LDR X0, [X0 + 0x618]
+	0x0341F814 BL 0x19C5C00
+	0x0341F818 ADRP X0, 0x7F1000
+	0x0341F81C LDR X0, [X0 + 0x620]
+	0x0341F820 BL 0x19C5C00
+	0x0341F824 ADRP X0, 0x7CC000
+	0x0341F828 LDR X0, [X0 + 0x9C8]
+	0x0341F82C BL 0x19C5C00
+	0x0341F830 ADRP X0, 0x7F1000
+	0x0341F834 LDR X0, [X0 + 0x628]
+	0x0341F838 BL 0x19C5C00
+	0x0341F83C ADRP X0, 0x7F1000
+	0x0341F840 LDR X0, [X0 + 0x630]
+	0x0341F844 BL 0x19C5C00
+	0x0341F848 ADRP X0, 0x7F1000
+	0x0341F84C LDR X0, [X0 + 0x638]
+	0x0341F850 BL 0x19C5C00
+	0x0341F854 ADRP X0, 0x7F1000
+	0x0341F858 LDR X0, [X0 + 0x640]
+	0x0341F85C BL 0x19C5C00
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X20, X0
+	005 Move X0, [X0+24]
+	006 Move X19, X1
+	007 Compare X0, 0
+	008 JumpIfEqual {17}
+	009 Move X8, [X0]
+	010 Move X9, [X8+440]
+	011 Move X1, [X8+448]
+	012 NotImplemented "Instruction BLR not yet implemented."
+	013 Move TEMP, X0
+	014 And TEMP, TEMP, 1
+	015 Compare TEMP, 1
+	016 JumpIfNotEqual {25}
+	017 Move X8, [X20+16]
+	018 Compare X8, 0
+	019 JumpIfEqual {25}
+	020 Move X9, [X8+24]
+	021 NotImplemented "Instruction CMP not yet implemented."
+	022 Move X8, [X8+16]
+	023 Compare X8, 0
+	024 JumpIfNotEqual {20}
+	025 Move X0, X31
+	026 Move X0, [X8+32]
+	027 Move X20, [X31+16]
+	028 Move X19, [X31+24]
+	029 Move X30, [X31+32]
+	030 Return X0
+
+Method: System.ComponentModel.EventHandlerList+ListEntry Find(System.Object key)
+
+Disassembly:
+	0x0341F86C ADRP X0, 0x7F1000
+	0x0341F870 LDR X0, [X0 + 0x650]
+	0x0341F874 BL 0x19C5C00
+	0x0341F878 ADRP X0, 0x7F1000
+	0x0341F87C LDR X0, [X0 + 0x658]
+	0x0341F880 BL 0x19C5C00
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Compare X0, 0
+	003 JumpIfEqual {6}
+	004 Move X8, [X0+24]
+	005 NotImplemented "Instruction CMP not yet implemented."
+	006 Return X0
+

@@ -1,0 +1,178 @@
+Type: System.Linq.Expressions.Interpreter.ValueTypeCopyInstruction
+
+Method: System.Int32 get_ConsumedStack()
+
+Disassembly:
+	0x030C7E80 MOV X0, X21
+	0x030C7E84 BL 0x19C5D58
+
+ISIL:
+	001 Move W0, 1
+	002 Return X0
+
+Method: System.Int32 get_ProducedStack()
+
+Disassembly:
+	0x030C7E88 LDR X1, [X26 + 0x40]
+	0x030C7E8C LDR X8, [X20]
+
+ISIL:
+	001 Move W0, 1
+	002 Return X0
+
+Method: System.String get_InstructionName()
+
+Disassembly:
+	0x030C7E90 LDR X8, [X8 + 0x40]
+	0x030C7E94 LDR X9, [X1 + 0x40]
+	0x030C7E98 CMP X8, X9
+	0x030C7E9C B.NE 0x30C7FE0
+	0x030C7EA0 LDRH W27, [X0]
+	0x030C7EA4 MOV X0, X20
+	0x030C7EA8 BL 0x19C5D58
+	0x030C7EAC LDRH W8, [X0]
+	0x030C7EB0 UMADDL X8, X8, X27, X31
+	0x030C7EB4 UBFM X8, X8, 0x1F, 0x3F
+	0x030C7EB8 CBNZ X8, 0x30C7FE8
+	0x030C7EBC LDR X1, [X26 + 0x40]
+	0x030C7EC0 LDR X8, [X21]
+	0x030C7EC4 LDR X8, [X8 + 0x40]
+	0x030C7EC8 LDR X9, [X1 + 0x40]
+	0x030C7ECC CMP X8, X9
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W8, [0xDCC9D7]
+	005 Move X20, [0xB3DD18]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0xB3DD18]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X19+2519], W8
+	014 Move X0, [X20]
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move X30, [X31+32]
+	018 Return X0
+
+Method: System.Int32 Run(System.Linq.Expressions.Interpreter.InterpretedFrame frame)
+
+Disassembly:
+	0x030C7ED0 B.NE 0x30C7FD8
+	0x030C7ED4 MOV X0, X21
+	0x030C7ED8 BL 0x19C5D58
+	0x030C7EDC LDR X1, [X26 + 0x40]
+	0x030C7EE0 LDR X8, [X20]
+	0x030C7EE4 LDR X8, [X8 + 0x40]
+	0x030C7EE8 LDR X9, [X1 + 0x40]
+	0x030C7EEC CMP X8, X9
+	0x030C7EF0 B.NE 0x30C7FE0
+	0x030C7EF4 LDRH W27, [X0]
+	0x030C7EF8 MOV X0, X20
+	0x030C7EFC BL 0x19C5D58
+	0x030C7F00 LDRH W8, [X0]
+	0x030C7F04 MUL W8, W8, W27
+	0x030C7F08 CMP W8, 0x10000
+	0x030C7F0C B.GE 0x30C7FE8
+	0x030C7F10 LDR X1, [X26 + 0x40]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Compare X1, 0
+	004 JumpIfEqual {21}
+	005 Move X19, X1
+	006 Move X0, X1
+	007 Move X1, X31
+	008 Call InterpretedFrame.Pop, X0
+	009 Move X1, X31
+	010 Compare X0, 0
+	011 JumpIfEqual {14}
+	012 Call RuntimeHelpers.GetObjectValue, X0
+	013 Move X1, X0
+	014 Move X0, X19
+	015 Move X2, X31
+	016 Call InterpretedFrame.Push, X0, X1
+	017 Move W0, 1
+	018 Move X30, [X31+16]
+	019 Move X19, [X31+24]
+	020 Return X0
+	021 Call 0x19C9E78
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x030C7F14 LDR X8, [X21]
+	0x030C7F18 LDR X8, [X8 + 0x40]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Instruction..ctor, X0
+	003 Return 
+
+Method: System.Void .cctor()
+
+Disassembly:
+	0x030C7F1C LDR X9, [X1 + 0x40]
+	0x030C7F20 CMP X8, X9
+	0x030C7F24 B.NE 0x30C7FD8
+	0x030C7F28 MOV X0, X21
+	0x030C7F2C BL 0x19C5D58
+	0x030C7F30 LDR X1, [X26 + 0x40]
+	0x030C7F34 LDR X8, [X20]
+	0x030C7F38 LDR X8, [X8 + 0x40]
+	0x030C7F3C LDR X9, [X1 + 0x40]
+	0x030C7F40 CMP X8, X9
+	0x030C7F44 B.NE 0x30C7FE0
+	0x030C7F48 LDRH W21, [X0]
+	0x030C7F4C MOV X0, X20
+	0x030C7F50 BL 0x19C5D58
+	0x030C7F54 LDRH W8, [X0]
+	0x030C7F58 LDR X0, [X26 + 0x40]
+	0x030C7F5C ADD X1, X31, 0xC
+	0x030C7F60 MUL W8, W8, W21
+	0x030C7F64 STRH W8, [X31 + 0xC]
+	0x030C7F68 BL 0x19C5D54
+	0x030C7F6C MOV X20, X0
+	0x030C7F70 CBZ X0, 0x30C7F88
+	0x030C7F74 LDR X8, [X22]
+	0x030C7F78 MOV X0, X20
+	0x030C7F7C LDR X1, [X8 + 0x40]
+	0x030C7F80 BL 0x19C5D50
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W8, [0xDCC9D8]
+	005 Move X20, [0xB3D708]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0xB3D708]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X19+2520], W8
+	014 Move X0, [X20]
+	015 Call 0x19C9E68
+	016 Move X1, X31
+	017 Move X19, X0
+	018 Call Instruction..ctor, X0
+	019 Move X8, [X20]
+	020 Move X1, X19
+	021 Move X8, [X8+184]
+	022 Move [X8], X19
+	023 Move X8, [X20]
+	024 Move X20, [X31+16]
+	025 Move X19, [X31+24]
+	026 Move X0, [X8+184]
+	027 Move X30, [X31+32]
+	028 Call 0x19C9BAC
+	029 Return 
+

@@ -29,28 +29,26 @@ data class ScratchpadUiState(
     val statusMessage: String? = null,
     val lastDeletedNote: NoteEntity? = null
 ) {
-    val wordCount: Int
-        get() {
-            val text = textFieldValue.text
-            var count = 0
-            var inWord = false
-            for (ch in text) {
-                if (ch.isWhitespace()) {
-                    inWord = false
-                } else if (!inWord) {
-                    inWord = true
-                    count++
-                }
+    val wordCount: Int by lazy(LazyThreadSafetyMode.NONE) {
+        val text = textFieldValue.text
+        var count = 0
+        var inWord = false
+        for (ch in text) {
+            if (ch.isWhitespace()) {
+                inWord = false
+            } else if (!inWord) {
+                inWord = true
+                count++
             }
-            return count
         }
+        count
+    }
 
     val charCount: Int
         get() = textFieldValue.text.length
 
-    val lineCount: Int
-        get() {
-            if (textFieldValue.text.isEmpty()) return 1
-            return textFieldValue.text.count { it == '\n' } + 1
-        }
+    val lineCount: Int by lazy(LazyThreadSafetyMode.NONE) {
+        val text = textFieldValue.text
+        if (text.isEmpty()) 1 else text.count { it == '\n' } + 1
+    }
 }

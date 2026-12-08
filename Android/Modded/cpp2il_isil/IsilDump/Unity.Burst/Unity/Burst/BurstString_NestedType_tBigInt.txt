@@ -1,0 +1,119 @@
+Type: Unity.Burst.BurstString+tBigInt
+
+Method: System.Int32 GetLength()
+
+Disassembly:
+	0x034C4DE4 STP X30, X19, [X31 - 0x10]!
+	0x034C4DE8 ADRP X0, 0x710000
+
+ISIL:
+	001 Move W0, [X0]
+	002 Return X0
+
+Method: System.UInt32 GetBlock(System.Int32 idx)
+
+Disassembly:
+	0x034C22AC BL 0x19C5C14
+	0x034C22B0 MOV X1, X0
+	0x034C22B4 MOV X0, X19
+
+ISIL:
+	001 Add X8, X0, W1
+	002 Move W0, [X8+4]
+	003 Return X0
+
+Method: System.Void SetZero()
+
+Disassembly:
+	0x034C4DEC LDR X0, [X0 + 0xAA0]
+	0x034C4DF0 BL 0x19C5C14
+
+ISIL:
+	001 Move [X0], W31
+	002 Return 
+
+Method: System.Boolean IsZero()
+
+Disassembly:
+	0x034C22B8 BL 0x19C5D3C
+	0x034C22BC STP X30, X19, [X31 - 0x10]!
+	0x034C22C0 ADRP X0, 0x712000
+	0x034C22C4 LDR X0, [X0 + 0xAA0]
+
+ISIL:
+	001 Move W8, [X0]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Void SetU64(System.UInt64 val)
+
+Disassembly:
+	0x034C227C MOV X0, X19
+	0x034C2280 BL 0x19C5D3C
+	0x034C2284 STP X30, X19, [X31 - 0x10]!
+	0x034C2288 ADRP X0, 0x712000
+	0x034C228C LDR X0, [X0 + 0xAA0]
+	0x034C2290 BL 0x19C5C14
+	0x034C2294 BL 0x19C5E68
+	0x034C2298 MOV X1, X31
+	0x034C229C MOV X19, X0
+	0x034C22A0 BL 0x2DEBE54
+	0x034C22A4 ADRP X0, 0x753000
+	0x034C22A8 LDR X0, [X0 + 0x2F0]
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Compare X8, 0
+	005 JumpIfEqual {8}
+	006 Move [X0+4], X1
+	007 Move W8, 2
+	008 Compare X1, 0
+	009 JumpIfEqual {12}
+	010 Move W8, 1
+	011 Move [X0+4], W1
+	012 Move W8, W31
+	013 Move [X0], W8
+	014 Return 
+
+Method: System.Void SetU32(System.UInt32 val)
+
+Disassembly:
+	0x034C1280 MOV X1, X0
+	0x034C1284 MOV X0, X19
+	0x034C1288 BL 0x19C5D3C
+	0x034C128C STP X30, X19, [X31 - 0x10]!
+	0x034C1290 ADRP X0, 0x713000
+	0x034C1294 LDR X0, [X0 + 0xAA0]
+	0x034C1298 BL 0x19C5C14
+
+ISIL:
+	001 Compare W1, 0
+	002 JumpIfEqual {5}
+	003 Move W8, 1
+	004 Move [X0+4], W1
+	005 Move W8, W31
+	006 Move [X0], W8
+	007 Return 
+
+Method: System.UInt32 GetU32()
+
+Disassembly:
+	0x034C4DF4 BL 0x19C5E68
+	0x034C4DF8 MOV X1, X31
+	0x034C4DFC MOV X19, X0
+	0x034C4E00 BL 0x2DEBE54
+	0x034C4E04 ADRP X0, 0x751000
+	0x034C4E08 LDR X0, [X0 + 0x8F0]
+
+ISIL:
+	001 Move W8, [X0]
+	002 Compare W8, 0
+	003 JumpIfEqual {6}
+	004 Move W0, [X0+4]
+	005 Return X0
+	006 Move W0, W31
+	007 Return X0
+

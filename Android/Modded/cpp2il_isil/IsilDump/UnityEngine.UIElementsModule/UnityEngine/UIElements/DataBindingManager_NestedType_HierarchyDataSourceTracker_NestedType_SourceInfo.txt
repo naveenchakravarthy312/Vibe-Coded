@@ -1,0 +1,137 @@
+Type: UnityEngine.UIElements.DataBindingManager+HierarchyDataSourceTracker+SourceInfo
+
+Method: System.Int64 get_lastVersion()
+
+Disassembly:
+	0x037D58E8 BL 0x39BAC70
+	0x037D58EC ADD X0, X31, 0x5B8
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_lastVersion(System.Int64 value)
+
+Disassembly:
+	0x037D58F0 ADD X1, X31, 0x648
+	0x037D58F4 MOVZ W2, 0x90
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Return 
+
+Method: System.Int32 get_refCount()
+
+Disassembly:
+	0x037D58F8 BL 0x39BAC70
+	0x037D58FC ADD X0, X31, 0x150
+
+ISIL:
+	001 Move W0, [X0+32]
+	002 Return X0
+
+Method: System.Void set_refCount(System.Int32 value)
+
+Disassembly:
+	0x037D5900 MOV W1, W31
+	0x037D5904 MOVZ W2, 0x138
+
+ISIL:
+	001 Move [X0+32], W1
+	002 Return 
+
+Method: System.Collections.Generic.HashSet`1<Unity.Properties.PropertyPath> get_detectedChanges()
+
+Disassembly:
+	0x037D580C MOV X21, X0
+	0x037D5810 CMP W2, 0x1
+	0x037D5814 B.LT 0x37D5B08
+	0x037D5818 ADRP X28, 0x452000
+	0x037D581C MOV W22, W31
+	0x037D5820 ADD X29, X31, 0x150
+	0x037D5824 LDR X28, [X28 + 0x6D0]
+	0x037D5828 LDR X2, [X28]
+	0x037D582C ADD X8, X31, 0x150
+	0x037D5830 MOV X0, X21
+	0x037D5834 MOV W1, W22
+	0x037D5838 BL 0x27775B4
+	0x037D583C LDR V0, [X29]
+	0x037D5840 LDR X8, [X31 + 0x160]
+	0x037D5844 ADD X0, X31, 0x6E0
+	0x037D5848 MOV X1, X31
+	0x037D584C STR V0, [X29 + 0x59]
+	0x037D5850 STR X8, [X31 + 0x6F0]
+	0x037D5854 BL 0x37D0994
+	0x037D5858 TBZ X0, 0x0, 0x37D5AAC
+	0x037D585C LDR X25, [X31 + 0x6F0]
+	0x037D5860 STR X25, [X31 + 0x6D8]
+	0x037D5864 CBZ X25, 0x37D5B4C
+	0x037D5868 LDR X0, [X20 + 0x28]
+	0x037D586C CBZ X0, 0x37D5B4C
+	0x037D5870 LDR X23, [X25 + 0xB8]
+	0x037D5874 LDR X24, [X25 + 0x18]
+	0x037D5878 MOVZ W2, 0x1
+	0x037D587C MOVZ W3, 0x1
+	0x037D5880 MOV W4, W31
+	0x037D5884 MOV X5, X31
+	0x037D5888 MOV X1, X23
+	0x037D588C BL 0x37BD2C8
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move W8, [0x6C4AA3]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {16}
+	010 Move X0, [0x456408]
+	011 Call 0x19C9C00
+	012 Move X0, [0x456410]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X20+2723], W8
+	016 Add X19, X19, 16
+	017 Move X20, [X19]
+	018 Compare X20, 0
+	019 JumpIfNotEqual {31}
+	020 Move X8, [0x456410]
+	021 Move X0, [X8]
+	022 Call 0x19C9E68
+	023 Move X20, X0
+	024 Move X8, [0x456408]
+	025 Move X1, [X8]
+	026 Call HashSet`1<PropertyPath>..ctor, X0
+	027 Move X0, X19
+	028 Move X1, X20
+	029 Move [X19], X20
+	030 Call 0x19C9BAC
+	031 Move X0, X20
+	032 Move X20, [X31+16]
+	033 Move X19, [X31+24]
+	034 Move X30, [X31+32]
+	035 Return X0
+
+Method: System.Collections.Generic.HashSet`1<Unity.Properties.PropertyPath> get_detectedChangesNoAlloc()
+
+Disassembly:
+	0x037D5908 BL 0x39BACA0
+	0x037D590C ADD X0, X31, 0x150
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x037D5020 TBZ X0, 0x0, 0x37D5044
+	0x037D5024 LDR X20, [X31 + 0x170]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+

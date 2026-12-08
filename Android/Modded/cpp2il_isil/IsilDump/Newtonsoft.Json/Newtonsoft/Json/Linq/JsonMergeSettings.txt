@@ -1,0 +1,203 @@
+Type: Newtonsoft.Json.Linq.JsonMergeSettings
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02FD692C LDR X0, [X21]
+	0x02FD6930 LDR W8, [X0 + 0xE4]
+	0x02FD6934 CBNZ W8, 0x2FD693C
+	0x02FD6938 BL 0x19C5D4C
+	0x02FD693C MOV X0, X19
+	0x02FD6940 BL 0x2FD39F8
+	0x02FD6944 CBZ X0, 0x2FD6A54
+	0x02FD6948 MOV X20, X0
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X1, X31
+	004 Move X19, X0
+	005 Call Object..ctor, X0
+	006 Move W8, 4
+	007 Move [X19+24], W8
+	008 Move X30, [X31+16]
+	009 Move X19, [X31+24]
+	010 Return 
+
+Method: Newtonsoft.Json.Linq.MergeArrayHandling get_MergeArrayHandling()
+
+Disassembly:
+	0x02FD694C LDR X0, [X21]
+	0x02FD6950 LDR W8, [X0 + 0xE4]
+
+ISIL:
+	001 Move W0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_MergeArrayHandling(Newtonsoft.Json.Linq.MergeArrayHandling value)
+
+Disassembly:
+	0x02FD6954 CBNZ W8, 0x2FD6960
+	0x02FD6958 BL 0x19C5D4C
+	0x02FD695C LDR X0, [X21]
+	0x02FD6960 LDR X8, [X0 + 0xB8]
+	0x02FD6964 MOV X0, X20
+	0x02FD6968 MOVZ W2, 0x1
+	0x02FD696C LDR X1, [X8 + 0x10]
+	0x02FD6970 BL 0x2FD3C00
+	0x02FD6974 TBZ X0, 0x0, 0x2FD6A54
+	0x02FD6978 LDR X19, [X20 + 0x38]
+	0x02FD697C CBZ X19, 0x2FD69EC
+	0x02FD6980 ADRP X20, 0xC0A000
+	0x02FD6984 LDR X20, [X20 + 0x648]
+	0x02FD6988 LDR X9, [X19]
+	0x02FD698C LDR X8, [X20]
+	0x02FD6990 CMP X9, X8
+	0x02FD6994 B.EQ 0x2FD69F4
+	0x02FD6998 ADRP X8, 0xC00000
+	0x02FD699C LDR X8, [X8 + 0x620]
+	0x02FD69A0 LDR X0, [X8]
+	0x02FD69A4 LDR W8, [X0 + 0xE4]
+	0x02FD69A8 CBNZ W8, 0x2FD69B0
+	0x02FD69AC BL 0x19C5D4C
+
+ISIL:
+	001 NotImplemented "Instruction CMP not yet implemented."
+	002 Move [X0+16], W1
+	003 Return 
+	004 Move [X31-16], X30
+	005 Move [X31-8], X19
+	006 Move X0, [0xC04310]
+	007 Call 0x19C9C14
+	008 Call 0x19C9E68
+	009 Move X19, X0
+	010 Move X0, [0xC03008]
+	011 Call 0x19C9C14
+	012 Move X1, X0
+	013 Move X0, X19
+	014 Move X2, X31
+	015 Call ArgumentOutOfRangeException..ctor, X0, X1
+	016 Move X0, [0xC29438]
+	017 Call 0x19C9C14
+	018 Move X1, X0
+	019 Move X0, X19
+	020 Call 0x19C9D3C
+
+Method: Newtonsoft.Json.Linq.MergeNullValueHandling get_MergeNullValueHandling()
+
+Disassembly:
+	0x02FD69B0 MOV X0, X31
+	0x02FD69B4 BL 0x2D769FC
+
+ISIL:
+	001 Move W0, [X0+20]
+	002 Return X0
+
+Method: System.Void set_MergeNullValueHandling(Newtonsoft.Json.Linq.MergeNullValueHandling value)
+
+Disassembly:
+	0x02FD69B8 ADRP X8, 0xC00000
+	0x02FD69BC MOV X20, X0
+	0x02FD69C0 LDR X8, [X8 + 0x650]
+	0x02FD69C4 LDR X8, [X8]
+	0x02FD69C8 LDR W9, [X8 + 0xE4]
+	0x02FD69CC CBNZ W9, 0x2FD69D8
+	0x02FD69D0 MOV X0, X8
+	0x02FD69D4 BL 0x19C5D4C
+	0x02FD69D8 MOV X0, X19
+	0x02FD69DC MOV X1, X20
+	0x02FD69E0 MOV X2, X31
+	0x02FD69E4 BL 0x2D71C34
+	0x02FD69E8 B 0x2FD6A24
+	0x02FD69EC STP X31, X31, [X31]
+	0x02FD69F0 B 0x2FD6A40
+	0x02FD69F4 MOV X0, X19
+	0x02FD69F8 BL 0x19C5D58
+	0x02FD69FC MOV X8, X0
+	0x02FD6A00 LDR X0, [X20]
+	0x02FD6A04 LDP X19, X20, [X8]
+	0x02FD6A08 LDR W9, [X0 + 0xE4]
+	0x02FD6A0C CBNZ W9, 0x2FD6A14
+	0x02FD6A10 BL 0x19C5D4C
+
+ISIL:
+	001 NotImplemented "Instruction CMP not yet implemented."
+	002 Move [X0+20], W1
+	003 Return 
+	004 Move [X31-16], X30
+	005 Move [X31-8], X19
+	006 Move X0, [0xC04310]
+	007 Call 0x19C9C14
+	008 Call 0x19C9E68
+	009 Move X19, X0
+	010 Move X0, [0xC03008]
+	011 Call 0x19C9C14
+	012 Move X1, X0
+	013 Move X0, X19
+	014 Move X2, X31
+	015 Call ArgumentOutOfRangeException..ctor, X0, X1
+	016 Move X0, [0xC29440]
+	017 Call 0x19C9C14
+	018 Move X1, X0
+	019 Move X0, X19
+	020 Call 0x19C9D3C
+
+Method: System.StringComparison get_PropertyNameComparison()
+
+Disassembly:
+	0x02FD6A14 MOV X0, X19
+	0x02FD6A18 MOV X1, X20
+
+ISIL:
+	001 Move W0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_PropertyNameComparison(System.StringComparison value)
+
+Disassembly:
+	0x02FD6A1C MOV X2, X31
+	0x02FD6A20 BL 0x3205D68
+	0x02FD6A24 ADRP X8, 0xC02000
+	0x02FD6A28 MOV X1, X0
+	0x02FD6A2C ADD X0, X31, 0x0
+	0x02FD6A30 LDR X8, [X8 + 0x960]
+	0x02FD6A34 STP X31, X31, [X31]
+	0x02FD6A38 LDR X2, [X8]
+	0x02FD6A3C BL 0x286941C
+	0x02FD6A40 LDP X0, X1, [X31]
+	0x02FD6A44 LDP X20, X19, [X31 + 0x20]
+	0x02FD6A48 LDP X30, X21, [X31 + 0x10]
+	0x02FD6A4C ADD X31, X31, 0x30
+	0x02FD6A50 RET
+	0x02FD6A54 ADRP X0, 0xC00000
+	0x02FD6A58 LDR X0, [X0 + 0x620]
+	0x02FD6A5C BL 0x19C5C14
+	0x02FD6A60 BL 0x177D430
+	0x02FD6A64 MOV X0, X31
+	0x02FD6A68 BL 0x2D769FC
+	0x02FD6A6C MOV X20, X0
+	0x02FD6A70 ADRP X0, 0xC0A000
+	0x02FD6A74 LDR X0, [X0 + 0xD00]
+
+ISIL:
+	001 NotImplemented "Instruction CMP not yet implemented."
+	002 Move [X0+24], W1
+	003 Return 
+	004 Move [X31-16], X30
+	005 Move [X31-8], X19
+	006 Move X0, [0xC04310]
+	007 Call 0x19C9C14
+	008 Call 0x19C9E68
+	009 Move X19, X0
+	010 Move X0, [0xC03008]
+	011 Call 0x19C9C14
+	012 Move X1, X0
+	013 Move X0, X19
+	014 Move X2, X31
+	015 Call ArgumentOutOfRangeException..ctor, X0, X1
+	016 Move X0, [0xC29448]
+	017 Call 0x19C9C14
+	018 Move X1, X0
+	019 Move X0, X19
+	020 Call 0x19C9D3C
+

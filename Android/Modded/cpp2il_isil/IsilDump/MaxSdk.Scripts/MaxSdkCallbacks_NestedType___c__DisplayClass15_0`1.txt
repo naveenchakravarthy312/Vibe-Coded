@@ -1,0 +1,38 @@
+Type: MaxSdkCallbacks+<>c__DisplayClass15_0`1
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x020DCED8 B.EQ 0x20DCEF8
+	0x020DCEDC SUBS X9, X9, 0x1
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void <InvokeEvent>b__0()
+
+Disassembly:
+	0x020DCEE0 ADD X10, X10, 0x10
+	0x020DCEE4 B.NE 0x20DCED0
+	0x020DCEE8 MOV X0, X19
+	0x020DCEEC MOVZ W2, 0x3
+	0x020DCEF0 BL 0x19FF14C
+	0x020DCEF4 B 0x20DCF08
+	0x020DCEF8 LDR W9, [X10]
+	0x020DCEFC ADD W9, W9, 0x3
+	0x020DCF00 ADD X8, X8, W9, 0x4, SXTW
+
+ISIL:
+	001 Move X8, [X0+16]
+	002 Compare X8, 0
+	003 JumpIfEqual {9}
+	004 Move W1, [X0+24]
+	005 Move X0, [X8+64]
+	006 Move X2, [X8+40]
+	007 Move X3, [X8+24]
+	008 CallNoReturn X3
+	009 Move [X31-16], X30
+	010 Call 0x19C9E78
+

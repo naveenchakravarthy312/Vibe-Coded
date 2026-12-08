@@ -721,8 +721,10 @@ fun RecordTimeSheet(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        val allCars = RallyPresets.CAR_CLASSES.flatMap { it.second }
-                        allCars.take(6).forEach { car ->
+                        val allCarPairs = RallyPresets.CAR_CLASSES.flatMap { (carClass, cars) ->
+                            cars.map { car -> carClass to car }
+                        }
+                        allCarPairs.forEach { (carClass, car) ->
                             val isSelected = selectedCar == car
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
@@ -731,7 +733,10 @@ fun RecordTimeSheet(
                                     1.dp,
                                     if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                                 ),
-                                modifier = Modifier.clickable { selectedCar = car }
+                                modifier = Modifier.clickable {
+                                    selectedCar = car
+                                    selectedCarClass = carClass
+                                }
                             ) {
                                 Text(
                                     text = car,

@@ -1,0 +1,39 @@
+Type: UnityEngine.InspectorNameAttribute
+
+Method: System.Void .ctor(System.String displayName)
+
+Disassembly:
+	0x036DF578 BL 0x36E11C4
+	0x036DF57C ADRP X21, 0x7B4000
+	0x036DF580 LDR X2, [X21 + 0xD18]
+	0x036DF584 CBNZ X2, 0x36DF59C
+	0x036DF588 ADRP X0, 0xFFFFFFFFFD3E2000
+	0x036DF58C ADD X0, X0, 0x146
+	0x036DF590 BL 0x19C5BC4
+	0x036DF594 MOV X2, X0
+	0x036DF598 STR X0, [X21 + 0xD18]
+	0x036DF59C AND W1, W19, 0x1
+	0x036DF5A0 MOV X0, X20
+	0x036DF5A4 LDP X20, X19, [X31 + 0x10]
+	0x036DF5A8 LDP X30, X21, [X31], #0x20
+	0x036DF5AC BR X2
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Attribute..ctor, X0
+	008 Move [X20+24], X19
+	009 Move W8, 1
+	010 Move X0, X20
+	011 Move X1, X19
+	012 NotImplemented "Instruction STURB not yet implemented."
+	013 Move X20, [X31+16]
+	014 Move X19, [X31+24]
+	015 Move X30, [X31+32]
+	016 Call 0x19C9BAC
+	017 Return 
+

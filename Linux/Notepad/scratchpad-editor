@@ -1,25 +1,35 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP="/mnt/BA5EF38D5EF340A5/Antigravity/Vibe-Coding/Linux/Notepad/ephemeral_pad.py"
-VENV_PY="/mnt/BA5EF38D5EF340A5/Antigravity/Vibe-Coding/Linux/Notepad/.venv/bin/python3"
+APP_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+APP="$APP_DIR/ephemeral_pad.py"
+VENV_PY="$APP_DIR/.venv/bin/python3"
 
-# Headless guard: Qt GUI requires an active Wayland or X11 display server
-if [[ -z "${WAYLAND_DISPLAY:-}" && -z "${DISPLAY:-}" ]]; then
-    exec /usr/bin/nano "$@"
-fi
-
-# Pass through version/help queries so automated tool checks do not stall
+# Handle version/help queries directly without launching GUI or delegating to nano
 for arg in "$@"; do
     case "$arg" in
         --)
             break
             ;;
-        -V|--version|-h|--help)
-            exec /usr/bin/nano "$@"
+        -V|--version)
+            echo "Scratchpad Editor 1.0 (Linux Wayland/X11)"
+            exit 0
+            ;;
+        -h|--help)
+            echo "Usage: scratchpad-editor [--frameless|-f] [--wait] [+LINE[,COL]] [FILE]"
+            exit 0
             ;;
     esac
 done
+
+# Headless guard: Qt GUI requires an active Wayland or X11 display server
+if [[ -z "${WAYLAND_DISPLAY:-}" && -z "${DISPLAY:-}" ]]; then
+    if [[ -x /usr/bin/nano ]]; then
+        exec /usr/bin/nano "$@"
+    fi
+    echo "scratchpad-editor: no graphical display server active" >&2
+    exit 1
+fi
 
 PY_BIN="python3"
 if [[ -x "$VENV_PY" ]]; then

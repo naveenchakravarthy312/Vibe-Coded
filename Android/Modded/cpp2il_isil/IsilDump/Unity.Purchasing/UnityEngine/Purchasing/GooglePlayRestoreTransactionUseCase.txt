@@ -1,0 +1,58 @@
+Type: UnityEngine.Purchasing.GooglePlayRestoreTransactionUseCase
+
+Method: System.Void .ctor(UnityEngine.Purchasing.IFetchPurchasesUseCase fetchPurchasesUseCase)
+
+Disassembly:
+	0x035FFB14 SUBS X9, X9, 0x1
+	0x035FFB18 ADD X10, X10, 0x10
+	0x035FFB1C B.NE 0x35FFB08
+	0x035FFB20 MOV X0, X22
+	0x035FFB24 MOV W2, W31
+	0x035FFB28 BL 0x19FF14C
+	0x035FFB2C B 0x35FFB3C
+	0x035FFB30 LDRSW X9, [X10]
+	0x035FFB34 ADD X8, X8, X9, 0x4, LSL
+	0x035FFB38 ADD X0, X8, 0x138
+	0x035FFB3C LDP X8, X1, [X0]
+	0x035FFB40 MOV X0, X22
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+
+Method: System.Void RestoreTransactions(System.Action`2<System.Boolean, System.String> callback)
+
+Disassembly:
+	0x035FFB44 BLR X8
+	0x035FFB48 ADD X8, X31, 0x28
+	0x035FFB4C STR X0, [X31 + 0x28]
+	0x035FFB50 STP X31, X8, [X31 + 0x18]
+	0x035FFB54 CBZ X0, 0x35FFDF8
+	0x035FFB58 ADRP X25, 0x5D6000
+	0x035FFB5C ADRP X26, 0x61B000
+	0x035FFB60 ADRP X27, 0x61C000
+
+ISIL:
+	001 Compare X1, 0
+	002 JumpIfEqual {9}
+	003 Move X0, [X1+64]
+	004 Move X3, [X1+40]
+	005 Move X2, X31
+	006 Move X4, [X1+24]
+	007 Move W1, 1
+	008 CallNoReturn X4
+	009 Return 
+

@@ -1,0 +1,2357 @@
+Type: Unity.Mathematics.float2x2
+
+Method: System.Void .ctor(Unity.Mathematics.float2 c0, Unity.Mathematics.float2 c1)
+
+Disassembly:
+	0x0359FD64 LDP D11, D10, [X31 + 0x8]
+	0x0359FD68 FMOV S2, S0
+	0x0359FD6C LDR X30, [X31 + 0x28]
+
+ISIL:
+	001 Move [X0], S0
+	002 Move [X0+8], S1
+	003 Move [X0+8], S2
+	004 Move [X0+16], S3
+	005 Return 
+
+Method: System.Void .ctor(System.Single m00, System.Single m01, System.Single m10, System.Single m11)
+
+Disassembly:
+	0x0359FD70 FMOV S0, S12
+	0x0359FD74 LDR V12, [X31], #0x30
+	0x0359FD78 RET
+
+ISIL:
+	001 Move [X0], S0
+	002 Move [X0+8], S2
+	003 Move [X0+8], S1
+	004 Move [X0+16], S3
+	005 Return 
+
+Method: System.Void .ctor(System.Single v)
+
+Disassembly:
+	0x0359FD7C STP D11, D10, [X31 - 0x30]!
+	0x0359FD80 STP D9, D8, [X31 + 0x10]
+	0x0359FD84 STR X30, [X31 + 0x20]
+
+ISIL:
+	001 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	002 Move [X0], V0
+	003 Return 
+
+Method: System.Void .ctor(System.Boolean v)
+
+Disassembly:
+	0x0359FD88 FMOV S10, S1
+	0x0359FD8C FMOV S1, S3
+	0x0359FD90 FMOV S8, S3
+	0x0359FD94 FMOV S9, S2
+	0x0359FD98 BL 0x39BACC0
+	0x0359FD9C FMOV S11, S0
+	0x0359FDA0 FMOV S0, S10
+
+ISIL:
+	001 NotImplemented "Instruction MOVI not yet implemented."
+	002 Move S1, 1
+	003 And W31, W1, 1
+	004 NotImplemented "Instruction FCSEL not yet implemented."
+	005 Move [X0], S0
+	006 Move [X0+8], S0
+	007 Move [X0+8], S0
+	008 Move [X0+16], S0
+	009 Return 
+
+Method: System.Void .ctor(Unity.Mathematics.bool2x2 v)
+
+Disassembly:
+	0x0359FDA4 FMOV S1, S8
+	0x0359FDA8 BL 0x39BACC0
+	0x0359FDAC FMOV S10, S0
+	0x0359FDB0 FMOV S0, S9
+	0x0359FDB4 FMOV S1, S8
+	0x0359FDB8 BL 0x39BACC0
+	0x0359FDBC LDP D9, D8, [X31 + 0x10]
+	0x0359FDC0 FMOV S2, S0
+	0x0359FDC4 LDR X30, [X31 + 0x20]
+	0x0359FDC8 FMOV S0, S11
+	0x0359FDCC FMOV S1, S10
+	0x0359FDD0 LDP D11, D10, [X31], #0x30
+	0x0359FDD4 RET
+
+ISIL:
+	001 NotImplemented "Instruction MOVI not yet implemented."
+	002 Move S1, 1
+	003 And X31, X1, 1
+	004 NotImplemented "Instruction FCSEL not yet implemented."
+	005 And X31, X1, 511
+	006 NotImplemented "Instruction FCSEL not yet implemented."
+	007 And X31, X1, 0x1FFFF
+	008 NotImplemented "Instruction FCSEL not yet implemented."
+	009 And X31, X1, 0x1FFFFFF
+	010 NotImplemented "Instruction FCSEL not yet implemented."
+	011 Move [X0], S2
+	012 Move [X0+8], S3
+	013 Move [X0+8], S4
+	014 Move [X0+16], S0
+	015 Return 
+
+Method: System.Void .ctor(System.Int32 v)
+
+Disassembly:
+	0x0359FDD8 STP D11, D10, [X31 - 0x30]!
+	0x0359FDDC STP D9, D8, [X31 + 0x10]
+	0x0359FDE0 STR X30, [X31 + 0x20]
+	0x0359FDE4 FMOV S8, S3
+
+ISIL:
+	001 NotImplemented "Instruction SCVTF not yet implemented."
+	002 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	003 Move [X0], V0
+	004 Return 
+
+Method: System.Void .ctor(Unity.Mathematics.int2x2 v)
+
+Disassembly:
+	0x0359FDE8 FMOV S9, S2
+	0x0359FDEC FMOV S10, S0
+	0x0359FDF0 BL 0x39BACC0
+	0x0359FDF4 FMOV S11, S0
+	0x0359FDF8 FMOV S0, S10
+	0x0359FDFC FMOV S1, S9
+	0x0359FE00 BL 0x39BACC0
+	0x0359FE04 FMOV S9, S0
+	0x0359FE08 FMOV S0, S10
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Move X9, X2
+	005 ShiftRight X9, 32
+	006 And X9, X9, 0x7FFFFFFF
+	007 NotImplemented "Instruction SCVTF not yet implemented."
+	008 NotImplemented "Instruction SCVTF not yet implemented."
+	009 NotImplemented "Instruction SCVTF not yet implemented."
+	010 NotImplemented "Instruction SCVTF not yet implemented."
+	011 Move [X0], S0
+	012 Move [X0+8], S1
+	013 Move [X0+8], S2
+	014 Move [X0+16], S3
+	015 Return 
+
+Method: System.Void .ctor(System.UInt32 v)
+
+Disassembly:
+	0x0359FE0C FMOV S1, S8
+	0x0359FE10 BL 0x39BACC0
+	0x0359FE14 FMOV S1, S9
+	0x0359FE18 LDP D9, D8, [X31 + 0x10]
+
+ISIL:
+	001 NotImplemented "Instruction UCVTF not yet implemented."
+	002 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	003 Move [X0], V0
+	004 Return 
+
+Method: System.Void .ctor(Unity.Mathematics.uint2x2 v)
+
+Disassembly:
+	0x0359FE1C LDR X30, [X31 + 0x20]
+	0x0359FE20 FMOV S2, S0
+	0x0359FE24 FMOV S0, S11
+	0x0359FE28 LDP D11, D10, [X31], #0x30
+	0x0359FE2C RET
+	0x0359FE30 FMOV S3, 1
+	0x0359FE34 FADD S0, S0, S3
+	0x0359FE38 FADD S1, S1, S3
+	0x0359FE3C FADD S2, S2, S3
+
+ISIL:
+	001 Move X8, X1
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Move X9, X2
+	005 ShiftRight X9, 32
+	006 And X9, X9, 0x7FFFFFFF
+	007 NotImplemented "Instruction UCVTF not yet implemented."
+	008 NotImplemented "Instruction UCVTF not yet implemented."
+	009 NotImplemented "Instruction UCVTF not yet implemented."
+	010 NotImplemented "Instruction UCVTF not yet implemented."
+	011 Move [X0], S0
+	012 Move [X0+8], S1
+	013 Move [X0+8], S2
+	014 Move [X0+16], S3
+	015 Return 
+
+Method: System.Void .ctor(System.Double v)
+
+Disassembly:
+	0x0359FE40 RET
+	0x0359FE44 FMOV S3, -1
+	0x0359FE48 FADD S0, S0, S3
+	0x0359FE4C FADD S1, S1, S3
+
+ISIL:
+	001 NotImplemented "Instruction INVALID not yet implemented."
+	002 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	003 Move [X0], V0
+	004 Return 
+
+Method: System.Void .ctor(Unity.Mathematics.double2x2 v)
+
+Disassembly:
+	0x0359FE50 FADD S2, S2, S3
+	0x0359FE54 RET
+	0x0359FE58 FCMP S0, S3
+	0x0359FE5C CSET W8, MI
+	0x0359FE60 FCMP S1, S4
+	0x0359FE64 CSET W9, MI
+	0x0359FE68 FCMP S2, S5
+
+ISIL:
+	001 NotImplemented "Instruction INVALID not yet implemented."
+	002 NotImplemented "Instruction INVALID not yet implemented."
+	003 NotImplemented "Instruction INVALID not yet implemented."
+	004 NotImplemented "Instruction INVALID not yet implemented."
+	005 Move [X0], S0
+	006 Move [X0+8], S1
+	007 Move [X0+8], S2
+	008 Move [X0+16], S3
+	009 Return 
+
+Method: Unity.Mathematics.float2x2 op_Implicit(System.Single v)
+
+Disassembly:
+	0x0359FE6C UBFM W9, W9, 0x18, 0x17
+	0x0359FE70 CSET W10, MI
+	0x0359FE74 ORR W9, W9, W10, 0x10
+	0x0359FE78 ORR W0, W9, W8, 0x0
+
+ISIL:
+	001 Move S1, S0
+	002 Move S2, S0
+	003 Move S3, S0
+	004 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Explicit(System.Boolean v)
+
+Disassembly:
+	0x0359FE7C RET
+	0x0359FE80 FCMP S0, S3
+	0x0359FE84 CSET W8, MI
+	0x0359FE88 FCMP S1, S3
+	0x0359FE8C CSET W9, MI
+	0x0359FE90 FCMP S2, S3
+	0x0359FE94 UBFM W9, W9, 0x18, 0x17
+	0x0359FE98 CSET W10, MI
+
+ISIL:
+	001 NotImplemented "Instruction MOVI not yet implemented."
+	002 Move S1, 1
+	003 And W31, W0, 1
+	004 NotImplemented "Instruction FCSEL not yet implemented."
+	005 Move S1, S0
+	006 Move S2, S0
+	007 Move S3, S0
+	008 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Explicit(Unity.Mathematics.bool2x2 v)
+
+Disassembly:
+	0x0359FE9C ORR W9, W9, W10, 0x10
+	0x0359FEA0 ORR W0, W9, W8, 0x0
+	0x0359FEA4 RET
+	0x0359FEA8 FCMP S1, S0
+	0x0359FEAC CSET W8, GT
+	0x0359FEB0 FCMP S2, S0
+	0x0359FEB4 CSET W9, GT
+	0x0359FEB8 FCMP S3, S0
+	0x0359FEBC UBFM W9, W9, 0x18, 0x17
+	0x0359FEC0 CSET W10, GT
+	0x0359FEC4 ORR W9, W9, W10, 0x10
+
+ISIL:
+	001 NotImplemented "Instruction MOVI not yet implemented."
+	002 Move S4, 1
+	003 And X31, X0, 1
+	004 NotImplemented "Instruction FCSEL not yet implemented."
+	005 And X31, X0, 511
+	006 NotImplemented "Instruction FCSEL not yet implemented."
+	007 And X31, X0, 0x1FFFF
+	008 NotImplemented "Instruction FCSEL not yet implemented."
+	009 And X31, X0, 0x1FFFFFF
+	010 NotImplemented "Instruction FCSEL not yet implemented."
+	011 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Implicit(System.Int32 v)
+
+Disassembly:
+	0x0359FEC8 ORR W0, W9, W8, 0x0
+	0x0359FECC RET
+	0x0359FED0 FCMP S0, S3
+	0x0359FED4 CSET W8, LS
+	0x0359FED8 FCMP S1, S4
+
+ISIL:
+	001 NotImplemented "Instruction SCVTF not yet implemented."
+	002 Move S1, S0
+	003 Move S2, S0
+	004 Move S3, S0
+	005 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Implicit(Unity.Mathematics.int2x2 v)
+
+Disassembly:
+	0x0359FEDC CSET W9, LS
+	0x0359FEE0 FCMP S2, S5
+	0x0359FEE4 UBFM W9, W9, 0x18, 0x17
+	0x0359FEE8 CSET W10, LS
+	0x0359FEEC ORR W9, W9, W10, 0x10
+	0x0359FEF0 ORR W0, W9, W8, 0x0
+	0x0359FEF4 RET
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Move X9, X1
+	005 ShiftRight X9, 32
+	006 And X9, X9, 0x7FFFFFFF
+	007 NotImplemented "Instruction SCVTF not yet implemented."
+	008 NotImplemented "Instruction SCVTF not yet implemented."
+	009 NotImplemented "Instruction SCVTF not yet implemented."
+	010 NotImplemented "Instruction SCVTF not yet implemented."
+	011 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Implicit(System.UInt32 v)
+
+Disassembly:
+	0x0359FEF8 FCMP S0, S3
+	0x0359FEFC CSET W8, LS
+	0x0359FF00 FCMP S1, S3
+	0x0359FF04 CSET W9, LS
+	0x0359FF08 FCMP S2, S3
+
+ISIL:
+	001 NotImplemented "Instruction UCVTF not yet implemented."
+	002 Move S1, S0
+	003 Move S2, S0
+	004 Move S3, S0
+	005 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Implicit(Unity.Mathematics.uint2x2 v)
+
+Disassembly:
+	0x0359FF0C UBFM W9, W9, 0x18, 0x17
+	0x0359FF10 CSET W10, LS
+	0x0359FF14 ORR W9, W9, W10, 0x10
+	0x0359FF18 ORR W0, W9, W8, 0x0
+	0x0359FF1C RET
+	0x0359FF20 FCMP S1, S0
+	0x0359FF24 CSET W8, GE
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Move X9, X1
+	005 ShiftRight X9, 32
+	006 And X9, X9, 0x7FFFFFFF
+	007 NotImplemented "Instruction UCVTF not yet implemented."
+	008 NotImplemented "Instruction UCVTF not yet implemented."
+	009 NotImplemented "Instruction UCVTF not yet implemented."
+	010 NotImplemented "Instruction UCVTF not yet implemented."
+	011 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Explicit(System.Double v)
+
+Disassembly:
+	0x0359FF28 FCMP S2, S0
+	0x0359FF2C CSET W9, GE
+	0x0359FF30 FCMP S3, S0
+	0x0359FF34 UBFM W9, W9, 0x18, 0x17
+	0x0359FF38 CSET W10, GE
+
+ISIL:
+	001 NotImplemented "Instruction INVALID not yet implemented."
+	002 Move S1, S0
+	003 Move S2, S0
+	004 Move S3, S0
+	005 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Explicit(Unity.Mathematics.double2x2 v)
+
+Disassembly:
+	0x0359FF3C ORR W9, W9, W10, 0x10
+	0x0359FF40 ORR W0, W9, W8, 0x0
+	0x0359FF44 RET
+	0x0359FF48 FCMP S0, S3
+	0x0359FF4C CSET W8, GT
+
+ISIL:
+	001 NotImplemented "Instruction INVALID not yet implemented."
+	002 NotImplemented "Instruction INVALID not yet implemented."
+	003 NotImplemented "Instruction INVALID not yet implemented."
+	004 NotImplemented "Instruction INVALID not yet implemented."
+	005 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Multiply(Unity.Mathematics.float2x2 lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x0359FF50 FCMP S1, S4
+	0x0359FF54 CSET W9, GT
+	0x0359FF58 FCMP S2, S5
+	0x0359FF5C UBFM W9, W9, 0x18, 0x17
+	0x0359FF60 CSET W10, GT
+
+ISIL:
+	001 Multiply S2, S2, S6
+	002 Multiply S0, S0, S4
+	003 Multiply S1, S1, S5
+	004 Multiply S3, S3, S7
+	005 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Multiply(Unity.Mathematics.float2x2 lhs, System.Single rhs)
+
+Disassembly:
+	0x0359FF64 ORR W9, W9, W10, 0x10
+	0x0359FF68 ORR W0, W9, W8, 0x0
+	0x0359FF6C RET
+	0x0359FF70 FCMP S0, S3
+	0x0359FF74 CSET W8, GT
+
+ISIL:
+	001 Multiply S2, S2, S4
+	002 Multiply S0, S0, S4
+	003 Multiply S1, S1, S4
+	004 Multiply S3, S3, S4
+	005 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Multiply(System.Single lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x0359FF78 FCMP S1, S3
+	0x0359FF7C CSET W9, GT
+	0x0359FF80 FCMP S2, S3
+	0x0359FF84 UBFM W9, W9, 0x18, 0x17
+	0x0359FF88 CSET W10, GT
+	0x0359FF8C ORR W9, W9, W10, 0x10
+
+ISIL:
+	001 Multiply S5, S1, S0
+	002 Multiply S1, S2, S0
+	003 Multiply S2, S3, S0
+	004 Multiply S3, S4, S0
+	005 Move S0, S5
+	006 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Addition(Unity.Mathematics.float2x2 lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x0359FF90 ORR W0, W9, W8, 0x0
+	0x0359FF94 RET
+	0x0359FF98 FCMP S1, S0
+	0x0359FF9C CSET W8, MI
+	0x0359FFA0 FCMP S2, S0
+
+ISIL:
+	001 Add S2, S2, S6
+	002 Add S0, S0, S4
+	003 Add S1, S1, S5
+	004 Add S3, S3, S7
+	005 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Addition(Unity.Mathematics.float2x2 lhs, System.Single rhs)
+
+Disassembly:
+	0x0359FFA4 CSET W9, MI
+	0x0359FFA8 FCMP S3, S0
+	0x0359FFAC UBFM W9, W9, 0x18, 0x17
+	0x0359FFB0 CSET W10, MI
+	0x0359FFB4 ORR W9, W9, W10, 0x10
+
+ISIL:
+	001 Add S2, S2, S4
+	002 Add S0, S0, S4
+	003 Add S1, S1, S4
+	004 Add S3, S3, S4
+	005 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Addition(System.Single lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x0359FFB8 ORR W0, W9, W8, 0x0
+	0x0359FFBC RET
+	0x0359FFC0 FCMP S0, S3
+	0x0359FFC4 CSET W8, GE
+	0x0359FFC8 FCMP S1, S4
+	0x0359FFCC CSET W9, GE
+
+ISIL:
+	001 Add S5, S1, S0
+	002 Add S1, S2, S0
+	003 Add S2, S3, S0
+	004 Add S3, S4, S0
+	005 Move S0, S5
+	006 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Subtraction(Unity.Mathematics.float2x2 lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x0359FFD0 FCMP S2, S5
+	0x0359FFD4 UBFM W9, W9, 0x18, 0x17
+	0x0359FFD8 CSET W10, GE
+	0x0359FFDC ORR W9, W9, W10, 0x10
+	0x0359FFE0 ORR W0, W9, W8, 0x0
+
+ISIL:
+	001 Subtract S2, S2, S6
+	002 Subtract S0, S0, S4
+	003 Subtract S1, S1, S5
+	004 Subtract S3, S3, S7
+	005 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Subtraction(Unity.Mathematics.float2x2 lhs, System.Single rhs)
+
+Disassembly:
+	0x0359FFE4 RET
+	0x0359FFE8 FCMP S0, S3
+	0x0359FFEC CSET W8, GE
+	0x0359FFF0 FCMP S1, S3
+	0x0359FFF4 CSET W9, GE
+
+ISIL:
+	001 Subtract S2, S2, S4
+	002 Subtract S0, S0, S4
+	003 Subtract S1, S1, S4
+	004 Subtract S3, S3, S4
+	005 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Subtraction(System.Single lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x0359FFF8 FCMP S2, S3
+	0x0359FFFC UBFM W9, W9, 0x18, 0x17
+	0x035A0000 CSET W10, GE
+	0x035A0004 ORR W9, W9, W10, 0x10
+	0x035A0008 ORR W0, W9, W8, 0x0
+	0x035A000C RET
+
+ISIL:
+	001 Subtract S5, S0, S1
+	002 Subtract S1, S0, S2
+	003 Subtract S2, S0, S3
+	004 Subtract S3, S0, S4
+	005 Move S0, S5
+	006 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Division(Unity.Mathematics.float2x2 lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A0010 FCMP S1, S0
+	0x035A0014 CSET W8, LS
+	0x035A0018 FCMP S2, S0
+	0x035A001C CSET W9, LS
+	0x035A0020 FCMP S3, S0
+
+ISIL:
+	001 NotImplemented "Instruction FDIV not yet implemented."
+	002 NotImplemented "Instruction FDIV not yet implemented."
+	003 NotImplemented "Instruction FDIV not yet implemented."
+	004 NotImplemented "Instruction FDIV not yet implemented."
+	005 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Division(Unity.Mathematics.float2x2 lhs, System.Single rhs)
+
+Disassembly:
+	0x035A0024 UBFM W9, W9, 0x18, 0x17
+	0x035A0028 CSET W10, LS
+	0x035A002C ORR W9, W9, W10, 0x10
+	0x035A0030 ORR W0, W9, W8, 0x0
+	0x035A0034 RET
+
+ISIL:
+	001 NotImplemented "Instruction FDIV not yet implemented."
+	002 NotImplemented "Instruction FDIV not yet implemented."
+	003 NotImplemented "Instruction FDIV not yet implemented."
+	004 NotImplemented "Instruction FDIV not yet implemented."
+	005 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Division(System.Single lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A0038 FNEG S0, S0
+	0x035A003C FNEG S1, S1
+	0x035A0040 FNEG S2, S2
+	0x035A0044 RET
+	0x035A0048 RET
+	0x035A004C FCMP S0, S3
+
+ISIL:
+	001 NotImplemented "Instruction FDIV not yet implemented."
+	002 NotImplemented "Instruction FDIV not yet implemented."
+	003 NotImplemented "Instruction FDIV not yet implemented."
+	004 NotImplemented "Instruction FDIV not yet implemented."
+	005 Move S0, S5
+	006 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Modulus(Unity.Mathematics.float2x2 lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A0050 CSET W8, EQ
+	0x035A0054 FCMP S1, S4
+	0x035A0058 CSET W9, EQ
+	0x035A005C FCMP S2, S5
+	0x035A0060 UBFM W9, W9, 0x18, 0x17
+	0x035A0064 CSET W10, EQ
+	0x035A0068 ORR W9, W9, W10, 0x10
+	0x035A006C ORR W0, W9, W8, 0x0
+	0x035A0070 RET
+	0x035A0074 FCMP S0, S3
+	0x035A0078 CSET W8, EQ
+	0x035A007C FCMP S1, S3
+	0x035A0080 CSET W9, EQ
+	0x035A0084 FCMP S2, S3
+	0x035A0088 UBFM W9, W9, 0x18, 0x17
+	0x035A008C CSET W10, EQ
+	0x035A0090 ORR W9, W9, W10, 0x10
+	0x035A0094 ORR W0, W9, W8, 0x0
+	0x035A0098 RET
+	0x035A009C FCMP S1, S0
+	0x035A00A0 CSET W8, EQ
+	0x035A00A4 FCMP S2, S0
+	0x035A00A8 CSET W9, EQ
+	0x035A00AC FCMP S3, S0
+	0x035A00B0 UBFM W9, W9, 0x18, 0x17
+	0x035A00B4 CSET W10, EQ
+	0x035A00B8 ORR W9, W9, W10, 0x10
+	0x035A00BC ORR W0, W9, W8, 0x0
+	0x035A00C0 RET
+	0x035A00C4 FCMP S0, S3
+	0x035A00C8 CSET W8, NE
+	0x035A00CC FCMP S1, S4
+	0x035A00D0 CSET W9, NE
+	0x035A00D4 FCMP S2, S5
+	0x035A00D8 UBFM W9, W9, 0x18, 0x17
+
+ISIL:
+	001 Move [X31-64], D14
+	002 Move [X31+8], D13
+	003 Move [X31+16], D12
+	004 Move [X31+24], D11
+	005 Move [X31+32], D10
+	006 Move [X31+40], D9
+	007 Move [X31+48], D8
+	008 Move [X31+56], X30
+	009 Move S13, S1
+	010 Move S1, S4
+	011 Move S8, S7
+	012 Move S9, S6
+	013 Move S10, S5
+	014 Move S11, S3
+	015 Move S12, S2
+	016 Call 0x39BECC0
+	017 Move S14, S0
+	018 Move S0, S13
+	019 Move S1, S10
+	020 Call 0x39BECC0
+	021 Move S10, S0
+	022 Move S0, S12
+	023 Move S1, S9
+	024 Call 0x39BECC0
+	025 Move S9, S0
+	026 Move S0, S11
+	027 Move S1, S8
+	028 Call 0x39BECC0
+	029 Move S1, S10
+	030 Move S2, S9
+	031 Move X30, [X31+56]
+	032 Move D9, [X31+40]
+	033 Move D8, [X31+48]
+	034 Move S3, S0
+	035 Move D11, [X31+24]
+	036 Move D10, [X31+32]
+	037 Move S0, S14
+	038 Move D13, [X31+8]
+	039 Move D12, [X31+16]
+	040 Move V14, [X31+64]
+	041 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Modulus(Unity.Mathematics.float2x2 lhs, System.Single rhs)
+
+Disassembly:
+	0x035A00DC CSET W10, NE
+	0x035A00E0 ORR W9, W9, W10, 0x10
+	0x035A00E4 ORR W0, W9, W8, 0x0
+	0x035A00E8 RET
+	0x035A00EC FCMP S0, S3
+	0x035A00F0 CSET W8, NE
+	0x035A00F4 FCMP S1, S3
+	0x035A00F8 CSET W9, NE
+	0x035A00FC FCMP S2, S3
+	0x035A0100 UBFM W9, W9, 0x18, 0x17
+	0x035A0104 CSET W10, NE
+	0x035A0108 ORR W9, W9, W10, 0x10
+	0x035A010C ORR W0, W9, W8, 0x0
+	0x035A0110 RET
+	0x035A0114 FCMP S1, S0
+	0x035A0118 CSET W8, NE
+	0x035A011C FCMP S2, S0
+	0x035A0120 CSET W9, NE
+	0x035A0124 FCMP S3, S0
+	0x035A0128 UBFM W9, W9, 0x18, 0x17
+	0x035A012C CSET W10, NE
+	0x035A0130 ORR W9, W9, W10, 0x10
+	0x035A0134 ORR W0, W9, W8, 0x0
+	0x035A0138 RET
+	0x035A013C LDR S0, [X0]
+	0x035A0140 FMOV S1, S0
+	0x035A0144 FMOV S2, S0
+	0x035A0148 FMOV S3, S0
+	0x035A014C RET
+	0x035A0150 LDP S0, S3, [X0]
+	0x035A0154 FMOV S1, S0
+
+ISIL:
+	001 Move [X31-48], D12
+	002 Move [X31+8], D11
+	003 Move [X31+16], D10
+	004 Move [X31+24], D9
+	005 Move [X31+32], D8
+	006 Move [X31+40], X30
+	007 Move S11, S1
+	008 Move S1, S4
+	009 Move S8, S4
+	010 Move S9, S3
+	011 Move S10, S2
+	012 Call 0x39BECC0
+	013 Move S12, S0
+	014 Move S0, S11
+	015 Move S1, S8
+	016 Call 0x39BECC0
+	017 Move S11, S0
+	018 Move S0, S10
+	019 Move S1, S8
+	020 Call 0x39BECC0
+	021 Move S10, S0
+	022 Move S0, S9
+	023 Move S1, S8
+	024 Call 0x39BECC0
+	025 Move S1, S11
+	026 Move S2, S10
+	027 Move X30, [X31+40]
+	028 Move D9, [X31+24]
+	029 Move D8, [X31+32]
+	030 Move S3, S0
+	031 Move D11, [X31+8]
+	032 Move D10, [X31+16]
+	033 Move S0, S12
+	034 Move V12, [X31+48]
+	035 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Modulus(System.Single lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A0158 FMOV S2, S0
+	0x035A015C RET
+	0x035A0160 LDR S0, [X0]
+	0x035A0164 LDR S3, [X0 + 0x8]
+	0x035A0168 FMOV S1, S0
+	0x035A016C FMOV S2, S0
+	0x035A0170 RET
+	0x035A0174 LDP S0, S2, [X0]
+	0x035A0178 FMOV S1, S0
+	0x035A017C FMOV S3, S0
+	0x035A0180 RET
+	0x035A0184 LDP S0, S2, [X0]
+	0x035A0188 FMOV S1, S0
+	0x035A018C FMOV S3, S2
+	0x035A0190 RET
+	0x035A0194 LDP S0, S2, [X0]
+	0x035A0198 LDR S3, [X0 + 0x8]
+	0x035A019C FMOV S1, S0
+	0x035A01A0 RET
+	0x035A01A4 LDR S0, [X0]
+	0x035A01A8 LDR S2, [X0 + 0x8]
+	0x035A01AC FMOV S1, S0
+	0x035A01B0 FMOV S3, S0
+	0x035A01B4 RET
+	0x035A01B8 LDP S0, S3, [X0]
+	0x035A01BC LDR S2, [X0 + 0x8]
+	0x035A01C0 FMOV S1, S0
+	0x035A01C4 RET
+	0x035A01C8 LDR S0, [X0]
+	0x035A01CC LDR S2, [X0 + 0x8]
+
+ISIL:
+	001 Move [X31-48], D12
+	002 Move [X31+8], D11
+	003 Move [X31+16], D10
+	004 Move [X31+24], D9
+	005 Move [X31+32], D8
+	006 Move [X31+40], X30
+	007 Move S8, S4
+	008 Move S9, S3
+	009 Move S10, S2
+	010 Move S11, S0
+	011 Call 0x39BECC0
+	012 Move S12, S0
+	013 Move S0, S11
+	014 Move S1, S10
+	015 Call 0x39BECC0
+	016 Move S10, S0
+	017 Move S0, S11
+	018 Move S1, S9
+	019 Call 0x39BECC0
+	020 Move S9, S0
+	021 Move S0, S11
+	022 Move S1, S8
+	023 Call 0x39BECC0
+	024 Move S1, S10
+	025 Move S2, S9
+	026 Move X30, [X31+40]
+	027 Move D9, [X31+24]
+	028 Move D8, [X31+32]
+	029 Move S3, S0
+	030 Move D11, [X31+8]
+	031 Move D10, [X31+16]
+	032 Move S0, S12
+	033 Move V12, [X31+48]
+	034 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Increment(Unity.Mathematics.float2x2 val)
+
+Disassembly:
+	0x035A01D0 FMOV S1, S0
+	0x035A01D4 FMOV S3, S2
+	0x035A01D8 RET
+	0x035A01DC LDP S0, S1, [X0]
+	0x035A01E0 FMOV S2, S0
+	0x035A01E4 FMOV S3, S0
+
+ISIL:
+	001 Move S4, 1
+	002 Add S0, S0, S4
+	003 Add S1, S1, S4
+	004 Add S2, S2, S4
+	005 Add S3, S3, S4
+	006 Return X0
+
+Method: Unity.Mathematics.float2x2 op_Decrement(Unity.Mathematics.float2x2 val)
+
+Disassembly:
+	0x035A01E8 RET
+	0x035A01EC LDP S0, S1, [X0]
+	0x035A01F0 FMOV S2, S0
+	0x035A01F4 FMOV S3, S1
+	0x035A01F8 RET
+	0x035A01FC LDP S0, S1, [X0]
+
+ISIL:
+	001 Move S4, -1
+	002 Add S0, S0, S4
+	003 Add S1, S1, S4
+	004 Add S2, S2, S4
+	005 Add S3, S3, S4
+	006 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_LessThan(Unity.Mathematics.float2x2 lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A0200 LDR S3, [X0 + 0x8]
+	0x035A0204 FMOV S2, S0
+	0x035A0208 RET
+	0x035A020C LDP S0, S1, [X0]
+	0x035A0210 FMOV S2, S1
+	0x035A0214 FMOV S3, S0
+	0x035A0218 RET
+	0x035A021C LDP S0, S1, [X0]
+	0x035A0220 FMOV S2, S1
+	0x035A0224 FMOV S3, S1
+	0x035A0228 RET
+	0x035A022C LDP S0, S1, [X0]
+	0x035A0230 LDR S3, [X0 + 0x8]
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_LessThan(Unity.Mathematics.float2x2 lhs, System.Single rhs)
+
+Disassembly:
+	0x035A0234 FMOV S2, S1
+	0x035A0238 RET
+	0x035A023C LDP S0, S1, [X0]
+	0x035A0240 LDR S2, [X0 + 0x8]
+	0x035A0244 FMOV S3, S0
+	0x035A0248 RET
+	0x035A024C LDP S0, S1, [X0]
+	0x035A0250 LDR S2, [X0 + 0x8]
+	0x035A0254 FMOV S3, S1
+	0x035A0258 RET
+	0x035A025C LDR S2, [X0 + 0x8]
+	0x035A0260 LDP S0, S1, [X0]
+	0x035A0264 FMOV S3, S2
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_LessThan(System.Single lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A0268 RET
+	0x035A026C LDR S0, [X0]
+	0x035A0270 LDR S1, [X0 + 0x8]
+	0x035A0274 FMOV S2, S0
+	0x035A0278 FMOV S3, S0
+	0x035A027C RET
+	0x035A0280 LDP S0, S3, [X0]
+	0x035A0284 LDR S1, [X0 + 0x8]
+	0x035A0288 FMOV S2, S0
+	0x035A028C RET
+	0x035A0290 LDR S0, [X0]
+	0x035A0294 LDR S1, [X0 + 0x8]
+	0x035A0298 FMOV S2, S0
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_LessThanOrEqual(Unity.Mathematics.float2x2 lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A029C FMOV S3, S1
+	0x035A02A0 RET
+	0x035A02A4 LDP S0, S2, [X0]
+	0x035A02A8 LDR S1, [X0 + 0x8]
+	0x035A02AC FMOV S3, S0
+	0x035A02B0 RET
+	0x035A02B4 LDP S0, S2, [X0]
+	0x035A02B8 LDR S1, [X0 + 0x8]
+	0x035A02BC FMOV S3, S2
+	0x035A02C0 RET
+	0x035A02C4 LDR S1, [X0 + 0x8]
+	0x035A02C8 LDP S0, S2, [X0]
+	0x035A02CC FMOV S3, S1
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_LessThanOrEqual(Unity.Mathematics.float2x2 lhs, System.Single rhs)
+
+Disassembly:
+	0x035A02D0 RET
+	0x035A02D4 LDR S0, [X0]
+	0x035A02D8 LDR S1, [X0 + 0x8]
+	0x035A02DC FMOV S2, S1
+	0x035A02E0 FMOV S3, S0
+	0x035A02E4 RET
+	0x035A02E8 LDR S1, [X0 + 0x8]
+	0x035A02EC LDP S0, S3, [X0]
+	0x035A02F0 FMOV S2, S1
+	0x035A02F4 RET
+	0x035A02F8 LDR S1, [X0 + 0x8]
+	0x035A02FC LDR S0, [X0]
+	0x035A0300 FMOV S2, S1
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_LessThanOrEqual(System.Single lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A0304 FMOV S3, S1
+	0x035A0308 RET
+	0x035A030C LDP S1, S0, [X0]
+	0x035A0310 FMOV S2, S1
+	0x035A0314 FMOV S3, S1
+	0x035A0318 RET
+	0x035A031C LDP S1, S0, [X0]
+	0x035A0320 FMOV S2, S1
+	0x035A0324 FMOV S3, S0
+	0x035A0328 RET
+	0x035A032C LDP S1, S0, [X0]
+	0x035A0330 LDR S3, [X0 + 0x8]
+	0x035A0334 FMOV S2, S1
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_GreaterThan(Unity.Mathematics.float2x2 lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A0338 RET
+	0x035A033C LDP S1, S0, [X0]
+	0x035A0340 FMOV S2, S0
+	0x035A0344 FMOV S3, S1
+	0x035A0348 RET
+	0x035A034C LDP S1, S0, [X0]
+	0x035A0350 FMOV S2, S0
+	0x035A0354 FMOV S3, S0
+	0x035A0358 RET
+	0x035A035C LDP S1, S0, [X0]
+	0x035A0360 LDR S3, [X0 + 0x8]
+	0x035A0364 FMOV S2, S0
+	0x035A0368 RET
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_GreaterThan(Unity.Mathematics.float2x2 lhs, System.Single rhs)
+
+Disassembly:
+	0x035A036C LDP S1, S0, [X0]
+	0x035A0370 LDR S2, [X0 + 0x8]
+	0x035A0374 FMOV S3, S1
+	0x035A0378 RET
+	0x035A037C LDP S1, S0, [X0]
+	0x035A0380 LDR S2, [X0 + 0x8]
+	0x035A0384 FMOV S3, S0
+	0x035A0388 RET
+	0x035A038C LDR S2, [X0 + 0x8]
+	0x035A0390 LDP S1, S0, [X0]
+	0x035A0394 FMOV S3, S2
+	0x035A0398 RET
+	0x035A039C LDP S2, S0, [X0]
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_GreaterThan(System.Single lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A03A0 FMOV S1, S0
+	0x035A03A4 FMOV S3, S2
+	0x035A03A8 RET
+	0x035A03AC LDP S2, S0, [X0]
+	0x035A03B0 FMOV S1, S0
+	0x035A03B4 FMOV S3, S0
+	0x035A03B8 RET
+	0x035A03BC LDP S2, S0, [X0]
+	0x035A03C0 LDR S3, [X0 + 0x8]
+	0x035A03C4 FMOV S1, S0
+	0x035A03C8 RET
+	0x035A03CC LDP S3, S0, [X0]
+	0x035A03D0 FMOV S1, S0
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_GreaterThanOrEqual(Unity.Mathematics.float2x2 lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A03D4 FMOV S2, S0
+	0x035A03D8 RET
+	0x035A03DC LDR S0, [X0 + 0x4]
+	0x035A03E0 FMOV S1, S0
+	0x035A03E4 FMOV S2, S0
+	0x035A03E8 FMOV S3, S0
+	0x035A03EC RET
+	0x035A03F0 LDP S0, S3, [X0 + 0x4]
+	0x035A03F4 FMOV S1, S0
+	0x035A03F8 FMOV S2, S0
+	0x035A03FC RET
+	0x035A0400 LDP S0, S2, [X0 + 0x4]
+	0x035A0404 LDR S3, [X0]
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_GreaterThanOrEqual(Unity.Mathematics.float2x2 lhs, System.Single rhs)
+
+Disassembly:
+	0x035A0408 FMOV S1, S0
+	0x035A040C RET
+	0x035A0410 LDP S0, S2, [X0 + 0x4]
+	0x035A0414 FMOV S1, S0
+	0x035A0418 FMOV S3, S0
+	0x035A041C RET
+	0x035A0420 LDP S0, S2, [X0 + 0x4]
+	0x035A0424 FMOV S1, S0
+	0x035A0428 FMOV S3, S2
+	0x035A042C RET
+	0x035A0430 LDR S2, [X0]
+	0x035A0434 LDP S0, S1, [X0 + 0x4]
+	0x035A0438 FMOV S3, S2
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_GreaterThanOrEqual(System.Single lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A043C RET
+	0x035A0440 LDP S0, S1, [X0 + 0x4]
+	0x035A0444 LDR S2, [X0]
+	0x035A0448 FMOV S3, S0
+	0x035A044C RET
+	0x035A0450 LDP S0, S1, [X0 + 0x4]
+	0x035A0454 LDR S2, [X0]
+	0x035A0458 FMOV S3, S1
+	0x035A045C RET
+	0x035A0460 LDP S0, S1, [X0 + 0x4]
+	0x035A0464 LDR S3, [X0]
+	0x035A0468 FMOV S2, S0
+	0x035A046C RET
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.float2x2 op_UnaryNegation(Unity.Mathematics.float2x2 val)
+
+Disassembly:
+	0x035A0470 LDP S0, S1, [X0 + 0x4]
+	0x035A0474 FMOV S2, S0
+	0x035A0478 FMOV S3, S0
+	0x035A047C RET
+	0x035A0480 LDP S0, S1, [X0 + 0x4]
+
+ISIL:
+	001 NotImplemented "Instruction FNEG not yet implemented."
+	002 NotImplemented "Instruction FNEG not yet implemented."
+	003 NotImplemented "Instruction FNEG not yet implemented."
+	004 NotImplemented "Instruction FNEG not yet implemented."
+	005 Return X0
+
+Method: Unity.Mathematics.float2x2 op_UnaryPlus(Unity.Mathematics.float2x2 val)
+
+Disassembly:
+	0x035A0484 FMOV S2, S0
+
+ISIL:
+	001 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_Equality(Unity.Mathematics.float2x2 lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A0488 FMOV S3, S1
+	0x035A048C RET
+	0x035A0490 LDP S0, S1, [X0 + 0x4]
+	0x035A0494 LDR S3, [X0]
+	0x035A0498 FMOV S2, S1
+	0x035A049C RET
+	0x035A04A0 LDP S0, S1, [X0 + 0x4]
+	0x035A04A4 FMOV S2, S1
+	0x035A04A8 FMOV S3, S0
+	0x035A04AC RET
+	0x035A04B0 LDP S0, S1, [X0 + 0x4]
+	0x035A04B4 FMOV S2, S1
+	0x035A04B8 FMOV S3, S1
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_Equality(Unity.Mathematics.float2x2 lhs, System.Single rhs)
+
+Disassembly:
+	0x035A04BC RET
+	0x035A04C0 LDR S1, [X0]
+	0x035A04C4 LDR S0, [X0 + 0x8]
+	0x035A04C8 FMOV S2, S1
+	0x035A04CC FMOV S3, S1
+	0x035A04D0 RET
+	0x035A04D4 LDR S1, [X0]
+	0x035A04D8 LDP S3, S0, [X0 + 0x4]
+	0x035A04DC FMOV S2, S1
+	0x035A04E0 RET
+	0x035A04E4 LDR S0, [X0 + 0x8]
+	0x035A04E8 LDR S1, [X0]
+	0x035A04EC FMOV S2, S1
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_Equality(System.Single lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A04F0 FMOV S3, S0
+	0x035A04F4 RET
+	0x035A04F8 LDR S1, [X0]
+	0x035A04FC LDP S2, S0, [X0 + 0x4]
+	0x035A0500 FMOV S3, S1
+	0x035A0504 RET
+	0x035A0508 LDP S2, S0, [X0 + 0x4]
+	0x035A050C LDR S1, [X0]
+	0x035A0510 FMOV S3, S2
+	0x035A0514 RET
+	0x035A0518 LDP S2, S0, [X0 + 0x4]
+	0x035A051C LDR S1, [X0]
+	0x035A0520 FMOV S3, S0
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_Inequality(Unity.Mathematics.float2x2 lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A0524 RET
+	0x035A0528 LDR S0, [X0 + 0x8]
+	0x035A052C LDR S1, [X0]
+	0x035A0530 FMOV S2, S0
+	0x035A0534 FMOV S3, S1
+	0x035A0538 RET
+	0x035A053C LDP S3, S0, [X0 + 0x4]
+	0x035A0540 LDR S1, [X0]
+	0x035A0544 FMOV S2, S0
+	0x035A0548 RET
+	0x035A054C LDR S0, [X0 + 0x8]
+	0x035A0550 LDR S1, [X0]
+	0x035A0554 FMOV S2, S0
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_Inequality(Unity.Mathematics.float2x2 lhs, System.Single rhs)
+
+Disassembly:
+	0x035A0558 FMOV S3, S0
+	0x035A055C RET
+	0x035A0560 LDR S2, [X0]
+	0x035A0564 LDP S1, S0, [X0 + 0x4]
+	0x035A0568 FMOV S3, S2
+	0x035A056C RET
+	0x035A0570 LDP S1, S0, [X0 + 0x4]
+	0x035A0574 LDR S2, [X0]
+	0x035A0578 FMOV S3, S1
+	0x035A057C RET
+	0x035A0580 LDP S1, S0, [X0 + 0x4]
+	0x035A0584 LDR S2, [X0]
+	0x035A0588 FMOV S3, S0
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.bool2x2 op_Inequality(System.Single lhs, Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A058C RET
+	0x035A0590 LDP S1, S0, [X0 + 0x4]
+	0x035A0594 LDR S3, [X0]
+	0x035A0598 FMOV S2, S1
+	0x035A059C RET
+	0x035A05A0 LDP S1, S0, [X0 + 0x4]
+	0x035A05A4 FMOV S2, S1
+	0x035A05A8 FMOV S3, S1
+	0x035A05AC RET
+	0x035A05B0 LDP S1, S0, [X0 + 0x4]
+	0x035A05B4 FMOV S2, S1
+	0x035A05B8 FMOV S3, S0
+	0x035A05BC RET
+
+ISIL:
+	001 NotImplemented "Instruction FCMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 NotImplemented "Instruction FCMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Or W9, W10, W9
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Move W10, W10
+	011 ShiftRight W10, 16
+	012 And W10, W10, 0x7FFF
+	013 Or W8, W10, W8
+	014 Or W0, W8, W9
+	015 Return X0
+
+Method: Unity.Mathematics.float2 get_Item(System.Int32 index)
+
+Disassembly:
+	0x035A05C0 LDP S1, S0, [X0 + 0x4]
+	0x035A05C4 LDR S3, [X0]
+
+ISIL:
+	001 Add X0, X0, W1
+	002 Return X0
+
+Method: System.Boolean Equals(Unity.Mathematics.float2x2 rhs)
+
+Disassembly:
+	0x035A05C8 FMOV S2, S0
+	0x035A05CC RET
+	0x035A05D0 LDP S1, S0, [X0 + 0x4]
+	0x035A05D4 FMOV S2, S0
+	0x035A05D8 FMOV S3, S1
+	0x035A05DC RET
+	0x035A05E0 LDP S1, S0, [X0 + 0x4]
+	0x035A05E4 FMOV S2, S0
+	0x035A05E8 FMOV S3, S0
+	0x035A05EC RET
+	0x035A05F0 LDR S0, [X0 + 0x8]
+	0x035A05F4 LDR S2, [X0]
+	0x035A05F8 FMOV S1, S0
+	0x035A05FC FMOV S3, S2
+	0x035A0600 RET
+
+ISIL:
+	001 Move S4, [X0]
+	002 NotImplemented "Instruction FCMP not yet implemented."
+	003 Move S0, [X0+4]
+	004 NotImplemented "Instruction FCMP not yet implemented."
+	005 Move S0, [X0+8]
+	006 NotImplemented "Instruction FCMP not yet implemented."
+	007 Move S0, [X0+12]
+	008 NotImplemented "Instruction FCMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Return X0
+	011 Move W0, W31
+	012 Return X0
+
+Method: System.Boolean Equals(System.Object o)
+
+Disassembly:
+	0x035A0604 LDP S3, S0, [X0 + 0x4]
+	0x035A0608 LDR S2, [X0]
+	0x035A060C FMOV S1, S0
+	0x035A0610 RET
+	0x035A0614 LDR S0, [X0 + 0x8]
+	0x035A0618 LDR S2, [X0]
+	0x035A061C FMOV S1, S0
+	0x035A0620 FMOV S3, S0
+	0x035A0624 RET
+	0x035A0628 LDP S2, S0, [X0 + 0x4]
+	0x035A062C LDR S3, [X0]
+	0x035A0630 FMOV S1, S0
+	0x035A0634 RET
+	0x035A0638 LDP S2, S0, [X0 + 0x4]
+	0x035A063C FMOV S1, S0
+	0x035A0640 FMOV S3, S2
+	0x035A0644 RET
+	0x035A0648 LDP S2, S0, [X0 + 0x4]
+	0x035A064C FMOV S1, S0
+	0x035A0650 FMOV S3, S0
+	0x035A0654 RET
+	0x035A0658 LDR S0, [X0 + 0x8]
+	0x035A065C LDR S3, [X0]
+	0x035A0660 FMOV S1, S0
+	0x035A0664 FMOV S2, S0
+	0x035A0668 RET
+	0x035A066C LDP S3, S0, [X0 + 0x4]
+	0x035A0670 FMOV S1, S0
+	0x035A0674 FMOV S2, S0
+	0x035A0678 RET
+	0x035A067C LDR S0, [X0 + 0x8]
+	0x035A0680 FMOV S1, S0
+	0x035A0684 FMOV S2, S0
+	0x035A0688 FMOV S3, S0
+	0x035A068C RET
+	0x035A0690 LDR S0, [X0]
+	0x035A0694 FMOV S1, S0
+	0x035A0698 FMOV S2, S0
+	0x035A069C RET
+	0x035A06A0 LDP S0, S2, [X0]
+	0x035A06A4 FMOV S1, S0
+	0x035A06A8 RET
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X19, X0
+	007 Move W8, [0x8F5C64]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x67DE38]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+3172], W8
+	016 Compare X20, 0
+	017 JumpIfEqual {22}
+	018 Move X8, [0x67DE38]
+	019 Move X9, [X20]
+	020 Move X8, [X8]
+	021 NotImplemented "Instruction CMP not yet implemented."
+	022 Move W0, W31
+	023 Move X20, [X31+16]
+	024 Move X19, [X31+24]
+	025 Move X30, [X31+32]
+	026 Move X21, [X31+40]
+	027 Return X0
+	028 Move X0, X20
+	029 Call 0x19C9D58
+	030 Move S0, [X19]
+	031 Move S1, [X0]
+	032 NotImplemented "Instruction FCMP not yet implemented."
+	033 Move S0, [X0+4]
+	034 Move S1, [X19+4]
+	035 NotImplemented "Instruction FCMP not yet implemented."
+	036 Move S0, [X0+8]
+	037 Move S1, [X19+8]
+	038 NotImplemented "Instruction FCMP not yet implemented."
+	039 Move S0, [X0+12]
+	040 Move S1, [X19+12]
+	041 NotImplemented "Instruction FCMP not yet implemented."
+	042 NotImplemented "Instruction CSET not yet implemented."
+
+Method: System.Int32 GetHashCode()
+
+Disassembly:
+	0x035A06AC LDR S0, [X0]
+	0x035A06B0 LDR S2, [X0 + 0x8]
+	0x035A06B4 FMOV S1, S0
+	0x035A06B8 RET
+	0x035A06BC LDP S0, S1, [X0]
+	0x035A06C0 FMOV S2, S0
+	0x035A06C4 RET
+	0x035A06C8 LDP S0, S1, [X0]
+	0x035A06CC FMOV S2, S1
+	0x035A06D0 RET
+	0x035A06D4 LDP S0, S1, [X0]
+	0x035A06D8 LDR S2, [X0 + 0x8]
+	0x035A06DC RET
+	0x035A06E0 STP S0, S1, [X0]
+	0x035A06E4 STR S2, [X0 + 0x8]
+	0x035A06E8 RET
+	0x035A06EC LDR S0, [X0]
+	0x035A06F0 LDR S1, [X0 + 0x8]
+	0x035A06F4 FMOV S2, S0
+	0x035A06F8 RET
+	0x035A06FC LDP S2, S1, [X0 + 0x4]
+	0x035A0700 LDR S0, [X0]
+
+ISIL:
+	001 Move W8, [X0+4]
+	002 Move W11, [X0+8]
+	003 Move X9, 0xA13B
+	004 Move X10, 0x187D
+	005 Move W12, 2083
+	006 NotImplemented "Instruction MOVK not yet implemented."
+	007 NotImplemented "Instruction MOVK not yet implemented."
+	008 NotImplemented "Instruction MOVK not yet implemented."
+	009 Multiply X8, X8, X9
+	010 Move W9, [X0+12]
+	011 NotImplemented "Instruction NOP not yet implemented."
+	012 NotImplemented "Instruction MADD not yet implemented."
+	013 Move W10, 0xD5EF
+	014 Move W9, [X0]
+	015 NotImplemented "Instruction MOVK not yet implemented."
+	016 Multiply W10, W11, W10
+	017 NotImplemented "Instruction MADD not yet implemented."
+	018 Move W10, 0xBA1D
+	019 NotImplemented "Instruction MOVK not yet implemented."
+	020 Move X8, X8
+	021 ShiftRight X8, 32
+	022 And X8, X8, 0x7FFFFFFF
+	023 Add W9, W9, W10
+	024 Add W0, W9, W8
+	025 Return X0
+
+Method: System.String ToString()
+
+Disassembly:
+	0x035A0704 RET
+	0x035A0708 STP S2, S1, [X0 + 0x4]
+	0x035A070C STR S0, [X0]
+	0x035A0710 RET
+	0x035A0714 LDR S1, [X0 + 0x8]
+	0x035A0718 LDR S0, [X0]
+	0x035A071C FMOV S2, S1
+	0x035A0720 RET
+	0x035A0724 LDP S1, S0, [X0]
+	0x035A0728 FMOV S2, S1
+	0x035A072C RET
+	0x035A0730 LDP S1, S0, [X0]
+	0x035A0734 FMOV S2, S0
+	0x035A0738 RET
+	0x035A073C LDP S1, S0, [X0]
+	0x035A0740 LDR S2, [X0 + 0x8]
+	0x035A0744 RET
+	0x035A0748 STP S1, S0, [X0]
+	0x035A074C STR S2, [X0 + 0x8]
+	0x035A0750 RET
+	0x035A0754 LDP S2, S0, [X0]
+	0x035A0758 FMOV S1, S0
+	0x035A075C RET
+	0x035A0760 LDR S0, [X0 + 0x4]
+	0x035A0764 FMOV S1, S0
+	0x035A0768 FMOV S2, S0
+	0x035A076C RET
+	0x035A0770 LDP S0, S2, [X0 + 0x4]
+	0x035A0774 FMOV S1, S0
+	0x035A0778 RET
+	0x035A077C LDP S0, S1, [X0 + 0x4]
+	0x035A0780 LDR S2, [X0]
+	0x035A0784 RET
+	0x035A0788 STP S0, S1, [X0 + 0x4]
+	0x035A078C STR S2, [X0]
+	0x035A0790 RET
+	0x035A0794 LDP S0, S1, [X0 + 0x4]
+	0x035A0798 FMOV S2, S0
+	0x035A079C RET
+	0x035A07A0 LDP S0, S1, [X0 + 0x4]
+	0x035A07A4 FMOV S2, S1
+	0x035A07A8 RET
+	0x035A07AC LDR S1, [X0]
+	0x035A07B0 LDR S0, [X0 + 0x8]
+	0x035A07B4 FMOV S2, S1
+	0x035A07B8 RET
+	0x035A07BC LDP S2, S0, [X0 + 0x4]
+	0x035A07C0 LDR S1, [X0]
+	0x035A07C4 RET
+	0x035A07C8 STP S2, S0, [X0 + 0x4]
+	0x035A07CC STR S1, [X0]
+	0x035A07D0 RET
+	0x035A07D4 LDR S0, [X0 + 0x8]
+	0x035A07D8 LDR S1, [X0]
+	0x035A07DC FMOV S2, S0
+	0x035A07E0 RET
+	0x035A07E4 LDP S1, S0, [X0 + 0x4]
+	0x035A07E8 LDR S2, [X0]
+	0x035A07EC RET
+	0x035A07F0 STP S1, S0, [X0 + 0x4]
+	0x035A07F4 STR S2, [X0]
+	0x035A07F8 RET
+	0x035A07FC LDP S1, S0, [X0 + 0x4]
+	0x035A0800 FMOV S2, S1
+	0x035A0804 RET
+	0x035A0808 LDP S1, S0, [X0 + 0x4]
+	0x035A080C FMOV S2, S0
+	0x035A0810 RET
+	0x035A0814 LDR S0, [X0 + 0x8]
+	0x035A0818 LDR S2, [X0]
+	0x035A081C FMOV S1, S0
+	0x035A0820 RET
+	0x035A0824 LDP S2, S0, [X0 + 0x4]
+	0x035A0828 FMOV S1, S0
+	0x035A082C RET
+	0x035A0830 LDR S0, [X0 + 0x8]
+	0x035A0834 FMOV S1, S0
+	0x035A0838 FMOV S2, S0
+	0x035A083C RET
+	0x035A0840 LDR S0, [X0]
+	0x035A0844 FMOV S1, S0
+	0x035A0848 RET
+	0x035A084C LDP S0, S1, [X0]
+	0x035A0850 RET
+	0x035A0854 STP S0, S1, [X0]
+	0x035A0858 RET
+	0x035A085C LDR S0, [X0]
+	0x035A0860 LDR S1, [X0 + 0x8]
+	0x035A0864 RET
+	0x035A0868 STR S0, [X0]
+	0x035A086C STR S1, [X0 + 0x8]
+	0x035A0870 RET
+	0x035A0874 LDP S1, S0, [X0]
+	0x035A0878 RET
+	0x035A087C STP S1, S0, [X0]
+	0x035A0880 RET
+	0x035A0884 LDR S0, [X0 + 0x4]
+	0x035A0888 FMOV S1, S0
+	0x035A088C RET
+	0x035A0890 LDP S0, S1, [X0 + 0x4]
+	0x035A0894 RET
+	0x035A0898 STP S0, S1, [X0 + 0x4]
+	0x035A089C RET
+	0x035A08A0 LDR S0, [X0 + 0x8]
+	0x035A08A4 LDR S1, [X0]
+	0x035A08A8 RET
+	0x035A08AC STR S0, [X0 + 0x8]
+	0x035A08B0 STR S1, [X0]
+	0x035A08B4 RET
+	0x035A08B8 LDP S1, S0, [X0 + 0x4]
+	0x035A08BC RET
+	0x035A08C0 STP S1, S0, [X0 + 0x4]
+	0x035A08C4 RET
+	0x035A08C8 LDR S0, [X0 + 0x8]
+	0x035A08CC FMOV S1, S0
+	0x035A08D0 RET
+
+ISIL:
+	001 Subtract X31, X31, 64
+	002 Move [X31+16], X30
+	003 Move [X31+32], X22
+	004 Move [X31+40], X21
+	005 Move [X31+48], X20
+	006 Move [X31+56], X19
+	007 Move X20, X0
+	008 Move W8, [0x8F5C65]
+	009 Move X21, [0x63AB28]
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {20}
+	014 Move X0, [0x63AB28]
+	015 Call 0x19C9C00
+	016 Move X0, [0x67DE40]
+	017 Call 0x19C9C00
+	018 Move W8, 1
+	019 Move [X19+3173], W8
+	020 Move X0, [X21]
+	021 Move W1, 4
+	022 Call 0x19C9CBC
+	023 Move X19, X0
+	024 Add X1, X31, 28
+	025 Move X22, [0x638E38]
+	026 Move S0, [X20]
+	027 Move X0, [X22+120]
+	028 Move [X31+28], S0
+	029 Call 0x19C9D54
+	030 Compare X19, 0
+	031 JumpIfEqual {124}
+	032 Move X21, X0
+	033 Compare X0, 0
+	034 JumpIfEqual {41}
+	035 Move X8, [X19]
+	036 Move X0, X21
+	037 Move X1, [X8+64]
+	038 Call 0x19C9D50
+	039 Compare X0, 0
+	040 JumpIfEqual {121}
+	041 Move W8, [X19+24]
+	042 Compare W8, 0
+	043 JumpIfEqual {120}
+	044 Move X0, X19
+	045 Move X1, X21
+	046 Move [X0+32], X21
+	047 Call 0x19C9BAC
+	048 Move S0, [X20+8]
+	049 Move X0, [X22+120]
+	050 Add X1, X31, 24
+	051 Move [X31+24], S0
+	052 Call 0x19C9D54
+	053 Move X21, X0
+	054 Compare X0, 0
+	055 JumpIfEqual {62}
+	056 Move X8, [X19]
+	057 Move X0, X21
+	058 Move X1, [X8+64]
+	059 Call 0x19C9D50
+	060 Compare X0, 0
+	061 JumpIfEqual {121}
+	062 Move W8, [X19+24]
+	063 And W31, W8, 0xFFFFFFFE
+	064 Move X0, X19
+	065 Move X1, X21
+	066 Move [X0+40], X21
+	067 Call 0x19C9BAC
+	068 Move S0, [X20+4]
+	069 Move X0, [X22+120]
+	070 Add X1, X31, 12
+	071 Move [X31+12], S0
+	072 Call 0x19C9D54
+	073 Move X21, X0
+	074 Compare X0, 0
+	075 JumpIfEqual {82}
+	076 Move X8, [X19]
+	077 Move X0, X21
+	078 Move X1, [X8+64]
+	079 Call 0x19C9D50
+	080 Compare X0, 0
+	081 JumpIfEqual {121}
+	082 Move W8, [X19+24]
+	083 NotImplemented "Instruction CMP not yet implemented."
+	084 Move X0, X19
+	085 Move X1, X21
+	086 Move [X0+48], X21
+	087 Call 0x19C9BAC
+	088 Move S0, [X20+12]
+	089 Move X0, [X22+120]
+	090 Add X1, X31, 8
+	091 Move [X31+8], S0
+	092 Call 0x19C9D54
+	093 Move X20, X0
+	094 Compare X0, 0
+	095 JumpIfEqual {102}
+	096 Move X8, [X19]
+	097 Move X0, X20
+	098 Move X1, [X8+64]
+	099 Call 0x19C9D50
+	100 Compare X0, 0
+	101 JumpIfEqual {121}
+	102 Move W8, [X19+24]
+	103 And W31, W8, 0xFFFFFFFC
+	104 Move X0, X19
+	105 Move X1, X20
+	106 Move X21, [0x67DE40]
+	107 Move [X0+56], X20
+	108 Call 0x19C9BAC
+	109 Move X0, [X21]
+	110 Move X1, X19
+	111 Move X2, X31
+	112 Call String.Format, X0, X1
+	113 Move X20, [X31+48]
+	114 Move X19, [X31+56]
+	115 Move X30, [X31+16]
+	116 Move X22, [X31+32]
+	117 Move X21, [X31+40]
+	118 Add X31, X31, 64
+	119 Return X0
+	120 Call 0x19C9E80
+	121 Call 0x19C9E9C
+	122 Move X1, X31
+	123 Call 0x19C9D3C
+	124 Call 0x19C9E78
+
+Method: System.String ToString(System.String format, System.IFormatProvider formatProvider)
+
+Disassembly:
+	0x035A08D4 LDR V0, [X0, W1, SXTW]
+	0x035A08D8 RET
+	0x035A08DC STR S0, [X0, W1, SXTW]
+	0x035A08E0 RET
+	0x035A08E4 LDR S3, [X0]
+	0x035A08E8 FCMP S3, S0
+	0x035A08EC B.NE 0x35A090C
+	0x035A08F0 LDR S0, [X0 + 0x4]
+	0x035A08F4 FCMP S0, S1
+	0x035A08F8 B.NE 0x35A090C
+	0x035A08FC LDR S0, [X0 + 0x8]
+	0x035A0900 FCMP S0, S2
+	0x035A0904 CSET W0, EQ
+	0x035A0908 RET
+	0x035A090C MOV W0, W31
+	0x035A0910 RET
+	0x035A0914 STP X30, X21, [X31 - 0x20]!
+	0x035A0918 STP X20, X19, [X31 + 0x10]
+	0x035A091C ADRP X21, 0x8F1000
+	0x035A0920 MOV X20, X1
+	0x035A0924 MOV X19, X0
+	0x035A0928 LDRB W8, [X21 + 0xC6E]
+	0x035A092C TBNZ X8, 0x0, 0x35A0944
+	0x035A0930 ADRP X0, 0x679000
+	0x035A0934 LDR X0, [X0 + 0xB48]
+	0x035A0938 BL 0x19C5C00
+	0x035A093C MOVZ W8, 0x1
+	0x035A0940 STRB W8, [X21 + 0xC6E]
+	0x035A0944 CBZ X20, 0x35A0960
+	0x035A0948 ADRP X8, 0x679000
+	0x035A094C LDR X8, [X8 + 0xB48]
+	0x035A0950 LDR X9, [X20]
+	0x035A0954 LDR X8, [X8]
+	0x035A0958 CMP X9, X8
+	0x035A095C B.EQ 0x35A0970
+	0x035A0960 MOV W0, W31
+	0x035A0964 LDP X20, X19, [X31 + 0x10]
+	0x035A0968 LDP X30, X21, [X31], #0x20
+	0x035A096C RET
+	0x035A0970 MOV X0, X20
+	0x035A0974 BL 0x19C5D58
+	0x035A0978 LDR S0, [X19]
+	0x035A097C LDR S1, [X0]
+	0x035A0980 FCMP S0, S1
+	0x035A0984 B.NE 0x35A0960
+	0x035A0988 LDR S0, [X0 + 0x4]
+	0x035A098C LDR S1, [X19 + 0x4]
+	0x035A0990 FCMP S1, S0
+	0x035A0994 B.NE 0x35A0960
+	0x035A0998 LDR S0, [X0 + 0x8]
+	0x035A099C LDR S1, [X19 + 0x8]
+	0x035A09A0 FCMP S1, S0
+	0x035A09A4 CSET W0, EQ
+	0x035A09A8 B 0x35A0964
+	0x035A09AC LDP W9, W10, [X0 + 0x4]
+	0x035A09B0 MOVZ X8, 0x813
+	0x035A09B4 MOVZ W11, 0x8063
+	0x035A09B8 MOVZ W12, 0xB92D
+	0x035A09BC MOVK X8, 0x4ABF0000
+	0x035A09C0 MOVK W11, 0x86060000
+	0x035A09C4 MOVK W12, 0x9B130000
+	0x035A09C8 MUL X8, X9, X8
+	0x035A09CC LDR W9, [X0]
+	0x035A09D0 MUL W10, W10, W11
+	0x035A09D4 MADD W9, W9, W12, W10
+	0x035A09D8 MOVZ W10, 0x13F9
+	0x035A09DC MOVK W10, 0xD7550000
+	0x035A09E0 UBFM X8, X8, 0x20, 0x3F
+	0x035A09E4 ADD W9, W9, W10
+	0x035A09E8 ADD W0, W9, W8
+	0x035A09EC RET
+	0x035A09F0 SUB X31, X31, 0x40
+	0x035A09F4 STP X30, X23, [X31 + 0x10]
+	0x035A09F8 STP X22, X21, [X31 + 0x20]
+	0x035A09FC STP X20, X19, [X31 + 0x30]
+	0x035A0A00 ADRP X20, 0x8F1000
+	0x035A0A04 ADRP X22, 0x679000
+	0x035A0A08 MOV X19, X0
+	0x035A0A0C LDRB W8, [X20 + 0xC6F]
+	0x035A0A10 LDR X22, [X22 + 0xE68]
+	0x035A0A14 TBNZ X8, 0x0, 0x35A0A2C
+	0x035A0A18 ADRP X0, 0x679000
+	0x035A0A1C LDR X0, [X0 + 0xE68]
+	0x035A0A20 BL 0x19C5C00
+	0x035A0A24 MOVZ W8, 0x1
+	0x035A0A28 STRB W8, [X20 + 0xC6F]
+	0x035A0A2C ADRP X23, 0x634000
+	0x035A0A30 ADD X1, X31, 0xC
+	0x035A0A34 LDR X23, [X23 + 0xE38]
+	0x035A0A38 LDR S0, [X19]
+	0x035A0A3C LDR X0, [X23 + 0x78]
+	0x035A0A40 STR S0, [X31 + 0xC]
+	0x035A0A44 BL 0x19C5D54
+	0x035A0A48 MOV X20, X0
+	0x035A0A4C LDR S0, [X19 + 0x4]
+	0x035A0A50 LDR X0, [X23 + 0x78]
+	0x035A0A54 ADD X1, X31, 0x8
+	0x035A0A58 STR S0, [X31 + 0x8]
+	0x035A0A5C BL 0x19C5D54
+	0x035A0A60 MOV X21, X0
+	0x035A0A64 LDR S0, [X19 + 0x8]
+	0x035A0A68 LDR X0, [X23 + 0x78]
+	0x035A0A6C ADD X1, X31, 0x4
+	0x035A0A70 STR S0, [X31 + 0x4]
+	0x035A0A74 BL 0x19C5D54
+	0x035A0A78 LDR X8, [X22]
+	0x035A0A7C MOV X3, X0
+	0x035A0A80 MOV X1, X20
+	0x035A0A84 MOV X2, X21
+	0x035A0A88 MOV X4, X31
+	0x035A0A8C MOV X0, X8
+	0x035A0A90 BL 0x2C7F014
+	0x035A0A94 LDP X20, X19, [X31 + 0x30]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move X20, X2
+	008 Move W8, [0x8F5C66]
+	009 Move X23, [0x63AB28]
+	010 Move X21, X1
+	011 Move X22, X0
+	012 Move TEMP, X8
+	013 And TEMP, TEMP, 1
+	014 Compare TEMP, 1
+	015 JumpIfEqual {22}
+	016 Move X0, [0x63AB28]
+	017 Call 0x19C9C00
+	018 Move X0, [0x67DE40]
+	019 Call 0x19C9C00
+	020 Move W8, 1
+	021 Move [X19+3174], W8
+	022 Move X0, [X23]
+	023 Move W1, 4
+	024 Call 0x19C9CBC
+	025 Move X19, X0
+	026 Move X0, X22
+	027 Move X1, X21
+	028 Move X2, X20
+	029 Move X3, X31
+	030 Call Single.ToString, X0, X1, X2
+	031 Compare X19, 0
+	032 JumpIfEqual {125}
+	033 Move X23, X0
+	034 Compare X0, 0
+	035 JumpIfEqual {42}
+	036 Move X8, [X19]
+	037 Move X0, X23
+	038 Move X1, [X8+64]
+	039 Call 0x19C9D50
+	040 Compare X0, 0
+	041 JumpIfEqual {122}
+	042 Move W8, [X19+24]
+	043 Compare W8, 0
+	044 JumpIfEqual {121}
+	045 Move X0, X19
+	046 Move X1, X23
+	047 Move [X0+32], X23
+	048 Call 0x19C9BAC
+	049 Add X0, X22, 8
+	050 Move X1, X21
+	051 Move X2, X20
+	052 Move X3, X31
+	053 Call Single.ToString, X0, X1, X2
+	054 Move X23, X0
+	055 Compare X0, 0
+	056 JumpIfEqual {63}
+	057 Move X8, [X19]
+	058 Move X0, X23
+	059 Move X1, [X8+64]
+	060 Call 0x19C9D50
+	061 Compare X0, 0
+	062 JumpIfEqual {122}
+	063 Move W8, [X19+24]
+	064 And W31, W8, 0xFFFFFFFE
+	065 Move X0, X19
+	066 Move X1, X23
+	067 Move [X0+40], X23
+	068 Call 0x19C9BAC
+	069 Add X0, X22, 4
+	070 Move X1, X21
+	071 Move X2, X20
+	072 Move X3, X31
+	073 Call Single.ToString, X0, X1, X2
+	074 Move X23, X0
+	075 Compare X0, 0
+	076 JumpIfEqual {83}
+	077 Move X8, [X19]
+	078 Move X0, X23
+	079 Move X1, [X8+64]
+	080 Call 0x19C9D50
+	081 Compare X0, 0
+	082 JumpIfEqual {122}
+	083 Move W8, [X19+24]
+	084 NotImplemented "Instruction CMP not yet implemented."
+	085 Move X0, X19
+	086 Move X1, X23
+	087 Move [X0+48], X23
+	088 Call 0x19C9BAC
+	089 Add X0, X22, 12
+	090 Move X1, X21
+	091 Move X2, X20
+	092 Move X3, X31
+	093 Call Single.ToString, X0, X1, X2
+	094 Move X20, X0
+	095 Compare X0, 0
+	096 JumpIfEqual {103}
+	097 Move X8, [X19]
+	098 Move X0, X20
+	099 Move X1, [X8+64]
+	100 Call 0x19C9D50
+	101 Compare X0, 0
+	102 JumpIfEqual {122}
+	103 Move W8, [X19+24]
+	104 And W31, W8, 0xFFFFFFFC
+	105 Move X0, X19
+	106 Move X1, X20
+	107 Move X21, [0x67DE40]
+	108 Move [X0+56], X20
+	109 Call 0x19C9BAC
+	110 Move X0, [X21]
+	111 Move X1, X19
+	112 Move X2, X31
+	113 Move X20, [X31+32]
+	114 Move X19, [X31+40]
+	115 Move X22, [X31+16]
+	116 Move X21, [X31+24]
+	117 Move X30, [X31+48]
+	118 Move X23, [X31+56]
+	119 Call String.Format, X0, X1
+	120 Return X0
+	121 Call 0x19C9E80
+	122 Call 0x19C9E9C
+	123 Move X1, X31
+	124 Call 0x19C9D3C
+	125 Call 0x19C9E78
+
+Method: Unity.Mathematics.float2x2 Rotate(System.Single angle)
+
+Disassembly:
+	0x035A0A98 LDP X22, X21, [X31 + 0x20]
+	0x035A0A9C LDP X30, X23, [X31 + 0x10]
+	0x035A0AA0 ADD X31, X31, 0x40
+	0x035A0AA4 RET
+	0x035A0AA8 STR X30, [X31 - 0x40]!
+	0x035A0AAC STP X24, X23, [X31 + 0x10]
+	0x035A0AB0 STP X22, X21, [X31 + 0x20]
+	0x035A0AB4 STP X20, X19, [X31 + 0x30]
+	0x035A0AB8 ADRP X22, 0x8F1000
+	0x035A0ABC ADRP X24, 0x679000
+	0x035A0AC0 MOV X19, X2
+	0x035A0AC4 LDRB W8, [X22 + 0xC70]
+	0x035A0AC8 LDR X24, [X24 + 0xE68]
+	0x035A0ACC MOV X20, X1
+	0x035A0AD0 MOV X21, X0
+	0x035A0AD4 TBNZ X8, 0x0, 0x35A0AEC
+	0x035A0AD8 ADRP X0, 0x679000
+	0x035A0ADC LDR X0, [X0 + 0xE68]
+	0x035A0AE0 BL 0x19C5C00
+	0x035A0AE4 MOVZ W8, 0x1
+	0x035A0AE8 STRB W8, [X22 + 0xC70]
+	0x035A0AEC MOV X0, X21
+	0x035A0AF0 MOV X1, X20
+	0x035A0AF4 MOV X2, X19
+	0x035A0AF8 MOV X3, X31
+	0x035A0AFC BL 0x2DFC304
+	0x035A0B00 MOV X22, X0
+	0x035A0B04 ADD X0, X21, 0x4
+	0x035A0B08 MOV X1, X20
+	0x035A0B0C MOV X2, X19
+	0x035A0B10 MOV X3, X31
+	0x035A0B14 BL 0x2DFC304
+	0x035A0B18 MOV X23, X0
+	0x035A0B1C ADD X0, X21, 0x8
+	0x035A0B20 MOV X1, X20
+	0x035A0B24 MOV X2, X19
+	0x035A0B28 MOV X3, X31
+	0x035A0B2C BL 0x2DFC304
+	0x035A0B30 LDR X8, [X24]
+	0x035A0B34 MOV X1, X22
+	0x035A0B38 MOV X2, X23
+	0x035A0B3C LDP X20, X19, [X31 + 0x30]
+	0x035A0B40 MOV X3, X0
+	0x035A0B44 LDP X22, X21, [X31 + 0x20]
+	0x035A0B48 MOV X0, X8
+
+ISIL:
+	001 Subtract X31, X31, 48
+	002 Move [X31+16], D8
+	003 Move [X31+24], X30
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move S8, S0
+	007 Move W8, [0x8F5B9D]
+	008 Compare W8, 0
+	009 Invalid "Jump target not found in method."
+	010 Move X0, [0x638C68]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X19+2973], W8
+	014 Move X19, [0x638C68]
+	015 Move X0, [X19]
+	016 Move W8, [X0+228]
+	017 Compare W8, 0
+	018 Invalid "Jump target not found in method."
+	019 Call 0x19C9D4C
+	020 Move W8, [0x8F5B97]
+	021 Compare W8, 0
+	022 JumpIfNotEqual {27}
+	023 Move X0, [0x638C68]
+	024 Call 0x19C9C00
+	025 Move W8, 1
+	026 Move [X20+2967], W8
+	027 Move X0, [X19]
+	028 Move W8, [X0+228]
+	029 Compare W8, 0
+	030 JumpIfNotEqual {32}
+	031 Call 0x19C9D4C
+	032 NotImplemented "Instruction FCVT not yet implemented."
+	033 Add X0, X31, 8
+	034 Add X1, X31, 0
+	035 Call 0x39BEF20
+	036 Move D0, [X31]
+	037 Move D2, [X31+8]
+	038 Move X30, [X31+24]
+	039 Move X20, [X31+32]
+	040 Move X19, [X31+40]
+	041 Move D8, [X31+16]
+	042 NotImplemented "Instruction INVALID not yet implemented."
+	043 NotImplemented "Instruction INVALID not yet implemented."
+	044 NotImplemented "Instruction FNEG not yet implemented."
+	045 Move S3, S0
+	046 Add X31, X31, 48
+	047 Return X0
+
+Method: Unity.Mathematics.float2x2 Scale(System.Single s)
+
+Disassembly:
+	0x035A0B4C LDP X24, X23, [X31 + 0x10]
+	0x035A0B50 MOV X4, X31
+	0x035A0B54 LDR X30, [X31], #0x40
+	0x035A0B58 B 0x2C7F014
+
+ISIL:
+	001 NotImplemented "Instruction MOVI not yet implemented."
+	002 NotImplemented "Instruction MOVI not yet implemented."
+	003 Move S3, S0
+	004 Return X0
+
+Method: Unity.Mathematics.float2x2 Scale(System.Single x, System.Single y)
+
+Disassembly:
+	0x035A0B5C RET
+	0x035A0B60 RET
+	0x035A0B64 STR D10, [X31 - 0x30]!
+	0x035A0B68 STP D9, D8, [X31 + 0x10]
+
+ISIL:
+	001 Move S3, S1
+	002 NotImplemented "Instruction MOVI not yet implemented."
+	003 NotImplemented "Instruction MOVI not yet implemented."
+	004 Return X0
+
+Method: Unity.Mathematics.float2x2 Scale(Unity.Mathematics.float2 v)
+
+Disassembly:
+	0x035A0B6C STP X30, X19, [X31 + 0x20]
+	0x035A0B70 MOV X1, X31
+	0x035A0B74 FMOV S8, S2
+	0x035A0B78 FMOV S9, S1
+
+ISIL:
+	001 Move S3, S1
+	002 NotImplemented "Instruction MOVI not yet implemented."
+	003 NotImplemented "Instruction MOVI not yet implemented."
+	004 Return X0
+
+Method: System.Void .cctor()
+
+Disassembly:
+	0x035A0B7C FMOV S10, S0
+	0x035A0B80 MOV X19, X0
+	0x035A0B84 BL 0x2E2B20C
+	0x035A0B88 STP S10, S9, [X19 + 0x10]
+	0x035A0B8C STR S8, [X19 + 0x18]
+	0x035A0B90 LDP X30, X19, [X31 + 0x20]
+	0x035A0B94 LDP D9, D8, [X31 + 0x10]
+	0x035A0B98 LDR V10, [X31], #0x30
+	0x035A0B9C RET
+	0x035A0BA0 STP S0, S1, [X0]
+	0x035A0BA4 STP S2, S3, [X0 + 0x8]
+	0x035A0BA8 STP S4, S5, [X0 + 0x10]
+	0x035A0BAC RET
+	0x035A0BB0 STP S0, S2, [X0]
+	0x035A0BB4 STP S4, S1, [X0 + 0x8]
+	0x035A0BB8 STP S3, S5, [X0 + 0x10]
+	0x035A0BBC RET
+	0x035A0BC0 UNIMPLEMENTED
+	0x035A0BC4 STP S0, S0, [X0 + 0x10]
+	0x035A0BC8 STR V1, [X0]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W8, [0x8F5C67]
+	005 Move X20, [0x67DE38]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0x67DE38]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X19+3175], W8
+	014 Move X8, [X20]
+	015 Move V0, [45068094]
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X8, [X8+184]
+	019 Move [X8], V0
+	020 Move X30, [X31+32]
+	021 Return 
+

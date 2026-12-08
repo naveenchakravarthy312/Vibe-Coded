@@ -1,0 +1,50 @@
+Type: System.Threading.SparselyPopulatedArrayAddInfo`1
+
+Method: System.Void .ctor(System.Threading.SparselyPopulatedArrayFragment`1<T> source, System.Int32 index)
+
+Disassembly:
+	0x02A1AAF0 LDUR V0, [X31 + 0x18]
+	0x02A1AAF4 ADD X1, X31, 0x0
+	0x02A1AAF8 LDR X9, [X31 + 0x28]
+	0x02A1AAFC LDR X8, [X8 + 0xC0]
+	0x02A1AB00 STR V0, [X31]
+	0x02A1AB04 STR X9, [X31 + 0x10]
+	0x02A1AB08 LDR X0, [X8 + 0x38]
+	0x02A1AB0C BL 0x19C5D54
+	0x02A1AB10 LDP X30, X19, [X31 + 0x30]
+	0x02A1AB14 ADD X31, X31, 0x40
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W19, W2
+	005 Move X20, X0
+	006 Move [X0], X1
+	007 Call 0x19C9BAC
+	008 Move [X20+8], W19
+	009 Move X20, [X31+16]
+	010 Move X19, [X31+24]
+	011 Move X30, [X31+32]
+	012 Return 
+
+Method: System.Threading.SparselyPopulatedArrayFragment`1<T> get_Source()
+
+Disassembly:
+	0x02A1AB18 RET
+	0x02A1AB1C STR X30, [X31 - 0x10]!
+
+ISIL:
+	001 Move X0, [X0]
+	002 Return X0
+
+Method: System.Int32 get_Index()
+
+Disassembly:
+	0x02A1AB20 LDR X8, [X0 + 0x10]
+	0x02A1AB24 CBZ X8, 0x2A1AB4C
+
+ISIL:
+	001 Move W0, [X0+8]
+	002 Return X0
+

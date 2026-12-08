@@ -7,8 +7,11 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.AppDatabase
+import com.example.data.NoteDao
 import com.example.data.NoteEntity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,8 +27,9 @@ class ScratchpadViewModel(application: Application) : AndroidViewModel(applicati
 
     private enum class EditKind { NONE, INSERT, DELETE, OTHER }
 
-    private val db = AppDatabase.getDatabase(application)
-    private val noteDao = db.noteDao()
+    private val noteDao: NoteDao by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        AppDatabase.getDatabase(getApplication()).noteDao()
+    }
     private val prefs = application.getSharedPreferences("scratchpad_prefs", Context.MODE_PRIVATE)
 
     private val _uiState = MutableStateFlow(ScratchpadUiState())
@@ -39,12 +43,15 @@ class ScratchpadViewModel(application: Application) : AndroidViewModel(applicati
     private var lastEditKind: EditKind = EditKind.NONE
     private var lastInsertedWasWhitespace: Boolean = false
     private var notesCollectionJob: Job? = null
+    private var draftSaveJob: Job? = null
+    private var findJob: Job? = null
 
     internal var clockMs: () -> Long = { System.currentTimeMillis() }
 
     companion object {
         private const val MAX_UNDO_HISTORY = 100
         private const val UNDO_GROUP_WINDOW_MS = 750L
+        private const val DRAFT_SAVE_DEBOUNCE_MS = 500L
     }
 
     init {
@@ -54,6 +61,13 @@ class ScratchpadViewModel(application: Application) : AndroidViewModel(applicati
         val savedDynamicColor = prefs.getBoolean("is_dynamic_color", true)
         val savedSystemTheme = prefs.getBoolean("use_system_theme", true)
         val draftText = prefs.getString("draft_text", "") ?: ""
+        val savedNoteId = if (prefs.contains("active_note_id")) {
+            prefs.getLong("active_note_id", -1L).takeIf { it > 0L }
+        } else {
+            null
+        }
+        val savedNoteTitle = prefs.getString("active_note_title", "Untitled") ?: "Untitled"
+        val savedModified = prefs.getBoolean("draft_modified", false)
 
         val initialValue = if (draftText.isNotEmpty()) {
             TextFieldValue(draftText, selection = TextRange(draftText.length))
@@ -74,6 +88,9 @@ Tap anywhere to begin typing…
         _uiState.update {
             it.copy(
                 textFieldValue = initialValue,
+                activeNoteId = if (draftText.isNotEmpty() || savedNoteId != null) savedNoteId else null,
+                activeNoteTitle = if (draftText.isNotEmpty() || savedNoteId != null) savedNoteTitle else "Untitled",
+                isModified = if (draftText.isNotEmpty() || savedNoteId != null) savedModified else false,
                 fontSizeSp = savedFontSize,
                 isAmoledMode = savedAmoled,
                 isDynamicColor = savedDynamicColor,
@@ -81,13 +98,13 @@ Tap anywhere to begin typing…
             )
         }
 
-        // Collect saved notes from Room database via a single cancellable collector
+        // Open Room DB and collect saved notes off the main UI thread
         observeNotes("")
     }
 
     private fun observeNotes(query: String) {
         notesCollectionJob?.cancel()
-        notesCollectionJob = viewModelScope.launch {
+        notesCollectionJob = viewModelScope.launch(Dispatchers.IO) {
             val source = if (query.isBlank()) {
                 noteDao.getAllNotes()
             } else {
@@ -97,6 +114,41 @@ Tap anywhere to begin typing…
                 _uiState.update { it.copy(savedNotes = notes) }
             }
         }
+    }
+
+    private fun persistDraftPrefs(text: String) {
+        val state = _uiState.value
+        val editor = prefs.edit()
+            .putString("draft_text", text)
+            .putString("active_note_title", state.activeNoteTitle)
+            .putBoolean("draft_modified", state.isModified)
+        val noteId = state.activeNoteId
+        if (noteId != null) {
+            editor.putLong("active_note_id", noteId)
+        } else {
+            editor.remove("active_note_id")
+        }
+        editor.apply()
+    }
+
+    private fun scheduleDraftSave(text: String) {
+        draftSaveJob?.cancel()
+        draftSaveJob = viewModelScope.launch(Dispatchers.IO) {
+            delay(DRAFT_SAVE_DEBOUNCE_MS)
+            persistDraftPrefs(text)
+        }
+    }
+
+    private fun saveDraftImmediately(text: String) {
+        draftSaveJob?.cancel()
+        persistDraftPrefs(text)
+    }
+
+    override fun onCleared() {
+        draftSaveJob?.cancel()
+        findJob?.cancel()
+        persistDraftPrefs(_uiState.value.textFieldValue.text)
+        super.onCleared()
     }
 
     private fun resetUndoGrouping() {
@@ -114,7 +166,8 @@ Tap anywhere to begin typing…
 
     fun onTextChanged(newValue: TextFieldValue, forceUndoSnapshot: Boolean = false) {
         val current = _uiState.value.textFieldValue
-        if (!isUndoRedoAction && current.text != newValue.text) {
+        val textChanged = current.text != newValue.text
+        if (!isUndoRedoAction && textChanged) {
             val now = clockMs()
             val delta = newValue.text.length - current.text.length
             val editKind = when {
@@ -159,18 +212,20 @@ Tap anywhere to begin typing…
         _uiState.update {
             it.copy(
                 textFieldValue = newValue,
-                isModified = true,
+                isModified = if (textChanged) true else it.isModified,
                 canUndo = undoStack.isNotEmpty(),
                 canRedo = redoStack.isNotEmpty()
             )
         }
 
-        // Save active draft
-        prefs.edit().putString("draft_text", newValue.text).apply()
+        if (textChanged) {
+            // Debounce SharedPreferences serialization instead of writing on every keystroke
+            scheduleDraftSave(newValue.text)
 
-        // Update find matches if search is open
-        if (_uiState.value.showFindReplace && _uiState.value.findQuery.isNotEmpty()) {
-            updateFindMatches(_uiState.value.findQuery, newValue.text)
+            // Update find matches if search is open
+            if (_uiState.value.showFindReplace && _uiState.value.findQuery.isNotEmpty()) {
+                updateFindMatches(_uiState.value.findQuery, newValue.text)
+            }
         }
     }
 
@@ -188,7 +243,7 @@ Tap anywhere to begin typing…
                     canRedo = redoStack.isNotEmpty()
                 )
             }
-            prefs.edit().putString("draft_text", previous.text).apply()
+            scheduleDraftSave(previous.text)
             isUndoRedoAction = false
             if (_uiState.value.showFindReplace && _uiState.value.findQuery.isNotEmpty()) {
                 updateFindMatches(_uiState.value.findQuery, previous.text)
@@ -210,7 +265,7 @@ Tap anywhere to begin typing…
                     canRedo = redoStack.isNotEmpty()
                 )
             }
-            prefs.edit().putString("draft_text", next.text).apply()
+            scheduleDraftSave(next.text)
             isUndoRedoAction = false
             if (_uiState.value.showFindReplace && _uiState.value.findQuery.isNotEmpty()) {
                 updateFindMatches(_uiState.value.findQuery, next.text)
@@ -338,7 +393,7 @@ Tap anywhere to begin typing…
                 statusMessage = "Scratchpad cleared"
             )
         }
-        prefs.edit().putString("draft_text", "").apply()
+        saveDraftImmediately("")
     }
 
     fun newScratchpad() {
@@ -357,7 +412,7 @@ Tap anywhere to begin typing…
                 statusMessage = "New scratchpad ready"
             )
         }
-        prefs.edit().putString("draft_text", "").apply()
+        saveDraftImmediately("")
     }
 
     fun saveCurrentNote(customTitle: String? = null) {
@@ -402,6 +457,7 @@ Tap anywhere to begin typing…
                     statusMessage = "Saved \"$resolvedTitle\""
                 )
             }
+            saveDraftImmediately(content)
         }
     }
 
@@ -422,7 +478,7 @@ Tap anywhere to begin typing…
                 statusMessage = "Loaded \"${note.title}\""
             )
         }
-        prefs.edit().putString("draft_text", note.content).apply()
+        saveDraftImmediately(note.content)
     }
 
     fun deleteNote(note: NoteEntity) {
@@ -442,6 +498,7 @@ Tap anywhere to begin typing…
                         isModified = true
                     )
                 }
+                saveDraftImmediately(_uiState.value.textFieldValue.text)
             }
         }
     }
@@ -483,7 +540,7 @@ Tap anywhere to begin typing…
                 statusMessage = "Opened $fileName"
             )
         }
-        prefs.edit().putString("draft_text", content).apply()
+        saveDraftImmediately(content)
     }
 
     fun onFileSavedToStorage(fileName: String) {
@@ -512,21 +569,25 @@ Tap anywhere to begin typing…
     }
 
     private fun updateFindMatches(query: String, text: String) {
+        findJob?.cancel()
         if (query.isEmpty() || text.isEmpty()) {
             _uiState.update { it.copy(findMatchesCount = 0, currentMatchIndex = 0) }
             return
         }
-        val matches = Regex.escape(query).toRegex(RegexOption.IGNORE_CASE).findAll(text).toList()
-        _uiState.update { state ->
-            val preservedIdx = if (matches.isEmpty()) {
-                0
-            } else {
-                state.currentMatchIndex.coerceIn(0, matches.size)
+        findJob = viewModelScope.launch(Dispatchers.Default) {
+            val matches = Regex.escape(query).toRegex(RegexOption.IGNORE_CASE).findAll(text).toList()
+            _uiState.update { state ->
+                if (state.findQuery != query || state.textFieldValue.text != text) return@update state
+                val preservedIdx = if (matches.isEmpty()) {
+                    0
+                } else {
+                    state.currentMatchIndex.coerceIn(0, matches.size)
+                }
+                state.copy(
+                    findMatchesCount = matches.size,
+                    currentMatchIndex = preservedIdx
+                )
             }
-            state.copy(
-                findMatchesCount = matches.size,
-                currentMatchIndex = preservedIdx
-            )
         }
     }
 

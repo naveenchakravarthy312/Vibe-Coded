@@ -1,0 +1,142 @@
+Type: Spine.AnimationStateData+AnimationPairComparer
+
+Method: System.Boolean System.Collections.Generic.IEqualityComparer<Spine.AnimationStateData.AnimationPair>.Equals(Spine.AnimationStateData+AnimationPair x, Spine.AnimationStateData+AnimationPair y)
+
+Disassembly:
+	0x03019894 BL 0x30184FC
+	0x03019898 FMUL S0, S0, S9
+	0x0301989C STR S0, [X19 + 0x78]
+	0x030198A0 FMOV S0, S10
+
+ISIL:
+	001 NotImplemented "Instruction CMP not yet implemented."
+	002 NotImplemented "Instruction CCMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Int32 System.Collections.Generic.IEqualityComparer<Spine.AnimationStateData.AnimationPair>.GetHashCode(Spine.AnimationStateData+AnimationPair obj)
+
+Disassembly:
+	0x030198A4 BL 0x30184FC
+	0x030198A8 FMUL S0, S0, S8
+	0x030198AC B 0x3019EF0
+	0x030198B0 CBZ X20, 0x3019F84
+	0x030198B4 MOVZ W8, 0x42B40000
+	0x030198B8 FMOV S14, S13
+	0x030198BC ADRP X21, 0xE76000
+	0x030198C0 FMOV S0, W8
+	0x030198C4 LDRB W8, [X21 + 0x42A]
+	0x030198C8 LDR S8, [X20 + 0x74]
+	0x030198CC STR S9, [X31 + 0x58]
+	0x030198D0 FADD S13, S13, S0
+	0x030198D4 TBNZ X8, 0x0, 0x30198EC
+	0x030198D8 ADRP X0, 0xBE3000
+	0x030198DC LDR X0, [X0 + 0xBA8]
+	0x030198E0 BL 0x19C5C00
+	0x030198E4 MOVZ W8, 0x1
+	0x030198E8 STRB W8, [X21 + 0x42A]
+	0x030198EC ADRP X8, 0xBE3000
+	0x030198F0 ADRP X9, 0xBE3000
+	0x030198F4 FMOV S9, S11
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Compare X1, 0
+	005 JumpIfEqual {27}
+	006 Move X8, [X1]
+	007 Move X0, X1
+	008 Move X19, X2
+	009 Move X9, [X8+344]
+	010 Move X8, [X8+352]
+	011 Move X1, X8
+	012 NotImplemented "Instruction BLR not yet implemented."
+	013 Compare X19, 0
+	014 JumpIfEqual {27}
+	015 Move X8, [X19]
+	016 Move W20, W0
+	017 Move X0, X19
+	018 Move X9, [X8+344]
+	019 Move X1, [X8+352]
+	020 NotImplemented "Instruction BLR not yet implemented."
+	021 Add W8, W20, W20
+	022 Move X20, [X31+16]
+	023 Move X19, [X31+24]
+	024 Xor W0, W0, W8
+	025 Move X30, [X31+32]
+	026 Return X0
+	027 Call 0x19C9E78
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x030198F8 LDR X8, [X8 + 0xBA8]
+	0x030198FC LDR S0, [X20 + 0x78]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void .cctor()
+
+Disassembly:
+	0x03019900 FADD S10, S13, S10
+	0x03019904 LDR X8, [X8]
+	0x03019908 FNEG S1, S0
+	0x0301990C LDR X8, [X8 + 0xB8]
+	0x03019910 LDRB W8, [X8]
+	0x03019914 LDR X9, [X9 + 0x778]
+	0x03019918 CMP W8, 0x0
+	0x0301991C LDR X0, [X9]
+	0x03019920 FCSEL S13, S0, S1, EQ
+	0x03019924 LDR W8, [X0 + 0xE4]
+	0x03019928 CBNZ W8, 0x3019930
+	0x0301992C BL 0x19C5D4C
+	0x03019930 LDR S0, [X31 + 0x5C]
+	0x03019934 FADD S11, S14, S0
+	0x03019938 FMOV S0, S11
+	0x0301993C BL 0x301848C
+	0x03019940 LDR S14, [X31 + 0x58]
+	0x03019944 FMUL S0, S0, S14
+	0x03019948 FMUL S0, S8, S0
+	0x0301994C STR S0, [X19 + 0x6C]
+	0x03019950 FMOV S0, S10
+	0x03019954 BL 0x301848C
+	0x03019958 FMUL S0, S0, S9
+	0x0301995C FMUL S0, S8, S0
+	0x03019960 STR S0, [X19 + 0x70]
+	0x03019964 FMOV S0, S11
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W8, [0xE7A3E1]
+	005 Move X20, [0xBE79E0]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0xBE79E0]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X19+993], W8
+	014 Move X0, [X20]
+	015 Call 0x19C9E68
+	016 Move X1, X31
+	017 Move X19, X0
+	018 Call Object..ctor, X0
+	019 Move X8, [X20]
+	020 Move X1, X19
+	021 Move X8, [X8+184]
+	022 Move [X8], X19
+	023 Move X8, [X20]
+	024 Move X20, [X31+16]
+	025 Move X19, [X31+24]
+	026 Move X0, [X8+184]
+	027 Move X30, [X31+32]
+	028 Call 0x19C9BAC
+	029 Return 
+

@@ -1,0 +1,136 @@
+Type: CloudOnce.CloudPrefs.CloudCurrencyInt
+
+Method: System.Void .ctor(System.String key, System.Int32 defaultValue = 0, System.Boolean allowNegative = False)
+
+Disassembly:
+	0x01B00644 TBNZ X8, 0x0, 0x1B00674
+	0x01B00648 ADRP X0, 0x20D5000
+	0x01B0064C LDR X0, [X0 + 0xB30]
+	0x01B00650 BL 0x19C5C00
+
+ISIL:
+	001 NotImplemented "Instruction SCVTF not yet implemented."
+	002 Move W2, W3
+	003 Move X3, X31
+	004 Call PersistentCurrency..ctor, X0, X1, V0, X2
+	005 Return 
+
+Method: System.Int32 get_Additions()
+
+Disassembly:
+	0x01B00654 ADRP X0, 0x20D6000
+	0x01B00658 LDR X0, [X0 + 0xF40]
+	0x01B0065C BL 0x19C5C00
+	0x01B00660 ADRP X0, 0x20D6000
+	0x01B00664 LDR X0, [X0 + 0xF48]
+	0x01B00668 BL 0x19C5C00
+	0x01B0066C MOVZ W8, 0x1
+	0x01B00670 STRB W8, [X21 + 0x417]
+	0x01B00674 LDR X0, [X20 + 0x20]
+	0x01B00678 CBZ X0, 0x1B00704
+	0x01B0067C ADRP X8, 0x20D6000
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X1, X31
+	003 Call PersistentCurrency.get_Additions, X0
+	004 Move W8, 0x7F800000
+	005 NotImplemented "Instruction FCVTZS not yet implemented."
+	006 Move S1, W8
+	007 Move W8, 0x80000000
+	008 NotImplemented "Instruction FCMP not yet implemented."
+	009 NotImplemented "Instruction CSEL not yet implemented."
+	010 Move X30, [X31+16]
+	011 Return X0
+
+Method: System.Int32 get_Subtractions()
+
+Disassembly:
+	0x01B00680 ADRP X21, 0x20D5000
+	0x01B00684 MOV X1, X19
+	0x01B00688 LDR X8, [X8 + 0xF40]
+	0x01B0068C LDR X21, [X21 + 0xB30]
+	0x01B00690 LDR X2, [X8]
+	0x01B00694 BL 0x22C0E24
+	0x01B00698 LDR X8, [X21]
+	0x01B0069C LDR X8, [X8 + 0xB8]
+	0x01B006A0 LDR X21, [X8 + 0x10]
+	0x01B006A4 TBZ X0, 0x0, 0x1B006E0
+	0x01B006A8 LDR X0, [X20 + 0x20]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X1, X31
+	003 Call PersistentCurrency.get_Subtractions, X0
+	004 Move W8, 0x7F800000
+	005 NotImplemented "Instruction FCVTZS not yet implemented."
+	006 Move S1, W8
+	007 Move W8, 0x80000000
+	008 NotImplemented "Instruction FCMP not yet implemented."
+	009 NotImplemented "Instruction CSEL not yet implemented."
+	010 Move X30, [X31+16]
+	011 Return X0
+
+Method: System.Int32 get_DefaultValue()
+
+Disassembly:
+	0x01B006AC CBZ X0, 0x1B00704
+	0x01B006B0 ADRP X8, 0x20D6000
+	0x01B006B4 MOV X1, X19
+	0x01B006B8 LDR X8, [X8 + 0xF48]
+	0x01B006BC LDR X2, [X8]
+	0x01B006C0 BL 0x22C0BB0
+	0x01B006C4 CBZ X21, 0x1B00704
+	0x01B006C8 LDR W8, [X21 + 0x18]
+
+ISIL:
+	001 Move W8, 0x7F800000
+	002 Move S0, [X0+48]
+	003 Move S1, W8
+	004 Move W8, 0x80000000
+	005 NotImplemented "Instruction FCVTZS not yet implemented."
+	006 NotImplemented "Instruction FCMP not yet implemented."
+	007 NotImplemented "Instruction CSEL not yet implemented."
+	008 Return X0
+
+Method: System.Int32 get_Value()
+
+Disassembly:
+	0x01B006CC CMP W0, W8
+	0x01B006D0 B.CS 0x1B00708
+	0x01B006D4 ADD X8, X21, W0, 0x3, SXTW
+	0x01B006D8 ADD X8, X8, 0x20
+	0x01B006DC B 0x1B006F4
+	0x01B006E0 CBZ X21, 0x1B00704
+	0x01B006E4 LDR W8, [X21 + 0x18]
+	0x01B006E8 CMP W8, 0x70
+	0x01B006EC B.LS 0x1B00708
+	0x01B006F0 ADD X8, X21, 0x3A0
+	0x01B006F4 LDP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X1, X31
+	003 Call PersistentCurrency.get_Value, X0
+	004 Move W8, 0x7F800000
+	005 NotImplemented "Instruction FCVTZS not yet implemented."
+	006 Move S1, W8
+	007 Move W8, 0x80000000
+	008 NotImplemented "Instruction FCMP not yet implemented."
+	009 NotImplemented "Instruction CSEL not yet implemented."
+	010 Move X30, [X31+16]
+	011 Return X0
+
+Method: System.Void set_Value(System.Int32 value)
+
+Disassembly:
+	0x01B006F8 LDR X0, [X8]
+	0x01B006FC LDP X30, X21, [X31], #0x20
+	0x01B00700 RET
+
+ISIL:
+	001 NotImplemented "Instruction SCVTF not yet implemented."
+	002 Move X1, X31
+	003 Call PersistentCurrency.set_Value, X0, V0
+	004 Return 
+

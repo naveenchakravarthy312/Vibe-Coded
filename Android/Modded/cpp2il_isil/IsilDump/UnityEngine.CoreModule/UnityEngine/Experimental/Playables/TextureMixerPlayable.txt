@@ -1,0 +1,90 @@
+Type: UnityEngine.Experimental.Playables.TextureMixerPlayable
+
+Method: UnityEngine.Playables.PlayableHandle GetHandle()
+
+Disassembly:
+	0x03706110 LDR X0, [X8]
+	0x03706114 BL 0x19C5E68
+	0x03706118 MOV X1, X20
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move X1, [X0+8]
+	003 Move X0, X8
+	004 Return X0
+
+Method: System.Boolean Equals(UnityEngine.Experimental.Playables.TextureMixerPlayable other)
+
+Disassembly:
+	0x0370611C MOV X2, X23
+	0x03706120 MOV X3, X24
+	0x03706124 MOV X4, X26
+	0x03706128 MOV X5, X27
+	0x0370612C MOV W6, W31
+	0x03706130 MOV X25, X0
+	0x03706134 BL 0x37062AC
+	0x03706138 CBZ X22, 0x3706214
+	0x0370613C ADRP X9, 0x51B000
+	0x03706140 LDR X9, [X9 + 0xA60]
+	0x03706144 LDR W10, [X22 + 0x1C]
+	0x03706148 LDR X8, [X22 + 0x10]
+	0x0370614C LDR X9, [X9]
+	0x03706150 ADD W10, W10, 0x1
+	0x03706154 STR W10, [X22 + 0x1C]
+	0x03706158 CBZ X8, 0x3706214
+	0x0370615C LDRSW X10, [X22 + 0x18]
+	0x03706160 LDR W11, [X8 + 0x18]
+	0x03706164 CMP W10, W11
+	0x03706168 B.CS 0x3706188
+	0x0370616C ADD X0, X8, X10, 0x3, LSL
+	0x03706170 ADD W9, W10, 0x1
+	0x03706174 STR W9, [X22 + 0x18]
+	0x03706178 STR X25, [X0 + 0x20]!
+	0x0370617C MOV X1, X25
+	0x03706180 BL 0x19C5BAC
+	0x03706184 B 0x37061A0
+	0x03706188 LDR X8, [X9 + 0x20]
+	0x0370618C LDR X8, [X8 + 0xC0]
+	0x03706190 LDR X2, [X8 + 0x70]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move X19, X2
+	008 Move W8, [0x7925E4]
+	009 Move X22, [0x4DF148]
+	010 Move X20, X1
+	011 Move X21, X0
+	012 Move TEMP, X8
+	013 And TEMP, TEMP, 1
+	014 Compare TEMP, 1
+	015 JumpIfEqual {20}
+	016 Move X0, [0x4DF148]
+	017 Call 0x19C9C00
+	018 Move W8, 1
+	019 Move [X23+1508], W8
+	020 Move X0, [X22]
+	021 Move X22, [X21]
+	022 Move X21, [X21+8]
+	023 Move W8, [X0+228]
+	024 Compare W8, 0
+	025 JumpIfNotEqual {27}
+	026 Call 0x19C9D4C
+	027 Move X0, X22
+	028 Move X1, X21
+	029 Move X2, X20
+	030 Move X3, X19
+	031 Move X20, [X31+32]
+	032 Move X19, [X31+40]
+	033 Move X22, [X31+16]
+	034 Move X21, [X31+24]
+	035 Move X4, X31
+	036 Move X30, [X31+48]
+	037 Move X23, [X31+56]
+	038 Call PlayableHandle.op_Equality, X0, X1
+	039 Return X0
+

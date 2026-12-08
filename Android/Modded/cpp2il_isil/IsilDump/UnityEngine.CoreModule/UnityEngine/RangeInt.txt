@@ -1,0 +1,26 @@
+Type: UnityEngine.RangeInt
+
+Method: System.Int32 get_end()
+
+Disassembly:
+	0x036EB054 LDP X22, X21, [X31 + 0x80]
+	0x036EB058 ADD X31, X31, 0xA0
+	0x036EB05C RET
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W9, [X0+4]
+	003 Add W0, W9, W8
+	004 Return X0
+
+Method: System.Void .ctor(System.Int32 start, System.Int32 length)
+
+Disassembly:
+	0x036EB060 BL 0x19C5E78
+	0x036EB064 BL 0x19C5E78
+
+ISIL:
+	001 Move [X0], W1
+	002 Move [X0+4], W2
+	003 Return 
+

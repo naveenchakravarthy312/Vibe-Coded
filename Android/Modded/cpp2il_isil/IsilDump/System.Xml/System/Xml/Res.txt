@@ -1,0 +1,26 @@
+Type: System.Xml.Res
+
+Method: System.String GetString(System.String name)
+
+Disassembly:
+	0x0333C344 LDR X19, [X19 + 0x760]
+
+ISIL:
+	001 Return X0
+
+Method: System.String GetString(System.String name, System.Object[] args)
+
+Disassembly:
+	0x03339F60 MOV X2, X20
+	0x03339F64 MOVZ W1, 0x27
+	0x03339F68 LDP X20, X19, [X31 + 0x10]
+	0x03339F6C MOV X3, X31
+
+ISIL:
+	001 Compare X1, 0
+	002 JumpIfEqual {6}
+	003 Move X2, X31
+	004 Call SR.GetString, X0, X1
+	005 Return X0
+	006 Return X0
+

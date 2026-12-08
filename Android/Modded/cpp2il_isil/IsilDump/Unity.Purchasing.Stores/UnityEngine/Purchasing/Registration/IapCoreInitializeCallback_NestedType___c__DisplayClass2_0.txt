@@ -1,0 +1,37 @@
+Type: UnityEngine.Purchasing.Registration.IapCoreInitializeCallback+<>c__DisplayClass2_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x036530C4 B.NE 0x36530F0
+	0x036530C8 MOV X0, X21
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void <Initialize>b__0()
+
+Disassembly:
+	0x03653520 RET
+	0x03653524 SUB X31, X31, 0x40
+	0x03653528 STP X30, X21, [X31 + 0x20]
+	0x0365352C STP X20, X19, [X31 + 0x30]
+	0x03653530 ADRP X19, 0x83F000
+	0x03653534 ADRP X21, 0x5CA000
+	0x03653538 LDRB W8, [X19 + 0x1AA]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move X0, [X0+16]
+	005 Call IapCoreInitializeCallback.CacheInitializedEnvironment, X0
+	006 Move X0, [X19+24]
+	007 Move X1, [X19+32]
+	008 Move X30, [X31+16]
+	009 Move X19, [X31+24]
+	010 Call IapCoreInitializeCallback.InitializeTelemetryComponents, X0, X1
+	011 Return 
+

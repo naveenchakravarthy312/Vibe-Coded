@@ -1,0 +1,459 @@
+Type: UnityEngine.UIElements.NavigationEventBase`1
+
+Method: UnityEngine.EventModifiers get_modifiers()
+
+Disassembly:
+	0x02864F4C LDR X8, [X0 + 0xC0]
+	0x02864F50 LDR X0, [X8]
+
+ISIL:
+	001 Move W0, [X0+100]
+	002 Return X0
+
+Method: System.Void set_modifiers(UnityEngine.EventModifiers value)
+
+Disassembly:
+	0x02864F54 ADD X8, X0, 0x135
+	0x02864F58 LDRH W8, [X8]
+
+ISIL:
+	001 Move [X0+100], W1
+	002 Return 
+
+Method: System.Boolean get_shiftKey()
+
+Disassembly:
+	0x02864F5C TBNZ X8, 0x0, 0x2864F64
+	0x02864F60 BL 0x19FEE18
+	0x02864F64 MOVN X8, 0x0
+
+ISIL:
+	001 Move W8, [X0+100]
+	002 And W0, W8, 1
+	003 Return X0
+
+Method: System.Boolean get_altKey()
+
+Disassembly:
+	0x02864F68 LDUR V0, [X19 + 0x8]
+	0x02864F6C MOV X1, X31
+	0x02864F70 STP X0, X8, [X31]
+
+ISIL:
+	001 Move W8, [X0+100]
+	002 Move W0, W8
+	003 ShiftRight W0, 2
+	004 And W0, W0, 3
+	005 Return X0
+
+Method: UnityEngine.UIElements.NavigationDeviceType get_deviceType()
+
+Disassembly:
+	0x02864F74 ADD X0, X31, 0x0
+	0x02864F78 STR V0, [X31 + 0x1]
+
+ISIL:
+	001 Move W0, [X0+104]
+	002 Return X0
+
+Method: System.Void set_deviceType(UnityEngine.UIElements.NavigationDeviceType value)
+
+Disassembly:
+	0x02864F7C BL 0x2E42710
+	0x02864F80 B 0x2864F90
+
+ISIL:
+	001 Move [X0+104], W1
+	002 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02864F84 ADRP X8, 0x1371000
+	0x02864F88 LDR X8, [X8 + 0x330]
+	0x02864F8C LDR X0, [X8]
+	0x02864F90 LDP X20, X19, [X31 + 0x30]
+	0x02864F94 LDP X30, X21, [X31 + 0x20]
+	0x02864F98 ADD X31, X31, 0x40
+	0x02864F9C RET
+	0x02864FA0 LDRB W8, [X0]
+	0x02864FA4 TBNZ X8, 0x0, 0x2864FB0
+	0x02864FA8 MOV X0, X31
+	0x02864FAC RET
+	0x02864FB0 SUB X31, X31, 0x40
+	0x02864FB4 STR X30, [X31 + 0x30]
+	0x02864FB8 LDR V0, [X0]
+	0x02864FBC LDR X8, [X0 + 0x10]
+	0x02864FC0 LDR X0, [X1 + 0x20]
+	0x02864FC4 STR V0, [X31 + 0x1]
+	0x02864FC8 STR X8, [X31 + 0x20]
+	0x02864FCC LDRB W8, [X0 + 0x135]
+	0x02864FD0 LDUR V0, [X31 + 0x18]
+	0x02864FD4 STR V0, [X31]
+	0x02864FD8 TBNZ X8, 0x0, 0x2864FE0
+	0x02864FDC BL 0x19FEE18
+	0x02864FE0 LDR X8, [X0 + 0xC0]
+	0x02864FE4 ADD X1, X31, 0x0
+	0x02864FE8 LDR X0, [X8]
+	0x02864FEC BL 0x19C5D54
+	0x02864FF0 LDR X30, [X31 + 0x30]
+	0x02864FF4 ADD X31, X31, 0x40
+	0x02864FF8 RET
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X8, [X1+32]
+	005 Move X20, X1
+	006 Move X19, X0
+	007 Move X8, [X8+192]
+	008 Move X8, [X8+24]
+	009 Add X9, X8, 309
+	010 NotImplemented "Instruction LDRH not yet implemented."
+	011 Move TEMP, X9
+	012 And TEMP, TEMP, 1
+	013 Compare TEMP, 1
+	014 JumpIfEqual {18}
+	015 Move X0, X8
+	016 Call 0x1A02E18
+	017 Move X8, X0
+	018 Move W9, [X8+228]
+	019 Compare W9, 0
+	020 JumpIfNotEqual {23}
+	021 Move X0, X8
+	022 Call 0x19C9D4C
+	023 Move X8, [X20+32]
+	024 Move X0, X19
+	025 Move X8, [X8+192]
+	026 Move X1, [X8+16]
+	027 Call 0x24DFC30, X0
+	028 Compare X19, 0
+	029 JumpIfEqual {38}
+	030 Move W8, 7
+	031 Move [X19+100], W31
+	032 Move [X19+104], W31
+	033 Move [X19+48], W8
+	034 Move X20, [X31+16]
+	035 Move X19, [X31+24]
+	036 Move X30, [X31+32]
+	037 Return 
+	038 Call 0x19C9E78
+
+Method: System.Void Init()
+
+Disassembly:
+	0x02864FFC SUB X31, X31, 0x30
+	0x02865000 STP X30, X21, [X31 + 0x10]
+	0x02865004 STP X20, X19, [X31 + 0x20]
+	0x02865008 STP X31, X31, [X8]
+	0x0286500C STR X31, [X8 + 0x10]
+	0x02865010 CBZ X0, 0x28650AC
+	0x02865014 MOV X21, X0
+	0x02865018 LDR X0, [X1 + 0x20]
+	0x0286501C MOV X19, X8
+	0x02865020 MOV X20, X1
+	0x02865024 ADD X8, X0, 0x135
+	0x02865028 LDRH W8, [X8]
+	0x0286502C TBNZ X8, 0x0, 0x2865034
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Compare X0, 0
+	004 JumpIfEqual {17}
+	005 Move X8, [X1+32]
+	006 Move X19, X0
+	007 Move X8, [X8+192]
+	008 Move X1, [X8+40]
+	009 Call 0x24DFD30, X0
+	010 Move W8, 7
+	011 Move [X19+100], W31
+	012 Move [X19+104], W31
+	013 Move [X19+48], W8
+	014 Move X30, [X31+16]
+	015 Move X19, [X31+24]
+	016 Return 
+	017 Call 0x19C9E78
+
+Method: System.Void LocalInit()
+
+Disassembly:
+	0x02865030 BL 0x19FEE18
+	0x02865034 LDR X8, [X0 + 0xC0]
+	0x02865038 LDR X1, [X8]
+	0x0286503C ADD X8, X1, 0x135
+	0x02865040 LDRH W8, [X8]
+	0x02865044 TBNZ X8, 0x0, 0x2865054
+	0x02865048 MOV X0, X1
+
+ISIL:
+	001 Compare X0, 0
+	002 JumpIfEqual {8}
+	003 Move W8, 7
+	004 Move [X0+100], W31
+	005 Move [X0+104], W31
+	006 Move [X0+48], W8
+	007 Return 
+	008 Move [X31-16], X30
+	009 Call 0x19C9E78
+
+Method: T GetPooled(UnityEngine.EventModifiers modifiers = 0)
+
+Disassembly:
+	0x0286504C BL 0x19FEE18
+	0x02865050 MOV X1, X0
+	0x02865054 LDR X8, [X21]
+	0x02865058 LDR X9, [X1 + 0x40]
+	0x0286505C MOV X0, X21
+	0x02865060 LDR X8, [X8 + 0x40]
+	0x02865064 CMP X8, X9
+	0x02865068 B.NE 0x28650BC
+	0x0286506C BL 0x19C5D58
+	0x02865070 MOV X8, X0
+	0x02865074 LDR X0, [X20 + 0x20]
+	0x02865078 LDR V0, [X8]
+	0x0286507C ADD X9, X0, 0x135
+	0x02865080 LDRH W9, [X9]
+	0x02865084 TBNZ X9, 0x0, 0x2865094
+	0x02865088 STR V0, [X31]
+	0x0286508C BL 0x19FEE18
+	0x02865090 LDR V0, [X31]
+	0x02865094 ADD X0, X19, 0x10
+	0x02865098 MOV X1, X31
+	0x0286509C STUR V0, [X19 + 0x8]
+	0x028650A0 BL 0x19C5BAC
+	0x028650A4 MOVZ W8, 0x1
+	0x028650A8 STRB W8, [X19]
+	0x028650AC LDP X20, X19, [X31 + 0x20]
+	0x028650B0 LDP X30, X21, [X31 + 0x10]
+	0x028650B4 ADD X31, X31, 0x30
+	0x028650B8 RET
+	0x028650BC BL 0x19C61F8
+	0x028650C0 SUB X31, X31, 0x40
+	0x028650C4 STP X30, X23, [X31 + 0x10]
+	0x028650C8 STP X22, X21, [X31 + 0x20]
+	0x028650CC STP X20, X19, [X31 + 0x30]
+	0x028650D0 MOV X19, X8
+	0x028650D4 CBZ X0, 0x28651E0
+	0x028650D8 MOV X20, X1
+	0x028650DC MOV X1, X31
+	0x028650E0 MOV X21, X0
+	0x028650E4 BL 0x2E2B980
+	0x028650E8 LDR X8, [X20 + 0x20]
+	0x028650EC MOV X22, X0
+	0x028650F0 ADD X9, X8, 0x135
+	0x028650F4 LDRH W9, [X9]
+	0x028650F8 TBNZ X9, 0x0, 0x2865108
+	0x028650FC MOV X0, X8
+	0x02865100 BL 0x19FEE18
+	0x02865104 MOV X8, X0
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X8, [X1+32]
+	006 Move X20, X1
+	007 Move W19, W0
+	008 Add X9, X8, 309
+	009 NotImplemented "Instruction LDRH not yet implemented."
+	010 Move TEMP, X9
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {17}
+	014 Move X0, X8
+	015 Call 0x1A02E18
+	016 Move X8, X0
+	017 Move X8, [X8+192]
+	018 Move X0, [X8+24]
+	019 Add X8, X0, 309
+	020 NotImplemented "Instruction LDRH not yet implemented."
+	021 Move TEMP, X8
+	022 And TEMP, TEMP, 1
+	023 Compare TEMP, 1
+	024 JumpIfEqual {26}
+	025 Call 0x1A02E18
+	026 Move W8, [X0+228]
+	027 Compare W8, 0
+	028 JumpIfNotEqual {30}
+	029 Call 0x19C9D4C
+	030 Move X0, [X20+32]
+	031 Add X8, X0, 309
+	032 NotImplemented "Instruction LDRH not yet implemented."
+	033 Move TEMP, X8
+	034 And TEMP, TEMP, 1
+	035 Compare TEMP, 1
+	036 JumpIfEqual {38}
+	037 Call 0x1A02E18
+	038 Move X8, [X0+192]
+	039 Move X0, [X8+64]
+	040 Call 0x24DFDC0
+	041 Compare X0, 0
+	042 JumpIfEqual {68}
+	043 Move X21, X0
+	044 Move X0, [X20+32]
+	045 Add X8, X0, 309
+	046 NotImplemented "Instruction LDRH not yet implemented."
+	047 Move TEMP, X8
+	048 And TEMP, TEMP, 1
+	049 Compare TEMP, 1
+	050 JumpIfEqual {53}
+	051 Call 0x1A02E18
+	052 Move X0, [X20+32]
+	053 Move [X21+100], W19
+	054 Add X8, X0, 309
+	055 NotImplemented "Instruction LDRH not yet implemented."
+	056 Move TEMP, X8
+	057 And TEMP, TEMP, 1
+	058 Compare TEMP, 1
+	059 JumpIfEqual {61}
+	060 Call 0x1A02E18
+	061 Move X20, [X31+16]
+	062 Move X19, [X31+24]
+	063 Move X0, X21
+	064 Move [X21+104], W31
+	065 Move X30, [X31+32]
+	066 Move X21, [X31+40]
+	067 Return X0
+	068 Call 0x19C9E78
+
+Method: T GetPooled(UnityEngine.UIElements.NavigationDeviceType deviceType, UnityEngine.EventModifiers modifiers = 0)
+
+Disassembly:
+	0x02865108 ADRP X9, 0x136F000
+	0x0286510C LDR X9, [X9 + 0xE38]
+	0x02865110 LDR X8, [X8 + 0xC0]
+	0x02865114 LDR X0, [X9 + 0xE0]
+	0x02865118 LDR X23, [X8 + 0x30]
+	0x0286511C LDR W9, [X0 + 0xE4]
+	0x02865120 CBNZ W9, 0x2865128
+	0x02865124 BL 0x19C5D4C
+	0x02865128 MOV X0, X23
+	0x0286512C MOV X1, X31
+	0x02865130 BL 0x2DF8B00
+	0x02865134 MOV X1, X0
+	0x02865138 MOV X0, X22
+	0x0286513C MOV X2, X31
+	0x02865140 BL 0x2E023EC
+	0x02865144 TBNZ X0, 0x0, 0x28651FC
+	0x02865148 LDR X0, [X20 + 0x20]
+	0x0286514C STP X31, X31, [X19]
+	0x02865150 STR X31, [X19 + 0x10]
+	0x02865154 ADD X8, X0, 0x135
+	0x02865158 LDRH W8, [X8]
+	0x0286515C TBNZ X8, 0x0, 0x2865164
+	0x02865160 BL 0x19FEE18
+	0x02865164 LDR X8, [X0 + 0xC0]
+	0x02865168 LDR X1, [X8]
+	0x0286516C ADD X8, X1, 0x135
+	0x02865170 LDRH W8, [X8]
+	0x02865174 TBNZ X8, 0x0, 0x2865184
+	0x02865178 MOV X0, X1
+	0x0286517C BL 0x19FEE18
+	0x02865180 MOV X1, X0
+	0x02865184 LDR X8, [X21]
+	0x02865188 LDR X9, [X1 + 0x40]
+	0x0286518C MOV X0, X21
+	0x02865190 LDR X8, [X8 + 0x40]
+	0x02865194 CMP X8, X9
+	0x02865198 B.NE 0x2865224
+	0x0286519C BL 0x19C5D58
+	0x028651A0 MOV X8, X0
+	0x028651A4 LDR X0, [X20 + 0x20]
+	0x028651A8 LDR V0, [X8]
+	0x028651AC ADD X9, X0, 0x135
+	0x028651B0 LDRH W9, [X9]
+	0x028651B4 TBNZ X9, 0x0, 0x28651C4
+	0x028651B8 STR V0, [X31]
+	0x028651BC BL 0x19FEE18
+	0x028651C0 LDR V0, [X31]
+	0x028651C4 ADD X0, X19, 0x10
+	0x028651C8 MOV X1, X31
+	0x028651CC STUR V0, [X19 + 0x8]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X8, [X2+32]
+	007 Move X21, X2
+	008 Move W20, W1
+	009 Move W19, W0
+	010 Add X9, X8, 309
+	011 NotImplemented "Instruction LDRH not yet implemented."
+	012 Move TEMP, X9
+	013 And TEMP, TEMP, 1
+	014 Compare TEMP, 1
+	015 JumpIfEqual {19}
+	016 Move X0, X8
+	017 Call 0x1A02E18
+	018 Move X8, X0
+	019 Move X8, [X8+192]
+	020 Move X0, [X8+24]
+	021 Add X8, X0, 309
+	022 NotImplemented "Instruction LDRH not yet implemented."
+	023 Move TEMP, X8
+	024 And TEMP, TEMP, 1
+	025 Compare TEMP, 1
+	026 JumpIfEqual {28}
+	027 Call 0x1A02E18
+	028 Move W8, [X0+228]
+	029 Compare W8, 0
+	030 JumpIfNotEqual {32}
+	031 Call 0x19C9D4C
+	032 Move X0, [X21+32]
+	033 Add X8, X0, 309
+	034 NotImplemented "Instruction LDRH not yet implemented."
+	035 Move TEMP, X8
+	036 And TEMP, TEMP, 1
+	037 Compare TEMP, 1
+	038 JumpIfEqual {40}
+	039 Call 0x1A02E18
+	040 Move X8, [X0+192]
+	041 Move X0, [X8+64]
+	042 Call 0x24DFDC0
+	043 Compare X0, 0
+	044 JumpIfEqual {71}
+	045 Move X22, X0
+	046 Move X0, [X21+32]
+	047 Add X8, X0, 309
+	048 NotImplemented "Instruction LDRH not yet implemented."
+	049 Move TEMP, X8
+	050 And TEMP, TEMP, 1
+	051 Compare TEMP, 1
+	052 JumpIfEqual {55}
+	053 Call 0x1A02E18
+	054 Move X0, [X21+32]
+	055 Move [X22+100], W20
+	056 Add X8, X0, 309
+	057 NotImplemented "Instruction LDRH not yet implemented."
+	058 Move TEMP, X8
+	059 And TEMP, TEMP, 1
+	060 Compare TEMP, 1
+	061 JumpIfEqual {63}
+	062 Call 0x1A02E18
+	063 Move X0, X22
+	064 Move [X22+104], W19
+	065 Move X20, [X31+32]
+	066 Move X19, [X31+40]
+	067 Move X22, [X31+16]
+	068 Move X21, [X31+24]
+	069 Move X30, [X31+48]
+	070 Return X0
+	071 Call 0x19C9E78
+
+Method: System.Void Dispatch(UnityEngine.UIElements.BaseVisualElementPanel panel)
+
+Disassembly:
+	0x028651D0 BL 0x19C5BAC
+	0x028651D4 MOVZ W8, 0x1
+
+ISIL:
+	001 Move X2, X31
+	002 Call EventDispatchUtilities.DispatchToFocusedElementOrPanelRoot, X0, X1
+	003 Return 
+

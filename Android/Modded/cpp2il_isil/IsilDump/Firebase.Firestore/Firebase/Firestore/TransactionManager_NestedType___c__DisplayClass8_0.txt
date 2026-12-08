@@ -1,0 +1,72 @@
+Type: Firebase.Firestore.TransactionManager+<>c__DisplayClass8_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x01C26518 ADD X0, X31, 0x0
+	0x01C2651C MOV X1, X19
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void <ExecuteCallback>b__0(System.Threading.Tasks.Task task)
+
+Disassembly:
+	0x01C266F0 MOV X1, X31
+	0x01C266F4 BL 0x1C26820
+	0x01C266F8 LDRB W8, [X20 + 0x20]
+	0x01C266FC CBZ W8, 0x1C26730
+	0x01C26700 ADRP X8, 0x1FB7000
+	0x01C26704 LDR X8, [X8 + 0xDF8]
+	0x01C26708 LDP X21, X22, [X20 + 0x28]
+	0x01C2670C STRB W31, [X20 + 0x20]
+	0x01C26710 LDR X0, [X8]
+	0x01C26714 LDR W8, [X0 + 0xE4]
+	0x01C26718 CBNZ W8, 0x1C26720
+	0x01C2671C BL 0x19C5D4C
+	0x01C26720 MOV X0, X21
+	0x01C26724 MOV X1, X22
+	0x01C26728 MOV X2, X31
+	0x01C2672C BL 0x1C4AE20
+	0x01C26730 STP X31, X31, [X31]
+	0x01C26734 ADD X0, X31, 0x0
+	0x01C26738 MOV X1, X31
+	0x01C2673C MOV X2, X31
+	0x01C26740 MOV X3, X31
+	0x01C26744 BL 0x2D1889C
+	0x01C26748 LDR V0, [X31]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Compare X1, 0
+	005 JumpIfEqual {30}
+	006 Move X20, X1
+	007 Move X19, X0
+	008 Move X0, X1
+	009 Move X1, X31
+	010 Call Task.get_IsCanceled, X0
+	011 Move TEMP, X0
+	012 And TEMP, TEMP, 1
+	013 Compare TEMP, 1
+	014 JumpIfNotEqual {16}
+	015 Move W8, W31
+	016 Move X0, X20
+	017 Move X1, X31
+	018 Call Task.get_IsFaulted, X0
+	019 Xor W8, W0, 1
+	020 Move X0, [X19+16]
+	021 Compare X0, 0
+	022 JumpIfEqual {30}
+	023 Move X20, [X31+16]
+	024 Move X19, [X31+24]
+	025 And W1, W8, 1
+	026 Move X2, X31
+	027 Move X30, [X31+32]
+	028 Call TransactionCallbackProxy.OnCompletion, X0, X1
+	029 Return 
+	030 Call 0x19C9E78
+

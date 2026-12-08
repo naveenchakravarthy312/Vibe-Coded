@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { stripPythonStringsAndComments } from './executionUtils';
 
 export interface StubParameter {
   label: string;
@@ -287,46 +288,286 @@ export function loadStubIndex(stubsDir: string): StubIndex {
   return { modules };
 }
 
-const REPEAT_HEADER_RE = /^(\s*)repeat(?:\s*:|\s+(?!=)([^#\n]*?)\s*:)(\s*(?:#.*)?)$/;
+interface LineScanResult {
+  startedInTriple: boolean;
+  codePart: string;
+  commentPart: string;
+  nextTriple: '"""' | "'''" | null;
+}
+
+function scanPythonLine(line: string, openTriple: '"""' | "'''" | null): LineScanResult {
+  let triple = openTriple;
+  const startedInTriple = triple !== null;
+  let i = 0;
+  const len = line.length;
+
+  if (triple !== null) {
+    while (i < len) {
+      if (line[i] === '\\') {
+        i += 2;
+        continue;
+      }
+      if (line.startsWith(triple, i)) {
+        i += 3;
+        triple = null;
+        break;
+      }
+      i++;
+    }
+    if (triple !== null) {
+      return { startedInTriple: true, codePart: '', commentPart: '', nextTriple: triple };
+    }
+  }
+
+  let commentStart = -1;
+  while (i < len) {
+    const ch = line[i];
+    if (ch === '#') {
+      commentStart = i;
+      break;
+    }
+    if (ch === "'" || ch === '"') {
+      const candidate = line.startsWith('"""', i)
+        ? '"""'
+        : line.startsWith("'''", i)
+        ? "'''"
+        : null;
+      if (candidate !== null) {
+        i += 3;
+        let closed = false;
+        while (i < len) {
+          if (line[i] === '\\') {
+            i += 2;
+            continue;
+          }
+          if (line.startsWith(candidate, i)) {
+            i += 3;
+            closed = true;
+            break;
+          }
+          i++;
+        }
+        if (!closed) {
+          return { startedInTriple, codePart: '', commentPart: '', nextTriple: candidate };
+        }
+        continue;
+      }
+      i++;
+      while (i < len) {
+        if (line[i] === '\\') {
+          i += 2;
+          continue;
+        }
+        if (line[i] === ch) {
+          i++;
+          break;
+        }
+        i++;
+      }
+      continue;
+    }
+    i++;
+  }
+
+  const codePart = commentStart >= 0 ? line.slice(0, commentStart) : line;
+  const commentPart = commentStart >= 0 ? line.slice(commentStart) : '';
+  return { startedInTriple, codePart, commentPart, nextTriple: null };
+}
+
+function isWrappedInSingleParens(expr: string): boolean {
+  if (!expr.startsWith('(')) {
+    return false;
+  }
+  let depth = 0;
+  let i = 0;
+  const len = expr.length;
+  while (i < len) {
+    const ch = expr[i];
+    if (ch === "'" || ch === '"') {
+      const triple = expr.startsWith('"""', i)
+        ? '"""'
+        : expr.startsWith("'''", i)
+        ? "'''"
+        : null;
+      const delim = triple ?? ch;
+      i += delim.length;
+      while (i < len) {
+        if (expr[i] === '\\') {
+          i += 2;
+          continue;
+        }
+        if (expr.startsWith(delim, i)) {
+          i += delim.length;
+          break;
+        }
+        i++;
+      }
+      continue;
+    }
+    if (ch === '(' || ch === '[' || ch === '{') {
+      depth++;
+    } else if (ch === ')' || ch === ']' || ch === '}') {
+      depth--;
+      if (depth === 0) {
+        return i === len - 1;
+      }
+      if (depth < 0) {
+        return false;
+      }
+    }
+    i++;
+  }
+  return false;
+}
+
+function findTopLevelChar(text: string, target: string): number {
+  let depth = 0;
+  let i = 0;
+  const len = text.length;
+  while (i < len) {
+    const ch = text[i];
+    if (ch === "'" || ch === '"') {
+      const triple = text.startsWith('"""', i)
+        ? '"""'
+        : text.startsWith("'''", i)
+        ? "'''"
+        : null;
+      const delim = triple ?? ch;
+      i += delim.length;
+      while (i < len) {
+        if (text[i] === '\\') {
+          i += 2;
+          continue;
+        }
+        if (text.startsWith(delim, i)) {
+          i += delim.length;
+          break;
+        }
+        i++;
+      }
+      continue;
+    }
+    if (ch === '(' || ch === '[' || ch === '{') {
+      depth++;
+    } else if (ch === ')' || ch === ']' || ch === '}') {
+      depth = Math.max(0, depth - 1);
+    } else if (depth === 0 && ch === target) {
+      return i;
+    }
+    i++;
+  }
+  return -1;
+}
+
+function translateLegacyPrintCode(code: string): string | null {
+  const m = code.match(/^(\s*)print(?:\s+(.*)|\s*)$/);
+  if (!m) {
+    return null;
+  }
+  const indent = m[1];
+  const rest = (m[2] ?? '').trim();
+  if (!rest) {
+    return `${indent}print()`;
+  }
+  // Skip assignments (=), decorators/invalid tokens, or valid Python 3 parenthesized print(...)
+  if (rest.startsWith('=') || isWrappedInSingleParens(rest)) {
+    return null;
+  }
+  // Skip statements containing top-level semicolons so multi-statement lines aren't mangled
+  if (findTopLevelChar(rest, ';') >= 0) {
+    return null;
+  }
+
+  let body = rest;
+  let fileArg = '';
+  if (body.startsWith('>>')) {
+    const afterChevron = body.slice(2).trimStart();
+    const commaIdx = findTopLevelChar(afterChevron, ',');
+    if (commaIdx < 0) {
+      const targetStream = afterChevron.trim();
+      return targetStream ? `${indent}print(file=${targetStream})` : null;
+    }
+    const targetStream = afterChevron.slice(0, commaIdx).trim();
+    body = afterChevron.slice(commaIdx + 1).trim();
+    fileArg = targetStream ? `file=${targetStream}` : '';
+  }
+
+  const trailingComma = body.endsWith(',');
+  if (trailingComma) {
+    body = body.slice(0, -1).trimEnd();
+  }
+
+  const extras: string[] = [];
+  if (trailingComma) {
+    extras.push('end=" "');
+  }
+  if (fileArg) {
+    extras.push(fileArg);
+  }
+  const argList = [body, ...extras].filter(Boolean).join(', ');
+  return `${indent}print(${argList})`;
+}
 
 /**
  * Determine whether a Python document uses TigerJython libraries, built-ins, or `repeat` loops.
  */
 export function isTigerJythonDocument(source: string): boolean {
-  if (/^\s*(?:from\s+(?:gturtle|gpanel|gamegrid|builtins_tj)\s+import|import\s+(?:gturtle|gpanel|gamegrid|builtins_tj)\b)/m.test(source)) {
+  const stripped = stripPythonStringsAndComments(source);
+  if (/^\s*(?:from\s+(?:gturtle|gpanel|gamegrid|builtins_tj)\s+import|import\s+(?:gturtle|gpanel|gamegrid|builtins_tj)\b)/m.test(stripped)) {
     return true;
   }
-  if (/^\s*repeat(?:\s*:|\s+(?!=)[^#\n]*:)\s*(?:#.*)?$/m.test(source)) {
+  if (/^\s*repeat(?:\s*:|\s+(?!=)[^\n]*:)\s*$/m.test(stripped)) {
     return true;
   }
-  if (/(?<![\w.])(?:makeTurtle|makeGPanel|makeGameGrid|inputInt|inputFloat|inputString|msgDlg|askYesNo|clrscr)\s*\(/.test(source)) {
+  if (/(?<![\w.])(?:makeTurtle|makeGPanel|makeGameGrid|inputInt|inputFloat|inputString|msgDlg|askYesNo|clrscr)\s*\(/.test(stripped)) {
     return true;
   }
   return false;
 }
 
+const REPEAT_CODE_RE = /^(\s*)repeat(?:\s*:|\s+(?!=)(.*?)\s*:)$/;
+
 /**
- * Translate TigerJython `repeat` loop headers into valid Python 3 syntax on a
- * strict 1-to-1 line basis so Python's `ast.parse` can accurately validate the
- * rest of the file with zero false positives and exact line numbers.
+ * Translate TigerJython `repeat` loop headers and legacy Jython 2 `print` statements into valid
+ * Python 3 syntax on a strict 1-to-1 line basis so Python's `ast.parse` validates accurately.
  */
 export function preprocessTigerJythonSyntax(source: string): string {
+  let openTriple: '"""' | "'''" | null = null;
+
   return source
     .split('\n')
     .map((rawLine) => {
       const hasCr = rawLine.endsWith('\r');
       const line = hasCr ? rawLine.slice(0, -1) : rawLine;
-      const m = line.match(REPEAT_HEADER_RE);
-      if (!m) {
+      const scan = scanPythonLine(line, openTriple);
+      openTriple = scan.nextTriple;
+
+      if (scan.startedInTriple || scan.nextTriple !== null) {
         return rawLine;
       }
-      const indent = m[1];
-      const countExpr = m[2]?.trim();
-      const trailing = m[3] ?? '';
-      const translated = countExpr
-        ? `${indent}for _tj_repeat in range(${countExpr}):${trailing}`
-        : `${indent}while True:${trailing}`;
-      return hasCr ? `${translated}\r` : translated;
+
+      const trailingWsMatch = scan.codePart.match(/^(.*?)(\s*)$/);
+      const codeBody = trailingWsMatch ? trailingWsMatch[1] : scan.codePart;
+      const wsBeforeComment = trailingWsMatch ? trailingWsMatch[2] : '';
+
+      const repeatMatch = codeBody.match(REPEAT_CODE_RE);
+      if (repeatMatch) {
+        const indent = repeatMatch[1];
+        const countExpr = repeatMatch[2]?.trim();
+        const translated = countExpr
+          ? `${indent}for _tj_repeat in range(${countExpr}):`
+          : `${indent}while True:`;
+        const out = `${translated}${wsBeforeComment}${scan.commentPart}`;
+        return hasCr ? `${out}\r` : out;
+      }
+
+      const printTranslated = translateLegacyPrintCode(codeBody);
+      if (printTranslated !== null) {
+        const out = `${printTranslated}${wsBeforeComment}${scan.commentPart}`;
+        return hasCr ? `${out}\r` : out;
+      }
+
+      return rawLine;
     })
     .join('\n');
 }

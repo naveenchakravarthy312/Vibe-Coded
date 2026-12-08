@@ -1,0 +1,102 @@
+Type: Newtonsoft.Json.Serialization.SnakeCaseNamingStrategy
+
+Method: System.Void .ctor(System.Boolean processDictionaryKeys, System.Boolean overrideSpecifiedNames)
+
+Disassembly:
+	0x02FB5C1C CBZ X21, 0x2FB6168
+	0x02FB5C20 LDR X8, [X0 + 0xB8]
+	0x02FB5C24 LDR X9, [X21]
+	0x02FB5C28 LDR X2, [X8]
+	0x02FB5C2C LDR X8, [X9 + 0x2B8]
+	0x02FB5C30 LDR X3, [X9 + 0x2C0]
+	0x02FB5C34 MOV X0, X21
+	0x02FB5C38 MOV X1, X22
+	0x02FB5C3C BLR X8
+	0x02FB5C40 B 0x2FB5B00
+	0x02FB5C44 MOV X21, X31
+	0x02FB5C48 MOVZ W23, 0xB
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W20, W1
+	006 Move X1, X31
+	007 Move W19, W2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move [X21+16], W20
+	011 Move [X21+18], W19
+	012 Move X20, [X31+16]
+	013 Move X19, [X31+24]
+	014 Move X30, [X31+32]
+	015 Move X21, [X31+40]
+	016 Return 
+
+Method: System.Void .ctor(System.Boolean processDictionaryKeys, System.Boolean overrideSpecifiedNames, System.Boolean processExtensionDataNames)
+
+Disassembly:
+	0x02FB5C4C ADD X8, X31, 0x68
+	0x02FB5C50 LDR X22, [X8]
+	0x02FB5C54 CBZ X22, 0x2FB5CB8
+	0x02FB5C58 ADRP X10, 0xC1F000
+	0x02FB5C5C LDR X8, [X22]
+	0x02FB5C60 LDR X10, [X10 + 0xD60]
+	0x02FB5C64 LDRH W9, [X8 + 0x12E]
+	0x02FB5C68 LDR X1, [X10]
+	0x02FB5C6C CBZ X9, 0x2FB5C90
+	0x02FB5C70 LDR X10, [X8 + 0xB0]
+	0x02FB5C74 ADD X10, X10, 0x8
+	0x02FB5C78 LDUR X11, [X10 - 0x8]
+	0x02FB5C7C CMP X11, X1
+	0x02FB5C80 B.EQ 0x2FB5CA0
+	0x02FB5C84 SUBS X9, X9, 0x1
+	0x02FB5C88 ADD X10, X10, 0x10
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move W21, W1
+	007 Move X1, X31
+	008 Move W19, W3
+	009 Move W20, W2
+	010 Move X22, X0
+	011 Call Object..ctor, X0
+	012 Move [X22+16], W21
+	013 Move [X22+18], W20
+	014 Move [X22+17], W19
+	015 Move X20, [X31+32]
+	016 Move X19, [X31+40]
+	017 Move X22, [X31+16]
+	018 Move X21, [X31+24]
+	019 Move X30, [X31+48]
+	020 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02FB5C8C B.NE 0x2FB5C78
+	0x02FB5C90 MOV X0, X22
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.String ResolvePropertyName(System.String name)
+
+Disassembly:
+	0x02FB5C94 MOV W2, W31
+	0x02FB5C98 BL 0x19FF14C
+	0x02FB5C9C B 0x2FB5CAC
+
+ISIL:
+	001 Move X0, X1
+	002 Move X1, X31
+	003 Call StringUtils.ToSnakeCase, X0
+	004 Return X0
+

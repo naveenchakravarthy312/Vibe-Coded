@@ -1,0 +1,155 @@
+Type: Firebase.Firestore.Converters.SingleConverter
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x01C5D61C LDRB W8, [X8]
+	0x01C5D620 CBZ W8, 0x1C5D634
+	0x01C5D624 LDR X8, [X31 + 0x18]
+	0x01C5D628 MOV X1, X31
+	0x01C5D62C LDR X0, [X8]
+	0x01C5D630 BL 0x2E4F214
+	0x01C5D634 CBNZ X19, 0x1C5D648
+	0x01C5D638 LDP X20, X19, [X31 + 0x40]
+	0x01C5D63C LDP X30, X21, [X31 + 0x30]
+	0x01C5D640 ADD X31, X31, 0x50
+	0x01C5D644 RET
+	0x01C5D648 MOV X0, X19
+	0x01C5D64C BL 0x19C5E70
+	0x01C5D650 B 0x1C5D654
+	0x01C5D654 MOV X19, X0
+	0x01C5D658 CMP W1, 0x1
+	0x01C5D65C B.NE 0x1C5D680
+	0x01C5D660 MOV X0, X19
+	0x01C5D664 BL 0x39BAC10
+	0x01C5D668 LDR X19, [X0]
+	0x01C5D66C STR X19, [X31 + 0x8]
+	0x01C5D670 BL 0x39BAC20
+	0x01C5D674 LDR X8, [X31 + 0x10]
+	0x01C5D678 B 0x1C5D61C
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move X9, [0x1F7BE38]
+	006 Move X8, [X9+224]
+	007 Move X20, [X9+120]
+	008 Move W10, [X8+228]
+	009 Compare W10, 0
+	010 JumpIfNotEqual {13}
+	011 Move X0, X8
+	012 Call 0x19C9D4C
+	013 Add X0, X20, 32
+	014 Move X1, X31
+	015 Call Type.GetTypeFromHandle, X0
+	016 Move X20, X0
+	017 Move X0, X19
+	018 Move X1, X31
+	019 Call Object..ctor, X0
+	020 Move [X19+16], X20
+	021 Move X0, X19
+	022 Move X1, X20
+	023 Move X20, [X31+16]
+	024 Move X19, [X31+24]
+	025 Move X30, [X31+32]
+	026 Call 0x19C9BAC
+	027 Return 
+
+Method: Firebase.Firestore.FieldValueProxy Serialize(Firebase.Firestore.SerializationContext context, System.Object value)
+
+Disassembly:
+	0x01C5F23C TBNZ X8, 0x0, 0x1C5F260
+	0x01C5F240 ADRP X0, 0x1F80000
+	0x01C5F244 LDR X0, [X0 + 0x998]
+	0x01C5F248 BL 0x19C5C00
+	0x01C5F24C ADRP X0, 0x1F7B000
+	0x01C5F250 LDR X0, [X0 + 0xDF8]
+	0x01C5F254 BL 0x19C5C00
+	0x01C5F258 MOVZ W8, 0x1
+	0x01C5F25C STRB W8, [X21 + 0xD3C]
+	0x01C5F260 LDR X0, [X20]
+	0x01C5F264 ADRP X21, 0x1F7B000
+	0x01C5F268 LDR X21, [X21 + 0xDF8]
+	0x01C5F26C LDP X20, X19, [X19 + 0x10]
+	0x01C5F270 LDR W8, [X0 + 0xE4]
+	0x01C5F274 CBNZ W8, 0x1C5F27C
+	0x01C5F278 BL 0x19C5D4C
+	0x01C5F27C MOV X0, X20
+	0x01C5F280 MOV X1, X19
+	0x01C5F284 BL 0x1C5F2F0
+	0x01C5F288 LDR X8, [X21]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Compare X2, 0
+	003 JumpIfEqual {19}
+	004 Move X0, X2
+	005 Move X8, [0x1F79E38]
+	006 Move X1, [X8+120]
+	007 Move X8, [X2]
+	008 Move X8, [X8+64]
+	009 Move X9, [X1+64]
+	010 NotImplemented "Instruction CMP not yet implemented."
+	011 Call 0x19C9D58
+	012 Move X8, X0
+	013 Move X0, X31
+	014 Move S0, [X8]
+	015 NotImplemented "Instruction FCVT not yet implemented."
+	016 Move X30, [X31+16]
+	017 Call FieldValueProxy.Double, V0
+	018 Return X0
+	019 Call 0x19C9E78
+	020 Call 0x19CA1F8
+
+Method: System.Object DeserializeDouble(Firebase.Firestore.DeserializationContext context, System.Double value)
+
+Disassembly:
+	0x01C5F28C MOV W19, W0
+	0x01C5F290 LDR W9, [X8 + 0xE4]
+	0x01C5F294 CBNZ W9, 0x1C5F2A0
+	0x01C5F298 MOV X0, X8
+	0x01C5F29C BL 0x19C5D4C
+	0x01C5F2A0 MOV X0, X31
+	0x01C5F2A4 BL 0x1BC2194
+	0x01C5F2A8 TBNZ X0, 0x0, 0x1C5F2BC
+	0x01C5F2AC AND W0, W19, 0x1
+	0x01C5F2B0 LDP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 NotImplemented "Instruction INVALID not yet implemented."
+	003 Add X1, X31, 12
+	004 Move X8, [0x1F79E38]
+	005 Move X0, [X8+120]
+	006 Move [X31+12], S0
+	007 Call 0x19C9D54
+	008 Move X30, [X31+16]
+	009 Return X0
+
+Method: System.Object DeserializeInteger(Firebase.Firestore.DeserializationContext context, System.Int64 value)
+
+Disassembly:
+	0x01C5F2B4 LDP X30, X21, [X31], #0x20
+	0x01C5F2B8 RET
+	0x01C5F2BC ADRP X0, 0x1F7B000
+	0x01C5F2C0 LDR X0, [X0 + 0xDF8]
+	0x01C5F2C4 BL 0x19C5C14
+	0x01C5F2C8 BL 0x177D430
+	0x01C5F2CC MOV X0, X31
+	0x01C5F2D0 BL 0x1BC221C
+	0x01C5F2D4 MOV X19, X0
+	0x01C5F2D8 ADRP X0, 0x1F80000
+
+ISIL:
+	001 Move [X31-16], X30
+	002 NotImplemented "Instruction SCVTF not yet implemented."
+	003 Add X1, X31, 12
+	004 Move X8, [0x1F79E38]
+	005 Move X0, [X8+120]
+	006 Move [X31+12], S0
+	007 Call 0x19C9D54
+	008 Move X30, [X31+16]
+	009 Return X0
+

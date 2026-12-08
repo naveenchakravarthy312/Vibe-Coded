@@ -30,6 +30,7 @@ try:
     from PyQt6.QtCore import (  # type: ignore[import-not-found,reportMissingImports]
         QEvent,
         QMimeData,
+        QObject,
         QPoint,
         QRect,
         QRectF,
@@ -130,6 +131,7 @@ PALETTES = (PALETTE_DARK, PALETTE_AMOLED, PALETTE_LIGHT)
 # Platform Paths, Typography & Layout Constants
 # ---------------------------------------------------------------------------
 IS_MACOS = sys.platform == "darwin"
+CMD_MODS = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.MetaModifier
 APP_DIR = Path(__file__).resolve().parent
 
 if IS_MACOS:
@@ -275,14 +277,14 @@ ALL_UNITS: list[UnitDef] = [
     _linear_unit("ml", "Milliliter", "mL", "volume", 0.001, ("milliliter", "milliliters", "millilitre", "millilitres")),
     _linear_unit("cu_m", "Cubic Meter", "m³", "volume", 1000.0, ("m3", "m³", "cum")),
     _linear_unit("cu_cm", "Cubic Centimeter", "cm³", "volume", 0.001, ("cm3", "cm³", "cc")),
-    _linear_unit("gal_us", "Gallon (US)", "gal", "volume", 3.785411784, ("gal", "gallon", "gallons")),
+    _linear_unit("gal_us", "Gallon (US)", "gal", "volume", 3.785411784, ("gal", "gallon", "gallons", "us gal")),
     _linear_unit("qt_us", "Quart (US)", "qt", "volume", 0.946352946, ("qt", "quart", "quarts")),
     _linear_unit("pt_us", "Pint (US)", "pt", "volume", 0.473176473, ("pt", "pint", "pints")),
     _linear_unit("cup_us", "Cup (US)", "cup", "volume", 0.2365882365, ("cup", "cups")),
-    _linear_unit("fl_oz_us", "Fluid Ounce (US)", "fl oz", "volume", 0.0295735295625, ("floz", "fl_oz", "fluidounce")),
+    _linear_unit("fl_oz_us", "Fluid Ounce (US)", "fl oz", "volume", 0.0295735295625, ("fl oz", "floz", "fl_oz", "fluid ounce", "fluid ounces", "fluidounce")),
     _linear_unit("tbsp_us", "Tablespoon (US)", "tbsp", "volume", 0.01478676478125, ("tbsp", "tablespoon", "tablespoons")),
     _linear_unit("tsp_us", "Teaspoon (US)", "tsp", "volume", 0.00492892159375, ("tsp", "teaspoon", "teaspoons")),
-    _linear_unit("gal_uk", "Gallon (UK)", "imp gal", "volume", 4.54609, ("impgal", "ukgal")),
+    _linear_unit("gal_uk", "Gallon (UK)", "imp gal", "volume", 4.54609, ("imp gal", "impgal", "uk gal", "ukgal", "imperial gallon", "imperial gallons")),
 
     # 6. Speed (base: m/s)
     _linear_unit("m_s", "Meter / second", "m/s", "speed", 1.0, ("m/s", "mps")),
@@ -348,18 +350,18 @@ ALL_UNITS: list[UnitDef] = [
         name="MPG (US)",
         symbol="mpg",
         category="fuel",
-        aliases=("mpg", "mpgus"),
-        to_base=lambda v: 235.214583 / v if v > 0 else 0.0,
-        from_base=lambda v: 235.214583 / v if v > 0 else 0.0,
+        aliases=("mpg", "mpgus", "mpg us"),
+        to_base=lambda v: (235.214583 / v) if v > 0 else (float("inf") if v == 0 else math.nan),
+        from_base=lambda v: (235.214583 / v) if v > 0 else (float("inf") if v == 0 else math.nan),
     ),
     UnitDef(
         id="mpg_imp",
         name="MPG (Imp)",
         symbol="mpg Imp",
         category="fuel",
-        aliases=("mpgimp", "imp_mpg"),
-        to_base=lambda v: 282.481 / v if v > 0 else 0.0,
-        from_base=lambda v: 282.481 / v if v > 0 else 0.0,
+        aliases=("mpg imp", "mpgimp", "imp_mpg", "imp mpg"),
+        to_base=lambda v: (282.481 / v) if v > 0 else (float("inf") if v == 0 else math.nan),
+        from_base=lambda v: (282.481 / v) if v > 0 else (float("inf") if v == 0 else math.nan),
     ),
     UnitDef(
         id="km_l",
@@ -367,8 +369,8 @@ ALL_UNITS: list[UnitDef] = [
         symbol="km/L",
         category="fuel",
         aliases=("km/l", "kml"),
-        to_base=lambda v: 100.0 / v if v > 0 else 0.0,
-        from_base=lambda v: 100.0 / v if v > 0 else 0.0,
+        to_base=lambda v: (100.0 / v) if v > 0 else (float("inf") if v == 0 else math.nan),
+        from_base=lambda v: (100.0 / v) if v > 0 else (float("inf") if v == 0 else math.nan),
     ),
 ]
 
@@ -638,6 +640,8 @@ class ExpressionParser:
             return math.cos(rad)
         if name == "tan":
             rad = math.radians(a) if self.angle_mode == "DEG" else a
+            if abs(math.cos(rad)) < 1e-12:
+                raise ValueError("Undefined tangent")
             return math.tan(rad)
         if name == "asin":
             if a < -1.0 or a > 1.0:
@@ -696,12 +700,22 @@ class ExpressionParser:
             return math.pow(args[0], args[1])
         if name == "gcd":
             if len(args) < 2:
-                raise ValueError("gcd requires 2 arguments")
-            return float(math.gcd(int(args[0]), int(args[1])))
+                raise ValueError("gcd requires at least 2 arguments")
+            int_args: list[int] = []
+            for arg in args:
+                if not math.isfinite(arg) or arg != math.floor(arg):
+                    raise ValueError("gcd requires integer arguments")
+                int_args.append(int(arg))
+            return float(math.gcd(*int_args))
         if name == "lcm":
             if len(args) < 2:
-                raise ValueError("lcm requires 2 arguments")
-            return float(math.lcm(int(args[0]), int(args[1])))
+                raise ValueError("lcm requires at least 2 arguments")
+            int_args_lcm: list[int] = []
+            for arg in args:
+                if not math.isfinite(arg) or arg != math.floor(arg):
+                    raise ValueError("lcm requires integer arguments")
+                int_args_lcm.append(int(arg))
+            return float(math.lcm(*int_args_lcm))
 
         raise ValueError(f"Unknown function: {name}")
 
@@ -714,12 +728,41 @@ class ExpressionParser:
         return float(math.factorial(int(n)))
 
 
-_CONVERSION_PATTERN = re.compile(
-    r"^(?P<expr>.+?)\s+(?P<from_unit>[°µa-zA-Z0-9_/\²\³]+)\s+(?:in|to|as|->|→)\s+(?P<to_unit>[°µa-zA-Z0-9_/\²\³]+(?:\s+imp|\s+us|\s+oz)?)$",
-    re.IGNORECASE,
-)
+_CONVERSION_SEP_RE = re.compile(r"\s+(?:in|to|as|->|→)\s+", re.IGNORECASE)
 
 _ASSIGNMENT_PATTERN = re.compile(r"^(?P<var>[a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(?P<expr>.+)$")
+
+
+def _parse_conversion(code_part: str) -> tuple[str, UnitDef, UnitDef] | None:
+    sep_matches = list(_CONVERSION_SEP_RE.finditer(code_part))
+    if not sep_matches:
+        return None
+    for m in reversed(sep_matches):
+        rhs = code_part[m.end():].strip()
+        lhs = code_part[:m.start()].strip()
+        if not rhs or not lhs:
+            continue
+        to_u = lookup_unit(rhs)
+        if to_u is None:
+            continue
+        tokens = lhs.split()
+        # Longest multi-word unit match first (e.g. "fl oz", "imp gal", "mpg imp")
+        for count in range(min(3, len(tokens) - 1), 0, -1):
+            from_u = lookup_unit(" ".join(tokens[-count:]))
+            if from_u is not None and from_u.category == to_u.category:
+                expr_str = " ".join(tokens[:-count]).strip()
+                if expr_str:
+                    return expr_str, from_u, to_u
+        # Fallback for unit directly attached to number/paren, e.g. "100km in mi"
+        suffix_m = re.match(
+            r"^(?P<expr>.+?[\d\)\.\!])\s*(?P<unit>[°µa-zA-Z][°µa-zA-Z0-9_/\²\³]*)$",
+            lhs,
+        )
+        if suffix_m:
+            from_u = lookup_unit(suffix_m.group("unit"))
+            if from_u is not None and from_u.category == to_u.category:
+                return suffix_m.group("expr").strip(), from_u, to_u
+    return None
 
 
 @dataclass
@@ -756,7 +799,7 @@ class OmniCalcEngine:
 
     @classmethod
     def evaluate_document(cls, text: str, angle_mode: str = "DEG") -> list[LineEval]:
-        lines = text.splitlines()
+        lines = [line.rstrip("\r") for line in text.split("\n")]
         results: list[LineEval] = []
         variables: dict[str, float] = {}
         numeric_history: list[float] = []
@@ -812,35 +855,39 @@ class OmniCalcEngine:
             ):
                 code_part = f"ans {code_part}"
 
-            # 1. Try Unit Conversion: e.g. "100 km in mi" or "(12 + 8) C to F"
-            conv_match = _CONVERSION_PATTERN.match(code_part)
-            if conv_match:
-                from_u = lookup_unit(conv_match.group("from_unit"))
-                to_u = lookup_unit(conv_match.group("to_unit"))
-                if from_u is not None and to_u is not None and from_u.category == to_u.category:
-                    expr_str = cls.sanitize_expression(conv_match.group("expr"))
-                    try:
-                        val = ExpressionParser(expr_str, angle_mode, variables).parse()
-                        base_val = from_u.to_base(val)
-                        out_val = to_u.from_base(base_val)
-                        if not (math.isnan(out_val) or math.isinf(out_val)):
-                            formatted_conv = f"{format_number(out_val, 6)} {to_u.symbol}"
-                            if assigned_var:
-                                variables[assigned_var] = out_val
+            # 1. Try Unit Conversion: e.g. "100 km in mi", "10 fl oz in ml", or "(12 + 8) C to F"
+            conv_parsed = _parse_conversion(code_part)
+            if conv_parsed is not None:
+                conv_expr, from_u, to_u = conv_parsed
+                expr_str = cls.sanitize_expression(conv_expr)
+                try:
+                    val = ExpressionParser(expr_str, angle_mode, variables).parse()
+                    base_val = from_u.to_base(val)
+                    out_val = to_u.from_base(base_val)
+                    if not math.isnan(out_val):
+                        is_inf = math.isinf(out_val)
+                        formatted_conv = (
+                            ("infinity" if out_val > 0 else "-infinity")
+                            if is_inf
+                            else f"{format_number(out_val, 6)} {to_u.symbol}"
+                        )
+                        if assigned_var and not is_inf:
+                            variables[assigned_var] = out_val
+                        if not is_inf:
                             numeric_history.append(out_val)
-                            results.append(
-                                LineEval(
-                                    line_index=idx,
-                                    raw_text=raw_line,
-                                    display_result=formatted_conv,
-                                    numeric_value=out_val,
-                                    assigned_var=assigned_var,
-                                    is_conversion=True,
-                                )
+                        results.append(
+                            LineEval(
+                                line_index=idx,
+                                raw_text=raw_line,
+                                display_result=formatted_conv,
+                                numeric_value=None if is_inf else out_val,
+                                assigned_var=assigned_var,
+                                is_conversion=True,
                             )
-                            continue
-                    except Exception:
-                        pass
+                        )
+                        continue
+                except Exception:
+                    pass
 
             # 2. Standard / Scientific Math Expression
             sanitized = cls.sanitize_expression(code_part)
@@ -1135,8 +1182,8 @@ def format_timestamp(epoch_ms: int) -> str:
 
 
 def auto_generate_title(text: str) -> str:
-    for line in text.splitlines():
-        cleaned = line.strip().lstrip("#").strip()
+    for line in text.split("\n"):
+        cleaned = line.rstrip("\r").strip().lstrip("#").strip()
         if cleaned:
             return cleaned[:28] + ("…" if len(cleaned) > 28 else "")
     now_str = datetime.datetime.now().strftime("%b %d, %H:%M")
@@ -1159,6 +1206,7 @@ class OmniCalcEditor(QPlainTextEdit):
         super().__init__(parent)
         self._line_evals: list[LineEval] = []
         self._result_color = QColor(PALETTE_DARK["result"])
+        self._pinch_zoom_acc: float = 0.0
 
         # Remove frame and scrollbars completely
         self.setFrameShape(QFrame.Shape.NoFrame)
@@ -1225,17 +1273,26 @@ class OmniCalcEditor(QPlainTextEdit):
                 if ev.display_result:
                     res_text = f"= {ev.display_result}"
                     res_width = fm.horizontalAdvance(res_text)
-                    line_text = block.text()
-                    input_width = input_fm.horizontalAdvance(line_text)
+                    layout = block.layout()
+                    draw_top = rect.top()
+                    draw_height = rect.height()
+                    if layout is not None and layout.lineCount() > 0:
+                        last_line = layout.lineAt(layout.lineCount() - 1)
+                        input_width = last_line.naturalTextWidth()
+                        line_rect = last_line.rect()
+                        draw_top = rect.top() + line_rect.top()
+                        draw_height = line_rect.height()
+                    else:
+                        input_width = input_fm.horizontalAdvance(block.text())
 
                     # Only draw right-aligned result if it does not collide with typed math
                     available_x = vp_width - res_width - 4
                     if available_x > input_width + 24:
                         draw_rect = QRect(
                             int(available_x),
-                            int(rect.top()),
+                            int(draw_top),
                             int(res_width + 4),
-                            int(rect.height()),
+                            int(max(1.0, draw_height)),
                         )
                         painter.drawText(
                             draw_rect,
@@ -1265,7 +1322,7 @@ class OmniCalcEditor(QPlainTextEdit):
             super().insertFromMimeData(source)
 
     def wheelEvent(self, e: Any) -> None:
-        if e.modifiers() & Qt.KeyboardModifier.ControlModifier:
+        if e.modifiers() & CMD_MODS:
             delta = e.angleDelta().y()
             window = self.window()
             adjust = getattr(window, "adjust_font_size", None)
@@ -1277,6 +1334,26 @@ class OmniCalcEditor(QPlainTextEdit):
             e.accept()
             return
         super().wheelEvent(e)
+
+    def event(self, e: QEvent | None) -> bool:
+        """Support native macOS two-finger trackpad pinch-to-zoom gestures."""
+        if e is not None and e.type() == QEvent.Type.NativeGesture:
+            gesture_type = getattr(e, "gestureType", lambda: None)()
+            if gesture_type == Qt.NativeGestureType.ZoomNativeGesture:
+                val = float(getattr(e, "value", lambda: 0.0)())
+                self._pinch_zoom_acc += val
+                window = self.window()
+                adjust = getattr(window, "adjust_font_size", None)
+                if callable(adjust):
+                    if self._pinch_zoom_acc >= 0.12:
+                        adjust(1)
+                        self._pinch_zoom_acc = 0.0
+                    elif self._pinch_zoom_acc <= -0.12:
+                        adjust(-1)
+                        self._pinch_zoom_acc = 0.0
+                e.accept()
+                return True
+        return super().event(e)
 
 
 class ClickableLabel(QLabel):
@@ -1430,7 +1507,9 @@ class SavedCalculationsView(QWidget):
             pin_tag = "* " if sheet.is_pinned else ""
             title_col = f"{marker}{pin_tag}{sheet.title[:22]:<24}"
             preview = " ; ".join(
-                line.strip() for line in sheet.content.strip().splitlines() if line.strip()
+                line.rstrip("\r").strip()
+                for line in sheet.content.strip().split("\n")
+                if line.rstrip("\r").strip()
             )[:32]
             res_str = f"= {sheet.last_result}" if sheet.last_result else ""
             meta_str = f"{res_str:<16}  {format_timestamp(sheet.updated_at)}"
@@ -1506,26 +1585,27 @@ class SavedCalculationsView(QWidget):
             if key == Qt.Key.Key_Escape:
                 self._on_close()
                 return True
-            if (mods & Qt.KeyboardModifier.ControlModifier) and key == Qt.Key.Key_P:
+            if (mods & CMD_MODS) and key == Qt.Key.Key_P:
                 if self._sheets:
                     self.repo.toggle_pin(self._sheets[self._selected_idx])
                     self.refresh_list()
                 return True
-            if (mods & Qt.KeyboardModifier.ControlModifier) and key == Qt.Key.Key_E:
+            if (mods & CMD_MODS) and key == Qt.Key.Key_E:
                 if self._sheets:
                     self._on_export_sheet(self._sheets[self._selected_idx])
                 return True
-            if key == Qt.Key.Key_Delete or (
-                (mods & Qt.KeyboardModifier.ControlModifier) and key == Qt.Key.Key_D
-            ):
-                if self._sheets:
-                    self._on_delete_sheet(self._sheets[self._selected_idx])
-                    self.refresh_list()
+            if key == Qt.Key.Key_Delete:
+                self.delete_selected_sheet()
                 return True
-            if (mods & Qt.KeyboardModifier.ControlModifier) and key == Qt.Key.Key_Z:
+            if (mods & CMD_MODS) and key == Qt.Key.Key_Z:
                 if self._on_undo_delete is not None and self._on_undo_delete():
                     return True
         return super().eventFilter(watched, event)
+
+    def delete_selected_sheet(self) -> None:
+        if self._sheets:
+            self._on_delete_sheet(self._sheets[self._selected_idx])
+            self.refresh_list()
 
 
 class ShortcutsHelpView(QWidget):
@@ -1543,7 +1623,7 @@ class ShortcutsHelpView(QWidget):
         ("commit result", f"{MOD_KEY}+enter / {MOD_KEY}+return (insert = result)"),
         ("copy line result", f"{MOD_KEY}+c (when no selection)"),
         ("copy all + results", f"{MOD_KEY}+shift+c"),
-        ("angle mode", f"{MOD_KEY}+d / alt+d (deg / rad)"),
+        ("angle mode", f"{MOD_KEY}+d / {'option+d' if IS_MACOS else 'alt+d'} (deg / rad)"),
         ("new math pad", f"{MOD_KEY}+n"),
         ("open file", f"{MOD_KEY}+o"),
         ("save calculation", f"{MOD_KEY}+s / {MOD_KEY}+shift+s"),
@@ -1551,9 +1631,11 @@ class ShortcutsHelpView(QWidget):
         ("find in pad", f"{MOD_KEY}+f"),
         ("wipe buffer", f"{MOD_KEY}+w / {MOD_KEY}+shift+bksp"),
         ("font size", f"{MOD_KEY}+= / {MOD_KEY}+- / {MOD_KEY}+0"),
+        ("zoom gesture", "two-finger pinch / cmd+scroll" if IS_MACOS else "ctrl+scroll"),
         ("font family", f"{MOD_KEY}+m (mono / sans)"),
         ("surface theme", f"{MOD_KEY}+shift+d (dark / amoled / light)"),
         ("telemetry corner", f"{MOD_KEY}+i (hidden / minimal / full)"),
+        ("window move", f"{'option+drag' if IS_MACOS else 'alt+drag'} / edge drag (frameless)"),
         ("frameless mode", f"f11 / {MOD_KEY}+shift+f"),
         ("quit / back", f"esc / {MOD_KEY}+q"),
     ]
@@ -1655,11 +1737,16 @@ class OmniCalcWindow(QMainWindow):
         self._suppress_find_recompute: bool = False
         self._show_save_prompt: bool = False
         self._has_closed: bool = False
+        self._manual_drag_offset: QPoint | None = None
+        self._manual_resize_edges: Qt.Edge = Qt.Edge(0)
+        self._manual_resize_origin_pos: QPoint | None = None
+        self._manual_resize_origin_geom: QRect | None = None
 
         self.setWindowTitle("OmniCalc")
         self.setWindowIcon(load_app_icon())
         self.resize(760, 520)
         self.setMinimumSize(320, 200)
+        self.setMouseTracking(True)
 
         if self._frameless:
             self.setWindowFlags(
@@ -1670,12 +1757,13 @@ class OmniCalcWindow(QMainWindow):
         self._apply_theme_and_typography()
         self._setup_shortcuts()
 
-        # Install event filters for Alt+drag and frameless edge drag/resize
+        # Install event filters for Option/Alt+drag and frameless edge drag/resize
         self.installEventFilter(self)
         self.editor.installEventFilter(self)
         viewport = self.editor.viewport()
         if viewport is not None:
             viewport.installEventFilter(self)
+            viewport.setMouseTracking(True)
 
         # Load CLI file if passed, else restore draft if any
         if initial_file and Path(initial_file).is_file():
@@ -1800,6 +1888,11 @@ class OmniCalcWindow(QMainWindow):
         self._draft_timer.setSingleShot(True)
         self._draft_timer.timeout.connect(self._flush_draft_state)
 
+        self._prefs_timer = QTimer(self)
+        self._prefs_timer.setSingleShot(True)
+        self._prefs_timer.setInterval(300)
+        self._prefs_timer.timeout.connect(self._save_appearance_prefs)
+
     # -----------------------------------------------------------------------
     # Palette & Typography
     # -----------------------------------------------------------------------
@@ -1807,7 +1900,17 @@ class OmniCalcWindow(QMainWindow):
     def palette_dict(self) -> dict[str, str]:
         return PALETTES[self._theme_idx]
 
-    def _apply_theme_and_typography(self) -> None:
+    def _save_appearance_prefs(self) -> None:
+        self.repo.set_prefs(
+            {
+                "font_size": str(self._font_size),
+                "is_monospace": "1" if self._is_monospace else "0",
+                "theme_idx": str(self._theme_idx),
+                "angle_mode": self._angle_mode,
+            }
+        )
+
+    def _apply_theme_and_typography(self, persist: bool = True, debounce_persist: bool = False) -> None:
         p = self.palette_dict
         self._font = select_font(self._font_size, is_monospace=self._is_monospace)
         self._meta_font = QFont(self._font)
@@ -1857,23 +1960,21 @@ class OmniCalcWindow(QMainWindow):
 
         self.library_view.apply_theme_and_font(p, self._font, self._meta_font)
         self.help_view.apply_theme_and_font(p, self._font, self._meta_font)
+        self.editor.set_evaluations(self._current_evals, p["result"])
 
-        self.repo.set_prefs(
-            {
-                "font_size": str(self._font_size),
-                "is_monospace": "1" if self._is_monospace else "0",
-                "theme_idx": str(self._theme_idx),
-                "angle_mode": self._angle_mode,
-            }
-        )
-
-        self._recalculate_math()
+        if persist:
+            if debounce_persist:
+                self._prefs_timer.start()
+            else:
+                if self._prefs_timer.isActive():
+                    self._prefs_timer.stop()
+                self._save_appearance_prefs()
 
     def adjust_font_size(self, delta: int) -> None:
         new_size = max(MIN_FONT_SIZE, min(MAX_FONT_SIZE, self._font_size + delta))
         if new_size != self._font_size:
             self._font_size = new_size
-            self._apply_theme_and_typography()
+            self._apply_theme_and_typography(persist=True, debounce_persist=True)
 
     def reset_typography(self) -> None:
         self._font_size = DEFAULT_FONT_SIZE
@@ -2454,72 +2555,75 @@ class OmniCalcWindow(QMainWindow):
                 shortcut.activated.connect(callback)
 
     def _setup_shortcuts(self) -> None:
-        # Escape & Ctrl+Q: close active overlay/bar first, else instant quit
+        def _cmd_seqs(*combos: str) -> list[QKeySequence]:
+            seqs = [QKeySequence(f"Ctrl+{c}") for c in combos]
+            if IS_MACOS:
+                seqs.extend(QKeySequence(f"Meta+{c}") for c in combos)
+            return seqs
+
+        # Escape & Cmd/Ctrl+Q: close active overlay/bar first, else instant quit
         self._bind_shortcuts([QKeySequence(Qt.Key.Key_Escape)], self._handle_escape)
-        self._bind_shortcuts([QKeySequence("Ctrl+Q")], self.instant_quit)
+        self._bind_shortcuts(_cmd_seqs("Q"), self.instant_quit)
 
         # File & Saved Calculations Library shortcuts
-        self._bind_shortcuts([QKeySequence("Ctrl+N")], self.new_math_pad)
-        self._bind_shortcuts([QKeySequence("Ctrl+O")], self.open_file_dialog)
-        self._bind_shortcuts([QKeySequence("Ctrl+S")], self._handle_ctrl_s)
-        self._bind_shortcuts([QKeySequence("Ctrl+Shift+S")], self.save_to_file_dialog)
+        self._bind_shortcuts(_cmd_seqs("N"), self.new_math_pad)
+        self._bind_shortcuts(_cmd_seqs("O"), self.open_file_dialog)
+        self._bind_shortcuts(_cmd_seqs("S"), self._handle_ctrl_s)
+        self._bind_shortcuts(_cmd_seqs("Shift+S"), self.save_to_file_dialog)
         self._bind_shortcuts(
-            [QKeySequence("Ctrl+L"), QKeySequence("Ctrl+H"), QKeySequence("Ctrl+Shift+O")],
+            _cmd_seqs("L", "H", "Shift+O"),
             self.toggle_saved_sheets_view,
         )
 
         # Math operations: Commit result, Toggle DEG/RAD, Copy All with results
         self._bind_shortcuts(
-            [QKeySequence("Ctrl+Return"), QKeySequence("Ctrl+Enter")],
+            _cmd_seqs("Return", "Enter"),
             self.commit_current_line_result,
         )
-        self._bind_shortcuts(
-            [QKeySequence("Ctrl+D"), QKeySequence("Alt+D")],
-            self.toggle_angle_mode,
-        )
-        self._bind_shortcuts([QKeySequence("Ctrl+Shift+C")], self.copy_all_with_results)
+        self._bind_shortcuts(_cmd_seqs("D"), self._handle_ctrl_d)
+        self._bind_shortcuts([QKeySequence("Alt+D")], self.toggle_angle_mode)
+        self._bind_shortcuts(_cmd_seqs("Shift+C"), self.copy_all_with_results)
 
         # Clear / Wipe buffer
         self._bind_shortcuts(
-            [QKeySequence("Ctrl+W"), QKeySequence("Ctrl+Shift+Backspace")],
+            _cmd_seqs("W", "Shift+Backspace"),
             self.wipe_pad_with_undo,
         )
 
         # Find in pad
-        self._bind_shortcuts([QKeySequence("Ctrl+F")], self.toggle_find_bar)
+        self._bind_shortcuts(_cmd_seqs("F"), self.toggle_find_bar)
 
         # Typography scaling, font family toggle, surface theme toggle, telemetry cycle
         self._bind_shortcuts(
-            [
-                QKeySequence("Ctrl+="),
-                QKeySequence("Ctrl++"),
-                QKeySequence(QKeySequence.StandardKey.ZoomIn),
-            ],
+            _cmd_seqs("=", "+") + [QKeySequence(QKeySequence.StandardKey.ZoomIn)],
             lambda: self.adjust_font_size(1),
         )
         self._bind_shortcuts(
-            [
-                QKeySequence("Ctrl+-"),
-                QKeySequence(QKeySequence.StandardKey.ZoomOut),
-            ],
+            _cmd_seqs("-") + [QKeySequence(QKeySequence.StandardKey.ZoomOut)],
             lambda: self.adjust_font_size(-1),
         )
-        self._bind_shortcuts([QKeySequence("Ctrl+0")], self.reset_typography)
-        self._bind_shortcuts([QKeySequence("Ctrl+M")], self.toggle_monospace)
-        self._bind_shortcuts([QKeySequence("Ctrl+Shift+D")], self.toggle_surface_theme)
-        self._bind_shortcuts([QKeySequence("Ctrl+I")], self.cycle_stat_display_mode)
+        self._bind_shortcuts(_cmd_seqs("0"), self.reset_typography)
+        self._bind_shortcuts(_cmd_seqs("M"), self.toggle_monospace)
+        self._bind_shortcuts(_cmd_seqs("Shift+D"), self.toggle_surface_theme)
+        self._bind_shortcuts(_cmd_seqs("I"), self.cycle_stat_display_mode)
 
-        # Frameless window mode (F11 / Ctrl+Shift+F)
+        # Frameless window mode (F11 / Cmd/Ctrl+Shift+F)
         self._bind_shortcuts(
-            [QKeySequence(Qt.Key.Key_F11), QKeySequence("Ctrl+Shift+F")],
+            [QKeySequence(Qt.Key.Key_F11)] + _cmd_seqs("Shift+F"),
             self.toggle_frameless,
         )
 
-        # Shortcuts & syntax reference overlay (F1 / Ctrl+/)
+        # Shortcuts & syntax reference overlay (F1 / Cmd/Ctrl+/)
         self._bind_shortcuts(
-            [QKeySequence(Qt.Key.Key_F1), QKeySequence("Ctrl+/")],
+            [QKeySequence(Qt.Key.Key_F1)] + _cmd_seqs("/"),
             self.toggle_help_view,
         )
+
+    def _handle_ctrl_d(self) -> None:
+        if self.stack.currentIndex() == 1:
+            self.library_view.delete_selected_sheet()
+            return
+        self.toggle_angle_mode()
 
     def _handle_escape(self) -> None:
         if self.stack.currentIndex() != 0:
@@ -2560,16 +2664,64 @@ class OmniCalcWindow(QMainWindow):
 
         return edges
 
+    def _start_window_move(self, global_pos: QPoint) -> None:
+        win_handle = self.windowHandle()
+        if win_handle is not None and win_handle.startSystemMove():
+            return
+        # Fallback manual drag for macOS Cocoa frameless windows
+        self._manual_drag_offset = global_pos - self.frameGeometry().topLeft()
+
+    def _update_frameless_resize_cursor(self, watched: Any, win_pos: QPoint) -> None:
+        edges = self._detect_resize_edges(win_pos)
+        if edges == (Qt.Edge.LeftEdge | Qt.Edge.TopEdge) or edges == (
+            Qt.Edge.RightEdge | Qt.Edge.BottomEdge
+        ):
+            shape = Qt.CursorShape.SizeFDiagCursor
+        elif edges == (Qt.Edge.RightEdge | Qt.Edge.TopEdge) or edges == (
+            Qt.Edge.LeftEdge | Qt.Edge.BottomEdge
+        ):
+            shape = Qt.CursorShape.SizeBDiagCursor
+        elif edges & (Qt.Edge.LeftEdge | Qt.Edge.RightEdge):
+            shape = Qt.CursorShape.SizeHorCursor
+        elif edges & (Qt.Edge.TopEdge | Qt.Edge.BottomEdge):
+            shape = Qt.CursorShape.SizeVerCursor
+        else:
+            viewport = self.editor.viewport()
+            if watched is self.editor or (viewport is not None and watched is viewport):
+                shape = Qt.CursorShape.IBeamCursor
+            else:
+                shape = Qt.CursorShape.ArrowCursor
+        self.setCursor(shape)
+
+    def _apply_manual_resize(self, global_pt: QPoint) -> None:
+        if self._manual_resize_origin_pos is None or self._manual_resize_origin_geom is None:
+            return
+        delta = global_pt - self._manual_resize_origin_pos
+        orig: QRect = self._manual_resize_origin_geom
+        left, top, right, bottom = orig.left(), orig.top(), orig.right(), orig.bottom()
+        min_w = max(200, self.minimumWidth())
+        min_h = max(140, self.minimumHeight())
+        edges = self._manual_resize_edges
+        if edges & Qt.Edge.LeftEdge:
+            left = min(right - min_w + 1, left + delta.x())
+        if edges & Qt.Edge.RightEdge:
+            right = max(left + min_w - 1, right + delta.x())
+        if edges & Qt.Edge.TopEdge:
+            top = min(bottom - min_h + 1, top + delta.y())
+        if edges & Qt.Edge.BottomEdge:
+            bottom = max(top + min_h - 1, bottom + delta.y())
+        self.setGeometry(QRect(left, top, right - left + 1, bottom - top + 1))
+
     def eventFilter(self, a0: Any, a1: Any) -> bool:
         watched, event = a0, a1
         if event.type() == QEvent.Type.KeyPress:
             key = event.key()
             mods = event.modifiers()
 
-            # Smart Ctrl+C on editor: copy line result when no text is selected
+            # Smart Cmd/Ctrl+C on editor: copy line result when no text is selected
             if (
                 watched is self.editor
-                and (mods & Qt.KeyboardModifier.ControlModifier)
+                and (mods & CMD_MODS)
                 and not (mods & Qt.KeyboardModifier.ShiftModifier)
                 and key == Qt.Key.Key_C
             ):
@@ -2598,36 +2750,64 @@ class OmniCalcWindow(QMainWindow):
 
             if (
                 self.stack.currentIndex() == 1
-                and (mods & Qt.KeyboardModifier.ControlModifier)
+                and (mods & CMD_MODS)
                 and key == Qt.Key.Key_Z
                 and self._last_deleted_sheet is not None
             ):
                 self.undo_delete_sheet()
                 return True
 
-        # Support Alt+LeftDrag to move, and border dragging to move/resize when frameless
+        # Support Option/Alt+LeftDrag to move, and border dragging to move/resize when frameless
         if event.type() == QEvent.Type.MouseButtonPress:
             if event.button() == Qt.MouseButton.LeftButton:
-                win_handle = self.windowHandle()
-                if win_handle is not None:
-                    if event.modifiers() & Qt.KeyboardModifier.AltModifier:
-                        win_handle.startSystemMove()
+                global_pt = event.globalPosition().toPoint()
+                if event.modifiers() & Qt.KeyboardModifier.AltModifier:
+                    self._start_window_move(global_pt)
+                    return True
+
+                if self._frameless:
+                    win_pos = self.mapFromGlobal(global_pt)
+                    edges = self._detect_resize_edges(win_pos)
+                    win_handle = self.windowHandle()
+                    if edges:
+                        if win_handle is not None and win_handle.startSystemResize(edges):
+                            return True
+                        self._manual_resize_edges = edges
+                        self._manual_resize_origin_pos = global_pt
+                        self._manual_resize_origin_geom = self.geometry()
+                        return True
+                    if (
+                        win_pos.x() < PADDING_PX
+                        or win_pos.x() > self.width() - PADDING_PX
+                        or win_pos.y() < PADDING_PX
+                        or win_pos.y() > self.height() - PADDING_PX
+                    ):
+                        self._start_window_move(global_pt)
                         return True
 
-                    if self._frameless:
-                        win_pos = self.mapFromGlobal(event.globalPosition().toPoint())
-                        edges = self._detect_resize_edges(win_pos)
-                        if edges:
-                            win_handle.startSystemResize(edges)
-                            return True
-                        if (
-                            win_pos.x() < PADDING_PX
-                            or win_pos.x() > self.width() - PADDING_PX
-                            or win_pos.y() < PADDING_PX
-                            or win_pos.y() > self.height() - PADDING_PX
-                        ):
-                            win_handle.startSystemMove()
-                            return True
+        if event.type() == QEvent.Type.MouseMove:
+            if self._manual_resize_origin_pos is not None:
+                if event.buttons() & Qt.MouseButton.LeftButton:
+                    self._apply_manual_resize(event.globalPosition().toPoint())
+                    return True
+                self._manual_resize_edges = Qt.Edge(0)
+                self._manual_resize_origin_pos = None
+                self._manual_resize_origin_geom = None
+            elif self._manual_drag_offset is not None:
+                if event.buttons() & Qt.MouseButton.LeftButton:
+                    self.move(event.globalPosition().toPoint() - self._manual_drag_offset)
+                    return True
+                self._manual_drag_offset = None
+            elif self._frameless and not (event.buttons() & Qt.MouseButton.LeftButton):
+                win_pos = self.mapFromGlobal(event.globalPosition().toPoint())
+                self._update_frameless_resize_cursor(watched, win_pos)
+
+        if event.type() == QEvent.Type.MouseButtonRelease:
+            self._manual_drag_offset = None
+            self._manual_resize_edges = Qt.Edge(0)
+            self._manual_resize_origin_pos = None
+            self._manual_resize_origin_geom = None
+
         return super().eventFilter(watched, event)
 
     def _wipe_memory(self) -> None:
@@ -2678,6 +2858,16 @@ def run_self_tests() -> int:
             "100 C to F",
             "0 C to K",
             "2.5 kg in g",
+            "10 fl oz in ml",
+            "2 imp gal to l",
+            "35 mpg imp to km/l",
+            "10 l in imp gal",
+            "0 mpg in L/100km",
+            "0 L/100km in mpg",
+            "gcd(12, 18, 6)",
+            "lcm(4, 6, 8)",
+            "tan(90)",
+            "gcd(4.5, 2)",
         ]
     )
     evals = OmniCalcEngine.evaluate_document(sample, angle_mode="DEG")
@@ -2696,18 +2886,51 @@ def run_self_tests() -> int:
         11: "212 °F",
         12: "273.15 K",
         13: "2500 g",
+        14: "295.735296 mL",
+        15: "9.09218 L",
+        16: "12.390214 km/L",
+        17: "2.199692 imp gal",
+        18: "infinity",
+        19: "infinity",
+        20: "6",
+        21: "24",
+        22: None,
+        23: None,
     }
     for idx, exp_str in expected.items():
         got = evals[idx].display_result
         assert got == exp_str, f"Line {idx} ({evals[idx].raw_text}): expected '{exp_str}', got '{got}'"
-    print("OmniCalc self-test passed (14/14 assertions).")
+
+    ff_evals = OmniCalcEngine.evaluate_document("1 + 1\f2 + 2\n3 + 3", angle_mode="DEG")
+    assert len(ff_evals) == 2 and ff_evals[1].display_result == "6", f"Form-feed broke line alignment: {ff_evals}"
+    print(f"OmniCalc self-test passed ({len(expected) + 1}/{len(expected) + 1} assertions).")
     return 0
+
+
+class MacFileOpenFilter(QObject):
+    """Intercepts macOS Finder / Dock QFileOpenEvent to open dropped .txt/.calc/.json files."""
+
+    def __init__(self, handler: Any) -> None:
+        parent = handler if isinstance(handler, QObject) else QApplication.instance()
+        super().__init__(parent)
+        self._handler = handler if callable(handler) else handler.load_file_from_path
+
+    def eventFilter(self, a0: Any, a1: Any) -> bool:
+        event = a1
+        if event is not None and event.type() == QEvent.Type.FileOpen:
+            file_str = getattr(event, "file", lambda: "")()
+            if file_str and Path(file_str).is_file():
+                self._handler(Path(file_str))
+                return True
+        return super().eventFilter(a0, a1)
 
 
 def main() -> int:
     if "--self-test" in sys.argv:
         return run_self_tests()
 
+    if IS_MACOS:
+        QApplication.setAttribute(Qt.ApplicationAttribute.AA_DontUseNativeMenuBar, True)
     QApplication.setDesktopSettingsAware(True)
     app = QApplication(sys.argv)
     app.setApplicationName("omnicalc")
@@ -2729,6 +2952,9 @@ def main() -> int:
     window = OmniCalcWindow(
         initial_file=initial_file, start_frameless=start_frameless
     )
+    if IS_MACOS:
+        file_open_filter = MacFileOpenFilter(window)
+        app.installEventFilter(file_open_filter)
     window.show()
     return app.exec()
 

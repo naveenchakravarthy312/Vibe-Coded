@@ -1,0 +1,41 @@
+.class final Lcom/google/android/gms/internal/ads/zzfro;
+.super Ljava/lang/Object;
+.source "com.google.android.gms:play-services-ads@@25.5.0"
+
+# interfaces
+.implements Lcom/google/android/gms/internal/ads/zzhed;
+
+
+# instance fields
+.field final synthetic zza:Lcom/google/android/gms/internal/ads/zzfrj;
+
+
+# direct methods
+.method constructor <init>(Lcom/google/android/gms/internal/ads/zzfrj;)V
+    .locals 0
+
+    iput-object p1, p0, Lcom/google/android/gms/internal/ads/zzfro;->zza:Lcom/google/android/gms/internal/ads/zzfrj;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final zza(Ljava/lang/Throwable;)V
+    .locals 0
+
+    return-void
+.end method
+
+.method public final zzb(Ljava/lang/Object;)V
+    .locals 0
+
+    .line 1
+    iget-object p1, p0, Lcom/google/android/gms/internal/ads/zzfro;->zza:Lcom/google/android/gms/internal/ads/zzfrj;
+
+    invoke-interface {p1}, Lcom/google/android/gms/internal/ads/zzfrj;->zza()Lcom/google/android/gms/internal/ads/zzfrj;
+
+    return-void
+.end method

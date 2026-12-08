@@ -1,0 +1,146 @@
+Type: Unity.Services.Core.Networking.Internal.ReadOnlyHttpResponse
+
+Method: System.Void .ctor(Unity.Services.Core.Networking.Internal.HttpResponse response)
+
+Disassembly:
+	0x03683DEC ADRP X20, 0x59B000
+	0x03683DF0 LDR X26, [X26 + 0xD00]
+
+ISIL:
+	001 Move [X0], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Unity.Services.Core.Networking.Internal.ReadOnlyHttpRequest get_Request()
+
+Disassembly:
+	0x03683DF4 LDRB W8, [X21 + 0x3DD]
+	0x03683DF8 LDR X25, [X25 + 0x948]
+	0x03683DFC LDR X20, [X20 + 0xEE0]
+	0x03683E00 MOV X22, X1
+	0x03683E04 MOV X19, X0
+	0x03683E08 TBNZ X8, 0x0, 0x3683F10
+
+ISIL:
+	001 Move X8, [X0]
+	002 Compare X8, 0
+	003 JumpIfEqual {6}
+	004 Move X0, [X8+16]
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+
+Method: System.Collections.Generic.IReadOnlyDictionary`2<System.String, System.String> get_Headers()
+
+Disassembly:
+	0x03683E0C ADRP X0, 0x59B000
+	0x03683E10 LDR X0, [X0 + 0xEE8]
+	0x03683E14 BL 0x19C5C00
+	0x03683E18 ADRP X0, 0x59B000
+	0x03683E1C LDR X0, [X0 + 0xEF0]
+	0x03683E20 BL 0x19C5C00
+
+ISIL:
+	001 Move X8, [X0]
+	002 Compare X8, 0
+	003 JumpIfEqual {6}
+	004 Move X0, [X8+24]
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+
+Method: System.Byte[] get_Data()
+
+Disassembly:
+	0x03683E24 ADRP X0, 0x59B000
+	0x03683E28 LDR X0, [X0 + 0xEF8]
+	0x03683E2C BL 0x19C5C00
+	0x03683E30 ADRP X0, 0x59B000
+	0x03683E34 LDR X0, [X0 + 0xF00]
+	0x03683E38 BL 0x19C5C00
+
+ISIL:
+	001 Move X8, [X0]
+	002 Compare X8, 0
+	003 JumpIfEqual {6}
+	004 Move X0, [X8+32]
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+
+Method: System.Int64 get_StatusCode()
+
+Disassembly:
+	0x03683E3C ADRP X0, 0x59B000
+	0x03683E40 LDR X0, [X0 + 0xF08]
+	0x03683E44 BL 0x19C5C00
+	0x03683E48 ADRP X0, 0x59B000
+	0x03683E4C LDR X0, [X0 + 0xF10]
+	0x03683E50 BL 0x19C5C00
+
+ISIL:
+	001 Move X8, [X0]
+	002 Compare X8, 0
+	003 JumpIfEqual {6}
+	004 Move X0, [X8+40]
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+
+Method: System.String get_ErrorMessage()
+
+Disassembly:
+	0x03683E54 ADRP X0, 0x59B000
+	0x03683E58 LDR X0, [X0 + 0xF18]
+	0x03683E5C BL 0x19C5C00
+	0x03683E60 ADRP X0, 0x59B000
+	0x03683E64 LDR X0, [X0 + 0xF20]
+	0x03683E68 BL 0x19C5C00
+
+ISIL:
+	001 Move X8, [X0]
+	002 Compare X8, 0
+	003 JumpIfEqual {6}
+	004 Move X0, [X8+48]
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+
+Method: System.Boolean get_IsHttpError()
+
+Disassembly:
+	0x03683E6C ADRP X0, 0x551000
+	0x03683E70 LDR X0, [X0 + 0xD60]
+	0x03683E74 BL 0x19C5C00
+	0x03683E78 ADRP X0, 0x57B000
+	0x03683E7C LDR X0, [X0 + 0x9D8]
+	0x03683E80 BL 0x19C5C00
+
+ISIL:
+	001 Move X8, [X0]
+	002 Compare X8, 0
+	003 JumpIfEqual {6}
+	004 Move W0, [X8+56]
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+
+Method: System.Boolean get_IsNetworkError()
+
+Disassembly:
+	0x03683E84 ADRP X0, 0x57B000
+	0x03683E88 LDR X0, [X0 + 0x9E0]
+	0x03683E8C BL 0x19C5C00
+	0x03683E90 ADRP X0, 0x552000
+	0x03683E94 LDR X0, [X0 + 0x588]
+	0x03683E98 BL 0x19C5C00
+
+ISIL:
+	001 Move X8, [X0]
+	002 Compare X8, 0
+	003 JumpIfEqual {6}
+	004 Move W0, [X8+57]
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+

@@ -1,0 +1,35 @@
+Type: Unity.Mathematics.double2+DebuggerProxy
+
+Method: System.Void .ctor(Unity.Mathematics.double2 v)
+
+Disassembly:
+	0x03587314 AND W15, W15, 0xFFFE000
+	0x03587318 FMOV W14, S0
+	0x0358731C CSEL W11, W14, W11, EQ
+	0x03587320 ANDS W14, W8, W13, 0xD
+	0x03587324 CMP W14, W8
+	0x03587328 CSEL W14, W10, W31, EQ
+	0x0358732C ANDS W31, W8, W13, 0xD
+	0x03587330 UBFM W8, W0, 0xF, 0x1F
+	0x03587334 ADD W14, W15, W14
+	0x03587338 ADD W12, W14, W12
+	0x0358733C ADD W10, W14, W10
+
+ISIL:
+	001 Move [X31-32], D9
+	002 Move [X31-24], D8
+	003 Move [X31+16], X30
+	004 Move [X31+24], X19
+	005 Move X1, X31
+	006 Move D8, D1
+	007 Move D9, D0
+	008 Move X19, X0
+	009 Call Object..ctor, X0
+	010 Move [X19+16], D9
+	011 Move [X19+24], D8
+	012 Move X30, [X31+16]
+	013 Move X19, [X31+24]
+	014 Move D9, [X31+32]
+	015 Move D8, [X31+40]
+	016 Return 
+

@@ -16,6 +16,7 @@ A clean, modern, zero-chrome desktop GUI wrapper for `yt-dlp` on Linux built wit
    - **Uniform Monospace Typography:** Uses the system's preferred monospace stack (`JetBrains Mono`, `Fira Code`, `Cascadia Code`, `monospace`) uniformly across every control.
    - **Inline `F1` Shortcuts Reference:** Press `F1` at any time to toggle the inline keyboard shortcut cheat sheet.
    - **Media-Aware Clipboard Detection:** Silently detects links from recognized media platforms (YouTube, SoundCloud, Bandcamp, Vimeo, Twitch, etc.) and auto-fills empty or completed inputs without pasting unrelated web links.
+   - **Session Persistence:** Automatically saves and restores the last output directory, last downloaded URL/playlist, and last format profile in `~/.config/yt-dlp-downloader/state.json`.
 
 3. **Smart Playlist Sync Engine:**
    - **Sync (`Ctrl + S`):** Optional safety-controlled synchronization mode that keeps local directories perfectly aligned with YouTube playlists.
@@ -31,7 +32,9 @@ A clean, modern, zero-chrome desktop GUI wrapper for `yt-dlp` on Linux built wit
    - **Playlist (`Ctrl + P`):** Toggleable option to download complete playlists (`--yes-playlist` / `noplaylist: False`). Automatically detects `list=` parameters in pasted URLs.
    - **Number tracks (`Ctrl + N`):** Option to prefix filenames with their track index (e.g., `01 - First Song.mp3`, `02 - Second Song.mp3`), preserving their playback sequence when sorted alphabetically in file managers.
 
-5. **Native Python Engine & Non-Blocking Worker (`QThread`):**
+5. **Fast Launch & Native Python Engine (`QThread`):**
+   - **Instant Window Launch:** Hands off cleanly to the local `.venv` before heavy imports, defers loading `yt_dlp` until after the window paints, and pre-warms `yt_dlp` in a background daemon thread.
+   - **Always-On Author Metadata:** Automatically embeds artist/author, title, album, and upload date tags (`FFmpegMetadata`) into every downloaded track across all supported formats whenever `ffmpeg` is available.
    - Directly drives `yt_dlp.YoutubeDL` in Python rather than piping shell subprocesses.
    - All network extraction, downloads, audio conversion (MP3/FLAC), and FFmpeg muxing run asynchronously in a dedicated `DownloadWorker` thread.
    - Clean cancellation via `yt_dlp.utils.DownloadCancelled` and graceful thread shutdown on window close (`closeEvent`).

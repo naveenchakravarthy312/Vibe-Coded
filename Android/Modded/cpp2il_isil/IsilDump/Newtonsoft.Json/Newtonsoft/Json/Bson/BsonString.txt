@@ -1,0 +1,76 @@
+Type: Newtonsoft.Json.Bson.BsonString
+
+Method: System.Int32 get_ByteCount()
+
+Disassembly:
+	0x0300AF90 LDR W8, [X0 + 0x18]
+	0x0300AF94 SDIV W9, W8, W1
+
+ISIL:
+	001 Move W0, [X0+44]
+	002 Return X0
+
+Method: System.Void set_ByteCount(System.Int32 value)
+
+Disassembly:
+	0x0300AF98 SUBS W9, W9, 0x2
+	0x0300AF9C B.EQ 0x300AFF4
+
+ISIL:
+	001 Move [X0+44], W1
+	002 Return 
+
+Method: System.Boolean get_IncludeLength()
+
+Disassembly:
+	0x0300AFA0 UBFM W10, W9, 0x1, 0x1F
+	0x0300AFA4 ADD W11, W10, 0x1
+
+ISIL:
+	001 Move W0, [X0+48]
+	002 Return X0
+
+Method: System.Void .ctor(System.Object value, System.Boolean includeLength)
+
+Disassembly:
+	0x0300AB64 B.LT 0x300AC18
+	0x0300AB68 ADRP X24, 0xBF2000
+	0x0300AB6C MOV X25, X31
+	0x0300AB70 LDR X24, [X24 + 0x728]
+	0x0300AB74 LDR X8, [X19 + 0x10]
+	0x0300AB78 CBZ X8, 0x300AC8C
+	0x0300AB7C LDR W9, [X8 + 0x18]
+	0x0300AB80 CMP X25, X9
+	0x0300AB84 B.CS 0x300AC90
+	0x0300AB88 ADD X8, X8, X25, 0x3, LSL
+	0x0300AB8C LDR X23, [X8 + 0x20]
+	0x0300AB90 CBZ X23, 0x300AC8C
+	0x0300AB94 LDR X8, [X23]
+	0x0300AB98 LDR X1, [X24]
+	0x0300AB9C LDRH W9, [X8 + 0x12E]
+	0x0300ABA0 CBZ X9, 0x300ABC4
+	0x0300ABA4 LDR X10, [X8 + 0xB0]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X1, X31
+	007 Move W19, W2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move [X21+32], X20
+	011 Move X0, X21
+	012 Move X1, X20
+	013 Call 0x19C9BAC
+	014 Move [X21+16], W19
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move W8, 2
+	018 Move [X21+8], W8
+	019 Move X30, [X31+32]
+	020 Move X21, [X31+40]
+	021 Return 
+

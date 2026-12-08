@@ -1,0 +1,42 @@
+Type: Firebase.Firestore.FirebaseFirestore+<>c__DisplayClass35_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x01C1AB90 MOV X20, X2
+	0x01C1AB94 MOV X22, X1
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Object <SnapshotsInSyncHandler>b__0()
+
+Disassembly:
+	0x01C1C5F0 ADRP X0, 0x1FC1000
+	0x01C1C5F4 LDR X0, [X0 + 0x5C8]
+	0x01C1C5F8 BL 0x19C5C00
+	0x01C1C5FC ADRP X0, 0x1FC1000
+	0x01C1C600 LDR X0, [X0 + 0x940]
+	0x01C1C604 BL 0x19C5C00
+	0x01C1C608 MOVZ W8, 0x1
+	0x01C1C60C STRB W8, [X21 + 0xF12]
+	0x01C1C610 LDR X1, [X22]
+	0x01C1C614 LDR X2, [X23]
+	0x01C1C618 MOV X0, X20
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X8, [X0+16]
+	003 Compare X8, 0
+	004 JumpIfEqual {12}
+	005 Move X9, [X8+24]
+	006 Move X0, [X8+64]
+	007 Move X1, [X8+40]
+	008 NotImplemented "Instruction BLR not yet implemented."
+	009 Move X0, X31
+	010 Move X30, [X31+16]
+	011 Return X0
+	012 Call 0x19C9E78
+

@@ -23,8 +23,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Handle incoming shared text from other apps (ACTION_SEND)
-        handleIncomingIntent(intent)
+        // Handle incoming shared text from other apps (ACTION_SEND) only on fresh launch
+        if (savedInstanceState == null) {
+            handleIncomingIntent(intent)
+        }
 
         setContent {
             val uiState by viewModel.uiState.collectAsState()

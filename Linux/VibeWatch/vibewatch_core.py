@@ -106,6 +106,9 @@ def ensure_venv(script_path: Optional[Path] = None) -> None:
     except OSError:
         return
 
+    if not sys.argv or sys.argv[0] in ("", "-c", "-m") or " " in sys.argv[0] or not Path(sys.argv[0]).is_file():
+        return
+
     os.execv(str(venv_python), [str(venv_python), *sys.argv])
 
 
@@ -369,10 +372,31 @@ class ActivityDatabase:
     Implements heartbeat-merged writes (pulsetime = 5.0s) to prevent database bloat.
     """
 
-    def __init__(self, db_path: Path = DEFAULT_DB_PATH) -> None:
+    def __init__(self, db_path: Path = DEFAULT_DB_PATH, persistent: bool = False) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._persistent = bool(persistent)
+        self._persistent_conn: Optional[sqlite3.Connection] = None
         self._init_schema()
+
+    def close(self) -> None:
+        if self._persistent_conn is not None:
+            try:
+                self._persistent_conn.close()
+            except Exception:
+                pass
+            self._persistent_conn = None
+
+    @contextlib.contextmanager
+    def _write_tx(self) -> Any:
+        if self._persistent:
+            if self._persistent_conn is None:
+                self._persistent_conn = self._connect(readonly=False)
+            with self._persistent_conn:
+                yield self._persistent_conn
+        else:
+            with contextlib.closing(self._connect(readonly=False)) as conn, conn:
+                yield conn
 
     def _connect(self, readonly: bool = False) -> sqlite3.Connection:
         if readonly and self.db_path.exists():
@@ -388,7 +412,7 @@ class ActivityDatabase:
         return conn
 
     def _init_schema(self) -> None:
-        with contextlib.closing(self._connect(readonly=False)) as conn, conn:
+        with self._write_tx() as conn:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS events (
@@ -431,7 +455,7 @@ class ActivityDatabase:
         clean_class = (wm_class or "").strip()
         clean_title = (window_title or "").strip()
 
-        with contextlib.closing(self._connect(readonly=False)) as conn, conn:
+        with self._write_tx() as conn:
             row = conn.execute(
                 """
                 SELECT id, start_ts, end_ts, app_binary, wm_class, window_title, is_afk
@@ -765,13 +789,23 @@ def write_daemon_status(
 
 
 def read_daemon_status(status_path: Path = DEFAULT_STATUS_PATH) -> Dict[str, Any]:
-    """Read daemon health snapshot and verify freshness (`<= 10s`)."""
+    """Read daemon health snapshot and verify freshness (`<= 10s`) and PID liveness."""
     if not status_path.exists():
         return {"running": False, "active_app": "idle", "backend": "none", "is_afk": False}
     try:
         data = json.loads(status_path.read_text(encoding="utf-8"))
         age = time.time() - float(data.get("updated_ts", 0.0))
         running = age <= 10.0 and data.get("state") == "running"
+        pid = data.get("pid")
+        if running and isinstance(pid, int) and pid > 0:
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                running = False
+            except PermissionError:
+                pass
+            except OSError:
+                running = False
         return {
             "running": running,
             "active_app": str(data.get("active_app", "idle")),

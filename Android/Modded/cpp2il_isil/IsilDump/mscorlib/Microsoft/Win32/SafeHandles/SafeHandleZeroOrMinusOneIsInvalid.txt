@@ -1,0 +1,71 @@
+Type: Microsoft.Win32.SafeHandles.SafeHandleZeroOrMinusOneIsInvalid
+
+Method: System.Void .ctor(System.Boolean ownsHandle)
+
+Disassembly:
+	0x02C7EA40 CBZ X19, 0x2C7EA4C
+	0x02C7EA44 MOV X20, X31
+	0x02C7EA48 B 0x2C7EA64
+	0x02C7EA4C ADRP X8, 0xF56000
+
+ISIL:
+	001 Move W2, W1
+	002 Move X1, X31
+	003 Move X3, X31
+	004 Call SafeHandle..ctor, X0, X1, X2
+	005 Return 
+
+Method: System.Boolean get_IsInvalid()
+
+Disassembly:
+	0x02C7EB14 MOV X1, X0
+	0x02C7EB18 MOV X0, X19
+	0x02C7EB1C MOV X2, X31
+	0x02C7EB20 BL 0x2D5FCF0
+	0x02C7EB24 ADRP X0, 0xF68000
+	0x02C7EB28 LDR X0, [X0 + 0xA70]
+	0x02C7EB2C BL 0x19C5C14
+	0x02C7EB30 MOV X1, X0
+	0x02C7EB34 MOV X0, X19
+	0x02C7EB38 BL 0x19C5D3C
+	0x02C7EB3C BL 0x19C5E78
+	0x02C7EB40 MOV X0, X20
+	0x02C7EB44 BL 0x19C5E70
+	0x02C7EB48 BL 0x19C5E78
+	0x02C7EB4C BL 0x19C5E78
+	0x02C7EB50 BL 0x19C5E78
+	0x02C7EB54 B 0x2C7EB8C
+	0x02C7EB58 B 0x2C7EB8C
+	0x02C7EB5C B 0x2C7EB8C
+	0x02C7EB60 B 0x2C7EB8C
+	0x02C7EB64 B 0x2C7EB8C
+
+ISIL:
+	001 Subtract X31, X31, 32
+	002 Move [X31+16], X30
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Add X0, X0, 16
+	006 Move X1, X31
+	007 Call IntPtr.IsNull, X0
+	008 Move TEMP, X0
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfNotEqual {13}
+	012 Move W0, 1
+	013 NotImplemented "Instruction LDUR not yet implemented."
+	014 Add X0, X31, 8
+	015 Move TEMP, 0
+	016 Not TEMP
+	017 Move W1, TEMP
+	018 Move X2, X31
+	019 Move [X31+8], X31
+	020 Call IntPtr..ctor, X0, X1
+	021 Move X8, [X31+8]
+	022 NotImplemented "Instruction CMP not yet implemented."
+	023 NotImplemented "Instruction CSET not yet implemented."
+	024 Move X30, [X31+16]
+	025 Move X19, [X31+24]
+	026 Add X31, X31, 32
+	027 Return X0
+

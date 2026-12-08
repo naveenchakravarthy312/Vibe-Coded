@@ -1,0 +1,457 @@
+Type: GamesTan.UI.BaseSuperScrollRect
+
+Method: System.Collections.Generic.List`1<GamesTan.UI.ScrollRectCell> get_AllCells()
+
+Disassembly:
+	0x01C7E9E4 MOV X21, X0
+	0x01C7E9E8 BL 0x2C57C98
+	0x01C7E9EC LDR X0, [X24]
+	0x01C7E9F0 LDR W8, [X0 + 0xE4]
+	0x01C7E9F4 CBNZ W8, 0x1C7EA00
+	0x01C7E9F8 BL 0x19C5D4C
+
+ISIL:
+	001 Move X8, [X0+352]
+	002 Compare X8, 0
+	003 JumpIfEqual {6}
+	004 Move X0, [X8+64]
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+
+Method: System.Void DoAwake(GamesTan.UI.ISuperScrollRectDataProvider dataProvider)
+
+Disassembly:
+	0x01C7E9FC LDR X0, [X24]
+	0x01C7EA00 LDR X8, [X22]
+	0x01C7EA04 LDR X9, [X0 + 0xB8]
+	0x01C7EA08 LDR W10, [X8 + 0xE4]
+	0x01C7EA0C LDR W20, [X9 + 0xC]
+	0x01C7EA10 CBNZ W10, 0x1C7EA1C
+	0x01C7EA14 MOV X0, X8
+	0x01C7EA18 BL 0x19C5D4C
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move [X0+304], X1
+	005 Add X0, X0, 304
+	006 Call 0x19C9BAC
+	007 Move X0, X19
+	008 Move X30, [X31+16]
+	009 Move X19, [X31+24]
+
+Method: System.Void ReloadData()
+
+Disassembly:
+	0x01C7EA1C MOV W0, W20
+	0x01C7EA20 MOV X1, X31
+	0x01C7EA24 BL 0x2C57768
+	0x01C7EA28 CBZ X21, 0x1C7EC14
+	0x01C7EA2C LDR X8, [X24]
+	0x01C7EA30 MOV X1, X0
+	0x01C7EA34 MOV X0, X21
+	0x01C7EA38 MOV X3, X31
+	0x01C7EA3C LDR X8, [X8 + 0xB8]
+	0x01C7EA40 LDR X2, [X8 + 0x10]
+	0x01C7EA44 BL 0x2C57ECC
+	0x01C7EA48 CBZ X0, 0x1C7EC14
+	0x01C7EA4C MOV X1, X31
+	0x01C7EA50 BL 0x2C583D0
+	0x01C7EA54 BL 0x1C7EC18
+	0x01C7EA58 TBZ X19, 0x0, 0x1C7EBD8
+	0x01C7EA5C CBZ X0, 0x1C7EC14
+	0x01C7EA60 LDR W8, [X0 + 0x10]
+	0x01C7EA64 MOV W1, W31
+	0x01C7EA68 SUB W2, W8, 0x1
+	0x01C7EA6C B 0x1C7EBBC
+	0x01C7EA70 ADRP X8, 0x1F58000
+	0x01C7EA74 LDR X8, [X8 + 0x9D8]
+	0x01C7EA78 LDR X0, [X8]
+	0x01C7EA7C BL 0x19C5E68
+	0x01C7EA80 MOV X1, X31
+	0x01C7EA84 MOV X21, X0
+	0x01C7EA88 BL 0x2C87A10
+	0x01C7EA8C ADRP X25, 0x1F56000
+	0x01C7EA90 ADRP X26, 0x1F62000
+	0x01C7EA94 LDR X25, [X25 + 0x9B0]
+	0x01C7EA98 LDR X26, [X26 + 0x600]
+	0x01C7EA9C LDR X0, [X24]
+	0x01C7EAA0 LDR W8, [X0 + 0xE4]
+	0x01C7EAA4 CBNZ W8, 0x1C7EAB0
+	0x01C7EAA8 BL 0x19C5D4C
+	0x01C7EAAC LDR X0, [X24]
+	0x01C7EAB0 LDR X8, [X0 + 0xB8]
+	0x01C7EAB4 LDR W1, [X8 + 0x8]
+	0x01C7EAB8 LDR W8, [X20 + 0x18]
+	0x01C7EABC SDIV W8, W8, W1
+	0x01C7EAC0 CMP W8, 0x0
+	0x01C7EAC4 B.LE 0x1C7EB98
+	0x01C7EAC8 LDR W8, [X0 + 0xE4]
+	0x01C7EACC CBNZ W8, 0x1C7EAE0
+	0x01C7EAD0 BL 0x19C5D4C
+	0x01C7EAD4 LDR X8, [X24]
+	0x01C7EAD8 LDR X8, [X8 + 0xB8]
+	0x01C7EADC LDR W1, [X8 + 0x8]
+	0x01C7EAE0 LDR X0, [X25]
+	0x01C7EAE4 BL 0x19C5CBC
+	0x01C7EAE8 LDR X8, [X24]
+	0x01C7EAEC MOV X23, X0
+	0x01C7EAF0 MOV X0, X20
+	0x01C7EAF4 MOV W1, W31
+	0x01C7EAF8 MOV X2, X23
+	0x01C7EAFC MOVZ W3, 0x1
+	0x01C7EB00 LDR X8, [X8 + 0xB8]
+	0x01C7EB04 MOV X5, X31
+	0x01C7EB08 LDR W4, [X8 + 0x8]
+	0x01C7EB0C BL 0x2E16348
+	0x01C7EB10 LDR X0, [X26]
+	0x01C7EB14 BL 0x19C5E68
+	0x01C7EB18 MOV X1, X23
+	0x01C7EB1C MOV X2, X31
+	0x01C7EB20 MOV X22, X0
+	0x01C7EB24 BL 0x2C57C98
+	0x01C7EB28 LDR X8, [X24]
+	0x01C7EB2C LDR X0, [X26]
+	0x01C7EB30 LDR X8, [X8 + 0xB8]
+	0x01C7EB34 LDR W9, [X0 + 0xE4]
+	0x01C7EB38 LDR W23, [X8 + 0xC]
+	0x01C7EB3C CBNZ W9, 0x1C7EB44
+	0x01C7EB40 BL 0x19C5D4C
+	0x01C7EB44 MOV W0, W23
+	0x01C7EB48 MOV X1, X31
+	0x01C7EB4C BL 0x2C57768
+	0x01C7EB50 CBZ X22, 0x1C7EC14
+	0x01C7EB54 LDR X8, [X24]
+	0x01C7EB58 MOV X1, X0
+	0x01C7EB5C MOV X0, X22
+	0x01C7EB60 MOV X3, X31
+	0x01C7EB64 LDR X8, [X8 + 0xB8]
+	0x01C7EB68 LDR X2, [X8 + 0x10]
+	0x01C7EB6C BL 0x2C57ECC
+	0x01C7EB70 CBZ X0, 0x1C7EC14
+	0x01C7EB74 MOV X1, X31
+	0x01C7EB78 BL 0x2C583D0
+	0x01C7EB7C BL 0x1C7E264
+	0x01C7EB80 CBZ X21, 0x1C7EC14
+	0x01C7EB84 MOV X1, X0
+	0x01C7EB88 MOV X0, X21
+	0x01C7EB8C MOV X2, X31
+	0x01C7EB90 BL 0x2C89370
+	0x01C7EB94 B 0x1C7EA9C
+	0x01C7EB98 TBZ X19, 0x0, 0x1C7EBF0
+	0x01C7EB9C CBZ X21, 0x1C7EC14
+	0x01C7EBA0 MOV X0, X21
+	0x01C7EBA4 MOV X1, X31
+	0x01C7EBA8 BL 0x2C885A4
+	0x01C7EBAC CBZ X0, 0x1C7EC14
+	0x01C7EBB0 LDR W8, [X0 + 0x10]
+	0x01C7EBB4 MOVZ W1, 0x1
+	0x01C7EBB8 SUB W2, W8, 0x8
+	0x01C7EBBC LDP X20, X19, [X31 + 0x40]
+	0x01C7EBC0 MOV X3, X31
+	0x01C7EBC4 LDP X22, X21, [X31 + 0x30]
+	0x01C7EBC8 LDP X24, X23, [X31 + 0x20]
+	0x01C7EBCC LDP X26, X25, [X31 + 0x10]
+	0x01C7EBD0 LDR X30, [X31], #0x50
+	0x01C7EBD4 B 0x2C80330
+	0x01C7EBD8 LDP X20, X19, [X31 + 0x40]
+	0x01C7EBDC LDP X22, X21, [X31 + 0x30]
+	0x01C7EBE0 LDP X24, X23, [X31 + 0x20]
+	0x01C7EBE4 LDP X26, X25, [X31 + 0x10]
+	0x01C7EBE8 LDR X30, [X31], #0x50
+	0x01C7EBEC RET
+	0x01C7EBF0 CBZ X21, 0x1C7EC14
+	0x01C7EBF4 MOV X0, X21
+	0x01C7EBF8 LDP X20, X19, [X31 + 0x40]
+	0x01C7EBFC LDP X22, X21, [X31 + 0x30]
+	0x01C7EC00 MOV X1, X31
+	0x01C7EC04 LDP X24, X23, [X31 + 0x20]
+	0x01C7EC08 LDP X26, X25, [X31 + 0x10]
+	0x01C7EC0C LDR X30, [X31], #0x50
+	0x01C7EC10 B 0x2C885A4
+	0x01C7EC14 BL 0x19C5E78
+	0x01C7EC18 STR X30, [X31 - 0x20]!
+	0x01C7EC1C STP X20, X19, [X31 + 0x10]
+	0x01C7EC20 ADRP X20, 0x220D000
+	0x01C7EC24 MOV X19, X0
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move X19, X0
+	008 Move W8, [0x2211238]
+	009 Move TEMP, X8
+	010 And TEMP, TEMP, 1
+	011 Compare TEMP, 1
+	012 JumpIfEqual {31}
+	013 Move X0, [0x1F5ADF0]
+	014 Call 0x19C9C00
+	015 Move X0, [0x1F665D0]
+	016 Call 0x19C9C00
+	017 Move X0, [0x1F5ABE8]
+	018 Call 0x19C9C00
+	019 Move X0, [0x1F665D8]
+	020 Call 0x19C9C00
+	021 Move X0, [0x1F665E0]
+	022 Call 0x19C9C00
+	023 Move X0, [0x1F665E8]
+	024 Call 0x19C9C00
+	025 Move X0, [0x1F665F0]
+	026 Call 0x19C9C00
+	027 Move X0, [0x1F665F8]
+	028 Call 0x19C9C00
+	029 Move W8, 1
+	030 Move [X20+568], W8
+	031 Move X8, [X19+304]
+	032 Compare X8, 0
+	033 Invalid "Jump target not found in method."
+	034 Move X8, [X19]
+	035 Move X0, X19
+	036 Move X9, [X8+968]
+	037 Move X1, [X8+976]
+	038 NotImplemented "Instruction BLR not yet implemented."
+	039 Move W8, [X19+344]
+	040 Move X0, [X19+352]
+	041 NotImplemented "Instruction CMP not yet implemented."
+	042 NotImplemented "Instruction CSET not yet implemented."
+	043 NotImplemented "Instruction CMP not yet implemented."
+	044 NotImplemented "Instruction CSET not yet implemented."
+	045 Move [X19+41], W9
+	046 Move [X19+40], W8
+	047 Compare X0, 0
+	048 Invalid "Jump target not found in method."
+	049 Move X8, [0x1F665D8]
+	050 Move X0, [X8]
+	051 Call 0x19C9E68
+	052 Move X20, X0
+	053 Call SuperScrollRectImpl..ctor, X0
+	054 Add X0, X19, 352
+	055 Move X1, X20
+	056 Move [X19+352], X20
+	057 Call 0x19C9BAC
+	058 Move X0, [X19+352]
+	059 Compare X0, 0
+	060 JumpIfEqual {142}
+	061 Move X1, X19
+	062 Move X23, [0x1F665E0]
+	063 Move X22, [0x1F665D0]
+	064 Call SuperScrollRectImpl.]]]][]][[]][][][[[][[]][][[[]][][]]]]]]][]]][]], X0, X1
+	065 Move X0, [X23]
+	066 Move X20, [X19+104]
+	067 Call 0x19C9E68
+	068 Move X2, [X22]
+	069 Move X1, X19
+	070 Move X3, X31
+	071 Move X21, X0
+	072 Call UnityAction`1<Vector2>..ctor, X0, X1, X2
+	073 Compare X20, 0
+	074 JumpIfEqual {142}
+	075 Move X0, X20
+	076 Move X1, X21
+	077 Move X8, [0x1F665F0]
+	078 Move X2, [X8]
+	079 Call UnityEvent`1<Vector2>.RemoveListener, X0, X1
+	080 Move X0, [X19+352]
+	081 Compare X0, 0
+	082 JumpIfEqual {142}
+	083 Call SuperScrollRectImpl.][[]]]]][[]][]][[[[]][][[][]]][]][[[[[]]][[[][], X0
+	084 Move X0, [X23]
+	085 Move X20, [X19+104]
+	086 Call 0x19C9E68
+	087 Move X2, [X22]
+	088 Move X1, X19
+	089 Move X3, X31
+	090 Move X21, X0
+	091 Call UnityAction`1<Vector2>..ctor, X0, X1, X2
+	092 Compare X20, 0
+	093 JumpIfEqual {142}
+	094 Move X0, X20
+	095 Move X1, X21
+	096 Move X8, [0x1F665E8]
+	097 Move X20, [X31+32]
+	098 Move X19, [X31+40]
+	099 Move X22, [X31+16]
+	100 Move X21, [X31+24]
+	101 Move X2, [X8]
+	102 Move X30, [X31+48]
+	103 Move X23, [X31+56]
+	104 Call UnityEvent`1<Vector2>.AddListener, X0, X1
+	105 Return 
+	106 Move X8, [0x1F5ADF0]
+	107 Move X0, [X8]
+	108 Move W8, [X0+228]
+	109 Compare W8, 0
+	110 JumpIfNotEqual {112}
+	111 Call 0x19C9D4C
+	112 Move X0, X31
+	113 Call Application.get_isPlaying
+	114 Move TEMP, X0
+	115 And TEMP, TEMP, 1
+	116 Compare TEMP, 1
+	117 JumpIfNotEqual {135}
+	118 Move X8, [0x1F5ABE8]
+	119 Move X0, [X8]
+	120 Move W8, [X0+228]
+	121 Compare W8, 0
+	122 Invalid "Jump target not found in method."
+	123 Call 0x19C9D4C
+	124 Move X1, X31
+	125 Move X8, [0x1F665F8]
+	126 Move X20, [X31+32]
+	127 Move X19, [X31+40]
+	128 Move X22, [X31+16]
+	129 Move X21, [X31+24]
+	130 Move X0, [X8]
+	131 Move X30, [X31+48]
+	132 Move X23, [X31+56]
+	133 Call Debug.LogError, X0
+	134 Return 
+	135 Move X20, [X31+32]
+	136 Move X19, [X31+40]
+	137 Move X22, [X31+16]
+	138 Move X21, [X31+24]
+	139 Move X30, [X31+48]
+	140 Move X23, [X31+56]
+	141 Return 
+	142 Call 0x19C9E78
+
+Method: System.Void ClearCache()
+
+Disassembly:
+	0x01C7EC28 LDRB W8, [X20 + 0x28B]
+	0x01C7EC2C TBNZ X8, 0x0, 0x1C7EC44
+	0x01C7EC30 ADRP X0, 0x1F56000
+	0x01C7EC34 LDR X0, [X0 + 0x9B0]
+	0x01C7EC38 BL 0x19C5C00
+	0x01C7EC3C MOVZ W8, 0x1
+	0x01C7EC40 STRB W8, [X20 + 0x28B]
+	0x01C7EC44 CBZ X19, 0x1C7ECD4
+	0x01C7EC48 LDR W8, [X19 + 0x18]
+	0x01C7EC4C SUBS W1, W8, 0x1
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, [X0+352]
+	004 Compare X19, 0
+	005 JumpIfEqual {14}
+	006 Move X0, X19
+	007 Move W1, 1
+	008 Call SuperScrollRectImpl.][[[]]][][]][[][[][[[[[[[][[[[[][]][[[[[]]][[][, X0, X1
+	009 Move X0, X19
+	010 Move X30, [X31+16]
+	011 Move X19, [X31+24]
+	012 Call SuperScrollRectImpl.[[][[[[]][]][[[[]][[][[[[][]]]][[][[]]]][][[[]], X0
+	013 Return 
+	014 Call 0x19C9E78
+
+Method: System.Void JumpTo(System.Int32 cellIndex)
+
+Disassembly:
+	0x01C7EC50 B.GT 0x1C7EC78
+	0x01C7EC54 B.NE 0x1C7EC78
+	0x01C7EC58 ADRP X8, 0x1F56000
+	0x01C7EC5C LDR X8, [X8 + 0xE38]
+	0x01C7EC60 LDP X20, X19, [X31 + 0x10]
+	0x01C7EC64 LDR X8, [X8 + 0x90]
+	0x01C7EC68 LDR X8, [X8 + 0xB8]
+	0x01C7EC6C LDR X0, [X8]
+	0x01C7EC70 LDR X30, [X31], #0x20
+	0x01C7EC74 RET
+	0x01C7EC78 ADRP X8, 0x1F56000
+	0x01C7EC7C LDR X8, [X8 + 0x9B0]
+	0x01C7EC80 LDR X0, [X8]
+	0x01C7EC84 BL 0x19C5CBC
+	0x01C7EC88 LDR W8, [X19 + 0x18]
+	0x01C7EC8C MOV X20, X0
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X8, [X0]
+	005 Move W19, W1
+	006 Move X20, X0
+	007 Move X9, [X8+968]
+	008 Move X8, [X8+976]
+	009 Move X1, X8
+	010 NotImplemented "Instruction BLR not yet implemented."
+	011 Move X0, [X20+352]
+	012 Compare X0, 0
+	013 JumpIfEqual {20}
+	014 Move W1, W19
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move X30, [X31+32]
+	018 Call SuperScrollRectImpl.][[[[[[][][[[]]][]]][]][[]][[[[[]][]]]][]][][]], X0, X1
+	019 Return 
+	020 Call 0x19C9E78
+
+Method: System.Void SetRefreshSpeed(System.Int32 maxUpdateCountPerFrame = 6)
+
+Disassembly:
+	0x01C7EC90 MOV X0, X19
+	0x01C7EC94 MOVZ W1, 0x1
+	0x01C7EC98 MOV X2, X20
+	0x01C7EC9C MOV W3, W31
+	0x01C7ECA0 SUB W4, W8, 0x1
+	0x01C7ECA4 MOV X5, X31
+
+ISIL:
+	001 Move X8, [X0+352]
+	002 Compare X8, 0
+	003 JumpIfEqual {6}
+	004 Move [X8+88], W1
+	005 Return 
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+
+Method: System.Void _OnValueChanged(UnityEngine.Vector2 normalizedPos)
+
+Disassembly:
+	0x01C7ECA8 BL 0x2E16348
+	0x01C7ECAC MOV X0, X31
+	0x01C7ECB0 BL 0x2C9785C
+	0x01C7ECB4 CBZ X0, 0x1C7ECD4
+	0x01C7ECB8 LDR X8, [X0]
+	0x01C7ECBC MOV X1, X20
+	0x01C7ECC0 LDP X20, X19, [X31 + 0x10]
+	0x01C7ECC4 LDR X2, [X8 + 0x360]
+	0x01C7ECC8 LDR X3, [X8 + 0x358]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, [X0+352]
+	004 Compare X19, 0
+	005 JumpIfEqual {13}
+	006 Move X0, X19
+	007 Call SuperScrollRectImpl.[[]]][[[]]][[][[[[[[[]]][[[][[[[[[][][[]][[]][], X0
+	008 Move X0, X19
+	009 Move X30, [X31+16]
+	010 Move X19, [X31+24]
+	011 Call SuperScrollRectImpl.[[][[[[]][]][[[[]][[][[[[][]]]][[][[]]]][][[[]], X0
+	012 Return 
+	013 Call 0x19C9E78
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x01C7ECCC LDR X30, [X31], #0x20
+	0x01C7ECD0 BR X3
+	0x01C7ECD4 BL 0x19C5E78
+	0x01C7ECD8 STR X30, [X31 - 0x20]!
+
+ISIL:
+	001 Move W8, 1
+	002 Move X1, X31
+	003 Move [X0+348], W8
+	004 Call ScrollRect..ctor, X0
+	005 Return 
+

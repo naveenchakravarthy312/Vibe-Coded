@@ -96,4 +96,14 @@ class ExampleUnitTest {
         val converted = UnitConverter.convert(2.5, kg, g)
         assertEquals(2500.0, converted, 0.001)
     }
+
+    @Test
+    fun testTangentSingularityReturnsError() {
+        val tan90 = CalculatorEngine.evaluate("tan(90)", CalculatorEngine.AngleMode.DEG)
+        assertTrue(tan90 is CalculatorEngine.EvalResult.Error)
+        assertEquals("Undefined", (tan90 as CalculatorEngine.EvalResult.Error).message)
+
+        val tan270 = CalculatorEngine.evaluate("tan(270)", CalculatorEngine.AngleMode.DEG)
+        assertTrue(tan270 is CalculatorEngine.EvalResult.Error)
+    }
 }

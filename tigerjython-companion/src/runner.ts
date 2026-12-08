@@ -1,48 +1,36 @@
 import { ChildProcess, spawn } from 'child_process';
+import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { discoverRuntime, DiscoveryResult } from './discovery';
 import {
   buildJvmArgs,
+  buildTerminalCommand,
+  detectDisplay,
   detectJavaMajorVersion,
+  isHeadlessError,
   ParsedDiagnostic,
+  quoteForShell,
   scriptUsesStdinInput,
   TracebackParser,
 } from './executionUtils';
 
-export function quoteForShell(arg: string, platform: NodeJS.Platform, shellPath?: string): string {
-  if (platform === 'win32') {
-    const shellName = path.basename(shellPath || '').toLowerCase();
-    if (shellName.includes('cmd')) {
-      return `"${arg.replace(/"/g, '\\"')}"`;
-    }
-    // Default Windows VS Code shell is PowerShell
-    return `'${arg.replace(/'/g, "''")}'`;
-  }
-  // POSIX shells (bash, zsh, sh, fish)
-  return `'${arg.replace(/'/g, "'\\''")}'`;
-}
+export { buildTerminalCommand, quoteForShell };
 
-export function buildTerminalCommand(
-  javaPath: string,
-  args: string[],
-  platform: NodeJS.Platform,
-  shellPath?: string
-): string {
-  const allParts = [javaPath, ...args].map((part) => quoteForShell(part, platform, shellPath));
-  if (platform === 'win32') {
-    const shellName = path.basename(shellPath || '').toLowerCase();
-    if (!shellName.includes('cmd')) {
-      return `& ${allParts.join(' ')}`;
-    }
-  }
-  return allParts.join(' ');
-}
+export const DESKTOP_LITE_SNIPPET = `"features": {
+  "ghcr.io/devcontainers/features/desktop-lite:1": {}
+},
+"forwardPorts": [6080],
+"portsAttributes": {
+  "6080": { "label": "Desktop (noVNC)", "onAutoForward": "openBrowser" }
+},
+"remoteEnv": { "DISPLAY": ":1" }`;
 
 export class TigerJythonRunner implements vscode.Disposable {
   private activeProcess: ChildProcess | undefined;
   private activeTerminal: vscode.Terminal | undefined;
   private activeTerminalCwd: string | undefined;
+  private extraEnv: Record<string, string> = {};
   private readonly stoppedProcesses = new WeakSet<ChildProcess>();
   private lastDiscovery: DiscoveryResult | undefined;
   private missingJarPromptedThisSession = false;
@@ -166,15 +154,7 @@ export class TigerJythonRunner implements vscode.Disposable {
     return jarPath;
   }
 
-  private async promptBrowseForJava(): Promise<string | undefined> {
-    const choice = await vscode.window.showErrorMessage(
-      'Java runtime not found. TigerJython requires Java (JDK/JRE) to run scripts.',
-      'Browse for java...'
-    );
-    if (choice !== 'Browse for java...') {
-      return undefined;
-    }
-
+  public async browseAndSaveJava(): Promise<string | undefined> {
     const selected = await vscode.window.showOpenDialog({
       canSelectFiles: true,
       canSelectFolders: false,
@@ -195,7 +175,19 @@ export class TigerJythonRunner implements vscode.Disposable {
       .getConfiguration('tigerjython')
       .update('javaPath', javaPath, vscode.ConfigurationTarget.Global);
     await this.refreshDiscovery({ notifyIfMissingJar: false });
+    vscode.window.showInformationMessage(`Saved tigerjython.javaPath: ${javaPath}`);
     return javaPath;
+  }
+
+  private async promptBrowseForJava(): Promise<string | undefined> {
+    const choice = await vscode.window.showErrorMessage(
+      'Java runtime not found. TigerJython requires Java (JDK/JRE) to run scripts.',
+      'Browse for java...'
+    );
+    if (choice !== 'Browse for java...') {
+      return undefined;
+    }
+    return this.browseAndSaveJava();
   }
 
   private async promptJava21ForAppletRemoval(javaMajorVersion?: number): Promise<void> {
@@ -258,7 +250,17 @@ export class TigerJythonRunner implements vscode.Disposable {
       }
     }
 
-    const discovery = await this.refreshDiscovery({ notifyIfMissingJar: false });
+    let discovery = this.lastDiscovery;
+    const cacheValid =
+      discovery !== undefined &&
+      Boolean(discovery.jarPath && fs.existsSync(discovery.jarPath)) &&
+      Boolean(discovery.javaPath && fs.existsSync(discovery.javaPath));
+    if (!cacheValid) {
+      discovery = await this.refreshDiscovery({ notifyIfMissingJar: false });
+    }
+    if (!discovery) {
+      discovery = await this.refreshDiscovery({ notifyIfMissingJar: false });
+    }
 
     let jarPath = discovery.jarPath;
     if (!jarPath) {
@@ -300,6 +302,17 @@ export class TigerJythonRunner implements vscode.Disposable {
         : ['--hideeditor', '--autorun', filePath];
     const launchArgs = [...jvmArgs, '-jar', jarPath, ...tjArgs];
 
+    const display = detectDisplay();
+    this.extraEnv = display.discoveredDisplay ? { DISPLAY: display.discoveredDisplay } : {};
+    if (!display.available) {
+      this.outputChannel.show(true);
+      this.outputChannel.appendLine(
+        '[TigerJython] No graphical display found (DISPLAY/WAYLAND_DISPLAY unset). TigerJython is a Swing GUI app and cannot start headless.'
+      );
+      await this.promptNoDisplay(display.isCodespaces);
+      return;
+    }
+
     const useTerminal =
       forceTerminal ||
       runMode === 'terminal' ||
@@ -319,12 +332,31 @@ export class TigerJythonRunner implements vscode.Disposable {
     );
   }
 
+  private async promptNoDisplay(isCodespaces: boolean): Promise<void> {
+    const msg = isCodespaces
+      ? 'TigerJython needs a graphical display, but this Codespace has none. Add the "desktop-lite" dev container feature and open the desktop on forwarded port 6080 (noVNC).'
+      : 'TigerJython needs a graphical display, but none was found (DISPLAY is unset). Start an X server (or run VS Code locally).';
+    const actions = isCodespaces
+      ? ['Set Up Codespace Desktop', 'Copy Feature Snippet']
+      : ['Copy Xvfb Command'];
+    const choice = await vscode.window.showErrorMessage(msg, ...actions);
+    if (choice === 'Set Up Codespace Desktop') {
+      await vscode.commands.executeCommand('tigerjython.setupCodespaceDesktop');
+    } else if (choice === 'Copy Feature Snippet') {
+      await vscode.env.clipboard.writeText(DESKTOP_LITE_SNIPPET);
+      vscode.window.showInformationMessage('Copied dev container snippet to the clipboard.');
+    } else if (choice === 'Copy Xvfb Command') {
+      await vscode.env.clipboard.writeText('Xvfb :99 -screen 0 1280x800x24 & export DISPLAY=:99');
+    }
+  }
+
   private runInIntegratedTerminal(javaPath: string, launchArgs: string[], filePath: string): void {
     const cwd = path.dirname(filePath);
     if (!this.activeTerminal) {
       this.activeTerminal = vscode.window.createTerminal({
         name: 'TigerJython',
         cwd,
+        env: this.extraEnv,
       });
       this.activeTerminalCwd = cwd;
     } else if (this.activeTerminalCwd !== cwd) {
@@ -380,6 +412,8 @@ export class TigerJythonRunner implements vscode.Disposable {
     const collectedByFile = new Map<string, vscode.Diagnostic[]>();
     let appletErrorShown = false;
 
+    let headlessErrorShown = false;
+
     const checkAppletRemovalError = (text: string) => {
       if (
         !appletErrorShown &&
@@ -387,6 +421,10 @@ export class TigerJythonRunner implements vscode.Disposable {
       ) {
         appletErrorShown = true;
         void this.promptJava21ForAppletRemoval(javaMajorVersion);
+      }
+      if (!headlessErrorShown && isHeadlessError(text)) {
+        headlessErrorShown = true;
+        void this.promptNoDisplay(detectDisplay().isCodespaces);
       }
     };
 
@@ -408,6 +446,7 @@ export class TigerJythonRunner implements vscode.Disposable {
 
     const child = spawn(javaPath, launchArgs, {
       cwd,
+      env: { ...process.env, ...this.extraEnv },
       windowsHide: false, // Allow Swing/AWT turtle/gpanel window to display cleanly on Windows
     });
     this.activeProcess = child;
@@ -457,6 +496,8 @@ export class TigerJythonRunner implements vscode.Disposable {
         // Superseded by a newer launch; avoid corrupting the new run's output/diagnostics.
         return;
       }
+
+      void this.cleanupJffiTempFiles(cwd);
 
       const remaining = parser.flush();
       if (remaining.length > 0) {
@@ -577,6 +618,7 @@ export class TigerJythonRunner implements vscode.Disposable {
     } else if (!discovery?.javaPath) {
       this.statusBar.text = '$(warning) TigerJython: No Java';
       this.statusBar.tooltip = 'Java runtime not found — click to select java';
+      this.statusBar.command = 'tigerjython.browseJava';
     } else {
       const label =
         discovery.jarSource === 'portable-drive' ? 'TigerJython (PORTABLE)' : 'TigerJython';
@@ -588,6 +630,25 @@ export class TigerJythonRunner implements vscode.Disposable {
 
   public onActiveEditorChanged(): void {
     this.updateStatusBar(this.lastDiscovery, Boolean(this.activeProcess));
+  }
+
+  private async cleanupJffiTempFiles(cwd: string): Promise<void> {
+    try {
+      const entries = await fs.promises.readdir(cwd);
+      await Promise.all(
+        entries
+          .filter((entry) => /^jffi\d+\.(?:dylib|so|dll|jnilib)$/i.test(entry))
+          .map(async (entry) => {
+            try {
+              await fs.promises.unlink(path.join(cwd, entry));
+            } catch {
+              // ignore locked or already removed temp files
+            }
+          })
+      );
+    } catch {
+      // ignore directory read errors
+    }
   }
 
   public dispose(): void {

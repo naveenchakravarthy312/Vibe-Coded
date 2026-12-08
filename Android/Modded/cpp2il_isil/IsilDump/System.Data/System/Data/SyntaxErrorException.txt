@@ -1,0 +1,35 @@
+Type: System.Data.SyntaxErrorException
+
+Method: System.Void .ctor(System.Runtime.Serialization.SerializationInfo info, System.Runtime.Serialization.StreamingContext context)
+
+Disassembly:
+	0x03159F48 TBZ X0, 0x0, 0x3159F8C
+	0x03159F4C LDR X1, [X31 + 0x18]
+
+ISIL:
+	001 Move X4, X31
+	002 Call DataException..ctor, X0, X1, X2
+	003 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x03159F50 MOV X0, X19
+	0x03159F54 BL 0x31598BC
+
+ISIL:
+	001 Move X1, X31
+	002 Call DataException..ctor, X0
+	003 Return 
+
+Method: System.Void .ctor(System.String s)
+
+Disassembly:
+	0x03159F58 B 0x3159F8C
+	0x03159F5C CMP W2, 0x4
+
+ISIL:
+	001 Move X2, X31
+	002 Call DataException..ctor, X0, X1
+	003 Return 
+

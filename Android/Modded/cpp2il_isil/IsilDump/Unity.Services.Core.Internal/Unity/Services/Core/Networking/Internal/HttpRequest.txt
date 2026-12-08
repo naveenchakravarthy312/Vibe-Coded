@@ -1,0 +1,315 @@
+Type: Unity.Services.Core.Networking.Internal.HttpRequest
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x03683738 CBZ X21, 0x3683838
+	0x0368373C STR X22, [X21 + 0x20]!
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void .ctor(System.String method, System.String url, System.Collections.Generic.Dictionary`2<System.String, System.String> headers, System.Byte[] body)
+
+Disassembly:
+	0x03683740 MOV X0, X21
+	0x03683744 MOV X1, X22
+	0x03683748 BL 0x19C5BAC
+	0x0368374C ADRP X8, 0x573000
+	0x03683750 LDR X8, [X8 + 0x508]
+	0x03683754 LDR X20, [X20]
+	0x03683758 LDR X0, [X8]
+	0x0368375C BL 0x19C5E68
+	0x03683760 MOV X1, X31
+	0x03683764 MOV X21, X0
+	0x03683768 BL 0x3406BDC
+	0x0368376C CBZ X20, 0x368383C
+	0x03683770 STR X21, [X20 + 0x10]!
+	0x03683774 MOV X0, X20
+	0x03683778 MOV X1, X21
+	0x0368377C BL 0x19C5BAC
+	0x03683780 MOV W1, W31
+	0x03683784 STR W31, [X19 + 0x30]
+	0x03683788 B 0x3683888
+	0x0368378C BL 0x19C5E78
+	0x03683790 BL 0x19C5E78
+	0x03683794 BL 0x19C5E78
+	0x03683798 BL 0x19C5E78
+	0x0368379C BL 0x19C5E78
+	0x036837A0 BL 0x19C5E78
+	0x036837A4 BL 0x19C5E78
+	0x036837A8 BL 0x19C5E78
+	0x036837AC BL 0x19C5E78
+	0x036837B0 ADRP X0, 0x558000
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move X22, X1
+	008 Move X1, X31
+	009 Move X19, X4
+	010 Move X20, X3
+	011 Move X21, X2
+	012 Move X23, X0
+	013 Call Object..ctor, X0
+	014 Move X0, X23
+	015 Move X1, X22
+	016 Move [X0+16], X22
+	017 Call 0x19C9BAC
+	018 Move X0, X23
+	019 Move X1, X21
+	020 Move [X0+24], X21
+	021 Call 0x19C9BAC
+	022 Move X0, X23
+	023 Move X1, X20
+	024 Move [X0+32], X20
+	025 Call 0x19C9BAC
+	026 Move [X23+40], X19
+	027 Move X1, X19
+	028 Move X20, [X31+32]
+	029 Move X19, [X31+40]
+	030 Move X0, X23
+	031 Move X22, [X31+16]
+	032 Move X21, [X31+24]
+	033 Move X30, [X31+48]
+	034 Move X23, [X31+56]
+	035 Call 0x19C9BAC
+	036 Return 
+
+Method: Unity.Services.Core.Networking.Internal.HttpRequest SetMethod(System.String method)
+
+Disassembly:
+	0x036837B4 LDR X0, [X0 + 0x3E8]
+	0x036837B8 BL 0x19C5C14
+	0x036837BC BL 0x19C5E68
+	0x036837C0 MOV X20, X0
+	0x036837C4 ADRP X0, 0x59B000
+	0x036837C8 LDR X0, [X0 + 0xEA8]
+	0x036837CC BL 0x19C5C14
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move [X0+16], X1
+	005 Call 0x19C9BAC
+	006 Move X0, X19
+	007 Move X30, [X31+16]
+	008 Move X19, [X31+24]
+	009 Return X0
+
+Method: Unity.Services.Core.Networking.Internal.HttpRequest SetUrl(System.String url)
+
+Disassembly:
+	0x036837D0 MOV X1, X0
+	0x036837D4 MOV X0, X20
+	0x036837D8 MOV X2, X31
+	0x036837DC BL 0x2DEBFC0
+	0x036837E0 ADRP X0, 0x59B000
+	0x036837E4 LDR X0, [X0 + 0xB30]
+	0x036837E8 BL 0x19C5C14
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move [X0+24], X1
+	005 Call 0x19C9BAC
+	006 Move X0, X19
+	007 Move X30, [X31+16]
+	008 Move X19, [X31+24]
+	009 Return X0
+
+Method: Unity.Services.Core.Networking.Internal.HttpRequest SetHeader(System.String key, System.String value)
+
+Disassembly:
+	0x036837EC BL 0x19C5E68
+	0x036837F0 MOV X21, X0
+	0x036837F4 ADRP X0, 0x59B000
+	0x036837F8 LDR X0, [X0 + 0xEB0]
+	0x036837FC BL 0x19C5C14
+	0x03683800 MOV X1, X0
+	0x03683804 MOV X0, X21
+	0x03683808 MOV X2, X20
+	0x0368380C MOV X3, X31
+	0x03683810 BL 0x367C67C
+	0x03683814 ADRP X0, 0x59B000
+	0x03683818 LDR X0, [X0 + 0xEB8]
+	0x0368381C BL 0x19C5C14
+	0x03683820 MOV X1, X0
+	0x03683824 MOV X0, X21
+	0x03683828 BL 0x19C5D3C
+	0x0368382C BL 0x19C5E78
+	0x03683830 BL 0x19C5E78
+	0x03683834 BL 0x19C5E78
+	0x03683838 BL 0x19C5E78
+	0x0368383C BL 0x19C5E78
+	0x03683840 B 0x3683A10
+	0x03683844 B 0x3683A10
+	0x03683848 B 0x3683A10
+	0x0368384C B 0x3683A10
+	0x03683850 B 0x3683A10
+	0x03683854 B 0x3683A10
+	0x03683858 B 0x3683A10
+	0x0368385C B 0x3683A10
+	0x03683860 B 0x3683A10
+	0x03683864 B 0x3683A10
+	0x03683868 B 0x3683A10
+	0x0368386C B 0x3683A10
+	0x03683870 B 0x3683A10
+	0x03683874 B 0x3683A10
+	0x03683878 B 0x3683A10
+	0x0368387C B 0x3683A10
+	0x03683880 B 0x3683A10
+	0x03683884 B 0x3683A10
+	0x03683888 LDR X8, [X25 + 0x18]
+	0x0368388C CBZ X8, 0x36839BC
+	0x03683890 LDR W8, [X8 + 0x18]
+	0x03683894 LDR X21, [X19 + 0x28]
+	0x03683898 CMP W1, W8
+	0x0368389C B.GE 0x36838FC
+	0x036838A0 CBZ X21, 0x36839C0
+	0x036838A4 MOV X0, X21
+	0x036838A8 BL 0x36828CC
+	0x036838AC MOV X1, X0
+	0x036838B0 LDR X0, [X19 + 0x28]
+	0x036838B4 CBZ X0, 0x36839C8
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move X19, X2
+	008 Move X21, X1
+	009 Move W8, [0x813397]
+	010 Move X20, X0
+	011 Move TEMP, X8
+	012 And TEMP, TEMP, 1
+	013 Compare TEMP, 1
+	014 JumpIfEqual {23}
+	015 Move X0, [0x565910]
+	016 Call 0x19C9C00
+	017 Move X0, [0x55A2A8]
+	018 Call 0x19C9C00
+	019 Move X0, [0x5579F0]
+	020 Call 0x19C9C00
+	021 Move W8, 1
+	022 Move [X22+919], W8
+	023 Move X22, X20
+	024 Add X22, X22, 32
+	025 Move X0, [X22]
+	026 Compare X0, 0
+	027 Invalid "Jump target not found in method."
+	028 Move X8, [0x5579F0]
+	029 Move X0, [X8]
+	030 Call 0x19C9E68
+	031 Move W1, 1
+	032 Move X23, X0
+	033 Move X8, [0x565910]
+	034 Move X2, [X8]
+	035 Call Dictionary`2<Object, Object>..ctor, X0, X1
+	036 Move X0, X22
+	037 Move X1, X23
+	038 Move [X22], X23
+	039 Call 0x19C9BAC
+	040 Move X0, [X22]
+	041 Compare X0, 0
+	042 JumpIfEqual {56}
+	043 Move X1, X21
+	044 Move X2, X19
+	045 Move X8, [0x55A2A8]
+	046 Move X3, [X8]
+	047 Call Dictionary`2<Object, Object>.set_Item, X0, X1, X2
+	048 Move X0, X20
+	049 Move X20, [X31+32]
+	050 Move X19, [X31+40]
+	051 Move X22, [X31+16]
+	052 Move X21, [X31+24]
+	053 Move X30, [X31+48]
+	054 Move X23, [X31+56]
+	055 Return X0
+	056 Call 0x19C9E78
+
+Method: Unity.Services.Core.Networking.Internal.HttpRequest SetHeaders(System.Collections.Generic.Dictionary`2<System.String, System.String> headers)
+
+Disassembly:
+	0x036838B8 BL 0x36827D4
+	0x036838BC CBZ X0, 0x36839C4
+	0x036838C0 MOV X1, X31
+	0x036838C4 BL 0x2E5CFF0
+	0x036838C8 STR X0, [X31 + 0x18]
+	0x036838CC ADD X0, X31, 0x18
+	0x036838D0 MOV X1, X31
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move [X0+32], X1
+	005 Call 0x19C9BAC
+	006 Move X0, X19
+	007 Move X30, [X31+16]
+	008 Move X19, [X31+24]
+	009 Return X0
+
+Method: Unity.Services.Core.Networking.Internal.HttpRequest SetBody(System.Byte[] body)
+
+Disassembly:
+	0x036838D4 BL 0x2D1CB04
+	0x036838D8 TBZ X0, 0x0, 0x3683960
+	0x036838DC ADD X0, X31, 0x18
+	0x036838E0 MOV X1, X31
+	0x036838E4 BL 0x2D1CBCC
+	0x036838E8 LDR W8, [X19 + 0x30]
+	0x036838EC ADD W1, W8, 0x1
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move [X0+40], X1
+	005 Call 0x19C9BAC
+	006 Move X0, X19
+	007 Move X30, [X31+16]
+	008 Move X19, [X31+24]
+	009 Return X0
+
+Method: Unity.Services.Core.Networking.Internal.HttpRequest SetOptions(Unity.Services.Core.Networking.Internal.HttpOptions options)
+
+Disassembly:
+	0x036838F0 STR W1, [X19 + 0x30]
+	0x036838F4 CBNZ X25, 0x3683888
+
+ISIL:
+	001 Move [X0+48], X1
+	002 Return X0
+
+Method: Unity.Services.Core.Networking.Internal.HttpRequest SetRedirectLimit(System.Int32 redirectLimit)
+
+Disassembly:
+	0x036838F8 BL 0x19C5E78
+	0x036838FC CBZ X21, 0x36839CC
+
+ISIL:
+	001 Move [X0+52], W1
+	002 Return X0
+
+Method: Unity.Services.Core.Networking.Internal.HttpRequest SetTimeOutInSeconds(System.Int32 timeout)
+
+Disassembly:
+	0x03683900 LDR X8, [X21 + 0x20]
+	0x03683904 CBZ X8, 0x36839D0
+
+ISIL:
+	001 Move [X0+48], W1
+	002 Return X0
+

@@ -1,0 +1,152 @@
+Type: UnityEngine.UIElements.UQueryState`1+ListQueryMatcher`1
+
+Method: System.Collections.Generic.List`1<TElement> get_matches()
+
+Disassembly:
+	0x02662C70 MOV X20, X3
+	0x02662C74 LDR X2, [X8 + 0x58]
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_matches(System.Collections.Generic.List`1<TElement> value)
+
+Disassembly:
+	0x02662C78 BL 0x1F99D1C
+	0x02662C7C LDR X8, [X20 + 0x20]
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Boolean OnRuleMatchedElement(UnityEngine.UIElements.RuleMatcher matcher, UnityEngine.UIElements.VisualElement element)
+
+Disassembly:
+	0x02662C80 LDR X8, [X8 + 0xC0]
+	0x02662C84 LDR X1, [X8 + 0x48]
+	0x02662C88 ADD X8, X1, 0x135
+	0x02662C8C LDRH W8, [X8]
+	0x02662C90 TBNZ X8, 0x0, 0x2662CA0
+	0x02662C94 MOV X0, X1
+	0x02662C98 BL 0x19FEE18
+	0x02662C9C MOV X1, X0
+	0x02662CA0 CBZ X19, 0x2662CEC
+	0x02662CA4 LDR X8, [X19]
+	0x02662CA8 LDR X9, [X1 + 0x40]
+	0x02662CAC LDR X8, [X8 + 0x40]
+	0x02662CB0 CMP X8, X9
+	0x02662CB4 B.NE 0x2662CF0
+	0x02662CB8 MOV X0, X19
+	0x02662CBC BL 0x19C5D58
+	0x02662CC0 LDR X8, [X20 + 0x20]
+	0x02662CC4 LDP X2, X3, [X0]
+	0x02662CC8 LDR X8, [X8 + 0xC0]
+	0x02662CCC LDR X4, [X8 + 0x158]
+	0x02662CD0 MOV X0, X22
+	0x02662CD4 MOV W1, W21
+	0x02662CD8 BL 0x2662B68
+	0x02662CDC LDP X20, X19, [X31 + 0x20]
+	0x02662CE0 LDP X22, X21, [X31 + 0x10]
+	0x02662CE4 LDR X30, [X31], #0x30
+	0x02662CE8 RET
+	0x02662CEC BL 0x19C5E78
+	0x02662CF0 MOV X0, X19
+	0x02662CF4 BL 0x19C61F8
+	0x02662CF8 CMP W1, 0x1
+	0x02662CFC MOV X21, X0
+	0x02662D00 B.NE 0x2662DA4
+	0x02662D04 MOV X0, X21
+	0x02662D08 BL 0x39BAC10
+	0x02662D0C MOV X21, X0
+	0x02662D10 ADRP X0, 0x1579000
+	0x02662D14 LDR X0, [X0 + 0x3D8]
+	0x02662D18 BL 0x19C5C14
+	0x02662D1C LDR X8, [X21]
+	0x02662D20 LDR X1, [X8]
+	0x02662D24 BL 0x19C6280
+	0x02662D28 TBZ X0, 0x0, 0x2662D7C
+	0x02662D2C BL 0x39BAC20
+	0x02662D30 ADRP X8, 0x1572000
+	0x02662D34 LDR X8, [X8 + 0xE38]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, [X0+24]
+	006 Compare X19, 0
+	007 JumpIfEqual {53}
+	008 Move X8, [X4+32]
+	009 Move X20, X4
+	010 Move X21, X3
+	011 Move X8, [X8+192]
+	012 Move X1, [X8+24]
+	013 Add X8, X1, 309
+	014 NotImplemented "Instruction LDRH not yet implemented."
+	015 Move TEMP, X8
+	016 And TEMP, TEMP, 1
+	017 Compare TEMP, 1
+	018 JumpIfEqual {22}
+	019 Move X0, X1
+	020 Call 0x1A02E18
+	021 Move X1, X0
+	022 Move X0, X21
+	023 Call 0x19C9D50
+	024 Move X8, [X20+32]
+	025 Move W10, [X19+28]
+	026 Move X9, [X8+192]
+	027 Move X8, [X19+16]
+	028 Add W10, W10, 1
+	029 Move X9, [X9+32]
+	030 Move [X19+28], W10
+	031 Compare X8, 0
+	032 JumpIfEqual {53}
+	033 NotImplemented "Instruction LDRSW not yet implemented."
+	034 Move W11, [X8+24]
+	035 Move X1, X0
+	036 NotImplemented "Instruction CMP not yet implemented."
+	037 Add X0, X8, X10
+	038 Add W9, W10, 1
+	039 Move [X19+24], W9
+	040 Move [X0+32], X1
+	041 Call 0x19C9BAC
+	042 Move X8, [X9+32]
+	043 Move X0, X19
+	044 Move X8, [X8+192]
+	045 Move X2, [X8+112]
+	046 Call List`1<Object>.AddWithResize, X0, X1
+	047 Move X20, [X31+16]
+	048 Move X19, [X31+24]
+	049 Move W0, W31
+	050 Move X30, [X31+32]
+	051 Move X21, [X31+40]
+	052 Return X0
+	053 Call 0x19C9E78
+
+Method: System.Void Reset()
+
+Disassembly:
+	0x02662D38 LDR X9, [X20 + 0x20]
+	0x02662D3C LDR X0, [X8 + 0xE0]
+	0x02662D40 LDR X8, [X9 + 0xC0]
+
+ISIL:
+	001 Move X1, X31
+	002 Move [X0+24], X31
+	003 Call 0x19C9BAC
+	004 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02662D44 LDR W9, [X0 + 0xE4]
+	0x02662D48 LDR X20, [X8 + 0x68]
+
+ISIL:
+	001 Move X1, X31
+	002 Call UQueryMatcher..ctor, X0
+	003 Return 
+

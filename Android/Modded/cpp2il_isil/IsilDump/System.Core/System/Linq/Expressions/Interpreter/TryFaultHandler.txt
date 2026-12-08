@@ -1,0 +1,48 @@
+Type: System.Linq.Expressions.Interpreter.TryFaultHandler
+
+Method: System.Void .ctor(System.Int32 tryStart, System.Int32 tryEnd, System.Int32 finallyStart, System.Int32 finallyEnd)
+
+Disassembly:
+	0x030B60D0 MOV X2, X0
+	0x030B60D4 MOV X4, X1
+	0x030B60D8 LDR X8, [X8 + 0x780]
+	0x030B60DC ADD X0, X31, 0x80
+	0x030B60E0 MOV X1, X2
+	0x030B60E4 MOV X2, X4
+	0x030B60E8 LDR X3, [X8]
+	0x030B60EC BL 0x2869CB0
+	0x030B60F0 LDR X1, [X20 + 0x18]
+	0x030B60F4 MOV X0, X21
+	0x030B60F8 MOVN W2, 0x0
+	0x030B60FC BL 0x30B5C7C
+	0x030B6100 LDR X0, [X21 + 0x10]
+	0x030B6104 CBZ X0, 0x30B65F0
+	0x030B6108 BL 0x30A9078
+	0x030B610C LDR X0, [X21 + 0x10]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move W22, W1
+	008 Move X1, X31
+	009 Move W19, W4
+	010 Move W20, W3
+	011 Move W21, W2
+	012 Move X23, X0
+	013 Call Object..ctor, X0
+	014 Move [X23+16], W22
+	015 Move [X23+20], W21
+	016 Move X22, [X31+16]
+	017 Move X21, [X31+24]
+	018 Move [X23+24], W20
+	019 Move [X23+28], W19
+	020 Move X20, [X31+32]
+	021 Move X19, [X31+40]
+	022 Move X30, [X31+48]
+	023 Move X23, [X31+56]
+	024 Return 
+

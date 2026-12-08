@@ -1,0 +1,629 @@
+Type: Spine.CurveTimeline
+
+Method: System.Int32 get_FrameCount()
+
+Disassembly:
+	0x0300F0CC B 0x300F128
+	0x0300F0D0 UBFM X8, X8, 0x20, 0x1F
+	0x0300F0D4 MOVZ X10, 0xFFFD
+	0x0300F0D8 ORR X9, X31, 0xFFFFFFFFFFFFFFFF
+	0x0300F0DC MOVK X10, 0xFFFF0000
+	0x0300F0E0 MOV X11, INVALID
+	0x0300F0E4 ORR X12, X31, 0xFFFFFFFFFFFFFFFF
+	0x0300F0E8 ADD X9, X8, X9
+	0x0300F0EC ADD X10, X8, X10
+	0x0300F0F0 ADD X11, X8, X11
+	0x0300F0F4 ADD X8, X8, X12
+	0x0300F0F8 SBFM X9, X9, 0x1E, 0x3F
+	0x0300F0FC SBFM X10, X10, 0x1E, 0x3F
+
+ISIL:
+	001 Move X8, [X0+16]
+	002 Compare X8, 0
+	003 JumpIfEqual {15}
+	004 NotImplemented "Instruction LDRSW not yet implemented."
+	005 Move W9, 0x1AF3
+	006 NotImplemented "Instruction MOVK not yet implemented."
+	007 NotImplemented "Instruction SMADDL not yet implemented."
+	008 Move X9, X8
+	009 ShiftRight X9, 63
+	010 And X9, X9, 0x7FFFFFFF
+	011 NotImplemented "Instruction SBFM not yet implemented."
+	012 Add W8, W8, W9
+	013 Add W0, W8, 1
+	014 Return X0
+	015 Move [X31-16], X30
+	016 Call 0x19C9E78
+
+Method: System.Void .ctor(System.Int32 frameCount)
+
+Disassembly:
+	0x0300F100 SBFM X8, X8, 0x1E, 0x3F
+	0x0300F104 SBFM X11, X11, 0x1E, 0x3F
+	0x0300F108 ADD X12, X20, 0x20
+	0x0300F10C LDR V3, [X12, X9, LSL]
+	0x0300F110 LDR V16, [X12, X10, LSL]
+	0x0300F114 LDR V1, [X12, X8, LSL]
+	0x0300F118 LDR V0, [X12, X11, LSL]
+	0x0300F11C CBZ W19, 0x300F0BC
+	0x0300F120 LDP S4, S5, [X23 + 0x28]
+	0x0300F124 LDP S6, S7, [X23 + 0x30]
+	0x0300F128 FSUB S3, S3, S4
+	0x0300F12C FSUB S16, S16, S5
+	0x0300F130 FSUB S1, S1, S6
+	0x0300F134 FMUL S3, S3, S2
+	0x0300F138 FSUB S0, S0, S7
+	0x0300F13C FMUL S16, S16, S2
+	0x0300F140 FMUL S1, S1, S2
+	0x0300F144 FADD S3, S4, S3
+	0x0300F148 FMUL S0, S0, S2
+	0x0300F14C FADD S2, S5, S16
+	0x0300F150 FADD S1, S6, S1
+	0x0300F154 FADD S0, S7, S0
+	0x0300F158 STP S3, S2, [X23 + 0x28]
+	0x0300F15C STP S1, S0, [X23 + 0x30]
+	0x0300F160 B 0x300F180
+	0x0300F164 CBZ X8, 0x300F19C
+	0x0300F168 LDUR V0, [X23 + 0x28]
+	0x0300F16C LDR V1, [X8 + 0x3]
+	0x0300F170 FSUB V1.4S, V1.4S, V0.4S
+	0x00000000 INVALID
+	0x0300F178 FADD V0.4S, V0.4S, V1.4S
+	0x0300F17C STUR V0, [X23 + 0x28]
+	0x0300F180 LDP X20, X19, [X31 + 0x50]
+	0x0300F184 LDP X22, X21, [X31 + 0x40]
+	0x0300F188 LDP X30, X23, [X31 + 0x30]
+	0x0300F18C LDP D9, D8, [X31 + 0x20]
+	0x0300F190 LDP D11, D10, [X31 + 0x10]
+	0x0300F194 ADD X31, X31, 0x60
+	0x0300F198 RET
+	0x0300F19C BL 0x19C5E78
+	0x0300F1A0 BL 0x19C5E80
+	0x0300F1A4 STR X30, [X31 - 0x30]!
+	0x0300F1A8 STP X22, X21, [X31 + 0x10]
+	0x0300F1AC STP X20, X19, [X31 + 0x20]
+	0x0300F1B0 ADRP X22, 0xE80000
+	0x0300F1B4 ADRP X21, 0xBC6000
+	0x0300F1B8 MOV W20, W1
+	0x0300F1BC LDRB W8, [X22 + 0x39E]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W20, W1
+	006 Move X19, X0
+	007 Move W8, [0xE8438F]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0xBCA2F8]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+911], W8
+	016 Move X0, X19
+	017 Move X1, X31
+	018 Call Object..ctor, X0
+	019 NotImplemented "Instruction CMP not yet implemented."
+	020 Move W9, 19
+	021 Move TEMP, 18
+	022 Not TEMP
+	023 Move W10, TEMP
+	024 Move X8, [0xBCA2F8]
+	025 NotImplemented "Instruction MADD not yet implemented."
+	026 Move X0, [X8]
+	027 Call 0x19C9CBC
+	028 Move [X19+16], X0
+	029 Move X1, X0
+	030 Move X0, X19
+	031 Move X20, [X31+16]
+	032 Move X19, [X31+24]
+	033 Move X30, [X31+32]
+	034 Move X21, [X31+40]
+	035 Call 0x19C9BAC
+	036 Return 
+	037 Move X0, [0xBCB310]
+	038 Call 0x19C9C14
+	039 Call 0x19C9E68
+	040 Move X19, X0
+	041 Move X0, [0xBF1768]
+	042 Call 0x19C9C14
+	043 Move X1, X0
+	044 Move X0, X19
+	045 Move X2, X31
+	046 Call ArgumentOutOfRangeException..ctor, X0, X1
+	047 Move X0, [0xBF1770]
+	048 Call 0x19C9C14
+	049 Move X1, X0
+	050 Move X0, X19
+	051 Call 0x19C9D3C
+
+Method: System.Void Apply(Spine.Skeleton skeleton, System.Single lastTime, System.Single time, Spine.ExposedList`1<Spine.Event> firedEvents, System.Single alpha, Spine.MixBlend blend, Spine.MixDirection direction)
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.Int32 get_PropertyId()
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.Void SetLinear(System.Int32 frameIndex)
+
+Disassembly:
+	0x0300F1C0 LDR X21, [X21 + 0x2F8]
+	0x0300F1C4 MOV X19, X0
+	0x0300F1C8 TBNZ X8, 0x0, 0x300F1E0
+	0x0300F1CC ADRP X0, 0xBC6000
+	0x0300F1D0 LDR X0, [X0 + 0x2F8]
+	0x0300F1D4 BL 0x19C5C00
+	0x0300F1D8 MOVZ W8, 0x1
+	0x0300F1DC STRB W8, [X22 + 0x39E]
+	0x0300F1E0 MOV X0, X19
+	0x0300F1E4 MOV W1, W20
+	0x0300F1E8 BL 0x300B100
+	0x0300F1EC LDR X0, [X21]
+	0x0300F1F0 UBFM W1, W20, 0x1F, 0x1E
+	0x0300F1F4 BL 0x19C5CBC
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X8, [X0+16]
+	003 Compare X8, 0
+	004 JumpIfEqual {13}
+	005 Move W9, 19
+	006 Move W10, [X8+24]
+	007 Multiply W9, W1, W9
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 Add X8, X8, W9
+	010 Move [X8+32], W31
+	011 Move X30, [X31+16]
+	012 Return 
+	013 Call 0x19C9E78
+	014 Call 0x19C9E80
+
+Method: System.Void SetStepped(System.Int32 frameIndex)
+
+Disassembly:
+	0x0300F1F8 STR X0, [X19 + 0x20]!
+	0x0300F1FC MOV X1, X0
+	0x0300F200 MOV X0, X19
+	0x0300F204 LDP X20, X19, [X31 + 0x20]
+	0x0300F208 LDP X22, X21, [X31 + 0x10]
+	0x0300F20C LDR X30, [X31], #0x30
+	0x0300F210 B 0x19C5BAC
+	0x0300F214 LDR W8, [X0 + 0x18]
+	0x0300F218 MOVZ W9, 0xB000000
+	0x0300F21C ADD W0, W8, W9
+	0x0300F220 RET
+	0x0300F224 TBNZ X1, 0x1F, 0x300F230
+	0x0300F228 STR W1, [X0 + 0x18]
+	0x0300F22C RET
+	0x0300F230 STP X30, X19, [X31 - 0x10]!
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X8, [X0+16]
+	003 Compare X8, 0
+	004 JumpIfEqual {14}
+	005 Move W9, 19
+	006 Move W10, [X8+24]
+	007 Multiply W9, W1, W9
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 Add X8, X8, W9
+	010 Move W9, 0x3F800000
+	011 Move [X8+32], W9
+	012 Move X30, [X31+16]
+	013 Return 
+	014 Call 0x19C9E78
+	015 Call 0x19C9E80
+
+Method: System.Single GetCurveType(System.Int32 frameIndex)
+
+Disassembly:
+	0x0300F234 ADRP X0, 0xBC7000
+	0x0300F238 LDR X0, [X0 + 0x310]
+	0x0300F23C BL 0x19C5C14
+	0x0300F240 BL 0x19C5E68
+	0x0300F244 MOV X19, X0
+	0x0300F248 ADRP X0, 0xBED000
+	0x0300F24C LDR X0, [X0 + 0x780]
+	0x0300F250 BL 0x19C5C14
+	0x0300F254 MOV X1, X0
+	0x0300F258 MOV X0, X19
+	0x0300F25C MOV X2, X31
+	0x0300F260 BL 0x2D67DFC
+	0x0300F264 ADRP X0, 0xBED000
+	0x0300F268 LDR X0, [X0 + 0x800]
+	0x0300F26C BL 0x19C5C14
+	0x0300F270 MOV X1, X0
+	0x0300F274 MOV X0, X19
+	0x0300F278 BL 0x19C5D3C
+	0x0300F27C LDR W0, [X0 + 0x18]
+	0x0300F280 RET
+	0x0300F284 LDR X0, [X0 + 0x20]
+	0x0300F288 RET
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X8, [X0+16]
+	003 Compare X8, 0
+	004 JumpIfEqual {19}
+	005 Move W9, 19
+	006 NotImplemented "Instruction MOVI not yet implemented."
+	007 Move W10, [X8+24]
+	008 Multiply W9, W1, W9
+	009 NotImplemented "Instruction CMP not yet implemented."
+	010 Add X8, X8, W9
+	011 Move S1, [X8+32]
+	012 NotImplemented "Instruction FCMP not yet implemented."
+	013 Move S0, 1
+	014 NotImplemented "Instruction FCMP not yet implemented."
+	015 Move S1, 2
+	016 NotImplemented "Instruction FCSEL not yet implemented."
+	017 Move X30, [X31+16]
+	018 Return V0
+	019 Call 0x19C9E78
+	020 Call 0x19C9E80
+
+Method: System.Void SetCurve(System.Int32 frameIndex, System.Single cx1, System.Single cy1, System.Single cx2, System.Single cy2)
+
+Disassembly:
+	0x0300F28C STR X1, [X0 + 0x20]!
+	0x0300F290 B 0x19C5BAC
+	0x0300F294 STR X30, [X31 - 0x10]!
+	0x0300F298 LDR X8, [X0 + 0x20]
+	0x0300F29C CBZ X8, 0x300F2DC
+	0x0300F2A0 UBFM W10, W1, 0x1F, 0x1E
+	0x0300F2A4 LDR W9, [X8 + 0x18]
+	0x0300F2A8 CMP W10, W9
+	0x0300F2AC B.CS 0x300F2D8
+	0x0300F2B0 SXTW X11, W10
+	0x0300F2B4 ADD X12, X8, W10, 0x2, SXTW
+	0x0300F2B8 ORR X10, X11, 0x1
+	0x0300F2BC STR S0, [X12 + 0x20]
+	0x0300F2C0 CMP W10, W9
+	0x0300F2C4 B.CS 0x300F2D8
+	0x0300F2C8 ADD X8, X8, X10, 0x2, LSL
+	0x0300F2CC STR S1, [X8 + 0x20]
+	0x0300F2D0 LDR X30, [X31], #0x10
+	0x0300F2D4 RET
+	0x0300F2D8 BL 0x19C5E80
+	0x0300F2DC BL 0x19C5E78
+	0x0300F2E0 STP D9, D8, [X31 - 0x40]!
+	0x0300F2E4 STP X30, X23, [X31 + 0x10]
+	0x0300F2E8 STP X22, X21, [X31 + 0x20]
+	0x0300F2EC STP X20, X19, [X31 + 0x30]
+	0x0300F2F0 CBZ X1, 0x300F4A0
+	0x0300F2F4 LDR X8, [X1 + 0x40]
+	0x0300F2F8 CBZ X8, 0x300F4A0
+	0x0300F2FC LDR X8, [X8 + 0x10]
+	0x0300F300 CBZ X8, 0x300F4A0
+	0x0300F304 LDRSW X9, [X0 + 0x18]
+	0x0300F308 LDR W10, [X8 + 0x18]
+	0x0300F30C MOV X20, X0
+	0x0300F310 CMP W9, W10
+	0x0300F314 B.CS 0x300F4A4
+	0x0300F318 ADD X8, X8, X9, 0x3, LSL
+	0x0300F31C LDR X23, [X8 + 0x20]
+	0x0300F320 CBZ X23, 0x300F4A0
+	0x0300F324 LDRB W8, [X23 + 0x38]
+	0x0300F328 CBZ W8, 0x300F48C
+	0x0300F32C LDR X21, [X20 + 0x20]
+	0x0300F330 CBZ X21, 0x300F4A0
+	0x0300F334 LDR X8, [X21 + 0x18]
+	0x0300F338 CBZ W8, 0x300F4A4
+	0x0300F33C LDR S0, [X21 + 0x20]
+	0x0300F340 FMOV S8, S2
+	0x0300F344 FMOV S9, S1
+	0x0300F348 MOV W19, W3
+	0x0300F34C FCMP S0, S1
+	0x0300F350 B.LE 0x300F370
+	0x0300F354 CMP W19, 0x1
+	0x0300F358 B.EQ 0x300F46C
+	0x0300F35C CBNZ W19, 0x300F48C
+	0x0300F360 LDR X8, [X23 + 0x10]
+	0x0300F364 CBZ X8, 0x300F4A0
+	0x0300F368 LDR S0, [X8 + 0x40]
+	0x0300F36C B 0x300F488
+	0x0300F370 CMP W8, 0x1
+	0x0300F374 B.EQ 0x300F4A4
+	0x0300F378 ORR X9, X31, 0xFFFFFFFFFFFFFFFF
+	0x0300F37C ADD X9, X9, X8, 0x20, LSL
+	0x0300F380 ADD X9, X21, X9, 0x1E, ASR
+	0x0300F384 LDR S0, [X9 + 0x20]
+	0x0300F388 FCMP S0, S9
+	0x0300F38C B.LS 0x300F440
+	0x0300F390 FMOV S0, S9
+	0x0300F394 MOV X0, X21
+	0x0300F398 MOVZ W1, 0x2
+	0x0300F39C BL 0x300AF88
+	0x0300F3A0 LDR W9, [X21 + 0x18]
+	0x0300F3A4 SUB W8, W0, 0x1
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X8, [X0+16]
+	003 Compare X8, 0
+	004 JumpIfEqual {65}
+	005 Move W9, 19
+	006 Multiply W11, W1, W9
+	007 Move W9, [X8+24]
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 Add W10, W11, 1
+	010 Add X12, X8, W11
+	011 Add W11, W11, 19
+	012 Move W13, 0x40000000
+	013 NotImplemented "Instruction CMP not yet implemented."
+	014 Move [X12+32], W13
+	015 Move V4, V1
+	016 Move V3.S[1], V2.S[0]
+	017 Move W12, 0xC28F
+	018 Move V5, 0
+	019 NotImplemented "Instruction MOVK not yet implemented."
+	020 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	021 Move W12, 0x9BA6
+	022 Move V4.S[1], V0.S[0]
+	023 NotImplemented "Instruction MOVK not yet implemented."
+	024 Add V2, V4, V4
+	025 Subtract V4, V4, V3
+	026 Subtract V2, V3, V2
+	027 Move V3, 0
+	028 NotImplemented "Instruction INVALID not yet implemented."
+	029 NotImplemented "Instruction INVALID not yet implemented."
+	030 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	031 Add V3, V4, V3
+	032 Move S4, [39232876]
+	033 Multiply S6, S0, S4
+	034 Move S7, V5.S[1]
+	035 Multiply S1, S1, S4
+	036 NotImplemented "Instruction INVALID not yet implemented."
+	037 Move S2, [39233080]
+	038 Add S3, S6, S7
+	039 Add S6, S1, S5
+	040 Multiply S4, S2, V0.S[1]
+	041 Multiply S2, S2, S0
+	042 Add S1, S3, S4
+	043 Add S2, S6, S2
+	044 Add V3, V5, V5
+	045 Move S4, S1
+	046 Move S5, S2
+	047 NotImplemented "Instruction CMP not yet implemented."
+	048 Add X13, X8, W10
+	049 Add W12, W10, 1
+	050 NotImplemented "Instruction CMP not yet implemented."
+	051 Move [X13+32], S4
+	052 Add V3, V0, V3
+	053 Add X12, X8, W12
+	054 Add W10, W10, 2
+	055 NotImplemented "Instruction CMP not yet implemented."
+	056 Move [X12+32], S5
+	057 Move S6, V3.S[1]
+	058 Add S2, S2, S3
+	059 Add S1, S1, S6
+	060 Add S5, S5, S2
+	061 Add S4, S4, S1
+	062 Move X30, [X31+16]
+	063 Return 
+	064 Call 0x19C9E80
+	065 Call 0x19C9E78
+
+Method: System.Single GetCurvePercent(System.Int32 frameIndex, System.Single percent)
+
+Disassembly:
+	0x0300F3A8 CMP W8, W9
+	0x0300F3AC B.CS 0x300F4A4
+	0x0300F3B0 MOV W22, W0
+	0x0300F3B4 CMP W0, W9
+	0x0300F3B8 B.CS 0x300F4A4
+	0x0300F3BC SUB W10, W22, 0x2
+	0x0300F3C0 CMP W10, W9
+	0x0300F3C4 B.CS 0x300F4A4
+	0x0300F3C8 ADD X9, X21, 0x20
+	0x0300F3CC CMP W22, 0x0
+	0x0300F3D0 ADD X8, X21, W8, 0x2, SXTW
+	0x0300F3D4 LDR V0, [X9, W22, SXTW]
+	0x0300F3D8 LDR V1, [X9, W10, SXTW]
+	0x0300F3DC CINC W9, W22, LT
+	0x0300F3E0 SBFM W9, W9, 0x1, 0x1F
+	0x0300F3E4 MOV X0, X20
+	0x0300F3E8 FSUB S2, S9, S0
+	0x0300F3EC FSUB S0, S1, S0
+	0x0300F3F0 FMOV S1, 1
+	0x0300F3F4 LDR S9, [X8 + 0x20]
+	0x0300F3F8 SUB W1, W9, 0x1
+	0x0300F3FC FDIV S0, S2, S0
+	0x0300F400 FSUB S0, S1, S0
+	0x0300F404 BL 0x300B3A8
+	0x0300F408 LDR W9, [X21 + 0x18]
+	0x0300F40C ADD W8, W22, 0x1
+	0x0300F410 CMP W8, W9
+	0x0300F414 B.CS 0x300F4A4
+	0x0300F418 ADD X8, X21, W8, 0x2, SXTW
+	0x0300F41C LDR S1, [X8 + 0x20]
+	0x0300F420 FSUB S1, S1, S9
+	0x0300F424 FMUL S0, S0, S1
+	0x0300F428 FADD S0, S9, S0
+	0x0300F42C CBNZ W19, 0x300F458
+	0x0300F430 LDR X8, [X23 + 0x10]
+	0x0300F434 CBZ X8, 0x300F4A0
+	0x0300F438 LDR S1, [X8 + 0x40]
+	0x0300F43C B 0x300F45C
+	0x0300F440 UBFM X8, X8, 0x20, 0x1F
+	0x0300F444 MOV X9, INVALID
+	0x0300F448 ADD X8, X8, X9
+	0x0300F44C ADD X8, X21, X8, 0x1E, ASR
+	0x0300F450 LDR S0, [X8 + 0x20]
+	0x0300F454 CBZ W19, 0x300F430
+	0x0300F458 LDR S1, [X23 + 0x28]
+	0x0300F45C FSUB S0, S0, S1
+	0x0300F460 FMUL S0, S0, S8
+	0x0300F464 FADD S0, S1, S0
+	0x0300F468 B 0x300F488
+	0x0300F46C LDR X8, [X23 + 0x10]
+	0x0300F470 CBZ X8, 0x300F4A0
+	0x0300F474 LDR S0, [X23 + 0x28]
+	0x0300F478 LDR S1, [X8 + 0x40]
+	0x0300F47C FSUB S1, S1, S0
+	0x0300F480 FMUL S1, S1, S8
+	0x0300F484 FADD S0, S0, S1
+	0x0300F488 STR S0, [X23 + 0x28]
+	0x0300F48C LDP X20, X19, [X31 + 0x30]
+	0x0300F490 LDP X22, X21, [X31 + 0x20]
+	0x0300F494 LDP X30, X23, [X31 + 0x10]
+	0x0300F498 LDP D9, D8, [X31], #0x40
+	0x0300F49C RET
+	0x0300F4A0 BL 0x19C5E78
+	0x0300F4A4 BL 0x19C5E80
+	0x0300F4A8 B 0x300F1A4
+	0x0300F4AC LDR W8, [X0 + 0x18]
+	0x0300F4B0 MOVZ W9, 0xC000000
+	0x0300F4B4 ADD W0, W8, W9
+	0x0300F4B8 RET
+	0x0300F4BC STP D9, D8, [X31 - 0x40]!
+	0x0300F4C0 STP X30, X23, [X31 + 0x10]
+	0x0300F4C4 STP X22, X21, [X31 + 0x20]
+	0x0300F4C8 STP X20, X19, [X31 + 0x30]
+	0x0300F4CC CBZ X1, 0x300F67C
+	0x0300F4D0 LDR X8, [X1 + 0x40]
+	0x0300F4D4 CBZ X8, 0x300F67C
+	0x0300F4D8 LDR X8, [X8 + 0x10]
+	0x0300F4DC CBZ X8, 0x300F67C
+	0x0300F4E0 LDRSW X9, [X0 + 0x18]
+	0x0300F4E4 LDR W10, [X8 + 0x18]
+	0x0300F4E8 MOV X20, X0
+	0x0300F4EC CMP W9, W10
+	0x0300F4F0 B.CS 0x300F680
+	0x0300F4F4 ADD X8, X8, X9, 0x3, LSL
+	0x0300F4F8 LDR X23, [X8 + 0x20]
+	0x0300F4FC CBZ X23, 0x300F67C
+	0x0300F500 LDRB W8, [X23 + 0x38]
+	0x0300F504 CBZ W8, 0x300F668
+	0x0300F508 LDR X21, [X20 + 0x20]
+	0x0300F50C CBZ X21, 0x300F67C
+	0x0300F510 LDR X8, [X21 + 0x18]
+	0x0300F514 CBZ W8, 0x300F680
+	0x0300F518 LDR S0, [X21 + 0x20]
+	0x0300F51C FMOV S8, S2
+	0x0300F520 FMOV S9, S1
+	0x0300F524 MOV W19, W3
+	0x0300F528 FCMP S0, S1
+	0x0300F52C B.LE 0x300F54C
+	0x0300F530 CMP W19, 0x1
+	0x0300F534 B.EQ 0x300F648
+	0x0300F538 CBNZ W19, 0x300F668
+	0x0300F53C LDR X8, [X23 + 0x10]
+	0x0300F540 CBZ X8, 0x300F67C
+	0x0300F544 LDR S0, [X8 + 0x44]
+	0x0300F548 B 0x300F664
+	0x0300F54C CMP W8, 0x1
+	0x0300F550 B.EQ 0x300F680
+	0x0300F554 ORR X9, X31, 0xFFFFFFFFFFFFFFFF
+
+ISIL:
+	001 Move [X31-48], D8
+	002 Move [X31+8], X30
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move S8, S0
+	008 Move W8, [0xE84390]
+	009 Move X22, [0xBF1778]
+	010 Move W19, W1
+	011 Move X20, X0
+	012 Move TEMP, X8
+	013 And TEMP, TEMP, 1
+	014 Compare TEMP, 1
+	015 JumpIfEqual {20}
+	016 Move X0, [0xBF1778]
+	017 Call 0x19C9C00
+	018 Move W8, 1
+	019 Move [X21+912], W8
+	020 Move X0, [X22]
+	021 Move W8, [X0+228]
+	022 Compare W8, 0
+	023 JumpIfNotEqual {25}
+	024 Call 0x19C9D4C
+	025 NotImplemented "Instruction MOVI not yet implemented."
+	026 Move S0, S8
+	027 Move X0, X31
+	028 Move S2, 1
+	029 Call MathUtils.Clamp, V0, V1, V2
+	030 Move X8, [X20+16]
+	031 Compare X8, 0
+	032 JumpIfEqual {99}
+	033 Move W9, 19
+	034 Multiply W10, W19, W9
+	035 Move W9, [X8+24]
+	036 NotImplemented "Instruction CMP not yet implemented."
+	037 Add X11, X8, W10
+	038 Move S1, [X11+32]
+	039 NotImplemented "Instruction FCMP not yet implemented."
+	040 Move S2, 1
+	041 NotImplemented "Instruction FCMP not yet implemented."
+	042 NotImplemented "Instruction MOVI not yet implemented."
+	043 Add W11, W10, 1
+	044 Add W12, W10, 19
+	045 NotImplemented "Instruction CMP not yet implemented."
+	046 Move W13, W31
+	047 Move W11, W10
+	048 Add W14, W11, 1
+	049 NotImplemented "Instruction CMP not yet implemented."
+	050 Add X14, X8, W14
+	051 Move S1, [X14+32]
+	052 NotImplemented "Instruction FCMP not yet implemented."
+	053 Add W15, W11, 3
+	054 Add W14, W11, 2
+	055 Subtract W13, W13, 2
+	056 NotImplemented "Instruction CMP not yet implemented."
+	057 Move W11, W14
+	058 NotImplemented "Instruction MOVI not yet implemented."
+	059 Move W14, W10
+	060 NotImplemented "Instruction CMP not yet implemented."
+	061 Add X8, X8, W14
+	062 Move S2, 1
+	063 Subtract S0, S0, S1
+	064 Move S3, [X8+32]
+	065 Subtract S1, S2, S1
+	066 Subtract S4, S2, S3
+	067 Multiply S0, S0, S4
+	068 NotImplemented "Instruction FDIV not yet implemented."
+	069 Add S0, S3, S0
+	070 Move X20, [X31+32]
+	071 Move X19, [X31+40]
+	072 Move X30, [X31+8]
+	073 Move X22, [X31+16]
+	074 Move X21, [X31+24]
+	075 Move V8, [X31+48]
+	076 Return V0
+	077 Compare W13, 0
+	078 JumpIfEqual {92}
+	079 Subtract W10, W11, 1
+	080 NotImplemented "Instruction CMP not yet implemented."
+	081 NotImplemented "Instruction CMP not yet implemented."
+	082 Add W12, W11, 2
+	083 NotImplemented "Instruction CMP not yet implemented."
+	084 Add X9, X8, W10
+	085 Add X8, X8, 32
+	086 Move V3, [X8]
+	087 Move V4, [X8]
+	088 Move S2, [X9+32]
+	089 Subtract S4, S4, S3
+	090 Subtract S0, S0, S2
+	091 Subtract S1, S1, S2
+	092 Add W10, W10, 2
+	093 NotImplemented "Instruction CMP not yet implemented."
+	094 Add X8, X8, W10
+	095 Move S2, [X8+32]
+	096 Multiply S0, S0, S2
+	097 NotImplemented "Instruction FDIV not yet implemented."
+	098 Call 0x19C9E80
+	099 Call 0x19C9E78
+

@@ -1,0 +1,134 @@
+Type: System.IO.TextWriter+NullTextWriter
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02DB2324 LDUR X9, [X29 - 0x8]
+	0x02DB2328 CMP X8, X9
+	0x02DB232C B.NE 0x2DB23F4
+	0x02DB2330 BL 0x19C5E78
+	0x02DB2334 LDUR X8, [X29 - 0x48]
+	0x02DB2338 LDR X8, [X8 + 0x28]
+	0x02DB233C LDUR X9, [X29 - 0x8]
+	0x02DB2340 CMP X8, X9
+	0x02DB2344 B.NE 0x2DB23F4
+	0x02DB2348 BL 0x19C5E78
+	0x02DB234C LDUR X8, [X29 - 0x48]
+	0x02DB2350 LDR X8, [X8 + 0x28]
+	0x02DB2354 LDUR X9, [X29 - 0x8]
+	0x02DB2358 CMP X8, X9
+	0x02DB235C B.NE 0x2DB23F4
+	0x02DB2360 BL 0x19C5E78
+	0x02DB2364 B 0x2DB23A4
+	0x02DB2368 B 0x2DB23A4
+	0x02DB236C B 0x2DB23A4
+	0x02DB2370 B 0x2DB23A4
+	0x02DB2374 B 0x2DB23A4
+	0x02DB2378 B 0x2DB23A4
+	0x02DB237C B 0x2DB23A4
+	0x02DB2380 B 0x2DB23A4
+	0x02DB2384 B 0x2DB23A4
+	0x02DB2388 B 0x2DB23A4
+	0x02DB238C B 0x2DB23A4
+	0x02DB2390 B 0x2DB23A4
+	0x02DB2394 B 0x2DB23A4
+	0x02DB2398 B 0x2DB23A4
+	0x02DB239C B 0x2DB23A4
+	0x02DB23A0 B 0x2DB23A4
+	0x02DB23A4 MOV X19, X0
+	0x02DB23A8 CMP W1, 0x1
+	0x02DB23AC B.NE 0x2DB23D0
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0x10DFEEB]
+	007 Move X20, [0xE28620]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {18}
+	012 Move X0, [0xE28620]
+	013 Call 0x19C9C00
+	014 Move X0, [0xE40BB0]
+	015 Call 0x19C9C00
+	016 Move W8, 1
+	017 Move [X21+3819], W8
+	018 Move X0, [X20]
+	019 Move W8, [X0+228]
+	020 Move X20, [0xE40BB0]
+	021 Compare W8, 0
+	022 JumpIfNotEqual {24}
+	023 Call 0x19C9D4C
+	024 Move X0, X31
+	025 Call CultureInfo.get_InvariantCulture
+	026 Move X8, [X20]
+	027 Move X20, X0
+	028 Move W9, [X8+228]
+	029 Compare W9, 0
+	030 JumpIfNotEqual {33}
+	031 Move X0, X8
+	032 Call 0x19C9D4C
+	033 Move X0, X19
+	034 Move X1, X20
+	035 Move X20, [X31+16]
+	036 Move X19, [X31+24]
+	037 Move X30, [X31+32]
+	038 Move X21, [X31+40]
+	039 Call TextWriter..ctor, X0, X1
+	040 Return 
+
+Method: System.Text.Encoding get_Encoding()
+
+Disassembly:
+	0x02DB23B0 MOV X0, X19
+	0x02DB23B4 BL 0x39BAC10
+
+ISIL:
+	001 Move X0, X31
+	002 Call Encoding.get_Unicode
+	003 Return X0
+
+Method: System.Void Write(System.Char[] buffer, System.Int32 index, System.Int32 count)
+
+Disassembly:
+	0x02DB23B8 LDR X8, [X0]
+
+ISIL:
+	001 Return 
+
+Method: System.Void Write(System.String value)
+
+Disassembly:
+	0x02DB23BC STUR X8, [X29 - 0x40]
+
+ISIL:
+	001 Return 
+
+Method: System.Void WriteLine()
+
+Disassembly:
+	0x02DB23C0 BL 0x39BAC20
+
+ISIL:
+	001 Return 
+
+Method: System.Void WriteLine(System.String value)
+
+Disassembly:
+	0x02DB23C4 MOV X19, X31
+
+ISIL:
+	001 Return 
+
+Method: System.Void Write(System.Char value)
+
+Disassembly:
+	0x02DB23C8 B 0x2DB22DC
+
+ISIL:
+	001 Return 
+

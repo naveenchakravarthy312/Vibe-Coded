@@ -1,0 +1,17 @@
+Type: Unity.Collections.LowLevel.Unsafe.UnsafeParallelHashMapDataDisposeJob
+
+Method: System.Void Execute()
+
+Disassembly:
+	0x0351E8BC ADRP X9, 0xFFFFFFFFFD583000
+	0x0351E8C0 AND X11, X0, 0x1
+	0x0351E8C4 AND X10, X0, 0x1FFFFFFFFFFFFFF
+	0x00000000 INVALID
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move W1, [X0+8]
+	003 Move X0, X8
+	004 Call UnsafeParallelHashMapData.DeallocateHashMap, X0, X1
+	005 Return 
+

@@ -1,0 +1,34 @@
+Type: UnityEngine.Networking.UnityWebRequestAsyncOperation
+
+Method: System.Void .ctor(System.IntPtr ptr)
+
+Disassembly:
+	0x039B8C28 LDRB W10, [X0 + 0x18]
+	0x039B8C2C CBNZ W10, 0x39B8C50
+
+ISIL:
+	001 Move X2, X31
+	002 Call AsyncOperation..ctor, X0, X1
+	003 Return 
+
+Method: UnityEngine.Networking.UnityWebRequest get_webRequest()
+
+Disassembly:
+	0x039B8C30 MOV X8, X0
+	0x039B8C34 LDR X0, [X0 + 0x20]
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+
+Method: System.Void set_webRequest(UnityEngine.Networking.UnityWebRequest value)
+
+Disassembly:
+	0x039B8C38 CBZ X0, 0x39B8C70
+	0x039B8C3C MOV X9, X1
+
+ISIL:
+	001 Move [X0+32], X1
+	002 Call 0x19C9BAC
+	003 Return 
+

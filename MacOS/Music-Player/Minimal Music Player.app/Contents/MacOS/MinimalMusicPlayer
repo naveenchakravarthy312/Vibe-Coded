@@ -1,10 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 BUNDLE_MACOS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BUNDLE_RESOURCES_DIR="$(cd "$BUNDLE_MACOS_DIR/../Resources" 2>/dev/null && pwd || echo "$BUNDLE_MACOS_DIR/../Resources")"
 APP_ROOT_DIR="$(cd "$BUNDLE_MACOS_DIR/../../.." && pwd)"
-if [[ -x "$APP_ROOT_DIR/.venv/bin/python3" ]]; then
-    exec "$APP_ROOT_DIR/.venv/bin/python3" "$APP_ROOT_DIR/music_player.py" "$@"
-elif [[ -x "$APP_ROOT_DIR/.venv/bin/python" ]]; then
-    exec "$APP_ROOT_DIR/.venv/bin/python" "$APP_ROOT_DIR/music_player.py" "$@"
+if [[ -f "$APP_ROOT_DIR/music_player.py" ]]; then
+    TARGET_SCRIPT="$APP_ROOT_DIR/music_player.py"
+elif [[ -f "$BUNDLE_RESOURCES_DIR/music_player.py" ]]; then
+    TARGET_SCRIPT="$BUNDLE_RESOURCES_DIR/music_player.py"
+else
+    TARGET_SCRIPT="$APP_ROOT_DIR/music_player.py"
 fi
-exec /usr/bin/env python3 "$APP_ROOT_DIR/music_player.py" "$@"
+if [[ -x "$APP_ROOT_DIR/.venv/bin/python3" ]]; then
+    exec "$APP_ROOT_DIR/.venv/bin/python3" "$TARGET_SCRIPT" "$@"
+elif [[ -x "$APP_ROOT_DIR/.venv/bin/python" ]]; then
+    exec "$APP_ROOT_DIR/.venv/bin/python" "$TARGET_SCRIPT" "$@"
+fi
+exec /usr/bin/env python3 "$TARGET_SCRIPT" "$@"

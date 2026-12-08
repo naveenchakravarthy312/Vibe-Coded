@@ -1,0 +1,114 @@
+Type: System.Runtime.Serialization.Formatters.Binary.MemberReference
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02D09384 MOV X0, X19
+	0x02D09388 MOV X1, X31
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void Set(System.Int32 idRef)
+
+Disassembly:
+	0x02D0938C BL 0x2CF9BDC
+	0x02D09390 ADRP X8, 0xEE0000
+
+ISIL:
+	001 Move [X0+16], W1
+	002 Return 
+
+Method: System.Void Write(System.Runtime.Serialization.Formatters.Binary.__BinaryWriter sout)
+
+Disassembly:
+	0x02D09394 MOV X21, X0
+	0x02D09398 LDR X8, [X8 + 0xC58]
+	0x02D0939C LDRB W24, [X31 + 0x1C]
+	0x02D093A0 LDR X0, [X8]
+	0x02D093A4 BL 0x19C5E68
+	0x02D093A8 MOV X22, X0
+	0x02D093AC CMP W24, 0x0
+	0x02D093B0 CSET W3, NE
+	0x02D093B4 MOV X1, X21
+	0x02D093B8 MOV X2, X20
+	0x02D093BC BL 0x2D094B0
+	0x02D093C0 LDR X0, [X23]
+	0x02D093C4 STR X22, [X31 + 0x20]
+	0x02D093C8 LDR W8, [X0 + 0xE4]
+	0x02D093CC CBNZ W8, 0x2D093D8
+	0x02D093D0 BL 0x19C5D4C
+	0x02D093D4 LDR X0, [X23]
+	0x02D093D8 LDR X8, [X0 + 0xB8]
+	0x02D093DC LDR X0, [X8]
+	0x02D093E0 CBZ X0, 0x2D0944C
+	0x02D093E4 ADRP X8, 0xEE0000
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Compare X1, 0
+	005 JumpIfEqual {27}
+	006 Move X19, X0
+	007 Move X0, [X1+48]
+	008 Move X20, X1
+	009 Compare X0, 0
+	010 JumpIfEqual {27}
+	011 Move X8, [X0]
+	012 Move W1, 9
+	013 Move X9, [X8+456]
+	014 Move X2, [X8+464]
+	015 NotImplemented "Instruction BLR not yet implemented."
+	016 Move X0, [X20+48]
+	017 Compare X0, 0
+	018 JumpIfEqual {27}
+	019 Move X8, [X0]
+	020 Move W1, [X19+16]
+	021 Move X20, [X31+16]
+	022 Move X19, [X31+24]
+	023 Move X2, [X8+608]
+	024 Move X3, [X8+600]
+	025 Move X30, [X31+32]
+	026 CallNoReturn X3
+	027 Call 0x19C9E78
+
+Method: System.Void Read(System.Runtime.Serialization.Formatters.Binary.__BinaryParser input)
+
+Disassembly:
+	0x02D093E8 LDR X8, [X8 + 0xC48]
+	0x02D093EC LDR X2, [X31 + 0x20]
+	0x02D093F0 LDR X3, [X8]
+	0x02D093F4 MOV X1, X19
+	0x02D093F8 BL 0x22CA724
+	0x02D093FC LDR X20, [X31 + 0x20]
+	0x02D09400 MOV X19, X31
+	0x02D09404 ADD X8, X31, 0x2C
+	0x02D09408 LDRB W8, [X8]
+	0x02D0940C CBZ W8, 0x2D09420
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Compare X1, 0
+	004 JumpIfEqual {13}
+	005 Move X19, X0
+	006 Move X0, X1
+	007 Move X1, X31
+	008 Call __BinaryParser.ReadInt32, X0
+	009 Move [X19+16], W0
+	010 Move X30, [X31+16]
+	011 Move X19, [X31+24]
+	012 Return 
+	013 Call 0x19C9E78
+
+Method: System.Void Dump()
+
+Disassembly:
+	0x02D09410 LDR X8, [X31 + 0x10]
+
+ISIL:
+	001 Return 
+

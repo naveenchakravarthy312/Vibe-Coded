@@ -1,0 +1,61 @@
+Type: UnityEngine.Purchasing.PurchasesFetchFailureDescription
+
+Method: UnityEngine.Purchasing.PurchasesFetchFailureReason get_FailureReason()
+
+Disassembly:
+	0x03605040 ADRP X10, 0x616000
+	0x03605044 LDR X8, [X21]
+
+ISIL:
+	001 Move W0, [X0+16]
+	002 Return X0
+
+Method: System.String get_Message()
+
+Disassembly:
+	0x03605048 LDR X10, [X10 + 0x340]
+	0x0360504C LDRH W9, [X8 + 0x12E]
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void .ctor(UnityEngine.Purchasing.PurchasesFetchFailureReason reason, System.String message)
+
+Disassembly:
+	0x03605050 LDR X1, [X10]
+	0x03605054 CBZ X9, 0x3605078
+	0x03605058 LDR X10, [X8 + 0xB0]
+	0x0360505C ADD X10, X10, 0x8
+	0x03605060 LDUR X11, [X10 - 0x8]
+	0x03605064 CMP X11, X1
+	0x03605068 B.EQ 0x3605088
+	0x0360506C SUBS X9, X9, 0x1
+	0x03605070 ADD X10, X10, 0x10
+	0x03605074 B.NE 0x3605060
+	0x03605078 MOV X0, X21
+	0x0360507C MOV W2, W31
+	0x03605080 BL 0x19FF14C
+	0x03605084 B 0x3605094
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W20, W1
+	006 Move X1, X31
+	007 Move X19, X2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move [X21+24], X19
+	011 Move X1, X19
+	012 Move [X21-8], W20
+	013 Move X20, [X31+16]
+	014 Move X19, [X31+24]
+	015 Move X0, X21
+	016 Move X30, [X31+32]
+	017 Move X21, [X31+40]
+	018 Call 0x19C9BAC
+	019 Return 
+

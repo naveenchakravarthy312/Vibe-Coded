@@ -1,0 +1,65 @@
+Type: System.Xml.Serialization.XmlSchemaProviderAttribute
+
+Method: System.Void .ctor(System.String methodName)
+
+Disassembly:
+	0x0335DBB0 B 0x335DAF8
+	0x0335DBB4 MOV X0, X20
+	0x0335DBB8 MOV X1, X23
+	0x0335DBBC LDR X30, [X31 + 0x10]
+	0x0335DBC0 LDP X20, X19, [X31 + 0x40]
+	0x0335DBC4 MOVZ W2, 0x1
+	0x0335DBC8 LDP X22, X21, [X31 + 0x30]
+	0x0335DBCC LDP X24, X23, [X31 + 0x20]
+	0x0335DBD0 ADD X31, X31, 0x50
+	0x0335DBD4 B 0x335C098
+	0x0335DBD8 BL 0x19C5E78
+	0x0335DBDC STR X30, [X31 - 0x30]!
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Attribute..ctor, X0
+	008 Move [X20+16], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+
+Method: System.String get_MethodName()
+
+Disassembly:
+	0x0335DBE0 STP X22, X21, [X31 + 0x10]
+	0x0335DBE4 STP X20, X19, [X31 + 0x20]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Boolean get_IsAny()
+
+Disassembly:
+	0x0335DBE8 ADRP X21, 0xB33000
+	0x0335DBEC MOV X19, X1
+
+ISIL:
+	001 Move W0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_IsAny(System.Boolean value)
+
+Disassembly:
+	0x0335DBF0 MOV X20, X0
+	0x0335DBF4 LDRB W8, [X21 + 0xD6B]
+
+ISIL:
+	001 Move [X0+24], W1
+	002 Return 
+

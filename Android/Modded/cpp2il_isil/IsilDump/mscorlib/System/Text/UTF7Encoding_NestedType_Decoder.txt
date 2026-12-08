@@ -1,0 +1,55 @@
+Type: System.Text.UTF7Encoding+Decoder
+
+Method: System.Void .ctor(System.Text.UTF7Encoding encoding)
+
+Disassembly:
+	0x02C93D14 STP X22, X21, [X31 + 0x30]
+	0x02C93D18 STP X20, X19, [X31 + 0x40]
+
+ISIL:
+	001 Move X2, X31
+	002 Call DecoderNLS..ctor, X0, X1
+	003 Return 
+
+Method: System.Void Reset()
+
+Disassembly:
+	0x02C93F20 LDR X0, [X0 + 0x310]
+	0x02C93F24 BL 0x19C5C14
+	0x02C93F28 BL 0x19C5E68
+	0x02C93F2C MOV X19, X0
+	0x02C93F30 ADRP X0, 0xF53000
+	0x02C93F34 LDR X0, [X0 + 0xC18]
+	0x02C93F38 BL 0x19C5C14
+	0x02C93F3C MOV X20, X0
+	0x02C93F40 ADRP X0, 0xF53000
+	0x02C93F44 LDR X0, [X0 + 0xAC0]
+
+ISIL:
+	001 NotImplemented "Instruction MOVI not yet implemented."
+	002 Move X8, X0
+	003 Move X0, [X0+24]
+	004 Move [X8+56], W31
+	005 Move [X8+48], D0
+	006 Compare X0, 0
+	007 JumpIfEqual {12}
+	008 Move X8, [X0]
+	009 Move X2, [X8+424]
+	010 Move X1, [X8+432]
+	011 CallNoReturn X2
+	012 Return 
+
+Method: System.Boolean get_HasState()
+
+Disassembly:
+	0x02C93F48 BL 0x19C5C14
+	0x02C93F4C MOV X2, X0
+	0x02C93F50 MOV X0, X19
+	0x02C93F54 MOV X1, X20
+
+ISIL:
+	001 Move W8, [X0+52]
+	002 Add W31, W8, 1
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+

@@ -1,0 +1,128 @@
+Type: Unity.Collections.LowLevel.Unsafe.UnsafePtrList`1+ParallelReader
+
+Method: System.Void .ctor(T* ptr, System.Int32 length)
+
+Disassembly:
+	0x028BAC4C BL 0x19C5E80
+	0x028BAC50 STP X30, X25, [X31 - 0x40]!
+	0x028BAC54 STP X24, X23, [X31 + 0x10]
+
+ISIL:
+	001 Move [X0], X1
+	002 Move [X0+8], W2
+	003 Return 
+
+Method: System.Int32 IndexOf(System.Void* ptr)
+
+Disassembly:
+	0x028BAC58 STP X22, X21, [X31 + 0x20]
+	0x028BAC5C STP X20, X19, [X31 + 0x30]
+	0x028BAC60 ADRP X22, 0x15D2000
+	0x028BAC64 ADRP X21, 0x131A000
+	0x028BAC68 MOV X19, X1
+	0x028BAC6C LDRB W8, [X22 + 0x29E]
+	0x028BAC70 LDR X21, [X21 + 0xC68]
+	0x028BAC74 MOV X20, X0
+	0x028BAC78 TBNZ X8, 0x0, 0x28BAC90
+	0x028BAC7C ADRP X0, 0x131A000
+	0x028BAC80 LDR X0, [X0 + 0xC68]
+	0x028BAC84 BL 0x19C5C00
+	0x028BAC88 MOVZ W8, 0x1
+	0x028BAC8C STRB W8, [X22 + 0x29E]
+
+ISIL:
+	001 Move W8, [X0+8]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 Move X9, [X0]
+	004 Move X0, X31
+	005 Move X10, [X9]
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 Add X0, X0, 1
+	008 Add X9, X9, 8
+	009 NotImplemented "Instruction CMP not yet implemented."
+	010 Move TEMP, 0
+	011 Not TEMP
+	012 Move W0, TEMP
+	013 Return X0
+
+Method: System.Boolean Contains(System.Void* ptr)
+
+Disassembly:
+	0x028BAC90 MOV X0, X20
+	0x028BAC94 MOV X1, X31
+	0x028BAC98 BL 0x2E2B20C
+	0x028BAC9C MOV X0, X31
+	0x028BACA0 BL 0x2E2F8BC
+	0x028BACA4 LDR X8, [X21]
+	0x028BACA8 MOV W21, W0
+	0x028BACAC LDR W9, [X8 + 0xE4]
+	0x028BACB0 CBNZ W9, 0x28BACBC
+	0x028BACB4 MOV X0, X8
+	0x028BACB8 BL 0x19C5D4C
+	0x028BACBC MOV W0, W21
+	0x028BACC0 MOVZ W1, 0x40
+	0x028BACC4 MOV X2, X31
+	0x028BACC8 BL 0x2DEA9DC
+	0x028BACCC LDR X8, [X19 + 0x20]
+	0x028BACD0 MOV W21, W0
+	0x028BACD4 LDR X8, [X8 + 0xC0]
+	0x028BACD8 LDR X8, [X8]
+	0x028BACDC ADD X9, X8, 0x135
+	0x028BACE0 LDRH W9, [X9]
+	0x028BACE4 TBNZ X9, 0x0, 0x28BACF4
+	0x028BACE8 MOV X0, X8
+	0x028BACEC BL 0x19FEE18
+	0x028BACF0 MOV X8, X0
+	0x028BACF4 MOV X0, X8
+	0x028BACF8 MOV W1, W21
+	0x028BACFC BL 0x19C5CBC
+	0x028BAD00 CBZ X0, 0x28BADAC
+	0x028BAD04 LDR W8, [X0 + 0x18]
+	0x028BAD08 MOV X21, X0
+	0x028BAD0C CMP W8, 0x1
+	0x028BAD10 B.LT 0x28BAD88
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X8, [X2+32]
+	006 Move X19, X1
+	007 Move X20, X0
+	008 Add X9, X8, 309
+	009 NotImplemented "Instruction LDRH not yet implemented."
+	010 Move TEMP, X9
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {20}
+	014 Move X0, X8
+	015 Move X21, X2
+	016 Call 0x1A02E18
+	017 Move X8, [X21+32]
+	018 Add X9, X8, 309
+	019 NotImplemented "Instruction LDRH not yet implemented."
+	020 Move X0, X8
+	021 Move X10, [X0+192]
+	022 Move X10, [X10+24]
+	023 Move X21, [X10]
+	024 Move TEMP, X9
+	025 And TEMP, TEMP, 1
+	026 Compare TEMP, 1
+	027 JumpIfEqual {31}
+	028 Move X0, X8
+	029 Call 0x1A02E18
+	030 Move X8, X0
+	031 Move X8, [X8+192]
+	032 Move X0, X20
+	033 Move X1, X19
+	034 Move X2, [X8+24]
+	035 NotImplemented "Instruction BLR not yet implemented."
+	036 Move X20, [X31+16]
+	037 Move X19, [X31+24]
+	038 Add W31, W0, 1
+	039 NotImplemented "Instruction CSET not yet implemented."
+	040 Move X30, [X31+32]
+	041 Move X21, [X31+40]
+	042 Return X0
+

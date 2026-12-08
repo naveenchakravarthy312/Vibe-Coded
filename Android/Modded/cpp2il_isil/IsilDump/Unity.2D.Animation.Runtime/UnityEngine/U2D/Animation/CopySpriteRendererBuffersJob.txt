@@ -1,0 +1,69 @@
+Type: UnityEngine.U2D.Animation.CopySpriteRendererBuffersJob
+
+Method: System.Void Execute(System.Int32 i)
+
+Disassembly:
+	0x034AA814 BL 0x19C5C00
+	0x034AA818 MOVZ W8, 0x1
+	0x034AA81C STRB W8, [X20 + 0x803]
+	0x034AA820 LDR X0, [X21]
+	0x034AA824 LDR W8, [X0 + 0xE4]
+	0x034AA828 CBNZ W8, 0x34AA830
+	0x034AA82C BL 0x19C5D4C
+	0x034AA830 MOV X0, X31
+	0x034AA834 BL 0x34B89E4
+	0x034AA838 TBZ X0, 0x0, 0x34AA864
+	0x034AA83C ADD X0, X31, 0x8
+	0x034AA840 STR X31, [X31 + 0x8]
+	0x034AA844 BL 0x34AB47C
+	0x034AA848 LDR X1, [X31 + 0x8]
+	0x034AA84C CBZ X1, 0x34AA864
+	0x034AA850 MOV X0, X19
+	0x034AA854 LDP X20, X19, [X31 + 0x20]
+	0x034AA858 LDP X30, X21, [X31 + 0x10]
+	0x034AA85C ADD X31, X31, 0x30
+	0x034AA860 BR X1
+	0x034AA864 LDR W8, [X19 + 0x8]
+	0x034AA868 CMP W8, 0x1
+	0x034AA86C B.LT 0x34AA88C
+	0x034AA870 LDR X9, [X19]
+	0x034AA874 MOV X0, X31
+	0x034AA878 LDRB W10, [X9, X0, LSL]
+	0x034AA87C CBZ W10, 0x34AA890
+	0x034AA880 ADD X0, X0, 0x1
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X8, [X0]
+	007 Move X20, W1
+	008 Move X19, X0
+	009 Move W8, [X8]
+	010 Compare W8, 0
+	011 JumpIfEqual {23}
+	012 Move W8, 104
+	013 Move X9, [X19+16]
+	014 Move X0, [X19+32]
+	015 NotImplemented "Instruction NOP not yet implemented."
+	016 NotImplemented "Instruction SMADDL not yet implemented."
+	017 Move X2, X31
+	018 Move W1, [X8+80]
+	019 Move W22, [X8+68]
+	020 Move W21, [X8+72]
+	021 Call IntPtr.op_Addition, X0, X1
+	022 Multiply W8, W22, W21
+	023 Move X0, X31
+	024 Move X9, [X19+40]
+	025 Move X10, [X19+56]
+	026 Move X22, [X31+16]
+	027 Move X21, [X31+24]
+	028 Move [X9], X0
+	029 Move [X10], W8
+	030 Move X20, [X31+32]
+	031 Move X19, [X31+40]
+	032 Move X30, [X31+48]
+	033 Return 
+

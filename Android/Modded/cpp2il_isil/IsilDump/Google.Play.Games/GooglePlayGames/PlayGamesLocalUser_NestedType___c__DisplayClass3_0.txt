@@ -1,0 +1,40 @@
+Type: GooglePlayGames.PlayGamesLocalUser+<>c__DisplayClass3_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02C00EBC LDR X8, [X26]
+	0x02C00EC0 MOV X24, X0
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void <Authenticate>b__0(GooglePlayGames.BasicApi.SignInStatus status)
+
+Disassembly:
+	0x02C01C34 MOVZ X8, 0x7FF00000
+	0x02C01C38 FDIV D0, D0, D1
+	0x02C01C3C FMOV D1, X8
+	0x02C01C40 MOVZ W8, 0x80000000
+	0x02C01C44 FCVTZS W9, D0
+	0x02C01C48 FCMP D0, D1
+	0x02C01C4C CSEL W21, W8, W9, EQ
+	0x02C01C50 CBZ X20, 0x2C01E1C
+	0x02C01C54 ADRP X10, 0xFE2000
+	0x02C01C58 LDR X8, [X20]
+
+ISIL:
+	001 Move X8, [X0+16]
+	002 Compare X8, 0
+	003 JumpIfEqual {10}
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 Move X0, [X8+64]
+	006 Move X2, [X8+40]
+	007 Move X3, [X8+24]
+	008 NotImplemented "Instruction CSET not yet implemented."
+	009 CallNoReturn X3
+	010 Move [X31-16], X30
+	011 Call 0x19C9E78
+

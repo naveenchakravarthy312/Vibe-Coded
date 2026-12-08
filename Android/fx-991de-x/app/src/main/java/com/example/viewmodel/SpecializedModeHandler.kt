@@ -92,33 +92,55 @@ object SpecializedModeHandler {
                         activeSlot = slot,
                         editRows = existing?.size ?: 2,
                         editCols = existing?.firstOrNull()?.size ?: 2,
+                        dimSelectingCols = false,
                         subView = MatrixSubView.DEFINE_DIM
                     )
                 )
             }
             MatrixSubView.DEFINE_DIM -> {
                 val num = keyToSmallInt(key)
-                if (key == KeyId.AC) return state.copy(matrixState = ms.copy(subView = MatrixSubView.CALC))
-                if (num != null && num in 1..4) {
-                    val mat = MatrixEngine.empty(num, ms.editCols)
-                    val old = ms.matrices[ms.activeSlot]
-                    if (old != null) {
-                        for (r in 0 until minOf(num, old.size)) {
-                            for (c in 0 until minOf(ms.editCols, old[0].size)) mat[r][c] = old[r][c]
-                        }
-                    }
-                    state.copy(
+                if (key == KeyId.AC) {
+                    return state.copy(
                         matrixState = ms.copy(
-                            editRows = num,
-                            matrices = ms.matrices + (ms.activeSlot to mat),
-                            selectedRow = 0, selectedCol = 0, cellInput = "",
-                            subView = MatrixSubView.DEFINE_EDIT
+                            subView = MatrixSubView.CALC,
+                            dimSelectingCols = false
                         )
                     )
+                }
+                if (key == KeyId.LEFT && ms.dimSelectingCols) {
+                    return state.copy(matrixState = ms.copy(dimSelectingCols = false))
+                }
+                if (num != null && num in 1..4) {
+                    if (!ms.dimSelectingCols) {
+                        state.copy(
+                            matrixState = ms.copy(
+                                editRows = num,
+                                dimSelectingCols = true
+                            )
+                        )
+                    } else {
+                        val mat = MatrixEngine.empty(ms.editRows, num)
+                        val old = ms.matrices[ms.activeSlot]
+                        if (old != null) {
+                            for (r in 0 until minOf(ms.editRows, old.size)) {
+                                for (c in 0 until minOf(num, old[0].size)) mat[r][c] = old[r][c]
+                            }
+                        }
+                        state.copy(
+                            matrixState = ms.copy(
+                                editCols = num,
+                                dimSelectingCols = false,
+                                matrices = ms.matrices + (ms.activeSlot to mat),
+                                selectedRow = 0, selectedCol = 0, cellInput = "",
+                                subView = MatrixSubView.DEFINE_EDIT
+                            )
+                        )
+                    }
                 } else if (key == KeyId.EQUALS) {
                     val mat = ms.matrices[ms.activeSlot] ?: MatrixEngine.empty(ms.editRows, ms.editCols)
                     state.copy(
                         matrixState = ms.copy(
+                            dimSelectingCols = false,
                             matrices = ms.matrices + (ms.activeSlot to mat),
                             selectedRow = 0, selectedCol = 0, cellInput = "",
                             subView = MatrixSubView.DEFINE_EDIT

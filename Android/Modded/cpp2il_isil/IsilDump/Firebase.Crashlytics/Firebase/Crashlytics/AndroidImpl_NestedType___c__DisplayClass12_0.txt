@@ -1,0 +1,68 @@
+Type: Firebase.Crashlytics.AndroidImpl+<>c__DisplayClass12_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x01C0B970 BL 0x19C5E68
+	0x01C0B974 MOV X19, X0
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void <LogException>b__0()
+
+Disassembly:
+	0x01C0C778 LDR X0, [X0 + 0x10]
+	0x01C0C77C LDR X1, [X8 + 0x18]
+	0x01C0C780 RET
+	0x01C0C784 SUB X31, X31, 0x20
+	0x01C0C788 STP X31, X30, [X31 + 0x8]
+	0x01C0C78C ADD X0, X31, 0x0
+	0x01C0C790 MOV X1, X31
+	0x01C0C794 MOV X2, X31
+	0x01C0C798 MOV X3, X31
+	0x01C0C79C STR X31, [X31]
+	0x01C0C7A0 BL 0x2D1889C
+	0x01C0C7A4 LDP X0, X1, [X31]
+	0x01C0C7A8 LDR X30, [X31 + 0x10]
+	0x01C0C7AC ADD X31, X31, 0x20
+	0x01C0C7B0 RET
+	0x01C0C7B4 SUB X31, X31, 0x30
+	0x01C0C7B8 STR X30, [X31 + 0x10]
+	0x01C0C7BC STP X20, X19, [X31 + 0x20]
+	0x01C0C7C0 CBZ X0, 0x1C0C7DC
+	0x01C0C7C4 LDRB W8, [X0 + 0x20]
+	0x01C0C7C8 CBZ W8, 0x1C0C810
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X8, [X0+16]
+	006 Compare X8, 0
+	007 JumpIfEqual {28}
+	008 Move X19, X0
+	009 Move X0, [X0+24]
+	010 Compare X0, 0
+	011 JumpIfEqual {28}
+	012 Move X9, [X0]
+	013 Move X20, [X8+16]
+	014 Move X21, [X0+144]
+	015 Move X8, [X9+392]
+	016 Move X1, [X9+400]
+	017 NotImplemented "Instruction BLR not yet implemented."
+	018 Compare X20, 0
+	019 JumpIfEqual {28}
+	020 Move X2, X0
+	021 Move X3, [X19+32]
+	022 Move X0, X20
+	023 Move X20, [X31+16]
+	024 Move X19, [X31+24]
+	025 Move X1, X21
+	026 Move X30, [X31+32]
+	027 Move X21, [X31+40]
+	028 Call 0x19C9E78
+

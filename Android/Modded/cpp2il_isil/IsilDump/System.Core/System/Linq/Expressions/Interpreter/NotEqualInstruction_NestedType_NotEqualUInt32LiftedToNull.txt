@@ -1,0 +1,122 @@
+Type: System.Linq.Expressions.Interpreter.NotEqualInstruction+NotEqualUInt32LiftedToNull
+
+Method: System.Int32 Run(System.Linq.Expressions.Interpreter.InterpretedFrame frame)
+
+Disassembly:
+	0x030CEF24 LDR X0, [X8 + 0xB8]
+	0x030CEF28 STR X19, [X0 + 0x10]!
+	0x030CEF2C B 0x30CEFB4
+	0x030CEF30 ADRP X20, 0xB33000
+	0x030CEF34 LDR X20, [X20 + 0x218]
+	0x030CEF38 LDR X8, [X20]
+	0x030CEF3C LDR X8, [X8 + 0xB8]
+	0x030CEF40 LDR X19, [X8 + 0x8]
+	0x030CEF44 CBNZ X19, 0x30CEFBC
+	0x030CEF48 ADRP X8, 0xB33000
+	0x030CEF4C LDR X8, [X8 + 0x220]
+	0x030CEF50 LDR X0, [X8]
+	0x030CEF54 BL 0x19C5E68
+	0x030CEF58 MOV X1, X31
+	0x030CEF5C MOV X19, X0
+	0x030CEF60 BL 0x30A4150
+	0x030CEF64 LDR X8, [X20]
+	0x030CEF68 LDR X0, [X8 + 0xB8]
+	0x030CEF6C STR X19, [X0 + 0x8]!
+	0x030CEF70 B 0x30CEFB4
+	0x030CEF74 ADRP X20, 0xB33000
+	0x030CEF78 LDR X20, [X20 + 0x218]
+	0x030CEF7C LDR X8, [X20]
+	0x030CEF80 LDR X8, [X8 + 0xB8]
+	0x030CEF84 LDR X19, [X8 + 0x18]
+	0x030CEF88 CBNZ X19, 0x30CEFBC
+	0x030CEF8C ADRP X8, 0xB33000
+	0x030CEF90 LDR X8, [X8 + 0x230]
+	0x030CEF94 LDR X0, [X8]
+	0x030CEF98 BL 0x19C5E68
+	0x030CEF9C MOV X1, X31
+	0x030CEFA0 MOV X19, X0
+	0x030CEFA4 BL 0x30A4150
+	0x030CEFA8 LDR X8, [X20]
+	0x030CEFAC LDR X0, [X8 + 0xB8]
+	0x030CEFB0 STR X19, [X0 + 0x18]!
+	0x030CEFB4 MOV X1, X19
+	0x030CEFB8 BL 0x19C5BAC
+	0x030CEFBC MOV X0, X19
+	0x030CEFC0 LDP X20, X19, [X31 + 0x10]
+	0x030CEFC4 LDP X30, X21, [X31], #0x20
+	0x030CEFC8 RET
+	0x030CEFCC MOV X0, X31
+	0x030CEFD0 BL 0x30DC764
+	0x030CEFD4 MOV X19, X0
+	0x030CEFD8 ADRP X0, 0xB33000
+	0x030CEFDC LDR X0, [X0 + 0x258]
+	0x030CEFE0 BL 0x19C5C14
+	0x030CEFE4 MOV X1, X0
+	0x030CEFE8 MOV X0, X19
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Compare X1, 0
+	006 JumpIfEqual {50}
+	007 Move X19, X1
+	008 Move X0, X1
+	009 Move X1, X31
+	010 Call InterpretedFrame.Pop, X0
+	011 Move X20, X0
+	012 Move X0, X19
+	013 Move X1, X31
+	014 Call InterpretedFrame.Pop, X0
+	015 Compare X0, 0
+	016 JumpIfEqual {40}
+	017 Compare X20, 0
+	018 JumpIfEqual {40}
+	019 Move X21, [0xB0AE38]
+	020 Move X8, [X0]
+	021 Move X1, [X21+80]
+	022 Move X8, [X8+64]
+	023 Move X9, [X1+64]
+	024 NotImplemented "Instruction CMP not yet implemented."
+	025 Call 0x19C9D58
+	026 Move X1, [X21+80]
+	027 Move X8, [X20]
+	028 Move X8, [X8+64]
+	029 Move X9, [X1+64]
+	030 NotImplemented "Instruction CMP not yet implemented."
+	031 Move W21, [X0]
+	032 Move X0, X20
+	033 Call 0x19C9D58
+	034 Move W8, [X0]
+	035 Move X0, X19
+	036 Move X2, X31
+	037 NotImplemented "Instruction CMP not yet implemented."
+	038 NotImplemented "Instruction CSET not yet implemented."
+	039 Call InterpretedFrame.Push, X0, X1
+	040 Move X0, X19
+	041 Move X1, X31
+	042 Move X2, X31
+	043 Call InterpretedFrame.Push, X0, X1
+	044 Move X20, [X31+16]
+	045 Move X19, [X31+24]
+	046 Move W0, 1
+	047 Move X30, [X31+32]
+	048 Move X21, [X31+40]
+	049 Return X0
+	050 Call 0x19C9E78
+	051 Call 0x19CA1F8
+	052 Move X0, X20
+	053 Call 0x19CA1F8
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x030CDF90 MOV X19, X0
+	0x030CDF94 LDRB W8, [X21 + 0xA21]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Instruction..ctor, X0
+	003 Return 
+

@@ -1,0 +1,22 @@
+Type: System.ComponentModel.ProvidePropertyAttribute
+
+Method: System.String get_PropertyName()
+
+Disassembly:
+	0x03431D48 MOV X0, X20
+	0x03431D4C MOV X1, X19
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.String get_ReceiverTypeName()
+
+Disassembly:
+	0x03431D50 BLR X8
+	0x03431D54 LDR X20, [X19 + 0x20]
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+

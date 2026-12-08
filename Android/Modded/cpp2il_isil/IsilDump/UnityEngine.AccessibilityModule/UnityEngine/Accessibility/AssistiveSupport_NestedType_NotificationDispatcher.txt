@@ -1,0 +1,129 @@
+Type: UnityEngine.Accessibility.AssistiveSupport+NotificationDispatcher
+
+Method: System.Void Send(in UnityEngine.Accessibility.AccessibilityNotificationContext context)
+
+Disassembly:
+	0x036943BC BL 0x195277C
+	0x036943C0 CBZ X21, 0x3694680
+	0x036943C4 ADRP X8, 0x54F000
+	0x036943C8 ADRP X9, 0x544000
+	0x036943CC MOV X2, X0
+	0x036943D0 LDR X8, [X8 + 0xA50]
+	0x036943D4 LDR X9, [X9 + 0xA20]
+	0x036943D8 LDR X1, [X8]
+	0x036943DC LDR X3, [X9]
+	0x036943E0 MOV X0, X21
+	0x036943E4 BL 0x1F5ED04
+	0x036943E8 MOV X1, X0
+	0x036943EC ADRP X8, 0x56E000
+	0x036943F0 ADRP X9, 0x549000
+	0x036943F4 LDR X8, [X8 + 0x410]
+	0x036943F8 LDR X9, [X9 + 0xFA8]
+	0x036943FC LDR X0, [X8]
+	0x03694400 LDR X2, [X9]
+	0x03694404 MOV X3, X31
+	0x03694408 BL 0x2C7E448
+	0x0369440C MOV X21, X0
+	0x03694410 ADD X0, X31, 0x8
+	0x03694414 BL 0x177D1D4
+	0x03694418 B 0x3694214
+	0x0369441C LDR X0, [X24 + 0xE0]
+	0x03694420 LDR X20, [X24 + 0x78]
+	0x03694424 LDR W8, [X0 + 0xE4]
+	0x03694428 CBNZ W8, 0x3694430
+	0x0369442C BL 0x19C5D4C
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0x8024D6]
+	007 Move X21, [0x58F578]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x58F578]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X20+1238], W8
+	016 Move X0, [X21]
+	017 Move W8, [X0+228]
+	018 Compare W8, 0
+	019 Invalid "Jump target not found in method."
+	020 Call 0x19C9D4C
+	021 Move X1, [0x802470]
+	022 Compare X1, 0
+	023 JumpIfNotEqual {28}
+	024 Add X0, X0, 177
+	025 Call 0x19C9BC4
+	026 Move X1, X0
+	027 Move [X20+1136], X0
+	028 Move X0, X19
+	029 Move X20, [X31+16]
+	030 Move X19, [X31+24]
+	031 Move X30, [X31+32]
+	032 Move X21, [X31+40]
+	033 CallNoReturn X1
+
+Method: System.Void SendScreenChanged(UnityEngine.Accessibility.AccessibilityNode nodeToFocus = null)
+
+Disassembly:
+	0x03694430 ADD X0, X20, 0x20
+	0x03694434 MOV X1, X31
+	0x03694438 BL 0x2DF8B00
+	0x0369443C LDR X8, [X19]
+	0x03694440 MOV X1, X0
+	0x03694444 MOV X0, X19
+	0x03694448 LDR X9, [X8 + 0x938]
+	0x0369444C LDR X2, [X8 + 0x940]
+	0x03694450 BLR X9
+	0x03694454 TBZ X0, 0x0, 0x3694464
+	0x03694458 ADRP X8, 0x55C000
+	0x0369445C LDR X8, [X8 + 0xF30]
+	0x03694460 B 0x3694210
+	0x03694464 LDR X0, [X24 + 0xE0]
+	0x03694468 LDR X20, [X24 + 0x80]
+	0x0369446C LDR W8, [X0 + 0xE4]
+	0x03694470 CBNZ W8, 0x3694478
+	0x03694474 BL 0x19C5D4C
+	0x03694478 ADD X0, X20, 0x20
+
+ISIL:
+	001 Subtract X31, X31, 48
+	002 Move [X31+32], X30
+	003 NotImplemented "Instruction MOVI not yet implemented."
+	004 Move [X31], V0
+	005 Move [X31+8], V0
+	006 Compare X1, 0
+	007 JumpIfEqual {9}
+	008 Move W8, [X1+16]
+	009 Move TEMP, 0
+	010 Not TEMP
+	011 Move W8, TEMP
+	012 Move W9, 4
+	013 Add X0, X31, 0
+	014 Move [X31+12], X31
+	015 Move [X31+4], X31
+	016 Move [X31], W9
+	017 Move [X31+20], W31
+	018 Move [X31+24], W8
+	019 Move [X31+28], W31
+	020 Call NotificationDispatcher.Send, X0
+	021 Move X30, [X31+32]
+	022 Add X31, X31, 48
+	023 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x036943B4 ADD X8, X31, 0x18
+	0x036943B8 STP X31, X8, [X31 + 0x8]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+

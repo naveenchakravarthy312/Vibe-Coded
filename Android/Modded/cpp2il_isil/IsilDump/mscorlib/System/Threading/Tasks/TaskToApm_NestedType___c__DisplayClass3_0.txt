@@ -1,0 +1,38 @@
+Type: System.Threading.Tasks.TaskToApm+<>c__DisplayClass3_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02E6100C STP X20, X19, [X31 + 0x10]
+	0x02E61010 MOV X19, X1
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void <InvokeCallbackWhenTaskCompletes>b__0()
+
+Disassembly:
+	0x02E6110C MOV X22, X31
+	0x02E61110 MOV X23, X26
+	0x02E61114 LDR X27, [X27 + 0x8F0]
+	0x02E61118 LDR X2, [X27]
+	0x02E6111C MOV X0, X21
+	0x02E61120 MOV W1, W22
+	0x02E61124 BL 0x27E0510
+	0x02E61128 CBZ X0, 0x2E6120C
+	0x02E6112C LDR X24, [X0 + 0x10]
+
+ISIL:
+	001 Move X8, [X0+16]
+	002 Compare X8, 0
+	003 JumpIfEqual {9}
+	004 Move X1, [X0+24]
+	005 Move X0, [X8+64]
+	006 Move X2, [X8+40]
+	007 Move X3, [X8+24]
+	008 CallNoReturn X3
+	009 Move [X31-16], X30
+	010 Call 0x19C9E78
+

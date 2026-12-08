@@ -1,0 +1,82 @@
+Type: Nakama.RetryJitter
+
+Method: System.Int32 FullJitter(System.Collections.Generic.IList`1<Nakama.Retry> retries, System.Int32 retryDelay, System.Random random)
+
+Disassembly:
+	0x02EF1390 LDR X0, [X0 + 0xDD0]
+	0x02EF1394 BL 0x19C5C00
+	0x02EF1398 MOVZ W8, 0x1
+	0x02EF139C STRB W8, [X23 + 0xA27]
+	0x02EF13A0 MOVI V0.2D, 0x0
+	0x02EF13A4 ADRP X24, 0xD04000
+	0x02EF13A8 ADRP X23, 0xD04000
+	0x02EF13AC LDR X24, [X24 + 0xDD8]
+	0x02EF13B0 LDR X0, [X22]
+	0x02EF13B4 LDR X23, [X23 + 0xE78]
+	0x02EF13B8 ADRP X22, 0xD04000
+	0x02EF13BC LDR W8, [X0 + 0xE4]
+	0x02EF13C0 STP V0, V0, [X31 + 0x40]
+	0x02EF13C4 LDR X22, [X22 + 0xDE8]
+	0x02EF13C8 STP V0, V0, [X31 + 0x20]
+	0x02EF13CC CBNZ W8, 0x2EF13D4
+	0x02EF13D0 BL 0x19C5D4C
+	0x02EF13D4 LDR X0, [X24]
+	0x02EF13D8 ADD X8, X31, 0x8
+	0x02EF13DC BL 0x294A210
+	0x02EF13E0 LDUR V0, [X31 + 0x8]
+	0x02EF13E4 LDR X8, [X31 + 0x18]
+	0x02EF13E8 ADD X24, X31, 0x20
+	0x02EF13EC ORR X0, X24, 0xF
+	0x02EF13F0 MOV X1, X31
+	0x02EF13F4 STUR V0, [X31 + 0x28]
+	0x02EF13F8 STR X8, [X31 + 0x38]
+	0x02EF13FC BL 0x19C5BAC
+	0x02EF1400 ADD X0, X24, 0x30
+	0x02EF1404 MOV X1, X21
+	0x02EF1408 STR X21, [X31 + 0x50]
+	0x02EF140C BL 0x19C5BAC
+	0x02EF1410 ADD X0, X24, 0x20
+
+ISIL:
+	001 Move [X31-48], D8
+	002 Move [X31+16], X30
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X20, X2
+	007 Move W19, W1
+	008 Move W8, [0xFA19E5]
+	009 Move TEMP, X8
+	010 And TEMP, TEMP, 1
+	011 Compare TEMP, 1
+	012 JumpIfEqual {17}
+	013 Move X0, [0xCE9650]
+	014 Call 0x19C9C00
+	015 Move W8, 1
+	016 Move [X21+2533], W8
+	017 Compare X20, 0
+	018 JumpIfEqual {41}
+	019 Move X8, [X20]
+	020 Move X0, X20
+	021 Move X21, [0xCE9650]
+	022 Move X9, [X8+440]
+	023 Move X1, [X8+448]
+	024 NotImplemented "Instruction BLR not yet implemented."
+	025 Move X0, [X21]
+	026 Move D8, D0
+	027 Move W8, [X0+228]
+	028 Compare W8, 0
+	029 JumpIfNotEqual {31}
+	030 Call 0x19C9D4C
+	031 NotImplemented "Instruction SCVTF not yet implemented."
+	032 Move X20, [X31+32]
+	033 Move X19, [X31+40]
+	034 Move X30, [X31+16]
+	035 Move X21, [X31+24]
+	036 Move X0, X31
+	037 Multiply D0, D8, D0
+	038 Move V8, [X31+48]
+	039 Call Convert.ToInt32, V0
+	040 Return X0
+	041 Call 0x19C9E78
+

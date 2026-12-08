@@ -1,0 +1,35 @@
+Type: UnityEngine.Purchasing.Telemetry.TelemetryDiagnosticParams
+
+Method: System.Void .ctor(System.String diagnosticName, System.String diagnosticException)
+
+Disassembly:
+	0x03679160 ADD X8, X8, X9, 0x4, LSL
+	0x03679164 ADD X0, X8, 0x138
+	0x03679168 LDP X5, X4, [X0]
+	0x0367916C MOV X0, X22
+	0x03679170 MOV X1, X21
+	0x03679174 MOV X2, X20
+	0x03679178 MOV X3, X19
+	0x0367917C LDP X20, X19, [X31 + 0x20]
+	0x03679180 LDP X22, X21, [X31 + 0x10]
+	0x03679184 LDP X30, X23, [X31], #0x30
+	0x03679188 BR X5
+	0x0367918C BL 0x19C5E78
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X2
+	005 Move X20, X0
+	006 Move [X0], X1
+	007 Call 0x19C9BAC
+	008 Move [X20+8], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+

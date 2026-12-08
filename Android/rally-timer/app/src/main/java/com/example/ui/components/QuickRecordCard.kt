@@ -553,15 +553,17 @@ fun QuickRecordCard(
                             .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        val allCars = RallyPresets.CAR_CLASSES.flatMap { it.second }
-                        allCars.take(6).forEach { car ->
+                        val allCarPairs = RallyPresets.CAR_CLASSES.flatMap { (carClass, cars) ->
+                            cars.map { car -> carClass to car }
+                        }
+                        allCarPairs.forEach { (carClass, car) ->
                             val isSel = activeSession.carName == car
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
                                 color = if (isSel) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                                 modifier = Modifier.clickable {
-                                    onUpdateSession(activeSession.copy(carName = car))
+                                    onUpdateSession(activeSession.copy(carName = car, carClass = carClass))
                                 }
                             ) {
                                 Text(

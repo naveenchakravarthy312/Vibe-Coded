@@ -1,0 +1,35 @@
+Type: System.Xml.Schema.XmlSchemaObjectTable+XmlSchemaObjectEntry
+
+Method: System.Void .ctor(System.Xml.XmlQualifiedName name, System.Xml.Schema.XmlSchemaObject value)
+
+Disassembly:
+	0x032A0F88 B.EQ 0x32A0FA8
+	0x032A0F8C SUBS X9, X9, 0x1
+	0x032A0F90 ADD X10, X10, 0x10
+	0x032A0F94 B.NE 0x32A0F80
+	0x032A0F98 MOV X0, X22
+	0x032A0F9C MOVZ W2, 0x1
+	0x032A0FA0 BL 0x19FF14C
+	0x032A0FA4 B 0x32A0FB8
+	0x032A0FA8 LDR W9, [X10]
+	0x032A0FAC ADD W9, W9, 0x1
+	0x032A0FB0 ADD X8, X8, W9, 0x4, SXTW
+	0x032A0FB4 ADD X0, X8, 0x138
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X2
+	005 Move X20, X0
+	006 Move [X0], X1
+	007 Call 0x19C9BAC
+	008 Move [X20+8], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+

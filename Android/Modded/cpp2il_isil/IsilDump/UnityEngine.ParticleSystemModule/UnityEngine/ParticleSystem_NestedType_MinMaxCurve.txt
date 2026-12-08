@@ -1,0 +1,138 @@
+Type: UnityEngine.ParticleSystem+MinMaxCurve
+
+Method: System.Void .ctor(System.Single constant)
+
+Disassembly:
+	0x0373E450 ADRP X0, 0x49B000
+	0x0373E454 LDR X0, [X0 + 0xD50]
+	0x0373E458 BL 0x19C5C00
+	0x0373E45C MOVZ W8, 0x1
+	0x0373E460 STRB W8, [X22 + 0x277]
+	0x0373E464 LDR X0, [X21]
+	0x0373E468 STR X31, [X31 + 0x8]
+	0x0373E46C LDR W8, [X0 + 0xE4]
+	0x0373E470 CBNZ W8, 0x373E478
+	0x0373E474 BL 0x19C5D4C
+	0x0373E478 MOVZ W8, 0x7F800000
+	0x0373E47C LDP S0, S1, [X20]
+	0x0373E480 LDP S2, S3, [X20 + 0x8]
+	0x0373E484 FMOV S6, W8
+	0x0373E488 LDP S4, S5, [X20 + 0x10]
+	0x0373E48C ADD X0, X31, 0x8
+	0x0373E490 MOV X1, X19
+
+ISIL:
+	001 Move [X31-32], D8
+	002 Move [X31+16], X30
+	003 Move [X31+24], X19
+	004 Move X1, X31
+	005 Move S8, S0
+	006 Move X19, X0
+	007 Move [X0], X31
+	008 Move [X0+8], X31
+	009 Call 0x19C9BAC
+	010 Move [X19+16], X31
+	011 Move X0, X19
+	012 Move X1, X31
+	013 Call 0x19C9BAC
+	014 Move [X19+8], W31
+	015 Move [X19+12], S8
+	016 Move X30, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move V8, [X31+32]
+	019 Return 
+
+Method: UnityEngine.AnimationCurve get_curveMin()
+
+Disassembly:
+	0x0373E494 MOVN W2, 0x4
+	0x0373E498 MOV W3, W31
+
+ISIL:
+	001 Move X0, [X0+8]
+	002 Return X0
+
+Method: System.Single get_constant()
+
+Disassembly:
+	0x0373E49C STR X31, [X31 + 0x8]
+	0x0373E4A0 BL 0x373DB84
+
+ISIL:
+	001 Move S0, [X0+28]
+	002 Return V0
+
+Method: UnityEngine.AnimationCurve get_curve()
+
+Disassembly:
+	0x0373E4A4 LDP X20, X19, [X31 + 0x20]
+	0x0373E4A8 AND W0, W0, 0x1
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: UnityEngine.ParticleSystem+MinMaxCurve op_Implicit(System.Single constant)
+
+Disassembly:
+	0x0373E4AC LDP X22, X21, [X31 + 0x10]
+	0x0373E4B0 LDR X30, [X31], #0x30
+	0x0373E4B4 RET
+	0x0373E4B8 SUB X31, X31, 0x80
+	0x0373E4BC STR D8, [X31 + 0x40]
+	0x0373E4C0 STP X30, X23, [X31 + 0x50]
+	0x0373E4C4 STP X22, X21, [X31 + 0x60]
+	0x0373E4C8 STP X20, X19, [X31 + 0x70]
+	0x0373E4CC FMOV S8, S0
+	0x0373E4D0 ADRP X23, 0x757000
+	0x0373E4D4 ADRP X22, 0x49B000
+	0x0373E4D8 LDRB W8, [X23 + 0x278]
+	0x0373E4DC LDR X22, [X22 + 0xD50]
+	0x0373E4E0 MOV W19, W3
+	0x0373E4E4 MOV W20, W2
+	0x0373E4E8 MOV X21, X1
+	0x0373E4EC STR X0, [X31 + 0x48]
+	0x0373E4F0 TBNZ X8, 0x0, 0x373E514
+	0x0373E4F4 ADRP X0, 0x4E4000
+	0x0373E4F8 LDR X0, [X0 + 0xC00]
+	0x0373E4FC BL 0x19C5C00
+	0x0373E500 ADRP X0, 0x49B000
+	0x0373E504 LDR X0, [X0 + 0xD50]
+	0x0373E508 BL 0x19C5C00
+	0x0373E50C MOVZ W8, 0x1
+	0x0373E510 STRB W8, [X23 + 0x278]
+
+ISIL:
+	001 Subtract X31, X31, 96
+	002 Move [X31+64], D8
+	003 Move [X31+72], X30
+	004 Move [X31+80], X20
+	005 Move [X31+88], X19
+	006 Move S8, S0
+	007 NotImplemented "Instruction MOVI not yet implemented."
+	008 Add X20, X31, 0
+	009 Or X0, X20, 15
+	010 Move X1, X31
+	011 Move X19, X8
+	012 Move [X31], V0
+	013 Move [X31+8], V0
+	014 Call 0x19C9BAC
+	015 Add X0, X20, 16
+	016 Move X1, X31
+	017 Move [X31+16], X31
+	018 Call 0x19C9BAC
+	019 Move [X31+24], W31
+	020 Move X30, [X31+72]
+	021 Move [X31+28], S8
+	022 Move D8, [X31+64]
+	023 Move V0, [X31]
+	024 Move V1, [X31+16]
+	025 Move [X19], V0
+	026 Move [X19+8], V1
+	027 Move X20, [X31+80]
+	028 Move X19, [X31+88]
+	029 Move [X31+32], V0
+	030 Move [X31+40], V1
+	031 Add X31, X31, 96
+	032 Return X0
+

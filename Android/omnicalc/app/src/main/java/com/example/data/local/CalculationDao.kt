@@ -25,6 +25,7 @@ interface CalculationDao {
            OR note LIKE '%' || :query || '%' 
            OR details LIKE '%' || :query || '%'
         ORDER BY timestamp DESC
+        LIMIT 500
     """)
     fun searchHistory(query: String): Flow<List<CalculationEntity>>
 

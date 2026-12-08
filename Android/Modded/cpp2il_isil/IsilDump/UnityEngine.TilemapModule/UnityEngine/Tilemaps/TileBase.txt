@@ -1,0 +1,213 @@
+Type: UnityEngine.Tilemaps.TileBase
+
+Method: System.Void RefreshTile(UnityEngine.Vector3Int position, UnityEngine.Tilemaps.ITilemap tilemap)
+
+Disassembly:
+	0x037A86A4 MOV X21, X19
+	0x037A86A8 LDR X22, [X21 + 0xD8]!
+	0x037A86AC LDR W8, [X0 + 0xE4]
+	0x037A86B0 CBNZ W8, 0x37A86B8
+	0x037A86B4 BL 0x19C5D4C
+	0x037A86B8 MOV X0, X22
+
+ISIL:
+	001 Compare X3, 0
+	002 JumpIfEqual {7}
+	003 And X2, X2, 0
+	004 Move X0, X3
+	005 Call ITilemap.RefreshTile, X0, X1
+	006 Return 
+	007 Move [X31-16], X30
+	008 Call 0x19C9E78
+
+Method: System.Void GetTileData(UnityEngine.Vector3Int position, UnityEngine.Tilemaps.ITilemap tilemap, ref UnityEngine.Tilemaps.TileData tileData)
+
+Disassembly:
+	0x037A86BC MOV X1, X31
+
+ISIL:
+	001 Return 
+
+Method: UnityEngine.Tilemaps.TileData GetTileDataNoRef(UnityEngine.Vector3Int position, UnityEngine.Tilemaps.ITilemap tilemap)
+
+Disassembly:
+	0x037A86C0 MOV X2, X31
+	0x037A86C4 BL 0x36E3C10
+	0x037A86C8 TBZ X0, 0x0, 0x37A8740
+	0x037A86CC LDR X0, [X24]
+	0x037A86D0 LDR X22, [X21]
+	0x037A86D4 LDR W8, [X0 + 0xE4]
+	0x037A86D8 CBNZ W8, 0x37A86E0
+	0x037A86DC BL 0x19C5D4C
+	0x037A86E0 MOV X0, X22
+	0x037A86E4 MOV X1, X20
+	0x037A86E8 MOV X2, X31
+	0x037A86EC BL 0x36E3C10
+	0x037A86F0 TBZ X0, 0x0, 0x37A8808
+	0x037A86F4 LDR X0, [X21]
+	0x037A86F8 CBZ X0, 0x37A8924
+	0x037A86FC MOV X1, X31
+	0x037A8700 BL 0x36B0F8C
+	0x037A8704 FMOV S8, S2
+	0x037A8708 LDR X0, [X24]
+
+ISIL:
+	001 Subtract X31, X31, 112
+	002 Move [X31+96], X30
+	003 Move [X31+104], X19
+	004 NotImplemented "Instruction MOVI not yet implemented."
+	005 Move X9, [X0]
+	006 And X2, X2, 0
+	007 Add X4, X31, 0
+	008 Move X19, X8
+	009 Move [X31], V0
+	010 Move [X31+8], V0
+	011 Move [X31+32], V0
+	012 Move [X31+40], V0
+	013 Move [X31+64], V0
+	014 Move [X31+72], V0
+	015 Move X10, [X9+392]
+	016 Move X5, [X9+400]
+	017 NotImplemented "Instruction BLR not yet implemented."
+	018 Add X1, X31, 0
+	019 Move X0, X19
+	020 Move W2, 96
+	021 Call 0x39BEC70
+	022 Move X30, [X31+96]
+	023 Move X19, [X31+104]
+	024 Add X31, X31, 112
+	025 Return X0
+
+Method: System.Boolean GetTileAnimationData(UnityEngine.Vector3Int position, UnityEngine.Tilemaps.ITilemap tilemap, ref UnityEngine.Tilemaps.TileAnimationData tileAnimationData)
+
+Disassembly:
+	0x037A870C FMOV S9, S3
+	0x037A8710 LDR W8, [X0 + 0xE4]
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+
+Method: UnityEngine.Tilemaps.TileAnimationData GetTileAnimationDataNoRef(UnityEngine.Vector3Int position, UnityEngine.Tilemaps.ITilemap tilemap)
+
+Disassembly:
+	0x037A8714 CBNZ W8, 0x37A871C
+	0x037A8718 BL 0x19C5D4C
+	0x037A871C MOV X0, X20
+	0x037A8720 MOV X1, X31
+	0x037A8724 BL 0x36E90B0
+	0x037A8728 TBZ X0, 0x0, 0x37A8820
+	0x037A872C CBZ X20, 0x37A8924
+	0x037A8730 MOV X0, X20
+	0x037A8734 MOV X1, X31
+	0x037A8738 BL 0x36B0F8C
+	0x037A873C B 0x37A8854
+	0x037A8740 LDR X0, [X24]
+	0x037A8744 LDR W8, [X0 + 0xE4]
+	0x037A8748 CBNZ W8, 0x37A8750
+	0x037A874C BL 0x19C5D4C
+	0x037A8750 MOV X0, X20
+	0x037A8754 MOV X1, X31
+
+ISIL:
+	001 Subtract X31, X31, 48
+	002 Move [X31+32], X30
+	003 Move [X31+40], X19
+	004 Move X9, [X0]
+	005 Move [X31+8], X31
+	006 Move [X31+16], X31
+	007 And X2, X2, 0
+	008 Move [X31+24], X31
+	009 Add X4, X31, 8
+	010 Move X19, X8
+	011 Move X10, [X9+408]
+	012 Move X5, [X9+416]
+	013 NotImplemented "Instruction BLR not yet implemented."
+	014 NotImplemented "Instruction LDUR not yet implemented."
+	015 Move X8, [X31+24]
+	016 Move [X19], V0
+	017 Move [X19+16], X8
+	018 Move X30, [X31+32]
+	019 Move X19, [X31+40]
+	020 Add X31, X31, 48
+	021 Return X0
+
+Method: System.Void GetTileAnimationDataRef(UnityEngine.Vector3Int position, UnityEngine.Tilemaps.ITilemap tilemap, ref UnityEngine.Tilemaps.TileAnimationData tileAnimationData, ref System.Boolean hasAnimation)
+
+Disassembly:
+	0x037A8758 MOV X2, X31
+	0x037A875C BL 0x36E3C10
+	0x037A8760 TBZ X0, 0x0, 0x37A8808
+	0x037A8764 CBZ X20, 0x37A8924
+	0x037A8768 MOV X0, X20
+	0x037A876C MOV X1, X31
+	0x037A8770 BL 0x36B0F8C
+	0x037A8774 FMOV S8, S2
+	0x037A8778 FMOV S9, S3
+	0x037A877C ADRP X22, 0x6E0000
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X8, [X0]
+	004 Move X19, X5
+	005 And X2, X2, 0
+	006 Move X9, [X8+408]
+	007 Move X5, [X8+416]
+	008 NotImplemented "Instruction BLR not yet implemented."
+	009 And W8, W0, 1
+	010 Move [X19], W8
+	011 Move X30, [X31+16]
+	012 Move X19, [X31+24]
+	013 Return 
+
+Method: System.Boolean StartUp(UnityEngine.Vector3Int position, UnityEngine.Tilemaps.ITilemap tilemap, UnityEngine.GameObject go)
+
+Disassembly:
+	0x037A8780 LDRB W8, [X22 + 0xA5E]
+	0x037A8784 CBNZ W8, 0x37A879C
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+
+Method: System.Void StartUpRef(UnityEngine.Vector3Int position, UnityEngine.Tilemaps.ITilemap tilemap, UnityEngine.GameObject go, ref System.Boolean startUpInvokedByUser)
+
+Disassembly:
+	0x037A8788 ADRP X0, 0x432000
+	0x037A878C LDR X0, [X0 + 0x670]
+	0x037A8790 BL 0x19C5C00
+	0x037A8794 MOVZ W8, 0x1
+	0x037A8798 STRB W8, [X22 + 0xA5E]
+	0x037A879C ADRP X8, 0x432000
+	0x037A87A0 MOV X0, X20
+	0x037A87A4 MOV X1, X31
+	0x037A87A8 LDR X8, [X8 + 0x670]
+	0x037A87AC LDR X8, [X8]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X8, [X0]
+	004 Move X19, X5
+	005 And X2, X2, 0
+	006 Move X9, [X8+424]
+	007 Move X5, [X8+432]
+	008 NotImplemented "Instruction BLR not yet implemented."
+	009 And W8, W0, 1
+	010 Move [X19], W8
+	011 Move X30, [X31+16]
+	012 Move X19, [X31+24]
+	013 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x037A869C STRB W8, [X21 + 0x9D8]
+	0x037A86A0 LDR X0, [X24]
+
+ISIL:
+	001 Move X1, X31
+	002 Call ScriptableObject..ctor, X0
+	003 Return 
+

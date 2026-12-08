@@ -1,0 +1,299 @@
+Type: Unity.Collections.AllocatorManager+StackAllocator
+
+Method: Unity.Collections.AllocatorManager+AllocatorHandle get_Handle()
+
+Disassembly:
+	0x034F8000 STR D8, [X31 - 0x20]!
+	0x034F8004 STP X30, X19, [X31 + 0x10]
+
+ISIL:
+	001 Move W0, [X0]
+	002 Return X0
+
+Method: System.Void set_Handle(Unity.Collections.AllocatorManager+AllocatorHandle value)
+
+Disassembly:
+	0x034F8008 FMOV D8, D0
+	0x034F800C MOV X19, X0
+
+ISIL:
+	001 Move [X0], W1
+	002 Return 
+
+Method: Unity.Collections.Allocator get_ToAllocator()
+
+Disassembly:
+	0x034F8010 STR X31, [X31 + 0x8]
+	0x034F8014 BL 0x34F7DB0
+
+ISIL:
+	001 Move W0, [X0]
+	002 Return X0
+
+Method: System.Boolean get_IsCustomAllocator()
+
+Disassembly:
+	0x034F8018 LDR W9, [X19 + 0xC]
+	0x034F801C CMP W9, 0x0
+	0x034F8020 B.LE 0x34F805C
+	0x034F8024 LDR X10, [X19 + 0x10]
+
+ISIL:
+	001 NotImplemented "Instruction LDRH not yet implemented."
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Void Initialize(Unity.Collections.AllocatorManager+Block storage)
+
+Disassembly:
+	0x034F8028 SUB W11, W9, 0x1
+	0x034F802C STR W11, [X19 + 0xC]
+	0x034F8030 UBFM X8, X10, 0x1, 0x3F
+	0x034F8034 STR X8, [X19 + 0x10]
+	0x034F8038 TBZ X10, 0x0, 0x34F80D4
+
+ISIL:
+	001 Move V1, [X1]
+	002 Move V0, [X1+16]
+	003 Move [X0+40], X31
+	004 Move [X0+24], V0
+	005 Move [X0+8], V1
+	006 Return 
+
+Method: System.Int32 Try(ref Unity.Collections.AllocatorManager+Block block)
+
+Disassembly:
+	0x034F803C CMP W9, 0x20
+	0x034F8040 STR X31, [X31 + 0x8]
+	0x034F8044 B.HI 0x34F806C
+	0x034F8048 LDR W9, [X19 + 0x18]
+	0x034F804C MOV W8, W31
+	0x034F8050 ADD W9, W9, 0x1
+	0x034F8054 STR W9, [X19 + 0x18]
+	0x034F8058 B 0x34F807C
+	0x034F805C LDR W8, [X19 + 0x18]
+	0x034F8060 ADD W8, W8, 0x1
+	0x034F8064 STR W8, [X19 + 0x18]
+	0x034F8068 B 0x34F80D4
+	0x034F806C UBFM X10, X10, 0x21, 0x3F
+	0x034F8070 SUB W9, W9, 0x21
+	0x034F8074 STR W9, [X19 + 0xC]
+	0x034F8078 STR X10, [X19 + 0x10]
+	0x034F807C MOV X0, X19
+	0x034F8080 STR W8, [X31 + 0x8]
+	0x034F8084 BL 0x34F7DB0
+	0x034F8088 LDR W11, [X19 + 0xC]
+	0x034F808C ADD X9, X31, 0x8
+	0x034F8090 LDR W8, [X31 + 0xC]
+	0x034F8094 ORR X9, X9, 0x7
+	0x034F8098 CMP W11, 0x1F
+	0x034F809C B.GT 0x34F80B4
+	0x034F80A0 LDR W11, [X19 + 0x18]
+	0x034F80A4 MOV W10, W31
+	0x034F80A8 ADD W11, W11, 0x1
+	0x034F80AC STR W11, [X19 + 0x18]
+	0x034F80B0 B 0x34F80C8
+	0x034F80B4 LDR X10, [X19 + 0x10]
+	0x034F80B8 SUB W11, W11, 0x20
+	0x034F80BC STR W11, [X19 + 0xC]
+	0x034F80C0 UBFM X12, X10, 0x20, 0x3F
+	0x034F80C4 STR X12, [X19 + 0x10]
+	0x034F80C8 ORR W8, W10, W8, 0x0
+	0x034F80CC STR W8, [X9]
+	0x034F80D0 LDR D8, [X31 + 0x8]
+	0x034F80D4 LDP X30, X19, [X31 + 0x10]
+	0x034F80D8 FMOV D0, D8
+	0x034F80DC LDR V8, [X31], #0x20
+	0x034F80E0 RET
+	0x034F80E4 STP X30, X19, [X31 - 0x10]!
+	0x034F80E8 MOV W19, W1
+	0x034F80EC MOVZ W1, 0x6
+	0x034F80F0 BL 0x34F7CF4
+	0x034F80F4 AND W8, W0, 0x1
+	0x034F80F8 SUB W8, W31, W8
+	0x034F80FC EOR W8, W8, W0, 0x1
+	0x034F8100 SUB W0, W19, W8
+	0x034F8104 LDP X30, X19, [X31], #0x10
+	0x034F8108 RET
+	0x034F810C STP X30, X19, [X31 - 0x10]!
+	0x034F8110 MOV W19, W1
+	0x034F8114 MOVZ W1, 0x6
+	0x034F8118 BL 0x34F7CF4
+	0x034F811C AND W8, W0, 0x1
+	0x034F8120 SUB W8, W31, W8
+	0x034F8124 EOR W8, W8, W0, 0x1
+	0x034F8128 SUB W0, W19, W8
+	0x034F812C LDP X30, X19, [X31], #0x10
+	0x034F8130 RET
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X8, [X1]
+	006 Move X19, X1
+	007 Move X20, X0
+	008 Compare X8, 0
+	009 JumpIfEqual {33}
+	010 NotImplemented "Instruction LDRSW not yet implemented."
+	011 NotImplemented "Instruction LDRSW not yet implemented."
+	012 NotImplemented "Instruction SMADDL not yet implemented."
+	013 Compare X9, 0
+	014 JumpIfNotEqual {42}
+	015 Move X0, X8
+	016 Move X1, X31
+	017 Call IntPtr.op_Explicit, X0
+	018 Move X8, [X20+8]
+	019 Move X21, X0
+	020 Move X1, X31
+	021 Move X0, X8
+	022 Call IntPtr.op_Explicit, X0
+	023 NotImplemented "Instruction LDPSW not yet implemented."
+	024 Move X10, [X20+40]
+	025 NotImplemented "Instruction NOP not yet implemented."
+	026 NotImplemented "Instruction SMSUBL not yet implemented."
+	027 Subtract X8, X21, X0
+	028 NotImplemented "Instruction CMP not yet implemented."
+	029 Move W0, W31
+	030 Move [X20+40], X8
+	031 Move [X19], X31
+	032 Move [X19+20], W31
+	033 NotImplemented "Instruction LDRSW not yet implemented."
+	034 NotImplemented "Instruction LDRSW not yet implemented."
+	035 NotImplemented "Instruction LDRSW not yet implemented."
+	036 NotImplemented "Instruction LDRSW not yet implemented."
+	037 NotImplemented "Instruction SMADDL not yet implemented."
+	038 Move X9, [X20+40]
+	039 NotImplemented "Instruction NOP not yet implemented."
+	040 NotImplemented "Instruction SMADDL not yet implemented."
+	041 NotImplemented "Instruction CMP not yet implemented."
+	042 Move TEMP, 0
+	043 Not TEMP
+	044 Move W0, TEMP
+	045 Move X0, [X20+8]
+	046 Move X1, X31
+	047 Call IntPtr.op_Explicit, X0
+	048 Move X8, [X20+40]
+	049 Move X1, X31
+	050 Add X0, X8, X0
+	051 Call IntPtr.op_Explicit, X0
+	052 NotImplemented "Instruction LDRSW not yet implemented."
+	053 NotImplemented "Instruction LDRSW not yet implemented."
+	054 Move X8, X0
+	055 Move X11, [X20+40]
+	056 Move W0, W31
+	057 Move [X19], X8
+	058 NotImplemented "Instruction NOP not yet implemented."
+	059 NotImplemented "Instruction SMADDL not yet implemented."
+	060 Move [X19+20], W9
+	061 Move [X20+40], X10
+	062 Move X20, [X31+16]
+	063 Move X19, [X31+24]
+	064 Move X30, [X31+32]
+	065 Move X21, [X31+40]
+	066 Return X0
+
+Method: System.Int32 Try(System.IntPtr allocatorState, ref Unity.Collections.AllocatorManager+Block block)
+
+Disassembly:
+	0x034F7FFC B 0x34F8000
+
+ISIL:
+	001 Call Try_000000AB$BurstDirectCall.Invoke, X0, X1
+	002 Return X0
+
+Method: Unity.Collections.AllocatorManager+TryFunction get_Function()
+
+Disassembly:
+	0x034F81D8 STP X20, X19, [X31 + 0x20]
+	0x034F81DC MOV W22, W2
+	0x034F81E0 MOV X19, X1
+	0x034F81E4 ADD X1, X31, 0xC
+	0x034F81E8 MOVZ W2, 0x2
+	0x034F81EC MOV X20, X0
+	0x034F81F0 STRH W31, [X31 + 0xC]
+	0x034F81F4 BL 0x34F7980
+	0x034F81F8 LDRH W21, [X31 + 0xC]
+	0x034F81FC MOV W0, W31
+	0x034F8200 CMP W21, W22
+	0x034F8204 B.GT 0x34F821C
+	0x034F8208 MOV X0, X20
+	0x034F820C MOV X1, X19
+	0x034F8210 MOV W2, W21
+	0x034F8214 BL 0x34F7980
+	0x034F8218 MOV W0, W21
+	0x034F821C LDP X20, X19, [X31 + 0x20]
+	0x034F8220 LDP X22, X21, [X31 + 0x10]
+	0x034F8224 LDR X30, [X31], #0x30
+	0x034F8228 RET
+	0x034F822C SUB X31, X31, 0x70
+	0x034F8230 STR X30, [X31 + 0x50]
+	0x034F8234 STP X20, X19, [X31 + 0x60]
+	0x034F8238 MRS X20, 0xC000
+	0x034F823C MOV X19, X8
+	0x034F8240 MOVI V0.2D, 0x0
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W8, [0x99D995]
+	006 Move X21, [0x724F90]
+	007 Move X19, [0x724F98]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {18}
+	012 Move X0, [0x724F98]
+	013 Call 0x19C9C00
+	014 Move X0, [0x724F90]
+	015 Call 0x19C9C00
+	016 Move W8, 1
+	017 Move [X20+2453], W8
+	018 Move X0, [X21]
+	019 Call 0x19C9E68
+	020 Move X2, [X19]
+	021 Move X1, X31
+	022 Move X19, X0
+	023 Call TryFunction..ctor, X0, X1, X2
+	024 Move X0, X19
+	025 Move X20, [X31+16]
+	026 Move X19, [X31+24]
+	027 Move X30, [X31+32]
+	028 Move X21, [X31+40]
+	029 Return X0
+
+Method: System.Void Dispose()
+
+Disassembly:
+	0x034F8244 LDR X8, [X20 + 0x28]
+
+ISIL:
+	001 Return 
+
+Method: System.Int32 Try$BurstManaged(System.IntPtr allocatorState, ref Unity.Collections.AllocatorManager+Block block)
+
+Disassembly:
+	0x034F8248 MOVZ W2, 0x3D
+	0x034F824C STR X8, [X31 + 0x48]
+	0x034F8250 ADD X8, X31, 0x0
+	0x034F8254 ORR X1, X8, 0x3
+	0x034F8258 STP V0, V0, [X31]
+	0x034F825C STP V0, V0, [X31 + 0x20]
+	0x034F8260 BL 0x34F81D0
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X1
+	004 Move X1, X31
+	005 Call IntPtr.op_Explicit, X0
+	006 Move X1, X19
+	007 Move X30, [X31+16]
+	008 Move X19, [X31+24]
+	009 Call StackAllocator.Try, X0, X1
+	010 Return X0
+

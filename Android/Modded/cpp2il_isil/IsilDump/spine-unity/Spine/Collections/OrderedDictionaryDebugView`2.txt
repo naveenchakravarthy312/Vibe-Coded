@@ -1,0 +1,53 @@
+Type: Spine.Collections.OrderedDictionaryDebugView`2
+
+Method: System.Void .ctor(Spine.Collections.OrderedDictionary`2<TKey, TValue> dictionary)
+
+Disassembly:
+	0x028B2EBC LDRH W9, [X9]
+	0x028B2EC0 TBNZ X9, 0x0, 0x28B2ED0
+	0x028B2EC4 MOV X0, X8
+	0x028B2EC8 BL 0x19FEE18
+	0x028B2ECC MOV X8, X0
+	0x028B2ED0 MOV X0, X8
+	0x028B2ED4 BL 0x19C5E68
+	0x028B2ED8 LDR X8, [X20 + 0x20]
+	0x028B2EDC MOV W1, W31
+	0x028B2EE0 MOV X21, X0
+	0x028B2EE4 LDR X8, [X8 + 0xC0]
+	0x028B2EE8 LDR X2, [X8 + 0x8]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+
+Method: System.Collections.Generic.KeyValuePair`2<TKey, TValue>[] get_Items()
+
+Disassembly:
+	0x028B2EEC LDR X8, [X2]
+	0x028B2EF0 BLR X8
+	0x028B2EF4 CBZ X21, 0x28B2F28
+	0x028B2EF8 LDR X8, [X20 + 0x20]
+	0x028B2EFC MOV X0, X21
+	0x028B2F00 MOV X2, X19
+
+ISIL:
+	001 Move X8, [X1+32]
+	002 Move X0, [X0+16]
+	003 Move X8, [X8+192]
+	004 Move X1, [X8+16]
+	005 Move X2, [X1]
+	006 CallNoReturn X2
+

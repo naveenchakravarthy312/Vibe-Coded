@@ -1,0 +1,70 @@
+Type: System.Net.HeaderInfo
+
+Method: System.Void .ctor(System.String name, System.Boolean requestRestricted, System.Boolean responseRestricted, System.Boolean multi, System.Net.HeaderParser p)
+
+Disassembly:
+	0x0347C0D0 MOV X0, X31
+	0x0347C0D4 BL 0x348B1BC
+	0x0347C0D8 MOVZ W0, 0x3E8
+	0x0347C0DC MOV X1, X31
+	0x0347C0E0 BL 0x2E51B50
+	0x0347C0E4 STR W19, [X31 + 0x38]
+	0x0347C0E8 B 0x347BB64
+	0x0347C0EC BL 0x19C5E78
+	0x0347C0F0 MOVZ W0, 0x8
+	0x0347C0F4 BL 0x39BAC30
+	0x0347C0F8 LDR X8, [X20]
+	0x0347C0FC STR X8, [X0]
+	0x0347C100 ADRP X1, 0x545000
+	0x0347C104 ADD X1, X1, 0xB8
+	0x0347C108 MOV X2, X31
+	0x0347C10C BL 0x39BAC40
+	0x0347C110 STR W19, [X31 + 0x38]
+	0x0347C114 MOV X0, X20
+	0x0347C118 BL 0x19C5E70
+	0x0347C11C BL 0x177D140
+	0x0347C120 B 0x347C154
+	0x0347C124 B 0x347C13C
+	0x0347C128 B 0x347C154
+	0x0347C12C MOV X19, X1
+	0x0347C130 MOV X20, X0
+	0x0347C134 B 0x347C148
+	0x0347C138 B 0x347C154
+	0x0347C13C MOV X19, X1
+
+ISIL:
+	001 Move [X31-64], X30
+	002 Move [X31+16], X24
+	003 Move [X31+24], X23
+	004 Move [X31+32], X22
+	005 Move [X31+40], X21
+	006 Move [X31+48], X20
+	007 Move [X31+56], X19
+	008 Move X23, X1
+	009 Move X1, X31
+	010 Move X19, X5
+	011 Move W20, W4
+	012 Move W21, W3
+	013 Move W22, W2
+	014 Move X24, X0
+	015 Call Object..ctor, X0
+	016 Move X0, X24
+	017 Move X1, X23
+	018 Move [X0+32], X23
+	019 Call 0x19C9BAC
+	020 Move [X24+24], X19
+	021 Move X0, X24
+	022 Move X1, X19
+	023 NotImplemented "Instruction STURB not yet implemented."
+	024 NotImplemented "Instruction STURB not yet implemented."
+	025 Call 0x19C9BAC
+	026 Move [X24+16], W20
+	027 Move X20, [X31+48]
+	028 Move X19, [X31+56]
+	029 Move X22, [X31+32]
+	030 Move X21, [X31+40]
+	031 Move X24, [X31+16]
+	032 Move X23, [X31+24]
+	033 Move X30, [X31+64]
+	034 Return 
+

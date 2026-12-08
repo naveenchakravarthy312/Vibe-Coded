@@ -1,0 +1,77 @@
+Type: System.Data.DataTable+DSRowDiffIdUsageSection
+
+Method: System.Void Prepare(System.Data.DataSet ds)
+
+Disassembly:
+	0x03128C50 ADRP X0, 0xADB000
+	0x03128C54 LDR X0, [X0 + 0xB50]
+	0x03128C58 BL 0x19C5C14
+	0x03128C5C LDR X8, [X0 + 0xB8]
+	0x03128C60 LDR X8, [X8]
+	0x03128C64 CBZ X8, 0x3128CE8
+	0x03128C68 LDRSW X9, [X19 + 0x20]
+	0x03128C6C LDR W10, [X8 + 0x18]
+	0x03128C70 CMP W9, W10
+	0x03128C74 B.CS 0x3128CEC
+	0x03128C78 ADD X8, X8, X9, 0x3, LSL
+	0x03128C7C LDR X8, [X8 + 0x20]
+	0x03128C80 CBZ X8, 0x3128CE8
+	0x03128C84 LDR W8, [X8 + 0x18]
+	0x03128C88 CMP W8, 0x1C
+	0x03128C8C B.NE 0x3128D00
+	0x03128C90 MOV X0, X31
+	0x03128C94 BL 0x31563DC
+	0x03128C98 B 0x3128D0C
+	0x03128C9C CBNZ W9, 0x3128CB4
+	0x03128CA0 BL 0x19C5D4C
+	0x03128CA4 LDR X8, [X20]
+	0x03128CA8 LDR X8, [X8 + 0xB8]
+	0x03128CAC LDR X8, [X8]
+	0x03128CB0 CBZ X8, 0x3128CE8
+	0x03128CB4 LDRSW X9, [X19 + 0x20]
+	0x03128CB8 LDR W10, [X8 + 0x18]
+	0x03128CBC CMP W9, W10
+	0x03128CC0 B.CS 0x3128CEC
+	0x03128CC4 ADD X8, X8, X9, 0x3, LSL
+	0x03128CC8 LDR X8, [X8 + 0x20]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move [X0], X1
+	006 Call 0x19C9BAC
+	007 Compare X19, 0
+	008 JumpIfEqual {34}
+	009 Move X0, [X19+40]
+	010 Compare X0, 0
+	011 JumpIfEqual {34}
+	012 Move W20, W31
+	013 Move X8, [X0]
+	014 Move X9, [X8+456]
+	015 Move X1, [X8+464]
+	016 NotImplemented "Instruction BLR not yet implemented."
+	017 NotImplemented "Instruction CMP not yet implemented."
+	018 Move X0, [X19+40]
+	019 Compare X0, 0
+	020 JumpIfEqual {34}
+	021 Move W1, W20
+	022 Move X2, X31
+	023 Call DataTableCollection.get_Item, X0, X1
+	024 Compare X0, 0
+	025 JumpIfEqual {34}
+	026 Move [X0+520], X31
+	027 Add X0, X0, 520
+	028 Move X1, X31
+	029 Call 0x19C9BAC
+	030 Move X0, [X19+40]
+	031 Add W20, W20, 1
+	032 Compare X0, 0
+	033 JumpIfNotEqual {13}
+	034 Call 0x19C9E78
+	035 Move X20, [X31+16]
+	036 Move X19, [X31+24]
+	037 Move X30, [X31+32]
+	038 Return 
+

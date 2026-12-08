@@ -1,0 +1,67 @@
+Type: UnityEngine.Purchasing.AppleStorefront
+
+Method: System.String get_Id()
+
+Disassembly:
+	0x03672980 MOV X0, X21
+	0x03672984 BL 0x22CA710
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.String get_CountryCode()
+
+Disassembly:
+	0x03672988 LDR X1, [X25]
+	0x0367298C MOV X28, X25
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void .ctor(System.String id, System.String countryCode)
+
+Disassembly:
+	0x03672990 MOV X0, X23
+	0x03672994 BL 0x366E698
+	0x03672998 ADRP X8, 0x567000
+	0x0367299C LDR X1, [X28]
+	0x036729A0 MOV X2, X0
+	0x036729A4 LDR X8, [X8 + 0x2A8]
+	0x036729A8 LDR X3, [X8]
+	0x036729AC MOV X0, X21
+	0x036729B0 BL 0x22CA710
+	0x036729B4 LDR X1, [X29]
+	0x036729B8 MOV X27, X29
+	0x036729BC MOV X0, X23
+	0x036729C0 BL 0x366E698
+	0x036729C4 ADRP X8, 0x567000
+	0x036729C8 LDR X1, [X27]
+	0x036729CC MOV X2, X0
+	0x036729D0 LDR X8, [X8 + 0x2A8]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X1, X31
+	007 Move X19, X2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move X0, X21
+	011 Move X1, X20
+	012 Move [X0+16], X20
+	013 Call 0x19C9BAC
+	014 Move [X21+24], X19
+	015 Move X1, X19
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X0, X21
+	019 Move X30, [X31+32]
+	020 Move X21, [X31+40]
+	021 Call 0x19C9BAC
+	022 Return 
+

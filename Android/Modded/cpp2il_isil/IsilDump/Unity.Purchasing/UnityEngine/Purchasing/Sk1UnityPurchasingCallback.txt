@@ -1,0 +1,197 @@
+Type: UnityEngine.Purchasing.Sk1UnityPurchasingCallback
+
+Method: System.Void .ctor(System.Object object, System.IntPtr method)
+
+Disassembly:
+	0x03672CC0 ADRP X8, 0x819000
+	0x03672CC4 MOVZ W9, 0x1
+	0x03672CC8 STRB W9, [X8 + 0x2ED]
+	0x03672CCC LDR X0, [X25]
+	0x03672CD0 LDR W8, [X0 + 0xE4]
+	0x03672CD4 CBNZ W8, 0x3672CE0
+	0x03672CD8 BL 0x19C5D4C
+	0x03672CDC LDR X0, [X25]
+	0x03672CE0 LDR X8, [X0 + 0xB8]
+	0x03672CE4 LDR X0, [X8 + 0x8]
+	0x03672CE8 ADRP X8, 0x5AC000
+	0x03672CEC LDR X8, [X8 + 0x660]
+	0x03672CF0 LDR X1, [X8]
+	0x03672CF4 MOV X2, X31
+	0x03672CF8 BL 0x365AE04
+	0x03672CFC LDR X21, [X31 + 0x28]
+	0x03672D00 CBNZ X21, 0x367272C
+	0x03672D04 BL 0x19C5E78
+	0x03672D08 MOV X20, X31
+	0x03672D0C ADD X8, X31, 0x28
+	0x03672D10 LDR X21, [X8]
+	0x03672D14 CBZ X21, 0x3672D78
+	0x03672D18 ADRP X10, 0x562000
+	0x03672D1C LDR X8, [X21]
+	0x03672D20 LDR X10, [X10 + 0xD60]
+	0x03672D24 LDRH W9, [X8 + 0x12E]
+	0x03672D28 LDR X1, [X10]
+	0x03672D2C CBZ X9, 0x3672D50
+	0x03672D30 LDR X10, [X8 + 0xB0]
+	0x03672D34 ADD X10, X10, 0x8
+	0x03672D38 LDUR X11, [X10 - 0x8]
+	0x03672D3C CMP X11, X1
+	0x03672D40 B.EQ 0x3672D60
+	0x03672D44 SUBS X9, X9, 0x1
+	0x03672D48 ADD X10, X10, 0x10
+	0x03672D4C B.NE 0x3672D38
+	0x03672D50 MOV X0, X21
+	0x03672D54 MOV W2, W31
+	0x03672D58 BL 0x19FF14C
+	0x03672D5C B 0x3672D6C
+	0x03672D60 LDRSW X9, [X10]
+	0x03672D64 ADD X8, X8, X9, 0x4, LSL
+	0x03672D68 ADD X0, X8, 0x138
+	0x03672D6C LDP X8, X1, [X0]
+	0x03672D70 MOV X0, X21
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X8, [X2+8]
+	007 Move X21, X2
+	008 Move X20, X1
+	009 Move X19, X0
+	010 Move [X0+40], X2
+	011 Move [X0+16], X8
+	012 Move [X0+32], X1
+	013 Call 0x19C9BAC
+	014 Move W22, [X21+82]
+	015 Move X0, X21
+	016 Move [X19+64], X19
+	017 Call 0x19C9CD4
+	018 Move TEMP, X0
+	019 And TEMP, TEMP, 1
+	020 Compare TEMP, 1
+	021 JumpIfNotEqual {24}
+	022 NotImplemented "Instruction CMP not yet implemented."
+	023 Add X8, X8, 3564
+	024 NotImplemented "Instruction CMP not yet implemented."
+	025 Add X8, X8, 3512
+	026 Move [X19+24], X8
+	027 Compare X20, 0
+	028 Invalid "Jump target not found in method."
+	029 Move X8, [X19+16]
+	030 Move X9, [X19+32]
+	031 Move [X19+24], X8
+	032 Move [X19+64], X9
+	033 Add X8, X8, 3376
+	034 Move [X19+56], X8
+	035 Move X20, [X31+32]
+	036 Move X19, [X31+40]
+	037 Move X22, [X31+16]
+	038 Move X21, [X31+24]
+	039 Move X30, [X31+48]
+	040 Return 
+	041 Add X1, X1, 805
+	042 Move X0, X31
+	043 Call 0x19C9E94
+	044 Move X1, X31
+	045 Call 0x19C9D3C
+
+Method: System.Void Invoke(System.String subject, System.String payload, System.String receipt, System.String transactionId, System.String originalTransactionId, System.Boolean isRestored)
+
+Disassembly:
+	0x03672D74 BLR X8
+	0x03672D78 CBNZ X20, 0x3672DC4
+	0x03672D7C MOV X0, X23
+	0x03672D80 LDP X20, X19, [X31 + 0x80]
+	0x03672D84 LDP X22, X21, [X31 + 0x70]
+
+ISIL:
+	001 Move X8, [X0+64]
+	002 Move X9, [X0+24]
+	003 Move X7, [X0+40]
+	004 Move X0, X8
+	005 CallNoReturn X9
+
+Method: System.IAsyncResult BeginInvoke(System.String subject, System.String payload, System.String receipt, System.String transactionId, System.String originalTransactionId, System.Boolean isRestored, System.AsyncCallback callback, System.Object object)
+
+Disassembly:
+	0x03672D88 LDP X24, X23, [X31 + 0x60]
+	0x03672D8C LDP X26, X25, [X31 + 0x50]
+	0x03672D90 LDP X28, X27, [X31 + 0x40]
+	0x03672D94 LDP X29, X30, [X31 + 0x30]
+	0x03672D98 ADD X31, X31, 0x90
+	0x03672D9C RET
+	0x03672DA0 BL 0x19C5E78
+	0x03672DA4 BL 0x19C5E78
+	0x03672DA8 MOV X0, X23
+	0x03672DAC BL 0x19C61F8
+	0x03672DB0 BL 0x19C5E78
+	0x03672DB4 BL 0x19C5E78
+	0x03672DB8 MOV X0, X22
+	0x03672DBC BL 0x19C61F8
+	0x03672DC0 BL 0x19C5E78
+	0x03672DC4 MOV X0, X20
+	0x03672DC8 BL 0x19C5E70
+	0x03672DCC B 0x3672E58
+	0x03672DD0 B 0x3672E58
+	0x03672DD4 B 0x3672E58
+	0x03672DD8 B 0x3672E58
+	0x03672DDC B 0x3672E58
+	0x03672DE0 B 0x3672E58
+	0x03672DE4 B 0x3672E54
+	0x03672DE8 B 0x3672E58
+	0x03672DEC B 0x3672E58
+	0x03672DF0 B 0x3672E58
+	0x03672DF4 B 0x3672E58
+	0x03672DF8 B 0x3672E58
+
+ISIL:
+	001 Subtract X31, X31, 96
+	002 Move [X31+64], X30
+	003 Move [X31+72], X21
+	004 Move [X31+80], X20
+	005 Move [X31+88], X19
+	006 NotImplemented "Instruction MOVI not yet implemented."
+	007 Move [X31+60], W6
+	008 Move X20, X0
+	009 Move X21, [X31+96]
+	010 Move X19, X7
+	011 Move [X31], V0
+	012 Move [X31+8], V0
+	013 Move [X31+2], V0
+	014 Move [X31], X1
+	015 Move [X31+8], X2
+	016 Add X1, X31, 60
+	017 Move X8, [0x566E38]
+	018 Move [X31+16], X3
+	019 Move [X31+24], X4
+	020 Move [X31+48], X31
+	021 Move X0, [X8+40]
+	022 Move [X31+32], X5
+	023 Call 0x19C9D54
+	024 Move [X31+40], X0
+	025 Add X1, X31, 0
+	026 Move X0, X20
+	027 Move X2, X19
+	028 Move X3, X21
+	029 Call 0x19C9BBC
+	030 Move X20, [X31+80]
+	031 Move X19, [X31+88]
+	032 Move X30, [X31+64]
+	033 Move X21, [X31+72]
+	034 Add X31, X31, 96
+	035 Return X0
+
+Method: System.Void EndInvoke(System.IAsyncResult result)
+
+Disassembly:
+	0x03672DFC B 0x3672E54
+	0x03672E00 B 0x3672E54
+	0x03672E04 B 0x3672E54
+
+ISIL:
+	001 Move X0, X1
+	002 Move X1, X31
+	003 Call 0x19C9BC0
+	004 Return 
+

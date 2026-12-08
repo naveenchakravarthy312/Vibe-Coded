@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.viewmodel.*
 import com.naveen.fx991dex.engine.*
 import org.junit.Assert.*
 import org.junit.Test
@@ -196,5 +197,37 @@ class Fx991DeXEngineTest {
         doc = AstEditor.deleteBeforeCursor(doc) // should unwrap back to 5
         assertEquals(1, doc.root.nodes.size)
         assertEquals("5", (doc.root.nodes[0] as MathNode.TokenNode).text)
+
+        // 5. Two-step Matrix DEFINE_DIM keypad row/column selection (3x3)
+        var st = CalculatorUiState(
+            mode = CalcMode.MATRIX,
+            matrixState = MatrixModeState(subView = MatrixSubView.DEFINE_DIM, activeSlot = "MatC")
+        )
+        st = SpecializedModeHandler.handleKey(st, KeyId.NUM_3, shift = false, alpha = false)
+        assertTrue(st.matrixState.dimSelectingCols)
+        assertEquals(3, st.matrixState.editRows)
+        st = SpecializedModeHandler.handleKey(st, KeyId.NUM_3, shift = false, alpha = false)
+        assertFalse(st.matrixState.dimSelectingCols)
+        assertEquals(MatrixSubView.DEFINE_EDIT, st.matrixState.subView)
+        assertEquals(3, st.matrixState.matrices["MatC"]?.size)
+        assertEquals(3, st.matrixState.matrices["MatC"]?.firstOrNull()?.size)
+
+        // 6. BaseNEngine rejects trailing tokens
+        assertTrue(BaseNEngine.evaluate("10 ) 5", NumberBase.DEC).isFailure)
+        assertTrue(BaseNEngine.evaluate("101 11", NumberBase.BIN).isFailure)
+
+        // 7. VectorEngine.crossProduct rejects 2D x 3D mismatch
+        var dimFailed = false
+        try {
+            VectorEngine.crossProduct(doubleArrayOf(1.0, 2.0), doubleArrayOf(1.0, 2.0, 3.0))
+        } catch (_: IllegalArgumentException) {
+            dimFailed = true
+        }
+        assertTrue(dimFailed)
+
+        // 8. Rational.simplifySquareRoot exact extraction
+        val (outFactor, inFactor) = Rational.simplifySquareRoot(BigInteger.valueOf(72))
+        assertEquals(BigInteger.valueOf(6), outFactor)
+        assertEquals(BigInteger.valueOf(2), inFactor)
     }
 }

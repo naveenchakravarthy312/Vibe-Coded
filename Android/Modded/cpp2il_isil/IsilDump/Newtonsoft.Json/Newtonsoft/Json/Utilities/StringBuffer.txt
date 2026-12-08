@@ -1,0 +1,397 @@
+Type: Newtonsoft.Json.Utilities.StringBuffer
+
+Method: System.Int32 get_Position()
+
+Disassembly:
+	0x02F8E440 MOV X1, X0
+	0x02F8E444 MOV X0, X19
+
+ISIL:
+	001 Move W0, [X0+8]
+	002 Return X0
+
+Method: System.Void set_Position(System.Int32 value)
+
+Disassembly:
+	0x02F8E448 BL 0x19C5D3C
+	0x02F8E44C STP X30, X21, [X31 - 0x20]!
+
+ISIL:
+	001 Move [X0+8], W1
+	002 Return 
+
+Method: System.Boolean get_IsEmpty()
+
+Disassembly:
+	0x02F8E450 STP X20, X19, [X31 + 0x10]
+	0x02F8E454 ADRP X20, 0xF00000
+	0x02F8E458 MOV X19, X0
+	0x02F8E45C LDRB W8, [X20 + 0xFFA]
+
+ISIL:
+	001 Move X8, [X0]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Void .ctor(Newtonsoft.Json.IArrayPool`1<System.Char> bufferPool, System.Int32 initalSize)
+
+Disassembly:
+	0x02F8E460 TBNZ X8, 0x0, 0x2F8E478
+	0x02F8E464 ADRP X0, 0xC6B000
+	0x02F8E468 LDR X0, [X0 + 0x898]
+	0x02F8E46C BL 0x19C5C00
+	0x02F8E470 MOVZ W8, 0x1
+	0x02F8E474 STRB W8, [X20 + 0xFFA]
+	0x02F8E478 LDR X0, [X19 + 0x110]
+	0x02F8E47C CBNZ X0, 0x2F8E4B4
+	0x02F8E480 ADRP X8, 0xC6B000
+	0x02F8E484 LDR X8, [X8 + 0x898]
+	0x02F8E488 LDR X20, [X19 + 0x60]
+	0x02F8E48C LDR X0, [X8]
+	0x02F8E490 BL 0x19C5E68
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move X0, X1
+	005 Move W1, W2
+	006 Move X2, X31
+	007 Call BufferUtils.RentBuffer, X0, X1
+	008 Move X1, X0
+	009 Move [X19], X0
+	010 Move X0, X19
+	011 Call 0x19C9BAC
+	012 Move [X19+8], W31
+	013 Move X30, [X31+16]
+	014 Move X19, [X31+24]
+	015 Return 
+
+Method: System.Void .ctor(System.Char[] buffer)
+
+Disassembly:
+	0x02F8E494 MOV X1, X20
+	0x02F8E498 MOV X21, X0
+	0x02F8E49C BL 0x2F8FA9C
+	0x02F8E4A0 ADD X0, X19, 0x110
+	0x02F8E4A4 MOV X1, X21
+	0x02F8E4A8 STR X21, [X19 + 0x110]
+	0x02F8E4AC BL 0x19C5BAC
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move [X0], X1
+	005 Call 0x19C9BAC
+	006 Move [X19+8], W31
+	007 Move X30, [X31+16]
+	008 Move X19, [X31+24]
+	009 Return 
+
+Method: System.Void Append(Newtonsoft.Json.IArrayPool`1<System.Char> bufferPool, System.Char value)
+
+Disassembly:
+	0x02F8E4B0 LDR X0, [X19 + 0x110]
+	0x02F8E4B4 LDP X20, X19, [X31 + 0x10]
+	0x02F8E4B8 LDP X30, X21, [X31], #0x20
+	0x02F8E4BC RET
+	0x02F8E4C0 STR X30, [X31 - 0x10]!
+	0x02F8E4C4 CBZ X1, 0x2F8E504
+	0x02F8E4C8 LDR X8, [X1]
+	0x02F8E4CC MOV X0, X1
+	0x02F8E4D0 MOVZ W1, 0x14
+	0x02F8E4D4 LDR X9, [X8 + 0x678]
+	0x02F8E4D8 LDR X2, [X8 + 0x680]
+	0x02F8E4DC BLR X9
+	0x02F8E4E0 CBZ X0, 0x2F8E504
+	0x02F8E4E4 LDR W8, [X0 + 0x18]
+	0x02F8E4E8 CMP W8, 0x1
+	0x02F8E4EC B.NE 0x2F8E4F8
+	0x02F8E4F0 LDR X0, [X0 + 0x20]
+	0x02F8E4F4 B 0x2F8E4FC
+	0x02F8E4F8 MOV X0, X31
+	0x02F8E4FC LDR X30, [X31], #0x10
+	0x02F8E500 RET
+	0x02F8E504 BL 0x19C5E78
+	0x02F8E508 STP X30, X25, [X31 - 0x40]!
+	0x02F8E50C STP X24, X23, [X31 + 0x10]
+	0x02F8E510 STP X22, X21, [X31 + 0x20]
+	0x02F8E514 STP X20, X19, [X31 + 0x30]
+	0x02F8E518 ADRP X21, 0xF00000
+	0x02F8E51C MOV X19, X2
+	0x02F8E520 MOV X20, X1
+	0x02F8E524 LDRB W8, [X21 + 0xF8E]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X8, [X0]
+	005 Compare X8, 0
+	006 JumpIfEqual {21}
+	007 Move W9, [X0+8]
+	008 Move W10, [X8+24]
+	009 Move W19, W2
+	010 Move X20, X0
+	011 NotImplemented "Instruction CMP not yet implemented."
+	012 Move X0, X20
+	013 Move W2, 1
+	014 Call StringBuffer.EnsureSize, X0, X1, X2
+	015 Move W9, [X20+8]
+	016 Move X8, [X20]
+	017 Add W10, W9, 1
+	018 Move [X20+8], W10
+	019 Compare X8, 0
+	020 JumpIfNotEqual {24}
+	021 Call 0x19C9E78
+	022 Add W10, W9, 1
+	023 Move [X20+8], W10
+	024 Move W10, [X8+24]
+	025 NotImplemented "Instruction CMP not yet implemented."
+	026 Add X8, X8, W9
+	027 NotImplemented "Instruction STRH not yet implemented."
+	028 Move X20, [X31+16]
+	029 Move X19, [X31+24]
+	030 Move X30, [X31+32]
+	031 Return 
+	032 Call 0x19C9E80
+
+Method: System.Void Append(Newtonsoft.Json.IArrayPool`1<System.Char> bufferPool, System.Char[] buffer, System.Int32 startIndex, System.Int32 count)
+
+Disassembly:
+	0x02F8E59C SUBS X9, X9, 0x1
+	0x02F8E5A0 ADD X10, X10, 0x10
+	0x02F8E5A4 B.NE 0x2F8E590
+	0x02F8E5A8 MOV X0, X20
+	0x02F8E5AC MOV W2, W31
+	0x02F8E5B0 BL 0x19FF14C
+	0x02F8E5B4 B 0x2F8E5C4
+	0x02F8E5B8 LDRSW X9, [X10]
+	0x02F8E5BC ADD X8, X8, X9, 0x4, LSL
+	0x02F8E5C0 ADD X0, X8, 0x138
+	0x02F8E5C4 LDP X8, X1, [X0]
+	0x02F8E5C8 MOV X0, X20
+	0x02F8E5CC BLR X8
+	0x02F8E5D0 CBZ X0, 0x2F8E7B4
+	0x02F8E5D4 ADRP X21, 0xC47000
+	0x02F8E5D8 LDR X8, [X0]
+	0x02F8E5DC MOV X20, X0
+	0x02F8E5E0 LDR X21, [X21 + 0x588]
+	0x02F8E5E4 LDRH W9, [X8 + 0x12E]
+	0x02F8E5E8 LDR X1, [X21]
+	0x02F8E5EC CBZ X9, 0x2F8E610
+	0x02F8E5F0 LDR X10, [X8 + 0xB0]
+	0x02F8E5F4 ADD X10, X10, 0x8
+	0x02F8E5F8 LDUR X11, [X10 - 0x8]
+	0x02F8E5FC CMP X11, X1
+	0x02F8E600 B.EQ 0x2F8E620
+	0x02F8E604 SUBS X9, X9, 0x1
+	0x02F8E608 ADD X10, X10, 0x10
+	0x02F8E60C B.NE 0x2F8E5F8
+	0x02F8E610 MOV X0, X20
+	0x02F8E614 MOV W2, W31
+	0x02F8E618 BL 0x19FF14C
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X22, X2
+	007 Move X2, [X0]
+	008 Compare X2, 0
+	009 JumpIfEqual {36}
+	010 Move W21, W3
+	011 Move W3, [X0+8]
+	012 Move W8, [X2+24]
+	013 Move W19, W4
+	014 Move X20, X0
+	015 Add W9, W3, W4
+	016 NotImplemented "Instruction CMP not yet implemented."
+	017 Move X0, X20
+	018 Move W2, W19
+	019 Call StringBuffer.EnsureSize, X0, X1, X2
+	020 Move X2, [X20]
+	021 Move W3, [X20+8]
+	022 Move X0, X22
+	023 Move W1, W21
+	024 Move W4, W19
+	025 Move X5, X31
+	026 Call Array.Copy, X0, X1, X2, X3, X4
+	027 Move W8, [X20+8]
+	028 Move X22, [X31+16]
+	029 Move X21, [X31+24]
+	030 Add W8, W8, W19
+	031 Move [X20+8], W8
+	032 Move X20, [X31+32]
+	033 Move X19, [X31+40]
+	034 Move X30, [X31+48]
+	035 Return 
+	036 Call 0x19C9E78
+
+Method: System.Void Clear(Newtonsoft.Json.IArrayPool`1<System.Char> bufferPool)
+
+Disassembly:
+	0x02F8E61C B 0x2F8E62C
+	0x02F8E620 LDRSW X9, [X10]
+	0x02F8E624 ADD X8, X8, X9, 0x4, LSL
+	0x02F8E628 ADD X0, X8, 0x138
+	0x02F8E62C LDP X8, X1, [X0]
+	0x02F8E630 MOV X0, X20
+	0x02F8E634 BLR X8
+	0x02F8E638 TBZ X0, 0x0, 0x2F8E798
+	0x02F8E63C ADRP X10, 0xC6B000
+	0x02F8E640 LDR X8, [X20]
+	0x02F8E644 LDR X10, [X10 + 0x8B8]
+	0x02F8E648 LDRH W9, [X8 + 0x12E]
+	0x02F8E64C LDR X1, [X10]
+	0x02F8E650 CBZ X9, 0x2F8E674
+	0x02F8E654 LDR X10, [X8 + 0xB0]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X8, [X0]
+	004 Move X19, X0
+	005 Compare X8, 0
+	006 JumpIfEqual {15}
+	007 Move X0, X1
+	008 Move X1, X8
+	009 Move X2, X31
+	010 Call BufferUtils.ReturnBuffer, X0, X1
+	011 Move X0, X19
+	012 Move X1, X31
+	013 Move [X19], X31
+	014 Call 0x19C9BAC
+	015 Move [X19+8], W31
+	016 Move X30, [X31+16]
+	017 Move X19, [X31+24]
+	018 Return 
+
+Method: System.Void EnsureSize(Newtonsoft.Json.IArrayPool`1<System.Char> bufferPool, System.Int32 appendLength)
+
+Disassembly:
+	0x02F8E528 TBNZ X8, 0x0, 0x2F8E558
+	0x02F8E52C ADRP X0, 0xC6B000
+	0x02F8E530 LDR X0, [X0 + 0x8B0]
+	0x02F8E534 BL 0x19C5C00
+	0x02F8E538 ADRP X0, 0xC6B000
+	0x02F8E53C LDR X0, [X0 + 0x8B8]
+	0x02F8E540 BL 0x19C5C00
+	0x02F8E544 ADRP X0, 0xC47000
+	0x02F8E548 LDR X0, [X0 + 0x588]
+	0x02F8E54C BL 0x19C5C00
+	0x02F8E550 MOVZ W8, 0x1
+	0x02F8E554 STRB W8, [X21 + 0xF8E]
+	0x02F8E558 CBZ X20, 0x2F8E7B4
+	0x02F8E55C MOV X0, X20
+	0x02F8E560 MOV X1, X31
+	0x02F8E564 BL 0x2E039F8
+	0x02F8E568 CBZ X0, 0x2F8E7B4
+	0x02F8E56C ADRP X10, 0xC6B000
+	0x02F8E570 LDR X8, [X0]
+	0x02F8E574 MOV X20, X0
+	0x02F8E578 LDR X10, [X10 + 0x8B0]
+	0x02F8E57C LDRH W9, [X8 + 0x12E]
+	0x02F8E580 LDR X1, [X10]
+	0x02F8E584 CBZ X9, 0x2F8E5A8
+	0x02F8E588 LDR X10, [X8 + 0xB0]
+	0x02F8E58C ADD X10, X10, 0x8
+	0x02F8E590 LDUR X11, [X10 - 0x8]
+	0x02F8E594 CMP X11, X1
+	0x02F8E598 B.EQ 0x2F8E5B8
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W8, [X0+8]
+	006 Move X19, X0
+	007 Move X20, X1
+	008 Move X0, X1
+	009 Add W8, W8, W2
+	010 Move X2, X31
+	011 Move W8, W8
+	012 ShiftRight W8, 31
+	013 And W8, W8, 0x3FFFFFFF
+	014 Move W1, W8
+	015 Call BufferUtils.RentBuffer, X0, X1
+	016 Move X8, [X19]
+	017 Move X21, X0
+	018 Compare X8, 0
+	019 JumpIfEqual {29}
+	020 Move W2, [X19+8]
+	021 Move X0, X8
+	022 Move X1, X21
+	023 Move X3, X31
+	024 Call Array.Copy, X0, X1, X2
+	025 Move X1, [X19]
+	026 Move X0, X20
+	027 Move X2, X31
+	028 Call BufferUtils.ReturnBuffer, X0, X1
+	029 Move X0, X19
+	030 Move [X19], X21
+	031 Move X1, X21
+	032 Move X20, [X31+16]
+	033 Move X19, [X31+24]
+	034 Move X30, [X31+32]
+	035 Move X21, [X31+40]
+	036 Call 0x19C9BAC
+	037 Return 
+
+Method: System.String ToString()
+
+Disassembly:
+	0x02F8E658 ADD X10, X10, 0x8
+	0x02F8E65C LDUR X11, [X10 - 0x8]
+	0x02F8E660 CMP X11, X1
+	0x02F8E664 B.EQ 0x2F8E684
+	0x02F8E668 SUBS X9, X9, 0x1
+	0x02F8E66C ADD X10, X10, 0x10
+	0x02F8E670 B.NE 0x2F8E65C
+
+ISIL:
+	001 Move X8, X0
+	002 Move X0, X31
+	003 Move W2, W31
+	004 Move X1, [X8]
+	005 Move W3, [X8+8]
+	006 Move X4, X31
+	007 Call String.CreateString, X0, X1, X2, X3
+	008 Return X0
+
+Method: System.String ToString(System.Int32 start, System.Int32 length)
+
+Disassembly:
+	0x02F8E674 MOV X0, X20
+	0x02F8E678 MOV W2, W31
+	0x02F8E67C BL 0x19FF14C
+	0x02F8E680 B 0x2F8E690
+	0x02F8E684 LDRSW X9, [X10]
+	0x02F8E688 ADD X8, X8, X9, 0x4, LSL
+	0x02F8E68C ADD X0, X8, 0x138
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move W3, W2
+	003 Move W2, W1
+	004 Move X0, X31
+	005 Move X4, X31
+	006 Move X1, X8
+	007 Call String.CreateString, X0, X1, X2, X3
+	008 Return X0
+
+Method: System.Char[] get_InternalBuffer()
+
+Disassembly:
+	0x02F8E690 LDP X8, X1, [X0]
+	0x02F8E694 MOV X0, X20
+
+ISIL:
+	001 Move X0, [X0]
+	002 Return X0
+

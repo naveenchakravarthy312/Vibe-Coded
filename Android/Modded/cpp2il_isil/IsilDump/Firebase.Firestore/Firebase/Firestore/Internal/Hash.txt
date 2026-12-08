@@ -1,0 +1,32 @@
+Type: Firebase.Firestore.Internal.Hash
+
+Method: System.Int32 LongHash(System.Int64 l)
+
+Disassembly:
+	0x01C56D98 B.GE 0x1C56E14
+	0x01C56D9C LDR X8, [X19]
+	0x01C56DA0 LDR X1, [X24]
+
+ISIL:
+	001 Move X8, X0
+	002 ShiftRight X8, 32
+	003 And X8, X8, 0x7FFFFFFF
+	004 Xor W0, W8, W0
+	005 Return X0
+
+Method: System.Int32 DoubleBitwiseHash(System.Double d)
+
+Disassembly:
+	0x01C56DA4 LDRH W9, [X8 + 0x12E]
+	0x01C56DA8 CBZ X9, 0x1C56DCC
+	0x01C56DAC LDR X10, [X8 + 0xB0]
+	0x01C56DB0 ADD X10, X10, 0x8
+
+ISIL:
+	001 Move X8, D0
+	002 Move X9, X8
+	003 ShiftRight X9, 32
+	004 And X9, X9, 0x7FFFFFFF
+	005 Xor W0, W9, W8
+	006 Return X0
+

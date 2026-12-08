@@ -1,0 +1,40 @@
+Type: System.IO.MonoLinqHelper
+
+Method: T[] ToArray(System.Collections.Generic.IEnumerable`1<T> source)
+
+Disassembly:
+	0x01ECFB48 BLR X8
+	0x01ECFB4C LDR X8, [X20]
+	0x01ECFB50 CBZ X8, 0x1ECFB80
+	0x01ECFB54 UBFM W9, W0, 0x1D, 0x1C
+	0x01ECFB58 LDR W10, [X8 + 0x8]
+	0x01ECFB5C LDR X0, [X8]
+	0x01ECFB60 MOVZ W2, 0x1
+	0x01ECFB64 SDIV W1, W10, W9
+	0x01ECFB68 LDR X9, [X19 + 0x38]
+	0x01ECFB6C LDP X20, X19, [X31 + 0x10]
+	0x01ECFB70 LDR X3, [X9 + 0x8]
+	0x01ECFB74 LDR X4, [X3]
+	0x01ECFB78 LDR X30, [X31], #0x20
+	0x01ECFB7C BR X4
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X8, [X1+56]
+	005 Move X19, X0
+	006 Compare X8, 0
+	007 JumpIfNotEqual {12}
+	008 Move X0, X1
+	009 Move X20, X1
+	010 Call 0x1A02E74
+	011 Move X8, [X20+56]
+	012 Move X0, X19
+	013 Move X20, [X31+16]
+	014 Move X19, [X31+24]
+	015 Move X1, [X8+8]
+	016 Move X30, [X31+32]
+	017 Call 0x1E53D08, X0
+	018 Return X0
+

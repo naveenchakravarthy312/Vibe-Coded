@@ -30,7 +30,7 @@ import re
 import resource
 import sys
 import threading
-from typing import Any
+from typing import Any, Callable
 
 try:
     from PyQt6.QtCore import (  # type: ignore[import-not-found,reportMissingImports]
@@ -134,9 +134,17 @@ RESIZE_MARGIN_PX = 8
 
 
 def get_current_rss_mb() -> float:
-    """Return process resident set memory (RSS) in megabytes."""
+    """Return current live process resident set memory (RSS) in megabytes."""
     try:
-        # ru_maxrss is in kilobytes on Linux
+        statm_parts = Path("/proc/self/statm").read_text(encoding="ascii").split()
+        if len(statm_parts) >= 2:
+            resident_pages = int(statm_parts[1])
+            page_size = os.sysconf("SC_PAGE_SIZE")
+            return (resident_pages * page_size) / (1024.0 * 1024.0)
+    except Exception:
+        pass
+    try:
+        # Fallback: ru_maxrss is in kilobytes on Linux
         return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
     except Exception:
         return 0.0
@@ -304,6 +312,9 @@ class MegaPadWindow(QMainWindow):
 
         self._active_file_path: Path | None = None
         self._is_modified = False
+        self._suppress_text_changed = False
+        self._force_quitting = False
+        self._pending_discard_action: Callable[[], None] | None = None
         self._transient_status = ""
 
         # Asynchronous word counting state
@@ -346,7 +357,7 @@ class MegaPadWindow(QMainWindow):
 
         self.editor = HighCapacityEditor(self)
         self.editor.textChanged.connect(self._on_text_changed)
-        self.editor.fileDropped.connect(lambda p: self.load_file(Path(p)))
+        self.editor.fileDropped.connect(self._on_file_dropped)
         layout.addWidget(self.editor, 1)
 
         # Inline Minimal Find & Replace Strip (Hidden by default)
@@ -510,6 +521,8 @@ class MegaPadWindow(QMainWindow):
     # Word Count & Telemetry Management
     # -----------------------------------------------------------------------
     def _on_text_changed(self) -> None:
+        if self._suppress_text_changed:
+            return
         self._is_modified = True
         self._schedule_word_count()
         self._update_telemetry()
@@ -598,8 +611,14 @@ class MegaPadWindow(QMainWindow):
     # -----------------------------------------------------------------------
     # High-Performance File I/O
     # -----------------------------------------------------------------------
+    def _on_file_dropped(self, path_str: str) -> None:
+        target = Path(path_str)
+        if self._is_modified and not self._confirm_discard_changes(lambda: self.load_file(target)):
+            return
+        self.load_file(target)
+
     def open_file_dialog(self) -> None:
-        if self._is_modified and not self._confirm_discard_changes():
+        if self._is_modified and not self._confirm_discard_changes(self.open_file_dialog):
             return
         path_str, _ = QFileDialog.getOpenFileName(
             self,
@@ -613,20 +632,55 @@ class MegaPadWindow(QMainWindow):
     def load_file(self, path: Path) -> None:
         try:
             content = path.read_text(encoding="utf-8", errors="replace")
-            self.editor.setPlainText(content)
+            self._debounce_timer.stop()
+            self._suppress_text_changed = True
+            try:
+                self.editor.setPlainText(content)
+                doc = self.editor.document()
+                if doc is not None:
+                    doc.clearUndoRedoStacks()
+                    doc.setModified(False)
+            finally:
+                self._suppress_text_changed = False
             self._active_file_path = path
             self._is_modified = False
-            self._schedule_word_count()
+            self._count_req_id += 1
+            self._is_counting_words = True
+            self.worker.request_count(self._count_req_id, content)
+            del content
+            gc.collect()
             self.show_status(f"opened {path.name}")
         except Exception as ex:
             self.show_status(f"open failed: {ex}")
+
+    def _write_document_blocks(self, target_path: Path) -> None:
+        """Stream QTextDocument blocks directly to disk without allocating a full Python str."""
+        doc = self.editor.document()
+        with target_path.open("w", encoding="utf-8", buffering=262144) as fh:
+            if doc is not None:
+                block = doc.firstBlock()
+                first = True
+                while block.isValid():
+                    if not first:
+                        fh.write("\n")
+                    first = False
+                    blk_text = block.text()
+                    if "\u2028" in blk_text:
+                        blk_text = blk_text.replace("\u2028", "\n")
+                    if blk_text:
+                        fh.write(blk_text)
+                    block = block.next()
+            else:
+                fh.write(self.editor.toPlainText())
 
     def save_file(self) -> bool:
         if self._active_file_path is None:
             return self.save_file_as()
         try:
-            text = self.editor.toPlainText()
-            self._active_file_path.write_text(text, encoding="utf-8")
+            self._write_document_blocks(self._active_file_path)
+            doc = self.editor.document()
+            if doc is not None:
+                doc.setModified(False)
             self._is_modified = False
             self.show_status(f"saved {self._active_file_path.name}")
             return True
@@ -648,21 +702,32 @@ class MegaPadWindow(QMainWindow):
         return self.save_file()
 
     def new_file(self) -> None:
-        if self._is_modified and not self._confirm_discard_changes():
+        if self._is_modified and not self._confirm_discard_changes(self.new_file):
             return
-        self.editor.clear()
-        doc = self.editor.document()
-        if doc is not None:
-            doc.clearUndoRedoStacks()
+        self._debounce_timer.stop()
+        self._suppress_text_changed = True
+        try:
+            self.editor.clear()
+            doc = self.editor.document()
+            if doc is not None:
+                doc.clearUndoRedoStacks()
+                doc.setModified(False)
+        finally:
+            self._suppress_text_changed = False
         self._active_file_path = None
         self._is_modified = False
         self._cached_word_count = 0
         self._is_counting_words = False
+        gc.collect()
         self.show_status("new document")
 
-    def _confirm_discard_changes(self) -> bool:
-        # Inline prompt
+    def _confirm_discard_changes(self, on_confirmed: Callable[[], None] | None = None) -> bool:
+        if not self._is_modified:
+            return True
+        # Inline prompt; store pending action so Save/Discard resumes New/Open/Drop/Quit
+        self._pending_discard_action = on_confirmed if on_confirmed is not None else self.instant_quit
         self.prompt_bar.show()
+        self._position_status_label()
         return False
 
     # -----------------------------------------------------------------------
@@ -822,15 +887,18 @@ class MegaPadWindow(QMainWindow):
 
     def _handle_escape(self) -> None:
         if self.prompt_bar.isVisible():
+            self._pending_discard_action = None
             self.prompt_bar.hide()
+            self._position_status_label()
             self.editor.setFocus()
             return
         if self.find_bar.isVisible():
             self.find_bar.hide()
+            self._position_status_label()
             self.editor.setFocus()
             return
         if self._is_modified:
-            self.prompt_bar.show()
+            self._confirm_discard_changes(self.instant_quit)
             return
         self.instant_quit()
 
@@ -865,14 +933,26 @@ class MegaPadWindow(QMainWindow):
 
             if self.prompt_bar.isVisible():
                 if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-                    if self.save_file():
-                        self.instant_quit()
+                    self.save_file()
+                    if not self._is_modified:
+                        action = self._pending_discard_action or self.instant_quit
+                        self._pending_discard_action = None
+                        self.prompt_bar.hide()
+                        self._position_status_label()
+                        action()
                     return True
                 if (mods & Qt.KeyboardModifier.ControlModifier) and key == Qt.Key.Key_D:
-                    self.instant_quit()
+                    action = self._pending_discard_action or self.instant_quit
+                    self._pending_discard_action = None
+                    self.prompt_bar.hide()
+                    self._is_modified = False
+                    self._position_status_label()
+                    action()
                     return True
                 if key == Qt.Key.Key_Escape:
+                    self._pending_discard_action = None
                     self.prompt_bar.hide()
+                    self._position_status_label()
                     self.editor.setFocus()
                     return True
 
@@ -935,7 +1015,11 @@ class MegaPadWindow(QMainWindow):
         self.editor.setFocus()
 
     def instant_quit(self) -> None:
+        self._force_quitting = True
+        self._pending_discard_action = None
+        self._debounce_timer.stop()
         self.worker.stop()
+        self._suppress_text_changed = True
         doc = self.editor.document()
         if doc is not None:
             doc.clearUndoRedoStacks()
@@ -946,11 +1030,14 @@ class MegaPadWindow(QMainWindow):
         QApplication.quit()
 
     def closeEvent(self, a0: Any) -> None:
-        if self._is_modified and not self.prompt_bar.isVisible():
-            self.prompt_bar.show()
+        if not self._force_quitting and self._is_modified:
+            if not self.prompt_bar.isVisible():
+                self._confirm_discard_changes(self.instant_quit)
             a0.ignore()
             return
+        self._debounce_timer.stop()
         self.worker.stop()
+        self._suppress_text_changed = True
         doc = self.editor.document()
         if doc is not None:
             doc.clearUndoRedoStacks()

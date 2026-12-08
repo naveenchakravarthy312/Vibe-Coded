@@ -1,0 +1,222 @@
+Type: UnityEngine.Purchasing.Security.GooglePlayReceipt
+
+Method: System.String get_productID()
+
+Disassembly:
+	0x036275AC STR X20, [X0 + 0x20]!
+	0x036275B0 BL 0x19C5BAC
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_productID(System.String value)
+
+Disassembly:
+	0x036275B4 STR X19, [X23 + 0x28]!
+	0x036275B8 MOV X1, X19
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_orderID()
+
+Disassembly:
+	0x036275BC LDP X20, X19, [X31 + 0x20]
+	0x036275C0 MOV X0, X23
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_orderID(System.String value)
+
+Disassembly:
+	0x036275C4 LDP X22, X21, [X31 + 0x10]
+	0x036275C8 LDP X30, X23, [X31], #0x30
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_transactionID()
+
+Disassembly:
+	0x036275CC B 0x19C5BAC
+	0x036275D0 SUB X31, X31, 0xB0
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.String get_packageName()
+
+Disassembly:
+	0x036275D4 STR X30, [X31 + 0x70]
+	0x036275D8 STP X24, X23, [X31 + 0x80]
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+
+Method: System.Void set_packageName(System.String value)
+
+Disassembly:
+	0x036275DC STP X22, X21, [X31 + 0x90]
+	0x036275E0 STP X20, X19, [X31 + 0xA0]
+
+ISIL:
+	001 Move [X0+32], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_purchaseToken()
+
+Disassembly:
+	0x036275E4 ADRP X24, 0x86B000
+	0x036275E8 ADRP X23, 0x5F5000
+
+ISIL:
+	001 Move X0, [X0+40]
+	002 Return X0
+
+Method: System.Void set_purchaseToken(System.String value)
+
+Disassembly:
+	0x036275EC MOV X19, X3
+	0x036275F0 LDRB W8, [X24 + 0x1A]
+
+ISIL:
+	001 Move [X0+40], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.DateTime get_purchaseDate()
+
+Disassembly:
+	0x036275F4 LDR X23, [X23 + 0x2A0]
+	0x036275F8 MOV X20, X2
+
+ISIL:
+	001 Move X0, [X0+48]
+	002 Return X0
+
+Method: System.Void set_purchaseDate(System.DateTime value)
+
+Disassembly:
+	0x036275FC MOV X21, X1
+	0x03627600 MOV X22, X0
+
+ISIL:
+	001 Move [X0+48], X1
+	002 Return 
+
+Method: UnityEngine.Purchasing.Security.GooglePurchaseState get_purchaseState()
+
+Disassembly:
+	0x03627604 TBNZ X8, 0x0, 0x362761C
+	0x03627608 ADRP X0, 0x5F5000
+
+ISIL:
+	001 Move W0, [X0+56]
+	002 Return X0
+
+Method: System.Void set_purchaseState(UnityEngine.Purchasing.Security.GooglePurchaseState value)
+
+Disassembly:
+	0x0362760C LDR X0, [X0 + 0x2A0]
+	0x03627610 BL 0x19C5C00
+
+ISIL:
+	001 Move [X0+56], W1
+	002 Return 
+
+Method: System.Void .ctor(System.String productID, System.String orderID, System.String packageName, System.String purchaseToken, System.DateTime purchaseTime, UnityEngine.Purchasing.Security.GooglePurchaseState purchaseState)
+
+Disassembly:
+	0x03627614 MOVZ W8, 0x1
+	0x03627618 STRB W8, [X24 + 0x1A]
+	0x0362761C MOVI V0.2D, 0x0
+	0x03627620 ADD X8, X31, 0x0
+	0x03627624 MOV X0, X31
+	0x03627628 ADD X24, X31, 0x20
+	0x0362762C STP V0, V0, [X31 + 0x30]
+	0x03627630 STP V0, V0, [X31 + 0x50]
+	0x03627634 STR V0, [X31 + 0x2]
+	0x03627638 BL 0x2D1D1D8
+	0x0362763C LDP V0, V1, [X31]
+	0x03627640 ORR X0, X24, 0xF
+	0x03627644 MOV X1, X31
+	0x03627648 STUR V0, [X31 + 0x28]
+	0x0362764C STUR V1, [X31 + 0x38]
+	0x03627650 BL 0x19C5BAC
+	0x03627654 ADD X0, X24, 0x28
+	0x03627658 MOV X1, X22
+	0x0362765C STR X22, [X31 + 0x48]
+	0x03627660 BL 0x19C5BAC
+	0x03627664 ADD X0, X24, 0x30
+	0x03627668 MOV X1, X21
+	0x0362766C STR X21, [X31 + 0x50]
+	0x03627670 BL 0x19C5BAC
+	0x03627674 ADD X0, X24, 0x38
+	0x03627678 MOV X1, X20
+	0x0362767C STR X20, [X31 + 0x58]
+	0x03627680 BL 0x19C5BAC
+	0x03627684 LDR X2, [X23]
+	0x03627688 MOVN W8, 0x0
+	0x0362768C ORR X0, X24, 0xF
+	0x03627690 ADD X1, X31, 0x20
+	0x03627694 STR X19, [X31 + 0x60]
+	0x03627698 STR W8, [X31 + 0x20]
+	0x0362769C BL 0x1DA8808
+	0x036276A0 LDP X20, X19, [X31 + 0xA0]
+
+ISIL:
+	001 Move [X31-64], X30
+	002 Move [X31-56], X25
+	003 Move [X31+16], X24
+	004 Move [X31+24], X23
+	005 Move [X31+32], X22
+	006 Move [X31+40], X21
+	007 Move [X31+48], X20
+	008 Move [X31+56], X19
+	009 Move X24, X1
+	010 Move X1, X31
+	011 Move W19, W6
+	012 Move X20, X5
+	013 Move X21, X4
+	014 Move X22, X3
+	015 Move X23, X2
+	016 Move X25, X0
+	017 Call Object..ctor, X0
+	018 Move X0, X25
+	019 Move X1, X24
+	020 Move [X0+16], X24
+	021 Call 0x19C9BAC
+	022 Move X0, X25
+	023 Move X1, X23
+	024 Move [X0+24], X23
+	025 Call 0x19C9BAC
+	026 Move X0, X25
+	027 Move X1, X22
+	028 Move [X0+32], X22
+	029 Call 0x19C9BAC
+	030 Move [X25+40], X21
+	031 Move X0, X25
+	032 Move X1, X21
+	033 Call 0x19C9BAC
+	034 Move [X25+8], X20
+	035 Move X22, [X31+32]
+	036 Move X21, [X31+40]
+	037 Move [X25+16], W19
+	038 Move X20, [X31+48]
+	039 Move X19, [X31+56]
+	040 Move X24, [X31+16]
+	041 Move X23, [X31+24]
+	042 Move X30, [X31+64]
+	043 Move X25, [X31+72]
+	044 Return 
+

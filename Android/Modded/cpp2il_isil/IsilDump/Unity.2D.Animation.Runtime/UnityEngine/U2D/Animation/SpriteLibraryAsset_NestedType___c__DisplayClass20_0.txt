@@ -1,0 +1,36 @@
+Type: UnityEngine.U2D.Animation.SpriteLibraryAsset+<>c__DisplayClass20_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x034B2ABC STP X30, X21, [X31 - 0x20]!
+	0x034B2AC0 STP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Boolean <AddCategoryLabel>b__0(UnityEngine.U2D.Animation.SpriteLibCategory x)
+
+Disassembly:
+	0x034B2F74 LDR X20, [X19 + 0x148]
+	0x034B2F78 LDR W8, [X0 + 0xE4]
+	0x034B2F7C CBNZ W8, 0x34B2F84
+	0x034B2F80 BL 0x19C5D4C
+	0x034B2F84 MOV X0, X20
+	0x034B2F88 MOV X1, X31
+	0x034B2F8C MOV X2, X31
+	0x034B2F90 BL 0x36E3C10
+
+ISIL:
+	001 Compare X1, 0
+	002 JumpIfEqual {8}
+	003 Move W8, [X1+24]
+	004 Move W9, [X0+16]
+	005 NotImplemented "Instruction CMP not yet implemented."
+	006 NotImplemented "Instruction CSET not yet implemented."
+	007 Return X0
+	008 Move [X31-16], X30
+	009 Call 0x19C9E78
+

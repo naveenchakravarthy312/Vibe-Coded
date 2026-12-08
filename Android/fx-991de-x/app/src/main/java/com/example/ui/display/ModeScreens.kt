@@ -122,7 +122,12 @@ private fun MatrixDisplay(state: CalculatorUiState, vm: CalculatorViewModel) {
                 }
             }
             MatrixSubView.DEFINE_DIM -> {
-                Text("${ms.activeSlot}: Dimension wählen (Zeilen × Spalten)", fontFamily = JetBrainsMonoFamily, fontSize = 11.sp, color = palette.cursorAccent)
+                val prompt = if (!ms.dimSelectingCols) {
+                    "${ms.activeSlot}: Zeilen wählen (1–4)"
+                } else {
+                    "${ms.activeSlot}: ${ms.editRows} × ? Spalten (1–4)"
+                }
+                Text(prompt, fontFamily = JetBrainsMonoFamily, fontSize = 11.sp, color = palette.cursorAccent)
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(2 to 2, 2 to 3, 3 to 3, 4 to 4).forEach { (r, c) ->
@@ -139,7 +144,12 @@ private fun MatrixDisplay(state: CalculatorUiState, vm: CalculatorViewModel) {
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text("Oder Ziffer 1–4 für Zeilen drücken · [AC] Rechnung", fontFamily = InterFontFamily, fontSize = 10.sp, color = palette.displaySecondaryText)
+                val hint = if (!ms.dimSelectingCols) {
+                    "Ziffer 1–4 für Zeilen drücken · [=] weiter · [AC] Rechnung"
+                } else {
+                    "Ziffer 1–4 für Spalten drücken · [◂] Zeilen · [AC] Rechnung"
+                }
+                Text(hint, fontFamily = InterFontFamily, fontSize = 10.sp, color = palette.displaySecondaryText)
             }
             MatrixSubView.DEFINE_EDIT -> {
                 val mat = ms.matrices[ms.activeSlot] ?: MatrixEngine.empty(ms.editRows, ms.editCols)

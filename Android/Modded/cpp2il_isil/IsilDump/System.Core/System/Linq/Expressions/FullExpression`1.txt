@@ -1,0 +1,70 @@
+Type: System.Linq.Expressions.FullExpression`1
+
+Method: System.Void .ctor(System.Linq.Expressions.Expression body, System.String name, System.Boolean tailCall, System.Collections.Generic.IReadOnlyList`1<System.Linq.Expressions.ParameterExpression> parameters)
+
+Disassembly:
+	0x02551160 STP X24, X23, [X31 + 0x20]
+	0x02551164 STP X22, X21, [X31 + 0x30]
+	0x02551168 STP X20, X19, [X31 + 0x40]
+	0x0255116C ADD X29, X31, 0x0
+	0x02551170 SUB X31, X31, 0x20
+	0x02551174 MRS X25, 0xC000
+	0x02551178 MOV X21, X2
+	0x0255117C MOV X22, X1
+	0x02551180 LDR X8, [X25 + 0x28]
+	0x02551184 MOV X19, X0
+	0x02551188 STUR X8, [X29 - 0x8]
+	0x0255118C LDR X8, [X2 + 0x20]
+	0x02551190 ADD X9, X8, 0x135
+	0x02551194 LDRH W9, [X9]
+	0x02551198 TBNZ X9, 0x0, 0x25511B4
+	0x0255119C MOV X0, X8
+	0x025511A0 BL 0x19FEE18
+	0x025511A4 LDR X8, [X21 + 0x20]
+	0x025511A8 ADD X9, X8, 0x135
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X8, [X5+32]
+	006 Move W19, W3
+	007 Move X20, X2
+	008 Move X2, X4
+	009 Move X21, X0
+	010 Move X8, [X8+192]
+	011 Move X3, [X8]
+	012 Move X8, [X3]
+	013 NotImplemented "Instruction BLR not yet implemented."
+	014 Move [X21+32], X20
+	015 Move X0, X21
+	016 Move X1, X20
+	017 Call 0x19C9BAC
+	018 Move [X21+8], W19
+	019 Move X20, [X31+16]
+	020 Move X19, [X31+24]
+	021 Move X30, [X31+32]
+	022 Move X21, [X31+40]
+	023 Return 
+
+Method: System.String get_NameCore()
+
+Disassembly:
+	0x025511AC LDRH W9, [X9]
+	0x025511B0 B 0x25511B8
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+
+Method: System.Boolean get_TailCallCore()
+
+Disassembly:
+	0x025511B4 MOV X0, X8
+	0x025511B8 LDR X10, [X0 + 0xC0]
+
+ISIL:
+	001 Move W0, [X0+40]
+	002 Return X0
+

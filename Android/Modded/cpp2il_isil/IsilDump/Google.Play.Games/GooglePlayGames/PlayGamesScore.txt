@@ -1,0 +1,271 @@
+Type: GooglePlayGames.PlayGamesScore
+
+Method: System.Void .ctor(System.DateTime date, System.String leaderboardId, System.UInt64 rank, System.String playerId, System.UInt64 value, System.String metadata)
+
+Disassembly:
+	0x02C062A0 MOVZ W8, 0x1
+	0x02C062A4 STRB W8, [X20 + 0x185]
+	0x02C062A8 STR X31, [X31 + 0x28]
+	0x02C062AC STRB W31, [X31 + 0x1C]
+	0x02C062B0 CBZ X19, 0x2C063E0
+	0x02C062B4 ADRP X20, 0xFDB000
+	0x02C062B8 LDR X20, [X20 + 0x140]
+	0x02C062BC LDR X0, [X20]
+	0x02C062C0 LDR W8, [X0 + 0xE4]
+	0x02C062C4 CBNZ W8, 0x2C062D0
+	0x02C062C8 BL 0x19C5D4C
+	0x02C062CC LDR X0, [X20]
+	0x02C062D0 LDR X8, [X0 + 0xB8]
+	0x02C062D4 LDRB W9, [X8 + 0x8]
+	0x02C062D8 CBNZ W9, 0x2C063D0
+	0x02C062DC LDR W9, [X0 + 0xE4]
+	0x02C062E0 CBNZ W9, 0x2C062F0
+	0x02C062E4 BL 0x19C5D4C
+	0x02C062E8 LDR X8, [X20]
+	0x02C062EC LDR X8, [X8 + 0xB8]
+	0x02C062F0 LDR X0, [X8 + 0x10]
+	0x02C062F4 ADD X8, X31, 0x1C
+	0x02C062F8 STRB W31, [X31 + 0x1C]
+	0x02C062FC STP X31, X8, [X31]
+	0x02C06300 ADD X8, X31, 0x28
+	0x02C06304 STR X0, [X31 + 0x28]
+	0x02C06308 STR X8, [X31 + 0x10]
+	0x02C0630C ADD X1, X31, 0x1C
+	0x02C06310 MOV X2, X31
+	0x02C06314 BL 0x2E4C1B8
+	0x02C06318 LDR X0, [X20]
+	0x02C0631C LDR W8, [X0 + 0xE4]
+	0x02C06320 CBNZ W8, 0x2C0632C
+	0x02C06324 BL 0x19C5D4C
+	0x02C06328 LDR X0, [X20]
+	0x02C0632C LDR X8, [X0 + 0xB8]
+	0x02C06330 LDR X0, [X8 + 0x10]
+	0x02C06334 CBZ X0, 0x2C06428
+	0x02C06338 ADRP X9, 0xFDD000
+	0x02C0633C LDR X9, [X9 + 0x9F8]
+	0x02C06340 LDR W10, [X0 + 0x1C]
+	0x02C06344 LDR X8, [X0 + 0x10]
+	0x02C06348 LDR X9, [X9]
+	0x02C0634C ADD W10, W10, 0x1
+	0x02C06350 STR W10, [X0 + 0x1C]
+	0x02C06354 CBZ X8, 0x2C06428
+	0x02C06358 LDRSW X10, [X0 + 0x18]
+	0x02C0635C LDR W11, [X8 + 0x18]
+	0x02C06360 CMP W10, W11
+	0x02C06364 B.CS 0x2C06388
+	0x02C06368 ADD X8, X8, X10, 0x3, LSL
+	0x02C0636C ADD W9, W10, 0x1
+	0x02C06370 STR W9, [X0 + 0x18]
+	0x02C06374 STR X19, [X8 + 0x20]!
+	0x02C06378 MOV X0, X8
+	0x02C0637C MOV X1, X19
+	0x02C06380 BL 0x19C5BAC
+	0x02C06384 B 0x2C0639C
+	0x02C06388 LDR X8, [X9 + 0x20]
+	0x02C0638C LDR X8, [X8 + 0xC0]
+	0x02C06390 LDR X2, [X8 + 0x70]
+	0x02C06394 MOV X1, X19
+
+ISIL:
+	001 Move [X31-80], X30
+	002 Move [X31+16], X26
+	003 Move [X31+24], X25
+	004 Move [X31+32], X24
+	005 Move [X31+40], X23
+	006 Move [X31+48], X22
+	007 Move [X31+56], X21
+	008 Move [X31+64], X20
+	009 Move [X31+72], X19
+	010 Move X24, X1
+	011 Move X25, X0
+	012 Move X26, [0xFD2E38]
+	013 Move X21, X0
+	014 Move X19, X6
+	015 Move X20, X5
+	016 Move X22, X4
+	017 Move X23, X3
+	018 Move X8, [X26+144]
+	019 Move X8, [X8+184]
+	020 Move X1, [X8]
+	021 Move [X25+40], X1
+	022 Move X0, X25
+	023 Call 0x19C9BAC
+	024 Move X8, [X26+144]
+	025 Move X26, X21
+	026 Move X8, [X8+184]
+	027 Move X1, [X8]
+	028 Move [X26+48], X1
+	029 Move X0, X26
+	030 Call 0x19C9BAC
+	031 Add X0, X31, 8
+	032 Move W1, 1970
+	033 Move W2, 1
+	034 Move W3, 1
+	035 Move W4, W31
+	036 Move W5, W31
+	037 Move W6, W31
+	038 Move X7, X31
+	039 Move [X31+8], X31
+	040 Call DateTime..ctor, X0, X1, X2, X3, X4, X5, X6
+	041 Move X8, [X31+8]
+	042 Move X0, X21
+	043 Move X1, X31
+	044 Move [X21+56], X8
+	045 Call Object..ctor, X0
+	046 Move [X21+56], X24
+	047 Add X21, X21, 16
+	048 Move X1, [X21]
+	049 Move X0, X21
+	050 Call 0x19C9BAC
+	051 Move X0, X25
+	052 Move X1, X22
+	053 Move [X21+16], X23
+	054 Move [X25], X22
+	055 Call 0x19C9BAC
+	056 Move X0, X26
+	057 Move X1, X19
+	058 Move [X21+8], X20
+	059 Move [X26], X19
+	060 Call 0x19C9BAC
+	061 Move X20, [X31+64]
+	062 Move X19, [X31+72]
+	063 Move X22, [X31+48]
+	064 Move X21, [X31+56]
+	065 Move X24, [X31+32]
+	066 Move X23, [X31+40]
+	067 Move X26, [X31+16]
+	068 Move X25, [X31+24]
+	069 Move X30, [X31+80]
+	070 Return 
+
+Method: System.Void ReportScore(System.Action`1<System.Boolean> callback)
+
+Disassembly:
+	0x02C06398 BL 0x26D92D0
+	0x02C0639C BL 0x19C5C70
+	0x02C063A0 LDR X8, [X20]
+	0x02C063A4 MOV X19, X31
+	0x02C063A8 LDR X8, [X8 + 0xB8]
+	0x02C063AC STRB W31, [X8 + 0x18]
+	0x02C063B0 ADD X8, X31, 0x1C
+	0x02C063B4 LDRB W8, [X8]
+	0x02C063B8 CBZ W8, 0x2C063CC
+	0x02C063BC LDR X8, [X31 + 0x10]
+	0x02C063C0 MOV X1, X31
+	0x02C063C4 LDR X0, [X8]
+	0x02C063C8 BL 0x2E4F214
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X20, X0
+	006 Call PlayGamesPlatform.get_Instance
+	007 Compare X0, 0
+	008 JumpIfEqual {18}
+	009 Move X2, [X20+16]
+	010 Move X1, [X20+24]
+	011 Move X4, X19
+	012 Move X3, [X20+48]
+	013 Move X20, [X31+16]
+	014 Move X19, [X31+24]
+	015 Move X30, [X31+32]
+	016 Call PlayGamesPlatform.ReportScore, X0, X1, X2, X3, X4
+	017 Return 
+	018 Call 0x19C9E78
+
+Method: System.String get_leaderboardID()
+
+Disassembly:
+	0x02C063CC CBNZ X19, 0x2C0642C
+	0x02C063D0 LDP X20, X19, [X31 + 0x30]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_leaderboardID(System.String value)
+
+Disassembly:
+	0x02C063D4 LDR X30, [X31 + 0x20]
+	0x02C063D8 ADD X31, X31, 0x40
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Int64 get_value()
+
+Disassembly:
+	0x02C063DC RET
+	0x02C063E0 ADRP X0, 0xFD5000
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_value(System.Int64 value)
+
+Disassembly:
+	0x02C063E4 LDR X0, [X0 + 0x268]
+	0x02C063E8 BL 0x19C5C14
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Return 
+
+Method: System.DateTime get_date()
+
+Disassembly:
+	0x02C063EC BL 0x19C5E68
+	0x02C063F0 MOV X19, X0
+
+ISIL:
+	001 Move X0, [X0+56]
+	002 Return X0
+
+Method: System.String get_formattedValue()
+
+Disassembly:
+	0x02C063F4 ADRP X0, 0xFDB000
+	0x02C063F8 LDR X0, [X0 + 0x488]
+	0x02C063FC BL 0x19C5C14
+
+ISIL:
+	001 Add X0, X0, 24
+	002 Move X1, X31
+	003 Call Int64.ToString, X0
+	004 Return X0
+
+Method: System.String get_userID()
+
+Disassembly:
+	0x02C06400 MOV X1, X0
+	0x02C06404 MOV X0, X19
+
+ISIL:
+	001 Move X0, [X0+40]
+	002 Return X0
+
+Method: System.Int32 get_rank()
+
+Disassembly:
+	0x02C06408 MOV X2, X31
+	0x02C0640C BL 0x2D5FCF0
+
+ISIL:
+	001 Move W0, [X0+32]
+	002 Return X0
+
+Method: System.String get_metaData()
+
+Disassembly:
+	0x02C06410 ADRP X0, 0xFDD000
+	0x02C06414 LDR X0, [X0 + 0xA00]
+
+ISIL:
+	001 Move X0, [X0+48]
+	002 Return X0
+

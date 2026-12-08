@@ -1,0 +1,14 @@
+Type: Unity.Collections.LowLevel.Unsafe.UnsafeList`1+ParallelReader
+
+Method: System.Void .ctor(T* ptr, System.Int32 length)
+
+Disassembly:
+	0x028BAC1C LDR W8, [X24 + 0x18]
+	0x028BAC20 ADD X25, X25, 0x1
+	0x028BAC24 CMP W25, W8
+
+ISIL:
+	001 Move [X0], X1
+	002 Move [X0+8], W2
+	003 Return 
+

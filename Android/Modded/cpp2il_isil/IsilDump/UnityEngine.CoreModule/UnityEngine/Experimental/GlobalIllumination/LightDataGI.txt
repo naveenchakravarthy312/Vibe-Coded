@@ -1,0 +1,351 @@
+Type: UnityEngine.Experimental.GlobalIllumination.LightDataGI
+
+Method: System.Void Init(ref UnityEngine.Experimental.GlobalIllumination.DirectionalLight light, ref UnityEngine.Experimental.GlobalIllumination.Cookie cookie)
+
+Disassembly:
+	0x037049A0 LDR X1, [X23]
+	0x037049A4 MOV X0, X20
+	0x037049A8 BL 0x19C5D50
+	0x037049AC CBZ X0, 0x3704A1C
+	0x037049B0 LDR X8, [X0]
+	0x037049B4 LDP X21, X22, [X31]
+	0x037049B8 LDR X1, [X23]
+	0x037049BC MOV X20, X0
+	0x037049C0 LDRH W9, [X8 + 0x12E]
+	0x037049C4 CBZ X9, 0x37049E8
+	0x037049C8 LDR X10, [X8 + 0xB0]
+	0x037049CC ADD X10, X10, 0x8
+	0x037049D0 LDUR X11, [X10 - 0x8]
+	0x037049D4 CMP X11, X1
+	0x037049D8 B.EQ 0x37049F8
+	0x037049DC SUBS X9, X9, 0x1
+	0x037049E0 ADD X10, X10, 0x10
+	0x037049E4 B.NE 0x37049D0
+	0x037049E8 MOV X0, X20
+	0x037049EC MOVZ W2, 0x1
+	0x037049F0 BL 0x19FF14C
+	0x037049F4 B 0x3704A08
+	0x037049F8 LDR W9, [X10]
+	0x037049FC ADD W9, W9, 0x1
+	0x03704A00 ADD X8, X8, W9, 0x4, SXTW
+	0x03704A04 ADD X0, X8, 0x138
+	0x03704A08 LDP X8, X3, [X0]
+	0x03704A0C MOV X0, X20
+
+ISIL:
+	001 Move W8, [X1]
+	002 Move W9, [X2]
+	003 Move S0, [X2+4]
+	004 Move [X0], W8
+	005 Move [X0+4], W9
+	006 Move [X0+8], S0
+	007 NotImplemented "Instruction LDUR not yet implemented."
+	008 Move [X0+12], V0
+	009 NotImplemented "Instruction LDUR not yet implemented."
+	010 Move [X0+28], V0
+	011 NotImplemented "Instruction LDUR not yet implemented."
+	012 Move [X0+44], V0
+	013 Move X8, [X1+8]
+	014 Move W9, [X1+16]
+	015 Move [X0+92], W31
+	016 Move [X0+60], X8
+	017 Move [X0+68], W9
+	018 Move [X0+72], W31
+	019 Move D0, [X2+8]
+	020 Move W8, [X1+5]
+	021 Move W9, [X1+4]
+	022 Move [X0+88], W31
+	023 Move [X0+76], D0
+	024 Move S0, [X1+68]
+	025 Move [X0+93], W8
+	026 Move W8, 4
+	027 Move [X0+94], W9
+	028 Move [X0+84], S0
+	029 Move [X0+95], W8
+	030 Return 
+
+Method: System.Void Init(ref UnityEngine.Experimental.GlobalIllumination.PointLight light, ref UnityEngine.Experimental.GlobalIllumination.Cookie cookie)
+
+Disassembly:
+	0x03704A10 MOV X1, X21
+	0x03704A14 MOV X2, X22
+	0x03704A18 BLR X8
+	0x03704A1C LDR X1, [X23]
+	0x03704A20 MOV X0, X19
+	0x03704A24 BL 0x19C5D50
+	0x03704A28 CBZ X0, 0x3704A74
+	0x03704A2C LDR X8, [X0]
+	0x03704A30 LDP X21, X20, [X31]
+	0x03704A34 LDR X1, [X23]
+	0x03704A38 MOV X19, X0
+	0x03704A3C LDRH W9, [X8 + 0x12E]
+	0x03704A40 CBZ X9, 0x3704A64
+	0x03704A44 LDR X10, [X8 + 0xB0]
+	0x03704A48 ADD X10, X10, 0x8
+	0x03704A4C LDUR X11, [X10 - 0x8]
+	0x03704A50 CMP X11, X1
+	0x03704A54 B.EQ 0x3704A8C
+	0x03704A58 SUBS X9, X9, 0x1
+	0x03704A5C ADD X10, X10, 0x10
+	0x03704A60 B.NE 0x3704A4C
+	0x03704A64 MOV X0, X19
+	0x03704A68 MOV W2, W31
+	0x03704A6C BL 0x19FF14C
+	0x03704A70 B 0x3704A98
+	0x03704A74 LDP X20, X19, [X31 + 0x40]
+	0x03704A78 LDR X30, [X31 + 0x10]
+	0x03704A7C LDP X22, X21, [X31 + 0x30]
+	0x03704A80 LDP X24, X23, [X31 + 0x20]
+	0x03704A84 ADD X31, X31, 0x50
+
+ISIL:
+	001 Move W8, [X1]
+	002 Move W9, [X2]
+	003 Move S0, [X2+4]
+	004 Move [X0], W8
+	005 Move [X0+4], W9
+	006 Move [X0+8], S0
+	007 NotImplemented "Instruction LDUR not yet implemented."
+	008 Move [X0+12], V0
+	009 NotImplemented "Instruction LDUR not yet implemented."
+	010 Move [X0+28], V0
+	011 NotImplemented "Instruction LDUR not yet implemented."
+	012 Move [X0+44], V0
+	013 Move W8, [X1+16]
+	014 Move X9, [X1+8]
+	015 Move [X0+88], W31
+	016 Move [X0+68], W8
+	017 Move W8, 1
+	018 Move [X0+60], X9
+	019 Move S0, [X1+68]
+	020 Move [X0+76], W31
+	021 Move [X0+80], W31
+	022 Move [X0+92], W8
+	023 Move W8, [X1+5]
+	024 Move W9, [X1+4]
+	025 Move [X0+72], S0
+	026 Move S0, [X1+72]
+	027 Move W10, [X1+76]
+	028 Move [X0+93], W8
+	029 Move [X0+84], S0
+	030 Move [X0+94], W9
+	031 Move [X0+95], W10
+	032 Return 
+
+Method: System.Void Init(ref UnityEngine.Experimental.GlobalIllumination.SpotLight light, ref UnityEngine.Experimental.GlobalIllumination.Cookie cookie)
+
+Disassembly:
+	0x03704A88 RET
+	0x03704A8C LDRSW X9, [X10]
+	0x03704A90 ADD X8, X8, X9, 0x4, LSL
+	0x03704A94 ADD X0, X8, 0x138
+	0x03704A98 LDP X4, X3, [X0]
+	0x03704A9C MOV X0, X19
+	0x03704AA0 MOV X1, X21
+	0x03704AA4 MOV X2, X20
+	0x03704AA8 LDR X30, [X31 + 0x10]
+	0x03704AAC LDP X20, X19, [X31 + 0x40]
+	0x03704AB0 LDP X22, X21, [X31 + 0x30]
+	0x03704AB4 LDP X24, X23, [X31 + 0x20]
+	0x03704AB8 ADD X31, X31, 0x50
+	0x03704ABC BR X4
+	0x03704AC0 LDR X8, [X0 + 0x18]
+	0x03704AC4 CBZ X8, 0x3704ADC
+	0x03704AC8 MOV X1, X0
+	0x03704ACC LDR X0, [X8 + 0x40]
+	0x03704AD0 LDR X2, [X8 + 0x28]
+	0x03704AD4 LDR X3, [X8 + 0x18]
+	0x03704AD8 BR X3
+	0x03704ADC RET
+	0x03704AE0 LDR X8, [X0 + 0x20]
+	0x03704AE4 CBZ X8, 0x3704AFC
+	0x03704AE8 MOV X1, X0
+	0x03704AEC LDR X0, [X8 + 0x40]
+	0x03704AF0 LDR X2, [X8 + 0x28]
+	0x03704AF4 LDR X3, [X8 + 0x18]
+	0x03704AF8 BR X3
+	0x03704AFC RET
+	0x03704B00 LDR X8, [X0 + 0x28]
+
+ISIL:
+	001 Move W8, [X1]
+	002 Move W9, [X2]
+	003 Move S0, [X2+4]
+	004 Move [X0], W8
+	005 Move [X0+4], W9
+	006 Move [X0+8], S0
+	007 NotImplemented "Instruction LDUR not yet implemented."
+	008 Move [X0+12], V0
+	009 NotImplemented "Instruction LDUR not yet implemented."
+	010 Move [X0+28], V0
+	011 NotImplemented "Instruction LDUR not yet implemented."
+	012 Move [X0+44], V0
+	013 Move W8, [X1+16]
+	014 Move X9, [X1+8]
+	015 Move [X0+68], W8
+	016 Move W8, 2
+	017 Move [X0+60], X9
+	018 NotImplemented "Instruction LDUR not yet implemented."
+	019 Move B2, [X1+85]
+	020 Move [X0+92], W8
+	021 Move W8, [X1+4]
+	022 Move W9, [X1+5]
+	023 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	024 NotImplemented "Instruction UCVTF not yet implemented."
+	025 Move [X0+94], W8
+	026 Move W8, [X1+84]
+	027 Move [X0+93], W9
+	028 Move [X0+95], W8
+	029 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	030 Move [X0+88], S2
+	031 Move [X0+72], V0
+	032 Return 
+
+Method: System.Void Init(ref UnityEngine.Experimental.GlobalIllumination.RectangleLight light, ref UnityEngine.Experimental.GlobalIllumination.Cookie cookie)
+
+Disassembly:
+	0x03704B04 CBZ X8, 0x3704B1C
+	0x03704B08 MOV X1, X0
+	0x03704B0C LDR X0, [X8 + 0x40]
+	0x03704B10 LDR X2, [X8 + 0x28]
+	0x03704B14 LDR X3, [X8 + 0x18]
+	0x03704B18 BR X3
+	0x03704B1C RET
+	0x03704B20 BFM W1, W0, 0x10, 0xF
+	0x03704B24 MOV W0, W1
+	0x03704B28 RET
+	0x03704B2C SUB X31, X31, 0x50
+	0x03704B30 STR X30, [X31 + 0x10]
+	0x03704B34 STP X24, X23, [X31 + 0x20]
+	0x03704B38 STP X22, X21, [X31 + 0x30]
+	0x03704B3C STP X20, X19, [X31 + 0x40]
+	0x03704B40 ADRP X24, 0x790000
+	0x03704B44 ADRP X23, 0x51D000
+	0x03704B48 MOV W19, W3
+	0x03704B4C LDRB W8, [X24 + 0x75B]
+	0x03704B50 LDR X23, [X23 + 0x950]
+	0x03704B54 MOV X20, X2
+	0x03704B58 MOV W21, W1
+	0x03704B5C MOV W22, W0
+	0x03704B60 TBNZ X8, 0x0, 0x3704B9C
+	0x03704B64 ADRP X0, 0x51D000
+	0x03704B68 LDR X0, [X0 + 0x958]
+	0x03704B6C BL 0x19C5C00
+	0x03704B70 ADRP X0, 0x51D000
+	0x03704B74 LDR X0, [X0 + 0x960]
+
+ISIL:
+	001 Move W8, [X1]
+	002 Move W9, [X2]
+	003 Move S0, [X2+4]
+	004 Move [X0], W8
+	005 Move [X0+4], W9
+	006 Move [X0+8], S0
+	007 NotImplemented "Instruction LDUR not yet implemented."
+	008 Move [X0+12], V0
+	009 NotImplemented "Instruction LDUR not yet implemented."
+	010 Move [X0+28], V0
+	011 NotImplemented "Instruction LDUR not yet implemented."
+	012 Move [X0+44], V0
+	013 Move W8, [X1+16]
+	014 Move X9, [X1+8]
+	015 Move [X0+68], W8
+	016 Move W8, 3
+	017 Move [X0+60], X9
+	018 Move S0, [X1+68]
+	019 Move [X0+76], W31
+	020 Move [X0+80], W31
+	021 Move [X0+92], W8
+	022 Move W8, [X1+5]
+	023 Move W9, [X1+4]
+	024 Move [X0+72], S0
+	025 Move D0, [X1+72]
+	026 Move [X0+93], W8
+	027 Move W8, [X1+80]
+	028 Move [X0+94], W9
+	029 Move [X0+84], D0
+	030 Move [X0+95], W8
+	031 Return 
+
+Method: System.Void Init(ref UnityEngine.Experimental.GlobalIllumination.DiscLight light, ref UnityEngine.Experimental.GlobalIllumination.Cookie cookie)
+
+Disassembly:
+	0x03704B78 BL 0x19C5C00
+	0x03704B7C ADRP X0, 0x51D000
+	0x03704B80 LDR X0, [X0 + 0x968]
+	0x03704B84 BL 0x19C5C00
+	0x03704B88 ADRP X0, 0x51D000
+	0x03704B8C LDR X0, [X0 + 0x950]
+	0x03704B90 BL 0x19C5C00
+	0x03704B94 MOVZ W8, 0x1
+	0x03704B98 STRB W8, [X24 + 0x75B]
+	0x03704B9C MOV X0, X20
+	0x03704BA0 MOV X1, X31
+	0x03704BA4 STR X31, [X31 + 0x18]
+	0x03704BA8 STR X31, [X31 + 0x8]
+	0x03704BAC BL 0x2E3465C
+	0x03704BB0 LDR X8, [X23]
+	0x03704BB4 MOV X20, X0
+	0x03704BB8 LDR W9, [X8 + 0xE4]
+	0x03704BBC CBNZ W9, 0x3704BCC
+	0x03704BC0 MOV X0, X8
+	0x03704BC4 BL 0x19C5D4C
+	0x03704BC8 LDR X8, [X23]
+	0x03704BCC LDR X8, [X8 + 0xB8]
+	0x03704BD0 STR X31, [X31 + 0x18]
+	0x03704BD4 LDR X0, [X8 + 0x10]
+	0x03704BD8 CBZ X0, 0x3704CEC
+	0x03704BDC MOV X1, X31
+	0x03704BE0 BL 0x30E148C
+	0x03704BE4 LDR X8, [X23]
+	0x03704BE8 LDR X8, [X8 + 0xB8]
+	0x03704BEC LDR X0, [X8]
+
+ISIL:
+	001 Move W8, [X1]
+	002 Move W9, [X2]
+	003 Move S0, [X2+4]
+	004 Move [X0], W8
+	005 Move [X0+4], W9
+	006 Move [X0+8], S0
+	007 NotImplemented "Instruction LDUR not yet implemented."
+	008 Move [X0+12], V0
+	009 NotImplemented "Instruction LDUR not yet implemented."
+	010 Move [X0+28], V0
+	011 NotImplemented "Instruction LDUR not yet implemented."
+	012 Move [X0+44], V0
+	013 Move W8, [X1+16]
+	014 Move X9, [X1+8]
+	015 Move [X0+88], W31
+	016 Move [X0+68], W8
+	017 Move W8, 4
+	018 Move [X0+60], X9
+	019 Move S0, [X1+68]
+	020 Move [X0+76], W31
+	021 Move [X0+80], W31
+	022 Move [X0+92], W8
+	023 Move W8, [X1+5]
+	024 Move W9, [X1+4]
+	025 Move [X0+72], S0
+	026 Move S0, [X1+72]
+	027 Move W10, [X1+76]
+	028 Move [X0+93], W8
+	029 Move [X0+84], S0
+	030 Move [X0+94], W9
+	031 Move [X0+95], W10
+	032 Return 
+
+Method: System.Void InitNoBake(System.Int32 lightInstanceID)
+
+Disassembly:
+	0x03704BF0 CBZ X0, 0x3704CEC
+	0x03704BF4 ADRP X8, 0x51D000
+	0x03704BF8 ADD X2, X31, 0x8
+	0x03704BFC MOV W1, W22
+
+ISIL:
+	001 Move W8, 3
+	002 Move [X0], W1
+	003 Move [X0+93], W8
+	004 Return 
+

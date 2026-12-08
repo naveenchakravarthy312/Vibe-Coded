@@ -1,0 +1,35 @@
+Type: System.Xml.Linq.LineInfoAnnotation
+
+Method: System.Void .ctor(System.Int32 lineNumber, System.Int32 linePosition)
+
+Disassembly:
+	0x03224050 MOV W24, W0
+	0x03224054 LDRH W9, [X8 + 0x12E]
+	0x03224058 CBZ X9, 0x322407C
+	0x0322405C LDR X10, [X8 + 0xB0]
+	0x03224060 ADD X10, X10, 0x8
+	0x03224064 LDUR X11, [X10 - 0x8]
+	0x03224068 CMP X11, X1
+	0x0322406C B.EQ 0x322408C
+	0x03224070 SUBS X9, X9, 0x1
+	0x03224074 ADD X10, X10, 0x10
+	0x03224078 B.NE 0x3224064
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W20, W1
+	006 Move X1, X31
+	007 Move W19, W2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move [X21+16], W20
+	011 Move [X21+20], W19
+	012 Move X20, [X31+16]
+	013 Move X19, [X31+24]
+	014 Move X30, [X31+32]
+	015 Move X21, [X31+40]
+	016 Return 
+

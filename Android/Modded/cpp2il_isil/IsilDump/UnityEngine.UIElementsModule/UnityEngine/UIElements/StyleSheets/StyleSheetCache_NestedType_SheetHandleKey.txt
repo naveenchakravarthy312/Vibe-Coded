@@ -1,0 +1,38 @@
+Type: UnityEngine.UIElements.StyleSheets.StyleSheetCache+SheetHandleKey
+
+Method: System.Void .ctor(UnityEngine.UIElements.StyleSheet sheet, System.Int32 index)
+
+Disassembly:
+	0x038A7E1C CBZ X8, 0x38A7FEC
+	0x038A7E20 LDRSW X10, [X21 + 0x18]
+	0x038A7E24 LDR W11, [X8 + 0x18]
+	0x038A7E28 CMP W10, W11
+	0x038A7E2C B.CS 0x38A7E5C
+	0x038A7E30 SMADDL X8, X10, X29, X8
+	0x038A7E34 ADD W9, W10, 0x1
+	0x038A7E38 LDR X10, [X31 + 0x20]
+	0x038A7E3C LDR V0, [X31 + 0x1]
+	0x038A7E40 MOV X1, X31
+	0x038A7E44 STR W9, [X21 + 0x18]
+	0x038A7E48 ADD X0, X8, 0x28
+	0x038A7E4C STR X10, [X8 + 0x30]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Compare X1, 0
+	005 JumpIfEqual {17}
+	006 Move X20, X0
+	007 Move X0, X1
+	008 Move X1, X31
+	009 Move W19, W2
+	010 Call Object.GetInstanceID, X0
+	011 Move [X20], W0
+	012 Move [X20+4], W19
+	013 Move X20, [X31+16]
+	014 Move X19, [X31+24]
+	015 Move X30, [X31+32]
+	016 Return 
+	017 Call 0x19C9E78
+

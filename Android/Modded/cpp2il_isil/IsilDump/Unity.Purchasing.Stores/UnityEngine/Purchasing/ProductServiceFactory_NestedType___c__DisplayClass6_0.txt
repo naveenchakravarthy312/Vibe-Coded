@@ -1,0 +1,75 @@
+Type: UnityEngine.Purchasing.ProductServiceFactory+<>c__DisplayClass6_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x03648558 CMP X11, X1
+	0x0364855C B.EQ 0x3648578
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: UnityEngine.Purchasing.IProductService <RegisterNewExtendedService>g__CreateCustomProductServiceDiscardParams|0(UnityEngine.Purchasing.IStoreWrapper storeWrapper)
+
+Disassembly:
+	0x0364956C ADRP X0, 0x58B000
+	0x03649570 LDR X0, [X0 + 0x9B0]
+	0x03649574 BL 0x19C5C00
+	0x03649578 ADRP X0, 0x5D4000
+	0x0364957C LDR X0, [X0 + 0x4B8]
+	0x03649580 BL 0x19C5C00
+	0x03649584 ADRP X0, 0x5D4000
+	0x03649588 LDR X0, [X0 + 0x4B0]
+	0x0364958C BL 0x19C5C00
+	0x03649590 MOVZ W8, 0x1
+	0x03649594 STRB W8, [X23 + 0x163]
+	0x03649598 MOVI V0.2D, 0x0
+	0x0364959C LDR X0, [X22]
+	0x036495A0 MOVZ W1, 0x7B
+	0x036495A4 STP V0, V0, [X31]
+	0x036495A8 BL 0x19C5CBC
+	0x036495AC LDR X1, [X20]
+	0x036495B0 MOV X2, X31
+	0x036495B4 MOV X20, X0
+	0x036495B8 BL 0x2D1E938
+	0x036495BC ADD X0, X31, 0x0
+	0x036495C0 MOV X1, X20
+	0x036495C4 STR X20, [X31]
+	0x036495C8 ADD X23, X31, 0x0
+	0x036495CC BL 0x19C5BAC
+	0x036495D0 LDR X0, [X22]
+	0x036495D4 MOVZ W1, 0x2D
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, [X0+16]
+	004 Compare X19, 0
+	005 Invalid "Jump target not found in method."
+	006 Move X0, X1
+	007 Call ProductServiceFactory.CreateGenericProductService, X0
+	008 Move X8, [X19+64]
+	009 Move X9, [X19+24]
+	010 Move X1, X0
+	011 Move X2, [X19+40]
+	012 Move X0, X8
+	013 NotImplemented "Instruction BLR not yet implemented."
+	014 Compare X0, 0
+	015 Invalid "Jump target not found in method."
+	016 Move X30, [X31+16]
+	017 Move X19, [X31+24]
+	018 Return X0
+	019 Move X0, [0x58FD30]
+	020 Call 0x19C9C14
+	021 Call 0x19C9E68
+	022 Move X1, X31
+	023 Move X19, X0
+	024 Call InvalidOperationException..ctor, X0
+	025 Move X0, [0x5D80F0]
+	026 Call 0x19C9C14
+	027 Move X1, X0
+	028 Move X0, X19
+	029 Call 0x19C9D3C
+

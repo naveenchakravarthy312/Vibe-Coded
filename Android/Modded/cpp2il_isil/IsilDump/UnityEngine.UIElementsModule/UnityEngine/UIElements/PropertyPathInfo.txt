@@ -1,0 +1,41 @@
+Type: UnityEngine.UIElements.PropertyPathInfo
+
+Method: System.Void .ctor(in Unity.Properties.PropertyPath propertyPath, System.Type type)
+
+Disassembly:
+	0x037D5C90 LDR X3, [X8]
+	0x037D5C94 ADD X2, X9, 0x1
+	0x037D5C98 B 0x37D5D24
+	0x037D5C9C ADRP X8, 0x452000
+	0x037D5CA0 CMP X20, 0x0
+	0x037D5CA4 ADD X0, X31, 0x0
+	0x037D5CA8 LDR X8, [X8 + 0x6E0]
+	0x037D5CAC CSET W1, NE
+	0x037D5CB0 MOV X2, X31
+	0x037D5CB4 B 0x37D5D1C
+	0x037D5CB8 LDRSW X9, [X10]
+	0x037D5CBC ADD X8, X8, X9, 0x4, LSL
+	0x037D5CC0 ADD X0, X8, 0x138
+	0x037D5CC4 LDP X8, X1, [X0]
+	0x037D5CC8 MOV X0, X19
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X2
+	005 Move W2, 144
+	006 Move X20, X0
+	007 Call 0x39BECB0
+	008 Add X0, X20, 8
+	009 Move X1, X31
+	010 Call 0x19C9BAC
+	011 Move [X20+144], X19
+	012 Move X0, X20
+	013 Move X1, X19
+	014 Move X20, [X31+16]
+	015 Move X19, [X31+24]
+	016 Move X30, [X31+32]
+	017 Call 0x19C9BAC
+	018 Return 
+

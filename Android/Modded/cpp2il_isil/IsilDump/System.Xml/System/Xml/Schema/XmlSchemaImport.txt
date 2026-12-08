@@ -1,0 +1,58 @@
+Type: System.Xml.Schema.XmlSchemaImport
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x032A00E4 MOV X1, X0
+	0x032A00E8 MOV X0, X28
+	0x032A00EC MOV X2, X26
+	0x032A00F0 LDR X9, [X8 + 0x288]
+	0x032A00F4 LDR X3, [X8 + 0x290]
+	0x032A00F8 BLR X9
+	0x032A00FC LDR X0, [X21]
+	0x032A0100 LDR W8, [X0 + 0xE4]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X1, X31
+	004 Move X19, X0
+	005 Call Object..ctor, X0
+	006 Move W8, 2
+	007 Move [X19+96], W8
+	008 Move X30, [X31+16]
+	009 Move X19, [X31+24]
+	010 Return 
+
+Method: System.String get_Namespace()
+
+Disassembly:
+	0x032A0104 CBNZ W8, 0x32A010C
+	0x032A0108 BL 0x19C5D4C
+
+ISIL:
+	001 Move X0, [X0+104]
+	002 Return X0
+
+Method: System.Void set_Namespace(System.String value)
+
+Disassembly:
+	0x032A010C MOV X0, X27
+	0x032A0110 MOV X1, X31
+
+ISIL:
+	001 Move [X0+104], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Void AddAnnotation(System.Xml.Schema.XmlSchemaAnnotation annotation)
+
+Disassembly:
+	0x032A0114 MOV X2, X31
+	0x032A0118 BL 0x339D198
+
+ISIL:
+	001 Move [X0+112], X1
+	002 Call 0x19C9BAC
+	003 Return 
+

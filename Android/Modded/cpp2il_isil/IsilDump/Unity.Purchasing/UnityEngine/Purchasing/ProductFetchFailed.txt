@@ -1,0 +1,67 @@
+Type: UnityEngine.Purchasing.ProductFetchFailed
+
+Method: System.Collections.Generic.List`1<UnityEngine.Purchasing.ProductDefinition> get_FailedFetchProducts()
+
+Disassembly:
+	0x035FB35C MOV X19, X1
+	0x035FB360 MOV X20, X0
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.String get_FailureReason()
+
+Disassembly:
+	0x035FB364 LDRB W8, [X21 + 0xE1F]
+	0x035FB368 TBNZ X8, 0x0, 0x35FB380
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void .ctor(System.Collections.Generic.List`1<UnityEngine.Purchasing.ProductDefinition> products, System.String reason)
+
+Disassembly:
+	0x035FB36C ADRP X0, 0x61F000
+	0x035FB370 LDR X0, [X0 + 0xE10]
+	0x035FB374 BL 0x19C5C00
+	0x035FB378 MOVZ W8, 0x1
+	0x035FB37C STRB W8, [X21 + 0xE1F]
+	0x035FB380 LDR X20, [X20 + 0xA0]
+	0x035FB384 CBZ X20, 0x35FB3F8
+	0x035FB388 ADRP X10, 0x61F000
+	0x035FB38C LDR X8, [X20]
+	0x035FB390 LDR X10, [X10 + 0xE10]
+	0x035FB394 LDRH W9, [X8 + 0x12E]
+	0x035FB398 LDR X1, [X10]
+	0x035FB39C CBZ X9, 0x35FB3C0
+	0x035FB3A0 LDR X10, [X8 + 0xB0]
+	0x035FB3A4 ADD X10, X10, 0x8
+	0x035FB3A8 LDUR X11, [X10 - 0x8]
+	0x035FB3AC CMP X11, X1
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X1, X31
+	007 Move X19, X2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move X0, X21
+	011 Move X1, X20
+	012 Move [X0+16], X20
+	013 Call 0x19C9BAC
+	014 Move [X21+24], X19
+	015 Move X1, X19
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X0, X21
+	019 Move X30, [X31+32]
+	020 Move X21, [X31+40]
+	021 Call 0x19C9BAC
+	022 Return 
+

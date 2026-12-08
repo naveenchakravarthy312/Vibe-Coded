@@ -1,0 +1,13 @@
+Type: CloudOnce.CloudPrefs.CloudCurrencyFloat
+
+Method: System.Void .ctor(System.String key, System.Single defaultValue = 0, System.Boolean allowNegative = False)
+
+Disassembly:
+	0x01B0063C MOV X20, X0
+	0x01B00640 LDRB W8, [X21 + 0x417]
+
+ISIL:
+	001 Move X3, X31
+	002 Call PersistentCurrency..ctor, X0, X1, V0, X2
+	003 Return 
+

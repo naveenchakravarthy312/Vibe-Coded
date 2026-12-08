@@ -1,0 +1,19 @@
+Type: UnityEngine.TouchScreenKeyboard+BindingsMarshaller
+
+Method: System.IntPtr ConvertToNative(UnityEngine.TouchScreenKeyboard touchScreenKeyboard)
+
+Disassembly:
+	0x036F2744 LDP X30, X21, [X31], #0x20
+	0x036F2748 BR X2
+	0x036F274C STR X30, [X31 - 0x30]!
+	0x036F2750 STP X22, X21, [X31 + 0x10]
+	0x036F2754 STP X20, X19, [X31 + 0x20]
+
+ISIL:
+	001 Compare X0, 0
+	002 JumpIfEqual {5}
+	003 Move X0, [X0+16]
+	004 Return X0
+	005 Move [X31-16], X30
+	006 Call 0x19C9E78
+

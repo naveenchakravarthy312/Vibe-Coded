@@ -1,0 +1,75 @@
+Type: UnityEngine.Purchasing.PurchaseServiceFactory+<>c__DisplayClass6_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x03649B10 CBZ X20, 0x3649B40
+	0x03649B14 ADRP X8, 0x5D4000
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: UnityEngine.Purchasing.IPurchaseService <RegisterNewExtendedService>g__CreateCustomProductServiceDiscardParams|0(UnityEngine.Purchasing.IStoreWrapper storeWrapper)
+
+Disassembly:
+	0x0364AEDC LDR X0, [X0 + 0xDA0]
+	0x0364AEE0 BL 0x19C5C00
+	0x0364AEE4 MOVZ W8, 0x1
+	0x0364AEE8 STRB W8, [X24 + 0x170]
+	0x0364AEEC LDR X0, [X25]
+	0x0364AEF0 BL 0x19C5E68
+	0x0364AEF4 LDR X1, [X22]
+	0x0364AEF8 MOV X22, X0
+	0x0364AEFC BL 0x26D8A68
+	0x0364AF00 MOV X0, X20
+	0x0364AF04 MOV X1, X22
+	0x0364AF08 STR X22, [X0 + 0xA0]!
+	0x0364AF0C BL 0x19C5BAC
+	0x0364AF10 LDR X3, [X23]
+	0x0364AF14 MOV X0, X20
+	0x0364AF18 MOV X1, X21
+	0x0364AF1C MOV X2, X19
+	0x0364AF20 MOV X4, X31
+	0x0364AF24 BL 0x363A1E4
+	0x0364AF28 ADD X0, X20, 0x70
+	0x0364AF2C MOV X1, X20
+	0x0364AF30 STR X20, [X20 + 0x70]
+	0x0364AF34 LDP X20, X19, [X31 + 0x30]
+	0x0364AF38 LDP X22, X21, [X31 + 0x20]
+	0x0364AF3C LDP X24, X23, [X31 + 0x10]
+	0x0364AF40 LDP X30, X25, [X31], #0x40
+	0x0364AF44 B 0x19C5BAC
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, [X0+16]
+	004 Compare X19, 0
+	005 Invalid "Jump target not found in method."
+	006 Move X0, X1
+	007 Call PurchaseServiceFactory.CreateDefaultPurchaseService, X0
+	008 Move X8, [X19+64]
+	009 Move X9, [X19+24]
+	010 Move X1, X0
+	011 Move X2, [X19+40]
+	012 Move X0, X8
+	013 NotImplemented "Instruction BLR not yet implemented."
+	014 Compare X0, 0
+	015 Invalid "Jump target not found in method."
+	016 Move X30, [X31+16]
+	017 Move X19, [X31+24]
+	018 Return X0
+	019 Move X0, [0x58ED30]
+	020 Call 0x19C9C14
+	021 Call 0x19C9E68
+	022 Move X1, X31
+	023 Move X19, X0
+	024 Call InvalidOperationException..ctor, X0
+	025 Move X0, [0x5D7208]
+	026 Call 0x19C9C14
+	027 Move X1, X0
+	028 Move X0, X19
+	029 Call 0x19C9D3C
+

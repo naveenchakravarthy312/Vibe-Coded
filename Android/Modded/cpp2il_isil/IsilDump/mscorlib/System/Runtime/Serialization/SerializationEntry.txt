@@ -1,0 +1,67 @@
+Type: System.Runtime.Serialization.SerializationEntry
+
+Method: System.Void .ctor(System.String entryName, System.Object entryValue, System.Type entryType)
+
+Disassembly:
+	0x02CFA708 STRB W31, [X31 + 0xC]
+	0x02CFA70C LDR W8, [X0 + 0xE4]
+	0x02CFA710 CBNZ W8, 0x2CFA71C
+	0x02CFA714 BL 0x19C5D4C
+	0x02CFA718 LDR X0, [X21]
+	0x02CFA71C LDR X8, [X0 + 0xB8]
+	0x02CFA720 LDR X8, [X8]
+	0x02CFA724 CBZ X8, 0x2CFA91C
+	0x02CFA728 LDR W9, [X8 + 0x18]
+	0x02CFA72C CMP W23, W9
+	0x02CFA730 B.GE 0x2CFA774
+	0x02CFA734 LDR W9, [X0 + 0xE4]
+	0x02CFA738 CBNZ W9, 0x2CFA750
+	0x02CFA73C BL 0x19C5D4C
+	0x02CFA740 LDR X0, [X21]
+	0x02CFA744 LDR X8, [X0 + 0xB8]
+	0x02CFA748 LDR X8, [X8]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X3
+	006 Move X20, X2
+	007 Move X21, X0
+	008 Move [X0], X1
+	009 Call 0x19C9BAC
+	010 Move X0, X21
+	011 Move X1, X20
+	012 Move [X0+8], X20
+	013 Call 0x19C9BAC
+	014 Move [X21+16], X19
+	015 Move X1, X19
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X0, X21
+	019 Move X30, [X31+32]
+	020 Move X21, [X31+40]
+	021 Call 0x19C9BAC
+	022 Return 
+
+Method: System.Object get_Value()
+
+Disassembly:
+	0x02CFA74C CBZ X8, 0x2CFA91C
+	0x02CFA750 LDR W9, [X8 + 0x18]
+
+ISIL:
+	001 Move X0, [X0+8]
+	002 Return X0
+
+Method: System.String get_Name()
+
+Disassembly:
+	0x02CFA754 CMP W23, W9
+	0x02CFA758 B.CS 0x2CFA918
+
+ISIL:
+	001 Move X0, [X0]
+	002 Return X0
+

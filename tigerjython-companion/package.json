@@ -32,7 +32,9 @@
     "onCommand:tigerjython.configureStubs",
     "onCommand:tigerjython.rediscover",
     "onCommand:tigerjython.browseJar",
-    "onCommand:tigerjython.toggleLanguageMode"
+    "onCommand:tigerjython.browseJava",
+    "onCommand:tigerjython.toggleLanguageMode",
+    "onCommand:tigerjython.setupCodespaceDesktop"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -84,8 +86,18 @@
         "category": "TigerJython"
       },
       {
+        "command": "tigerjython.browseJava",
+        "title": "Browse for java...",
+        "category": "TigerJython"
+      },
+      {
         "command": "tigerjython.toggleLanguageMode",
         "title": "Toggle TigerJython Language Mode",
+        "category": "TigerJython"
+      },
+      {
+        "command": "tigerjython.setupCodespaceDesktop",
+        "title": "Set Up Codespace Desktop (GUI display)",
         "category": "TigerJython"
       }
     ],

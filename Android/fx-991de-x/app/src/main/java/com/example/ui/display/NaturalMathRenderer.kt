@@ -45,18 +45,6 @@ fun NaturalMathSequenceView(
     val palette = LocalCalculatorPalette.current
     val isCursorHere = cursor != null && cursor.sequenceId == sequence.id
 
-    // Blinking cursor animation
-    val infiniteTransition = rememberInfiniteTransition(label = "lcd_cursor_blink")
-    val cursorAlpha by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = 0.15f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 520, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "cursor_alpha"
-    )
-
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
@@ -66,14 +54,13 @@ fun NaturalMathSequenceView(
                 if (isCursorHere) {
                     BlinkingCursorBar(
                         heightDp = (baseFontSize.value * 1.15f).dp,
-                        color = palette.cursorAccent.copy(alpha = cursorAlpha)
+                        baseColor = palette.cursorAccent
                     )
                 }
             } else if (showEmptyPlaceholder) {
                 PlaceholderBox(
                     fontSize = baseFontSize,
-                    isFocused = isCursorHere,
-                    cursorAlpha = cursorAlpha
+                    isFocused = isCursorHere
                 )
             }
         } else {
@@ -81,7 +68,7 @@ fun NaturalMathSequenceView(
                 if (isCursorHere && cursor.index == idx) {
                     BlinkingCursorBar(
                         heightDp = (baseFontSize.value * 1.1f).dp,
-                        color = palette.cursorAccent.copy(alpha = cursorAlpha)
+                        baseColor = palette.cursorAccent
                     )
                 }
                 NaturalMathNodeView(
@@ -94,7 +81,7 @@ fun NaturalMathSequenceView(
             if (isCursorHere && cursor.index >= sequence.nodes.size) {
                 BlinkingCursorBar(
                     heightDp = (baseFontSize.value * 1.1f).dp,
-                    color = palette.cursorAccent.copy(alpha = cursorAlpha)
+                    baseColor = palette.cursorAccent
                 )
             }
         }
@@ -102,24 +89,48 @@ fun NaturalMathSequenceView(
 }
 
 @Composable
-private fun BlinkingCursorBar(heightDp: androidx.compose.ui.unit.Dp, color: Color) {
+private fun BlinkingCursorBar(heightDp: androidx.compose.ui.unit.Dp, baseColor: Color) {
+    val infiniteTransition = rememberInfiniteTransition(label = "lcd_cursor_blink")
+    val cursorAlpha by infiniteTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.15f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 520, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "cursor_alpha"
+    )
     Box(
         modifier = Modifier
             .padding(horizontal = 0.5.dp)
             .width(2.2.dp)
             .height(heightDp.coerceIn(11.dp, 28.dp))
-            .background(color, RoundedCornerShape(1.dp))
+            .background(baseColor.copy(alpha = cursorAlpha), RoundedCornerShape(1.dp))
     )
 }
 
 @Composable
 private fun PlaceholderBox(
     fontSize: TextUnit,
-    isFocused: Boolean,
-    cursorAlpha: Float
+    isFocused: Boolean
 ) {
     val palette = LocalCalculatorPalette.current
     val boxSize = (fontSize.value * 0.85f).coerceIn(10f, 18f).dp
+    val borderColor = if (isFocused) {
+        val infiniteTransition = rememberInfiniteTransition(label = "lcd_slot_blink")
+        val cursorAlpha by infiniteTransition.animateFloat(
+            initialValue = 1f,
+            targetValue = 0.15f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 520, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "slot_alpha"
+        )
+        palette.cursorAccent.copy(alpha = cursorAlpha)
+    } else {
+        palette.displaySecondaryText.copy(alpha = 0.65f)
+    }
     Box(
         modifier = Modifier
             .padding(horizontal = 1.5.dp, vertical = 1.dp)
@@ -130,7 +141,7 @@ private fun PlaceholderBox(
             )
             .border(
                 width = if (isFocused) 1.3.dp else 1.dp,
-                color = if (isFocused) palette.cursorAccent.copy(alpha = cursorAlpha) else palette.displaySecondaryText.copy(alpha = 0.65f),
+                color = borderColor,
                 shape = RoundedCornerShape(2.dp)
             )
     )

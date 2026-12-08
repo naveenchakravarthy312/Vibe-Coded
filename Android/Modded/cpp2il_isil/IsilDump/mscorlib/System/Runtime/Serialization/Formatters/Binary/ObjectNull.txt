@@ -1,0 +1,189 @@
+Type: System.Runtime.Serialization.Formatters.Binary.ObjectNull
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02D09414 MOV X1, X31
+	0x02D09418 LDR X0, [X8]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void SetNullCount(System.Int32 nullCount)
+
+Disassembly:
+	0x02D0941C BL 0x2E4F214
+	0x02D09420 CBNZ X19, 0x2D09440
+
+ISIL:
+	001 Move [X0+16], W1
+	002 Return 
+
+Method: System.Void Write(System.Runtime.Serialization.Formatters.Binary.__BinaryWriter sout)
+
+Disassembly:
+	0x02D09424 MOV X0, X20
+	0x02D09428 LDP X20, X19, [X31 + 0x60]
+	0x02D0942C LDP X22, X21, [X31 + 0x50]
+	0x02D09430 LDR X30, [X31 + 0x30]
+	0x02D09434 LDP X24, X23, [X31 + 0x40]
+	0x02D09438 ADD X31, X31, 0x70
+	0x02D0943C RET
+	0x02D09440 MOV X0, X19
+	0x02D09444 BL 0x19C5E70
+	0x02D09448 BL 0x19C5E78
+	0x02D0944C BL 0x19C5E78
+	0x02D09450 B 0x2D0946C
+	0x02D09454 B 0x2D0946C
+	0x02D09458 B 0x2D0946C
+	0x02D0945C B 0x2D0946C
+	0x02D09460 B 0x2D0946C
+	0x02D09464 B 0x2D0946C
+	0x02D09468 B 0x2D0946C
+	0x02D0946C MOV X19, X0
+	0x02D09470 CMP W1, 0x1
+	0x02D09474 B.NE 0x2D0949C
+	0x02D09478 MOV X0, X19
+	0x02D0947C BL 0x39BAC10
+	0x02D09480 LDR X19, [X0]
+	0x02D09484 STR X19, [X31]
+	0x02D09488 BL 0x39BAC20
+	0x02D0948C LDR X8, [X31 + 0x8]
+	0x02D09490 MOV X20, X31
+	0x02D09494 B 0x2D09408
+	0x02D09498 MOV X19, X0
+	0x02D0949C ADD X0, X31, 0x0
+	0x02D094A0 BL 0x177EF70
+	0x02D094A4 MOV X0, X19
+	0x02D094A8 BL 0x1AB470C
+	0x02D094AC BL 0x177D140
+	0x02D094B0 STR X30, [X31 - 0x30]!
+	0x02D094B4 STP X22, X21, [X31 + 0x10]
+	0x02D094B8 STP X20, X19, [X31 + 0x20]
+	0x02D094BC MOV X21, X1
+	0x02D094C0 MOV X1, X31
+	0x02D094C4 MOV W19, W3
+	0x02D094C8 MOV X20, X2
+	0x02D094CC MOV X22, X0
+	0x02D094D0 BL 0x2E2B20C
+	0x02D094D4 MOV X0, X22
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W8, [X0+16]
+	005 Move X20, X1
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 Compare X20, 0
+	008 JumpIfEqual {54}
+	009 Move X0, [X20+48]
+	010 Compare X0, 0
+	011 JumpIfEqual {54}
+	012 Move X8, [X0]
+	013 Move W1, 10
+	014 Move X19, X0
+	015 NotImplemented "Instruction CMP not yet implemented."
+	016 Compare X20, 0
+	017 JumpIfEqual {54}
+	018 Move X0, [X20+48]
+	019 Compare X0, 0
+	020 JumpIfEqual {54}
+	021 Move X8, [X0]
+	022 Move W1, 14
+	023 Move X9, [X8+456]
+	024 Move X2, [X8+464]
+	025 NotImplemented "Instruction BLR not yet implemented."
+	026 Move X0, [X20+48]
+	027 Compare X0, 0
+	028 JumpIfEqual {54}
+	029 Move X8, [X0]
+	030 Move W1, [X19+16]
+	031 Move X2, [X8+608]
+	032 Move X3, [X8+600]
+	033 Compare X20, 0
+	034 JumpIfEqual {54}
+	035 Move X0, [X20+48]
+	036 Compare X0, 0
+	037 JumpIfEqual {54}
+	038 Move X8, [X0]
+	039 Move W1, 13
+	040 Move X9, [X8+456]
+	041 Move X2, [X8+464]
+	042 NotImplemented "Instruction BLR not yet implemented."
+	043 Move X0, [X20+48]
+	044 Compare X0, 0
+	045 JumpIfEqual {54}
+	046 Move X8, [X0]
+	047 Move W1, [X19+16]
+	048 Move X3, [X8+456]
+	049 Move X2, [X8+464]
+	050 Move X20, [X31+16]
+	051 Move X19, [X31+24]
+	052 Move X30, [X31+32]
+	053 CallNoReturn X3
+	054 Call 0x19C9E78
+
+Method: System.Void Read(System.Runtime.Serialization.Formatters.Binary.__BinaryParser input, System.Runtime.Serialization.Formatters.Binary.BinaryHeaderEnum binaryHeaderEnum)
+
+Disassembly:
+	0x02D094D8 MOV X1, X21
+	0x02D094DC STR X21, [X0 + 0x10]!
+	0x02D094E0 BL 0x19C5BAC
+	0x02D094E4 STR X20, [X22 + 0x18]!
+	0x02D094E8 MOV X0, X22
+	0x02D094EC MOV X1, X20
+	0x02D094F0 BL 0x19C5BAC
+	0x02D094F4 STRB W19, [X22 + 0x8]
+	0x02D094F8 LDP X20, X19, [X31 + 0x20]
+	0x02D094FC LDP X22, X21, [X31 + 0x10]
+	0x02D09500 LDR X30, [X31], #0x30
+	0x02D09504 RET
+	0x02D09508 STR X30, [X31 - 0x30]!
+	0x02D0950C STP X22, X21, [X31 + 0x10]
+	0x02D09510 STP X20, X19, [X31 + 0x20]
+	0x02D09514 ADRP X21, 0x1184000
+	0x02D09518 ADRP X22, 0xEE0000
+	0x02D0951C ADRP X19, 0xEE0000
+	0x02D09520 ADRP X20, 0xEDF000
+	0x02D09524 LDR X22, [X22 + 0xC60]
+	0x02D09528 LDRB W8, [X21 + 0x95A]
+	0x02D0952C LDR X19, [X19 + 0xC68]
+	0x02D09530 LDR X20, [X20 + 0x5B8]
+	0x02D09534 TBNZ X8, 0x0, 0x2D09564
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 NotImplemented "Instruction CMP not yet implemented."
+	004 Move X19, X0
+	005 NotImplemented "Instruction CMP not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 Compare X1, 0
+	008 JumpIfEqual {23}
+	009 Move X0, X1
+	010 Move X1, X31
+	011 Call __BinaryParser.ReadByte, X0
+	012 And W0, W0, 255
+	013 Compare X1, 0
+	014 JumpIfEqual {23}
+	015 Move X0, X1
+	016 Move X1, X31
+	017 Call __BinaryParser.ReadInt32, X0
+	018 Move W0, 1
+	019 Move [X19+16], W0
+	020 Move X30, [X31+16]
+	021 Move X19, [X31+24]
+	022 Return 
+	023 Call 0x19C9E78
+
+Method: System.Void Dump()
+
+Disassembly:
+	0x02D09538 ADRP X0, 0xEDF000
+
+ISIL:
+	001 Return 
+

@@ -1,0 +1,116 @@
+Type: UnityEngine.UIElements.Cursor+PropertyBag+TextureProperty
+
+Method: System.String get_Name()
+
+Disassembly:
+	0x03912BAC LDR X8, [X8 + 0x390]
+	0x03912BB0 LDR W9, [X19 + 0x14]
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Boolean get_IsReadOnly()
+
+Disassembly:
+	0x03912BB4 LDR X2, [X31 + 0x48]
+	0x03912BB8 STR W31, [X31 + 0x28]
+
+ISIL:
+	001 Move W0, [X0+32]
+	002 Return X0
+
+Method: UnityEngine.Texture2D GetValue(ref UnityEngine.UIElements.Cursor container)
+
+Disassembly:
+	0x03912BBC LDR X3, [X8]
+	0x03912BC0 AND W1, W9, 0xF
+
+ISIL:
+	001 Move X0, [X1]
+	002 Return X0
+
+Method: System.Void SetValue(ref UnityEngine.UIElements.Cursor container, UnityEngine.Texture2D value)
+
+Disassembly:
+	0x03912BC4 STR X31, [X31 + 0x20]
+	0x03912BC8 BL 0x2BB5F30
+	0x03912BCC CBZ X20, 0x39131E4
+	0x03912BD0 ADRP X8, 0x31F000
+
+ISIL:
+	001 Move X0, X1
+	002 Move X1, X2
+	003 Move [X0], X2
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x03912A44 MOV X1, X31
+	0x03912A48 BL 0x3843530
+	0x03912A4C FMOV S8, S0
+	0x03912A50 FMOV S9, S1
+	0x03912A54 LDRB W8, [X19 + 0x2C]
+	0x03912A58 CBZ W8, 0x3912C18
+	0x03912A5C LDP S0, S11, [X19 + 0x24]
+	0x03912A60 ADRP X20, 0x579000
+	0x03912A64 LDRB W8, [X20 + 0x5CE]
+	0x03912A68 FSUB S10, S8, S0
+	0x03912A6C CBNZ W8, 0x3912A84
+	0x03912A70 ADRP X0, 0x2CF000
+	0x03912A74 LDR X0, [X0 + 0xC60]
+	0x03912A78 BL 0x19C5C00
+	0x03912A7C MOVZ W8, 0x1
+	0x03912A80 STRB W8, [X20 + 0x5CE]
+	0x03912A84 ADRP X8, 0x2CF000
+	0x03912A88 FABS S1, S10
+	0x03912A8C MOVI D0, 0x0
+	0x03912A90 LDR X8, [X8 + 0xC60]
+	0x03912A94 ADRP X9, 0xFFFFFFFFFD18E000
+	0x03912A98 FMOV S3, 8
+	0x03912A9C LDR S2, [X9 + 0xAF0]
+	0x03912AA0 FSUB S11, S9, S11
+	0x03912AA4 LDR X8, [X8]
+	0x03912AA8 FMAXNM S1, S1, S0
+	0x03912AAC LDR X8, [X8 + 0xB8]
+	0x03912AB0 LDR S4, [X8]
+	0x03912AB4 FMUL S5, S1, S2
+	0x03912AB8 FMUL S1, S4, S3
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move W8, [0x5889A9]
+	007 Move X22, [0x323050]
+	008 Move X20, [0x323058]
+	009 Move X19, X0
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {20}
+	014 Move X0, [0x323058]
+	015 Call 0x19C9C00
+	016 Move X0, [0x323050]
+	017 Call 0x19C9C00
+	018 Move W8, 1
+	019 Move [X21+2473], W8
+	020 Move X1, [X22]
+	021 Move X0, X19
+	022 Move [X0+24], X1
+	023 Call 0x19C9BAC
+	024 Move X1, [X20]
+	025 Move X0, X19
+	026 Move [X19+32], W31
+	027 Move X20, [X31+32]
+	028 Move X19, [X31+40]
+	029 Move X22, [X31+16]
+	030 Move X21, [X31+24]
+	031 Move X30, [X31+48]
+	032 Call Property`2<Cursor, Object>..ctor, X0
+	033 Return 
+

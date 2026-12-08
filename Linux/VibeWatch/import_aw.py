@@ -39,7 +39,46 @@ class AWInterval:
     app: str = ""
     title: str = ""
     url: str = ""
+    browser: str = ""
     order: int = 0
+
+
+def _infer_browser_from_bucket(bucket: Dict[str, Any]) -> str:
+    hint = f"{bucket.get('id', '')} {bucket.get('client', '')}".lower()
+    if "chrome" in hint and "chromium" not in hint:
+        return "google-chrome"
+    if "chromium" in hint:
+        return "chromium"
+    if "brave" in hint:
+        return "brave-browser"
+    if "vivaldi" in hint:
+        return "vivaldi-bin"
+    if "edge" in hint or "msedge" in hint:
+        return "microsoft-edge"
+    if "zen" in hint:
+        return "zen-bin"
+    if "firefox" in hint or "librewolf" in hint:
+        return "librewolf" if "librewolf" in hint else "firefox"
+    return "zen-bin"
+
+
+def _browser_app_pair(browser_bin: str) -> Tuple[str, str]:
+    key = (browser_bin or "").lower()
+    if "chrome" in key:
+        return ("google-chrome", "Google-chrome")
+    if "chromium" in key:
+        return ("chromium", "Chromium")
+    if "brave" in key:
+        return ("brave-browser", "Brave-browser")
+    if "vivaldi" in key:
+        return ("vivaldi-bin", "Vivaldi-stable")
+    if "edge" in key:
+        return ("microsoft-edge", "Microsoft-edge")
+    if "librewolf" in key:
+        return ("librewolf", "librewolf")
+    if "firefox" in key:
+        return ("firefox", "firefox")
+    return ("zen-bin", "zen")
 
 
 def _parse_iso_ts(raw: str) -> float:
@@ -82,6 +121,7 @@ def load_aw_intervals(paths: Sequence[Path]) -> Tuple[List[AWInterval], Dict[str
 
         for bucket in buckets:
             btype = str(bucket.get("type", "")).strip()
+            inferred_browser = _infer_browser_from_bucket(bucket) if btype == "web.tab.current" else ""
             events = bucket.get("events", [])
             if not isinstance(events, list):
                 continue
@@ -114,7 +154,15 @@ def load_aw_intervals(paths: Sequence[Path]) -> Tuple[List[AWInterval], Dict[str
                     title = str(data.get("title", "")).strip()
                     url = str(data.get("url", "")).strip()
                     intervals.append(
-                        AWInterval(kind="web", start_ts=t0, end_ts=t1, title=title, url=url, order=order)
+                        AWInterval(
+                            kind="web",
+                            start_ts=t0,
+                            end_ts=t1,
+                            title=title,
+                            url=url,
+                            browser=inferred_browser,
+                            order=order,
+                        )
                     )
                     counts["web.tab.current"] += 1
 
@@ -131,7 +179,7 @@ def merge_aw_intervals(
       1. Existing `activity.db` intervals are skipped (idempotent & non-overlapping).
       2. `afkstatus == "afk"` overrides active window/web events (`is_afk=True`).
       3. Known `currentwindow` (`app` not `'unknown'`) takes precedence for active time.
-      4. `web.tab.current` recovers Wayland `'unknown'` browser activity as `zen-bin`.
+      4. `web.tab.current` recovers Wayland `'unknown'` browser activity with inferred browser binary.
       5. Remaining `not-afk` + `'unknown'` window periods map to `wayland-app`.
     """
     all_items: List[AWInterval] = list(aw_intervals)
@@ -206,17 +254,35 @@ def merge_aw_intervals(
             )
             if known_win is not None:
                 norm_app = normalize_app_binary(known_win.app, known_win.app, known_win.title)
-                if norm_app.lower() == "zen" and active_web:
+                if (
+                    norm_app.lower()
+                    in (
+                        "zen",
+                        "zen-bin",
+                        "firefox",
+                        "librewolf",
+                        "chrome",
+                        "google-chrome",
+                        "chromium",
+                        "brave",
+                        "brave-browser",
+                        "vivaldi",
+                        "vivaldi-bin",
+                        "microsoft-edge",
+                    )
+                    and active_web
+                ):
                     tab = _pick_latest(active_web.values())
                     title = _format_web_title(tab.title, tab.url) if tab else known_win.title
-                    resolved = ("zen-bin", "zen", title, False)
+                    resolved = ("zen-bin" if norm_app.lower() == "zen" else norm_app, known_win.app, title, False)
                 else:
                     title = known_win.title if known_win.title.lower() != "unknown" else norm_app
                     resolved = (norm_app, known_win.app, title, False)
             elif active_web and (active_window or active_not_afk):
                 tab = _pick_latest(active_web.values())
                 if tab is not None:
-                    resolved = ("zen-bin", "zen", _format_web_title(tab.title, tab.url), False)
+                    b_bin, b_cls = _browser_app_pair(tab.browser)
+                    resolved = (b_bin, b_cls, _format_web_title(tab.title, tab.url), False)
             elif active_window or active_not_afk:
                 resolved = ("wayland-app", "wayland", "Native Wayland App (ActivityWatch)", False)
 

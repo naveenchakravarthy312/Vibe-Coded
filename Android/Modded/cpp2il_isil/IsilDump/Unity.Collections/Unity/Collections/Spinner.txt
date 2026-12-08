@@ -1,0 +1,181 @@
+Type: Unity.Collections.Spinner
+
+Method: System.Void Acquire()
+
+Disassembly:
+	0x034F6834 BIC W9, W9, W10, 0x0
+	0x034F6838 ORR W8, W9, W8, 0x0
+	0x034F683C STR W8, [X0]
+	0x034F6840 RET
+	0x034F6844 LDR W8, [X0]
+	0x034F6848 SUB W9, W31, W2
+	0x034F684C MOVN W10, 0x0
+	0x034F6850 LSRV W9, W10, W9
+	0x034F6854 LSRV W8, W8, W1
+	0x034F6858 AND W0, W8, W9, 0x0
+	0x034F685C RET
+	0x034F6860 LDR W8, [X0]
+	0x034F6864 LSRV W8, W8, W1
+	0x034F6868 AND W0, W8, 0x1
+	0x034F686C RET
+	0x034F6870 LDR W8, [X0]
+	0x034F6874 SUB W9, W31, W2
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move W1, 1
+	006 Move W2, W31
+	007 Move X3, X31
+	008 Call Interlocked.CompareExchange, X0, X1, X2
+	009 Compare W0, 0
+	010 JumpIfEqual {15}
+	011 Move W20, [X19]
+	012 Call 0x19C9C70
+	013 NotImplemented "Instruction CMP not yet implemented."
+	014 Move X0, X19
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move X30, [X31+32]
+	018 Return 
+
+Method: System.Boolean TryAcquire()
+
+Disassembly:
+	0x034F6878 LSRV W8, W8, W1
+	0x034F687C LSLV W8, W8, W9
+	0x034F6880 CMP W8, 0x0
+	0x034F6884 CSET W0, EQ
+	0x034F6888 RET
+	0x034F688C LDR W8, [X0]
+	0x034F6890 SUB W9, W31, W2
+	0x034F6894 LSRV W8, W8, W1
+	0x034F6898 LSLV W8, W8, W9
+	0x034F689C CMP W8, 0x0
+	0x034F68A0 CSET W0, NE
+	0x034F68A4 RET
+	0x034F68A8 LDR W8, [X0]
+	0x034F68AC SUB W9, W31, W2
+	0x034F68B0 LSRV W8, W8, W1
+	0x034F68B4 ORN W8, W31, W8, 0x0
+	0x034F68B8 LSLV W8, W8, W9
+	0x034F68BC CMP W8, 0x0
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W20, [X0]
+	005 Move X19, X0
+	006 Call 0x19C9C70
+	007 Compare W20, 0
+	008 JumpIfEqual {10}
+	009 Move W0, W31
+	010 Move X0, X19
+	011 Move W1, 1
+	012 Move W2, W31
+	013 Move X3, X31
+	014 Call Interlocked.CompareExchange, X0, X1, X2
+	015 NotImplemented "Instruction CMP not yet implemented."
+	016 NotImplemented "Instruction CSET not yet implemented."
+	017 Move X20, [X31+16]
+	018 Move X19, [X31+24]
+	019 Move X30, [X31+32]
+	020 Return X0
+
+Method: System.Boolean TryAcquire(System.Boolean spin)
+
+Disassembly:
+	0x034F68C0 CSET W0, EQ
+	0x034F68C4 RET
+	0x034F68C8 LDR W8, [X0]
+	0x034F68CC FMOV D0, X8
+	0x034F68D0 UNIMPLEMENTED
+	0x034F68D4 UNIMPLEMENTED
+	0x034F68D8 FMOV W0, S0
+	0x034F68DC RET
+	0x034F68E0 LDR W8, [X0]
+	0x034F68E4 CBZ W8, 0x34F6914
+	0x034F68E8 MOVZ X9, 0x43300000
+	0x034F68EC ORR X8, X8, X9, 0x0
+	0x034F68F0 MOVZ X9, 0xC3300000
+	0x034F68F4 FMOV D0, X8
+	0x034F68F8 FMOV D1, X9
+	0x034F68FC MOVZ W9, 0x41E
+	0x034F6900 FADD D0, D0, D1
+	0x034F6904 FMOV X8, D0
+	0x034F6908 SBFM X8, X8, 0x34, 0x3F
+	0x034F690C SUB W0, W9, W8
+	0x034F6910 RET
+	0x034F6914 MOVZ W0, 0x20
+	0x034F6918 RET
+	0x034F691C LDR W8, [X0]
+	0x034F6920 CBZ W8, 0x34F6954
+	0x034F6924 SUB W9, W31, W8
+	0x034F6928 AND X8, X8, X9, 0x0
+	0x034F692C MOVZ X9, 0x43300000
+	0x034F6930 ORR X8, X8, X9, 0x0
+	0x034F6934 MOVZ X9, 0xC3300000
+	0x034F6938 FMOV D0, X8
+	0x034F693C FMOV D1, X9
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move TEMP, X1
+	006 And TEMP, TEMP, 1
+	007 Compare TEMP, 1
+	008 JumpIfNotEqual {20}
+	009 Move X0, X19
+	010 Move W1, 1
+	011 Move W2, W31
+	012 Move X3, X31
+	013 Move W20, 1
+	014 Call Interlocked.CompareExchange, X0, X1, X2
+	015 Compare W0, 0
+	016 JumpIfEqual {32}
+	017 Move W20, [X19]
+	018 Call 0x19C9C70
+	019 NotImplemented "Instruction CMP not yet implemented."
+	020 Move W20, [X19]
+	021 Call 0x19C9C70
+	022 Compare W20, 0
+	023 JumpIfEqual {25}
+	024 Move W20, W31
+	025 Move X0, X19
+	026 Move W1, 1
+	027 Move W2, W31
+	028 Move X3, X31
+	029 Call Interlocked.CompareExchange, X0, X1, X2
+	030 NotImplemented "Instruction CMP not yet implemented."
+	031 NotImplemented "Instruction CSET not yet implemented."
+	032 Move W0, W20
+	033 Move X20, [X31+16]
+	034 Move X19, [X31+24]
+	035 Move X30, [X31+32]
+	036 Return X0
+
+Method: System.Void Release()
+
+Disassembly:
+	0x034F6940 FADD D0, D0, D1
+	0x034F6944 FMOV X8, D0
+	0x034F6948 SBFM X8, X8, 0x34, 0x3F
+	0x034F694C SUB W0, W8, 0x3FF
+	0x034F6950 RET
+	0x034F6954 MOVZ W0, 0x20
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Call 0x19C9C70
+	005 Move [X19], W31
+	006 Move X30, [X31+16]
+	007 Move X19, [X31+24]
+	008 Return 
+

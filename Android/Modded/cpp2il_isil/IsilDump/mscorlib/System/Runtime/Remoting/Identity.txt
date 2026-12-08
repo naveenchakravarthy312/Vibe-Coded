@@ -1,0 +1,397 @@
+Type: System.Runtime.Remoting.Identity
+
+Method: System.Void .ctor(System.String objectUri)
+
+Disassembly:
+	0x02CCDA64 B 0x2CCDAF0
+	0x02CCDA68 B 0x2CCDAC0
+	0x02CCDA6C B 0x2CCDAF0
+	0x02CCDA70 B 0x2CCDAC0
+	0x02CCDA74 B 0x2CCDAF0
+	0x02CCDA78 B 0x2CCDAC0
+	0x02CCDA7C B 0x2CCDAC0
+	0x02CCDA80 B 0x2CCDAC0
+	0x02CCDA84 B 0x2CCDAF0
+	0x02CCDA88 B 0x2CCDAF0
+	0x02CCDA8C B 0x2CCDAF0
+	0x02CCDA90 B 0x2CCDAC0
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+
+Method: System.Runtime.Remoting.ObjRef CreateObjRef(System.Type requestedType)
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.Runtime.Remoting.Messaging.IMessageSink get_ChannelSink()
+
+Disassembly:
+	0x02CCDA94 B 0x2CCDAC0
+	0x02CCDA98 B 0x2CCDAF0
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_ChannelSink(System.Runtime.Remoting.Messaging.IMessageSink value)
+
+Disassembly:
+	0x02CCDA9C B 0x2CCDAF0
+	0x02CCDAA0 B 0x2CCDAC0
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Runtime.Remoting.Messaging.IMessageSink get_EnvoySink()
+
+Disassembly:
+	0x02CCDAA4 B 0x2CCDAF0
+	0x02CCDAA8 B 0x2CCDAC0
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+
+Method: System.String get_ObjectUri()
+
+Disassembly:
+	0x02CCDAAC B 0x2CCDAF0
+	0x02CCDAB0 B 0x2CCDAC0
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_ObjectUri(System.String value)
+
+Disassembly:
+	0x02CCDAB4 B 0x2CCDAF0
+	0x02CCDAB8 B 0x2CCDAC0
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Boolean get_IsConnected()
+
+Disassembly:
+	0x02CCDABC B 0x2CCDAF0
+	0x02CCDAC0 MOV X25, X1
+	0x02CCDAC4 MOV X26, X0
+	0x02CCDAC8 CMP W25, 0x1
+
+ISIL:
+	001 Move X8, [X0+16]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Boolean get_Disposed()
+
+Disassembly:
+	0x02CCDACC B.NE 0x2CCDBDC
+	0x02CCDAD0 MOV X0, X26
+
+ISIL:
+	001 Move W0, [X0+64]
+	002 Return X0
+
+Method: System.Void set_Disposed(System.Boolean value)
+
+Disassembly:
+	0x02CCDAD4 BL 0x39BAC10
+	0x02CCDAD8 LDR X25, [X0]
+
+ISIL:
+	001 Move [X0+64], W1
+	002 Return 
+
+Method: System.Runtime.Remoting.Contexts.DynamicPropertyCollection get_ClientDynamicProperties()
+
+Disassembly:
+	0x02CCDADC STR X25, [X31 + 0x8]
+	0x02CCDAE0 BL 0x39BAC20
+	0x02CCDAE4 LDR X8, [X31 + 0x10]
+	0x02CCDAE8 MOV W20, W31
+	0x02CCDAEC B 0x2CCD868
+	0x02CCDAF0 MOV X25, X1
+	0x02CCDAF4 MOV X26, X0
+	0x02CCDAF8 CMP W25, 0x1
+	0x02CCDAFC B.NE 0x2CCDBF0
+	0x02CCDB00 MOV X0, X26
+	0x02CCDB04 BL 0x39BAC10
+	0x02CCDB08 LDR X25, [X0]
+	0x02CCDB0C STR X25, [X31 + 0x8]
+	0x02CCDB10 BL 0x39BAC20
+	0x02CCDB14 LDR X8, [X31 + 0x10]
+	0x02CCDB18 MOV W20, W31
+	0x02CCDB1C B 0x2CCD628
+	0x02CCDB20 MOV X0, X24
+	0x02CCDB24 BL 0x19C61F8
+	0x02CCDB28 BL 0x19C5E78
+	0x02CCDB2C BL 0x19C5E78
+	0x02CCDB30 MOV X0, X8
+	0x02CCDB34 BL 0x19C61F8
+	0x02CCDB38 BL 0x19C5E78
+	0x02CCDB3C MOV X0, X25
+	0x02CCDB40 BL 0x19C5E70
+	0x02CCDB44 BL 0x19C5E78
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move W8, [0x11C473E]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0xF1F6A0]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X20+1854], W8
+	014 Add X19, X19, 40
+	015 Move X0, [X19]
+	016 Compare X0, 0
+	017 JumpIfNotEqual {28}
+	018 Move X8, [0xF1F6A0]
+	019 Move X0, [X8]
+	020 Call 0x19C9E68
+	021 Move X20, X0
+	022 Call DynamicPropertyCollection..ctor, X0
+	023 Move X0, X19
+	024 Move X1, X20
+	025 Move [X19], X20
+	026 Call 0x19C9BAC
+	027 Move X0, [X19]
+	028 Move X20, [X31+16]
+	029 Move X19, [X31+24]
+	030 Move X30, [X31+32]
+	031 Return X0
+
+Method: System.Boolean get_HasServerDynamicSinks()
+
+Disassembly:
+	0x02CCDBB4 LDR X0, [X0 + 0x850]
+	0x02CCDBB8 BL 0x19C5C14
+	0x02CCDBBC MOV X1, X0
+	0x02CCDBC0 MOV X0, X20
+	0x02CCDBC4 BL 0x19C5D3C
+	0x02CCDBC8 BL 0x19C5E78
+	0x02CCDBCC BL 0x19C5E78
+	0x02CCDBD0 BL 0x19C5E78
+	0x02CCDBD4 MOV X25, X1
+	0x02CCDBD8 MOV X26, X0
+	0x02CCDBDC ADD X0, X31, 0x8
+	0x02CCDBE0 BL 0x177D294
+	0x02CCDBE4 B 0x2CCDC70
+	0x02CCDBE8 MOV X25, X1
+	0x02CCDBEC MOV X26, X0
+	0x02CCDBF0 ADD X0, X31, 0x8
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X8, [X0+48]
+	003 Compare X8, 0
+	004 JumpIfEqual {14}
+	005 Move X0, [X8+16]
+	006 Compare X0, 0
+	007 JumpIfEqual {17}
+	008 Move X8, [X0]
+	009 Move X9, [X8+664]
+	010 Move X1, [X8+672]
+	011 NotImplemented "Instruction BLR not yet implemented."
+	012 NotImplemented "Instruction CMP not yet implemented."
+	013 NotImplemented "Instruction CSET not yet implemented."
+	014 Move W0, W31
+	015 Move X30, [X31+16]
+	016 Return X0
+	017 Call 0x19C9E78
+
+Method: System.Void NotifyClientDynamicSinks(System.Boolean start, System.Runtime.Remoting.Messaging.IMessage req_msg, System.Boolean client_site, System.Boolean async)
+
+Disassembly:
+	0x02CCDC24 B 0x2CCDC68
+	0x02CCDC28 B 0x2CCDC68
+	0x02CCDC2C B 0x2CCDC68
+	0x02CCDC30 B 0x2CCDC68
+	0x02CCDC34 B 0x2CCDC68
+	0x02CCDC38 B 0x2CCDC68
+	0x02CCDC3C B 0x2CCDC68
+	0x02CCDC40 B 0x2CCDC68
+	0x02CCDC44 B 0x2CCDC68
+	0x02CCDC48 B 0x2CCDC68
+	0x02CCDC4C B 0x2CCDC68
+	0x02CCDC50 B 0x2CCDC68
+	0x02CCDC54 B 0x2CCDC68
+	0x02CCDC58 B 0x2CCDC68
+	0x02CCDC5C B 0x2CCDC68
+	0x02CCDC60 B 0x2CCDC68
+	0x02CCDC64 B 0x2CCDC68
+	0x02CCDC68 MOV X25, X1
+	0x02CCDC6C MOV X26, X0
+	0x02CCDC70 CMP W25, 0x1
+	0x02CCDC74 B.NE 0x2CCDD34
+	0x02CCDC78 MOV X0, X26
+	0x02CCDC7C BL 0x39BAC10
+	0x02CCDC80 LDR X8, [X0]
+	0x02CCDC84 STR X8, [X31 + 0x20]
+	0x02CCDC88 BL 0x39BAC20
+	0x02CCDC8C LDR X8, [X31 + 0x28]
+	0x02CCDC90 LDR X1, [X27]
+	0x02CCDC94 LDR X0, [X8]
+	0x02CCDC98 BL 0x19C5D50
+	0x02CCDC9C LDR X8, [X31 + 0x30]
+	0x02CCDCA0 STR X0, [X8]
+	0x02CCDCA4 CBZ X0, 0x2CCDD04
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move X8, [X0+40]
+	008 Compare X8, 0
+	009 JumpIfEqual {36}
+	010 Move X23, X0
+	011 Move X0, [X8+16]
+	012 Compare X0, 0
+	013 JumpIfEqual {43}
+	014 Move X8, [X0]
+	015 Move W22, W1
+	016 Move W20, W4
+	017 Move W21, W3
+	018 Move X19, X2
+	019 Move X9, [X8+664]
+	020 Move X1, [X8+672]
+	021 NotImplemented "Instruction BLR not yet implemented."
+	022 NotImplemented "Instruction CMP not yet implemented."
+	023 Move X0, [X23+40]
+	024 Compare X0, 0
+	025 JumpIfEqual {43}
+	026 And W1, W22, 1
+	027 And W3, W21, 1
+	028 And W4, W20, 1
+	029 Move X2, X19
+	030 Move X20, [X31+32]
+	031 Move X19, [X31+40]
+	032 Move X22, [X31+16]
+	033 Move X21, [X31+24]
+	034 Move X30, [X31+48]
+	035 Move X23, [X31+56]
+	036 Move X20, [X31+32]
+	037 Move X19, [X31+40]
+	038 Move X22, [X31+16]
+	039 Move X21, [X31+24]
+	040 Move X30, [X31+48]
+	041 Move X23, [X31+56]
+	042 Return 
+	043 Call 0x19C9E78
+
+Method: System.Void NotifyServerDynamicSinks(System.Boolean start, System.Runtime.Remoting.Messaging.IMessage req_msg, System.Boolean client_site, System.Boolean async)
+
+Disassembly:
+	0x02CCE284 ADD X10, X10, 0x8
+	0x02CCE288 LDUR X11, [X10 - 0x8]
+	0x02CCE28C CMP X11, X1
+	0x02CCE290 B.EQ 0x2CCE2B0
+	0x02CCE294 SUBS X9, X9, 0x1
+	0x02CCE298 ADD X10, X10, 0x10
+	0x02CCE29C B.NE 0x2CCE288
+	0x02CCE2A0 MOV X0, X21
+	0x02CCE2A4 MOVZ W2, 0x1
+	0x02CCE2A8 BL 0x19FF14C
+	0x02CCE2AC B 0x2CCE2C0
+	0x02CCE2B0 LDR W9, [X10]
+	0x02CCE2B4 ADD W9, W9, 0x1
+	0x02CCE2B8 ADD X8, X8, W9, 0x4, SXTW
+	0x02CCE2BC ADD X0, X8, 0x138
+	0x02CCE2C0 LDP X8, X1, [X0]
+	0x02CCE2C4 MOV X0, X21
+	0x02CCE2C8 BLR X8
+	0x02CCE2CC LDR X1, [X25]
+	0x02CCE2D0 MOV X21, X0
+	0x02CCE2D4 CBZ X0, 0x2CCE300
+	0x02CCE2D8 LDR X8, [X21]
+	0x02CCE2DC LDRB W9, [X1 + 0x130]
+	0x02CCE2E0 LDRB W10, [X8 + 0x130]
+	0x02CCE2E4 CMP W10, W9
+	0x02CCE2E8 B.CC 0x2CCE484
+	0x02CCE2EC LDR X8, [X8 + 0xC8]
+	0x02CCE2F0 ADD X8, X8, X9, 0x3, LSL
+	0x02CCE2F4 LDUR X8, [X8 - 0x8]
+	0x02CCE2F8 CMP X8, X1
+	0x02CCE2FC B.NE 0x2CCE484
+	0x02CCE300 MOV X0, X1
+	0x02CCE304 BL 0x19C5E68
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move X8, [X0+48]
+	008 Compare X8, 0
+	009 JumpIfEqual {38}
+	010 Move X23, X0
+	011 Move X0, [X8+16]
+	012 Compare X0, 0
+	013 JumpIfEqual {45}
+	014 Move X8, [X0]
+	015 Move W22, W1
+	016 Move W20, W4
+	017 Move W21, W3
+	018 Move X19, X2
+	019 Move X9, [X8+664]
+	020 Move X1, [X8+672]
+	021 NotImplemented "Instruction BLR not yet implemented."
+	022 NotImplemented "Instruction CMP not yet implemented."
+	023 Move X0, [X23+48]
+	024 Compare X0, 0
+	025 JumpIfEqual {45}
+	026 And W1, W22, 1
+	027 And W3, W21, 1
+	028 And W4, W20, 1
+	029 Move X2, X19
+	030 Move X20, [X31+32]
+	031 Move X19, [X31+40]
+	032 Move X22, [X31+16]
+	033 Move X21, [X31+24]
+	034 Move X30, [X31+48]
+	035 Move X23, [X31+56]
+	036 Call DynamicPropertyCollection.NotifyMessage, X0, X1, X2, X3, X4
+	037 Return 
+	038 Move X20, [X31+32]
+	039 Move X19, [X31+40]
+	040 Move X22, [X31+16]
+	041 Move X21, [X31+24]
+	042 Move X30, [X31+48]
+	043 Move X23, [X31+56]
+	044 Return 
+	045 Call 0x19C9E78
+

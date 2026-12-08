@@ -1,12 +1,19 @@
 package com.example.terminal
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 
 data class TerminalProgress(
     val percentage: Float,
     val label: String
+)
+
+data class TerminalLine(
+    val id: Long,
+    val ansiText: String
 )
 
 class TerminalBuffer(private val maxLines: Int = 1500) {
@@ -36,6 +43,26 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
         val sgr: SgrState = SgrState()
     )
 
+    private class RowEntry(
+        val id: Long,
+        val cells: ArrayList<Cell> = ArrayList()
+    ) {
+        private var dirty: Boolean = true
+        private var cachedLine: TerminalLine = TerminalLine(id, "")
+
+        fun markDirty() {
+            dirty = true
+        }
+
+        fun toTerminalLine(): TerminalLine {
+            if (dirty) {
+                cachedLine = TerminalLine(id, buildRowAnsi(cells))
+                dirty = false
+            }
+            return cachedLine
+        }
+    }
+
     private enum class ParserState {
         NORMAL,
         ESC,
@@ -45,13 +72,19 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
         OSC_ESC
     }
 
-    private val _rawTextFlow = MutableStateFlow("")
-    val rawTextFlow: StateFlow<String> = _rawTextFlow.asStateFlow()
+    private var nextLineId = 1L
+
+    private val _linesFlow = MutableStateFlow<List<TerminalLine>>(listOf(TerminalLine(0L, "")))
+    val linesFlow: StateFlow<List<TerminalLine>> = _linesFlow.asStateFlow()
+
+    val rawTextFlow: Flow<String> = _linesFlow.map { snapshot ->
+        snapshot.joinToString("\n") { it.ansiText }
+    }
 
     private val _progressFlow = MutableStateFlow<TerminalProgress?>(null)
     val progressFlow: StateFlow<TerminalProgress?> = _progressFlow.asStateFlow()
 
-    private val lines = ArrayDeque<ArrayList<Cell>>()
+    private val lines = ArrayDeque<RowEntry>()
     private var cursorRow = 0
     private var cursorCol = 0
     private var savedCursorRow = 0
@@ -62,9 +95,35 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
     private var parserState = ParserState.NORMAL
     private val csiParams = StringBuilder()
     private var activeSgr = SgrState()
+    private var viewportRows = 24
 
     init {
-        lines.addLast(ArrayList())
+        lines.addLast(RowEntry(nextLineId++))
+        emitLinesSnapshot()
+    }
+
+    @Synchronized
+    fun setViewportRows(rows: Int) {
+        viewportRows = rows.coerceIn(8, 200)
+    }
+
+    @Synchronized
+    fun appendStatusLine(line: String) {
+        if (line.isEmpty()) return
+        parserState = ParserState.NORMAL
+        csiParams.setLength(0)
+        activeSgr = SgrState()
+        pendingCrOverwrite = false
+        if (cursorCol > 0 || currentRowCellsReadOnly().isNotEmpty()) {
+            processNormalChar('\n')
+        }
+        val normalized = line.trimEnd('\r', '\n') + "\n"
+        for (ch in normalized) {
+            processChar(ch)
+        }
+        activeSgr = SgrState()
+        updateProgressDetection()
+        emitLinesSnapshot()
     }
 
     @Synchronized
@@ -76,7 +135,15 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
         }
 
         updateProgressDetection()
-        _rawTextFlow.value = buildSnapshot()
+        emitLinesSnapshot()
+    }
+
+    private fun emitLinesSnapshot() {
+        val snapshot = ArrayList<TerminalLine>(lines.size)
+        for (entry in lines) {
+            snapshot.add(entry.toTerminalLine())
+        }
+        _linesFlow.value = snapshot
     }
 
     private fun processChar(ch: Char) {
@@ -131,9 +198,9 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
                 currentLineInPlaceModified = true
                 if (cursorCol > 0) {
                     cursorCol--
-                    val row = currentRowCells()
+                    val row = currentRowCellsReadOnly()
                     if (cursorCol == row.size - 1 && row[cursorCol].char == ' ' && row[cursorCol].sgr.isDefault) {
-                        row.removeAt(cursorCol)
+                        currentRowCellsForMutation().removeAt(cursorCol)
                     }
                 }
             }
@@ -271,9 +338,28 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
                 pendingCrOverwrite = false
                 currentLineInPlaceModified = true
             }
+            'd' -> { // VPA - Line Position Absolute (1-based row within viewport)
+                val row1 = parseFirstParam(cleanParams, 1).coerceAtLeast(1)
+                val screenTop = (lines.size - viewportRows).coerceAtLeast(0)
+                cursorRow = screenTop + row1 - 1
+                ensureRowExists(cursorRow)
+                pendingCrOverwrite = false
+                currentLineInPlaceModified = true
+            }
+            'H', 'f' -> { // CUP / HVP - Cursor Position (1-based row;col within viewport, defaulting to 1;1)
+                val parts = cleanParams.split(';')
+                val row1 = parts.getOrNull(0)?.trim()?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+                val col1 = parts.getOrNull(1)?.trim()?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+                val screenTop = (lines.size - viewportRows).coerceAtLeast(0)
+                cursorRow = screenTop + row1 - 1
+                cursorCol = col1 - 1
+                ensureRowExists(cursorRow)
+                pendingCrOverwrite = false
+                currentLineInPlaceModified = true
+            }
             'K' -> { // EL - Erase in Line
                 val mode = parseFirstParam(cleanParams, 0)
-                val row = currentRowCells()
+                val row = currentRowCellsForMutation()
                 currentLineInPlaceModified = true
                 when (mode) {
                     0 -> { // Erase from cursor to end of line
@@ -301,7 +387,7 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
                 val mode = parseFirstParam(cleanParams, 0)
                 when (mode) {
                     0 -> { // Erase from cursor to end of screen
-                        val row = currentRowCells()
+                        val row = currentRowCellsForMutation()
                         if (cursorCol < row.size) {
                             row.subList(cursorCol, row.size).clear()
                         }
@@ -310,6 +396,22 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
                         }
                         pendingCrOverwrite = false
                     }
+                    1 -> { // Erase from start of display through cursor
+                        val screenTop = (lines.size - viewportRows).coerceAtLeast(0)
+                        for (r in screenTop until cursorRow) {
+                            if (r in lines.indices) {
+                                lines[r].cells.clear()
+                                lines[r].markDirty()
+                            }
+                        }
+                        val row = currentRowCellsForMutation()
+                        val end = minOf(cursorCol, row.size - 1)
+                        for (i in 0..end) {
+                            row[i] = Cell(' ', activeSgr)
+                        }
+                        pendingCrOverwrite = false
+                        currentLineInPlaceModified = true
+                    }
                     2, 3 -> { // Clear entire screen
                         resetScreen()
                     }
@@ -317,7 +419,7 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
             }
             'P' -> { // DCH - Delete Character(s)
                 val n = parseFirstParam(cleanParams, 1).coerceAtLeast(1)
-                val row = currentRowCells()
+                val row = currentRowCellsForMutation()
                 if (cursorCol < row.size) {
                     val end = minOf(cursorCol + n, row.size)
                     row.subList(cursorCol, end).clear()
@@ -327,7 +429,7 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
             }
             'X' -> { // ECH - Erase Character(s)
                 val n = parseFirstParam(cleanParams, 1).coerceAtLeast(1)
-                val row = currentRowCells()
+                val row = currentRowCellsForMutation()
                 for (i in cursorCol until (cursorCol + n)) {
                     if (i < row.size) {
                         row[i] = Cell(' ', activeSgr)
@@ -338,7 +440,7 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
             }
             '@' -> { // ICH - Insert Blank Character(s)
                 val n = parseFirstParam(cleanParams, 1).coerceAtLeast(1)
-                val row = currentRowCells()
+                val row = currentRowCellsForMutation()
                 val insertAt = cursorCol.coerceAtMost(row.size)
                 for (i in 0 until n) {
                     row.add(insertAt, Cell(' ', activeSgr))
@@ -406,7 +508,7 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
     }
 
     private fun writePrintableChar(ch: Char) {
-        val row = currentRowCells()
+        val row = currentRowCellsForMutation()
         if (pendingCrOverwrite && cursorCol == 0) {
             row.clear()
             pendingCrOverwrite = false
@@ -425,13 +527,21 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
 
     private fun ensureRowExists(targetRow: Int) {
         while (lines.size <= targetRow) {
-            lines.addLast(ArrayList())
+            lines.addLast(RowEntry(nextLineId++))
         }
     }
 
-    private fun currentRowCells(): ArrayList<Cell> {
+    private fun currentRowEntry(): RowEntry {
         ensureRowExists(cursorRow)
         return lines[cursorRow]
+    }
+
+    private fun currentRowCellsReadOnly(): List<Cell> = currentRowEntry().cells
+
+    private fun currentRowCellsForMutation(): ArrayList<Cell> {
+        val entry = currentRowEntry()
+        entry.markDirty()
+        return entry.cells
     }
 
     private fun trimExcessLines() {
@@ -444,7 +554,7 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
 
     private fun resetScreen() {
         lines.clear()
-        lines.addLast(ArrayList())
+        lines.addLast(RowEntry(nextLineId++))
         cursorRow = 0
         cursorCol = 0
         savedCursorRow = 0
@@ -455,7 +565,7 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
     }
 
     private fun updateProgressDetection() {
-        val activeRowText = rowToPlainText(currentRowCells()).trim()
+        val activeRowText = rowToPlainText(currentRowCellsReadOnly()).trim()
         if (activeRowText.isNotEmpty()) {
             val detected = parseProgressLine(activeRowText, currentLineInPlaceModified)
             if (detected != null) {
@@ -469,7 +579,7 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
         }
         // Check previous row if command just emitted a trailing newline or multi-line update
         if (cursorRow > 0 && activeRowText.isEmpty()) {
-            val prevRowText = rowToPlainText(lines[cursorRow - 1]).trim()
+            val prevRowText = rowToPlainText(lines[cursorRow - 1].cells).trim()
             val prevDetected = parseProgressLine(prevRowText, isInPlace = false)
             if (prevDetected != null && prevDetected.percentage < 1f) {
                 _progressFlow.value = prevDetected
@@ -485,17 +595,26 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
         parserState = ParserState.NORMAL
         csiParams.setLength(0)
         activeSgr = SgrState()
-        _rawTextFlow.value = ""
+        emitLinesSnapshot()
     }
 
     @Synchronized
-    fun getFullText(): String = buildSnapshot()
+    fun getFullText(): String {
+        val sb = StringBuilder(lines.size * 64)
+        for (i in lines.indices) {
+            sb.append(lines[i].toTerminalLine().ansiText)
+            if (i < lines.lastIndex) {
+                sb.append('\n')
+            }
+        }
+        return sb.toString()
+    }
 
     @Synchronized
     fun getPlainText(): String {
         val sb = StringBuilder(lines.size * 64)
         for (i in lines.indices) {
-            for (cell in lines[i]) {
+            for (cell in lines[i].cells) {
                 sb.append(cell.char)
             }
             if (i < lines.lastIndex) {
@@ -514,10 +633,17 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
         return sb.toString()
     }
 
-    private fun buildSnapshot(): String {
-        val sb = StringBuilder(lines.size * 64)
-        for (i in lines.indices) {
-            val row = lines[i]
+    companion object {
+        private val PERCENT_REGEX = Regex("""(?<!\d)(\d{1,3}(?:\.\d+)?)\s*%""")
+        private val BRACKET_BAR_REGEX = Regex("""\[([=#*+█▓▒━>-]{1,100})([.░ -]{0,100})]""")
+        private val BLOCK_BAR_REGEX = Regex("""([█▓▒━]{2,100})([░ -]{1,100})""")
+        private val PROGRESS_KEYWORDS_REGEX = Regex(
+            """(?i)\b(downloading|uploading|receiving|resolving|compressing|unpacking|extracting|preparing|progress|working|copying|eta|mb/s|kb/s|mib/s|kib/s|b/s|it/s|s/it)\b"""
+        )
+
+        private fun buildRowAnsi(row: List<Cell>): String {
+            if (row.isEmpty()) return ""
+            val sb = StringBuilder(row.size + 16)
             var currentSgr = SgrState()
             for (cell in row) {
                 if (cell.sgr != currentSgr) {
@@ -534,20 +660,8 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
             if (!currentSgr.isDefault) {
                 sb.append("\u001B[0m")
             }
-            if (i < lines.lastIndex) {
-                sb.append('\n')
-            }
+            return sb.toString()
         }
-        return sb.toString()
-    }
-
-    companion object {
-        private val PERCENT_REGEX = Regex("""(?<!\d)(\d{1,3}(?:\.\d+)?)\s*%""")
-        private val BRACKET_BAR_REGEX = Regex("""\[([=#*+█▓▒━>-]{1,100})([.░ -]{0,100})]""")
-        private val BLOCK_BAR_REGEX = Regex("""([█▓▒━]{2,100})([░ -]{1,100})""")
-        private val PROGRESS_KEYWORDS_REGEX = Regex(
-            """(?i)\b(downloading|uploading|receiving|resolving|compressing|unpacking|extracting|preparing|progress|working|copying|eta|mb/s|kb/s|mib/s|kib/s|b/s|it/s|s/it)\b"""
-        )
 
         internal fun parseProgressLine(line: String, isInPlace: Boolean): TerminalProgress? {
             if (line.isEmpty() || line.length > 300) return null

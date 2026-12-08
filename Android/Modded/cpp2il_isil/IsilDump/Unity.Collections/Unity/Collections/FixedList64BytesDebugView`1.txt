@@ -1,0 +1,58 @@
+Type: Unity.Collections.FixedList64BytesDebugView`1
+
+Method: System.Void .ctor(Unity.Collections.FixedList64Bytes`1<T> list)
+
+Disassembly:
+	0x02540DC0 ADD X8, X0, 0x135
+	0x02540DC4 LDRH W8, [X8]
+	0x02540DC8 TBNZ X8, 0x0, 0x2540DD0
+	0x02540DCC BL 0x19FEE18
+	0x02540DD0 LDR X8, [X0 + 0xC0]
+	0x02540DD4 LDR X0, [X8 + 0x50]
+	0x02540DD8 LDR X8, [X0 + 0x38]
+	0x02540DDC CBNZ X8, 0x2540DE4
+	0x02540DE0 BL 0x19FEE74
+	0x02540DE4 LDR X0, [X21 + 0x20]
+	0x02540DE8 ADD X8, X0, 0x135
+	0x02540DEC LDRH W8, [X8]
+	0x02540DF0 TBNZ X8, 0x0, 0x2540DF8
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move V1, [X19+32]
+	009 Move V0, [X19+48]
+	010 Move V2, [X19]
+	011 Move V3, [X19+16]
+	012 Move [X20+48], V1
+	013 Move [X20+56], V0
+	014 Move [X20+16], V2
+	015 Move [X20+24], V3
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X30, [X31+32]
+	019 Return 
+
+Method: T[] get_Items()
+
+Disassembly:
+	0x02540DF4 BL 0x19FEE18
+	0x02540DF8 ADD X8, X19, X22, 0x2, LSL
+	0x02540DFC LDP X22, X21, [X31 + 0x10]
+	0x02540E00 STR W20, [X8 + 0x4]
+	0x02540E04 LDP X20, X19, [X31 + 0x20]
+	0x02540E08 LDP X30, X23, [X31], #0x30
+
+ISIL:
+	001 Move X8, [X1+32]
+	002 Add X0, X0, 16
+	003 Move X8, [X8+192]
+	004 Move X1, [X8+16]
+	005 Move X2, [X1]
+	006 CallNoReturn X2
+

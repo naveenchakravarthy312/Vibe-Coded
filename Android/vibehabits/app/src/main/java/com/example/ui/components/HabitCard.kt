@@ -54,10 +54,10 @@ fun HabitCard(
     onToggleToday: () -> Unit,
     onToggleDay: (dateStr: String, currentStatus: Boolean) -> Unit,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    today: LocalDate = LocalDate.now()
 ) {
     val haptic = LocalHapticFeedback.current
-    val today = LocalDate.now()
     val isCompletedToday = habit.isCompletedToday(today)
     val streak = habit.currentStreak(today)
     val trailingDays = habit.trailing7Days(today)

@@ -1,0 +1,128 @@
+Type: System.Linq.Expressions.ElementInit
+
+Method: System.Reflection.MethodInfo get_AddMethod()
+
+Disassembly:
+	0x0308CE54 LDR X30, [X31], #0x30
+	0x0308CE58 RET
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Collections.ObjectModel.ReadOnlyCollection`1<System.Linq.Expressions.Expression> get_Arguments()
+
+Disassembly:
+	0x0308CE5C STP X30, X21, [X31 - 0x20]!
+	0x0308CE60 STP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Linq.Expressions.Expression GetArgument(System.Int32 index)
+
+Disassembly:
+	0x0308CE64 ADRP X20, 0xE03000
+	0x0308CE68 ADRP X21, 0xB73000
+	0x0308CE6C MOV X19, X0
+	0x0308CE70 LDRB W8, [X20 + 0x845]
+	0x0308CE74 LDR X21, [X21 + 0x498]
+	0x0308CE78 TBNZ X8, 0x0, 0x308CE90
+	0x0308CE7C ADRP X0, 0xB73000
+	0x0308CE80 LDR X0, [X0 + 0x498]
+	0x0308CE84 BL 0x19C5C00
+	0x0308CE88 MOVZ W8, 0x1
+	0x0308CE8C STRB W8, [X20 + 0x845]
+	0x0308CE90 MOV X1, X19
+	0x0308CE94 LDP X20, X19, [X31 + 0x10]
+	0x0308CE98 LDR X0, [X21]
+	0x0308CE9C MOV X2, X31
+	0x0308CEA0 LDP X30, X21, [X31], #0x20
+	0x0308CEA4 B 0x30666F8
+	0x0308CEA8 STR X30, [X31 - 0x30]!
+	0x0308CEAC STP X22, X21, [X31 + 0x10]
+	0x0308CEB0 STP X20, X19, [X31 + 0x20]
+	0x0308CEB4 ADRP X22, 0xE03000
+	0x0308CEB8 ADRP X21, 0xB4A000
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W19, W1
+	006 Move X20, X0
+	007 Move W8, [0xE0771D]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0xB76D98]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+1821], W8
+	016 Move X0, [X20+24]
+	017 Compare X0, 0
+	018 JumpIfEqual {28}
+	019 Move W1, W19
+	020 Move X8, [0xB76D98]
+	021 Move X20, [X31+16]
+	022 Move X19, [X31+24]
+	023 Move X2, [X8]
+	024 Move X30, [X31+32]
+	025 Move X21, [X31+40]
+	026 Call ReadOnlyCollection`1<Object>.get_Item, X0, X1
+	027 Return X0
+	028 Call 0x19C9E78
+
+Method: System.Int32 get_ArgumentCount()
+
+Disassembly:
+	0x0308CEBC MOV X19, X1
+	0x0308CEC0 LDRB W8, [X22 + 0x76B]
+	0x0308CEC4 LDR X21, [X21 + 0xB48]
+	0x0308CEC8 MOV X20, X0
+	0x0308CECC TBNZ X8, 0x0, 0x308CEE4
+	0x0308CED0 ADRP X0, 0xB4A000
+	0x0308CED4 LDR X0, [X0 + 0xB48]
+	0x0308CED8 BL 0x19C5C00
+	0x0308CEDC MOVZ W8, 0x1
+	0x0308CEE0 STRB W8, [X22 + 0x76B]
+	0x0308CEE4 MOV X0, X20
+	0x0308CEE8 BL 0x308CF24
+	0x0308CEEC LDR X8, [X21]
+	0x0308CEF0 MOV X20, X0
+	0x0308CEF4 MOV X0, X8
+	0x0308CEF8 BL 0x19C5E68
+	0x0308CEFC MOV X1, X20
+	0x0308CF00 MOV X2, X19
+	0x0308CF04 MOV X3, X31
+	0x0308CF08 MOV X21, X0
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move W8, [0xE0771E]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0xB76D90]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X20+1822], W8
+	014 Move X0, [X19+24]
+	015 Compare X0, 0
+	016 JumpIfEqual {24}
+	017 Move X8, [0xB76D90]
+	018 Move X20, [X31+16]
+	019 Move X19, [X31+24]
+	020 Move X1, [X8]
+	021 Move X30, [X31+32]
+	022 Call ReadOnlyCollection`1<Object>.get_Count, X0
+	023 Return X0
+	024 Call 0x19C9E78
+

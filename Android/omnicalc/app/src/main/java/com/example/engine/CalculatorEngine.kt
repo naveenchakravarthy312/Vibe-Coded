@@ -237,6 +237,7 @@ object CalculatorEngine {
                 }
                 "tan" -> {
                     val rad = if (angleMode == AngleMode.DEG) Math.toRadians(arg) else arg
+                    if (abs(cos(rad)) < 1e-12) throw ArithmeticException("Undefined")
                     tan(rad)
                 }
                 "asin" -> {

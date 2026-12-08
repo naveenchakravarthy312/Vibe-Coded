@@ -1,0 +1,67 @@
+Type: UnityEngine.Purchasing.ConfirmOrderRequest
+
+Method: UnityEngine.Purchasing.PendingOrder get_OrderToConfirm()
+
+Disassembly:
+	0x036038D8 B.NE 0x3603B00
+	0x036038DC BL 0x19C5D58
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Action`2<UnityEngine.Purchasing.PendingOrder, UnityEngine.Purchasing.Order> get_Action()
+
+Disassembly:
+	0x036038E0 LDRB W8, [X0]
+	0x036038E4 CMP W8, 0x0
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void .ctor(UnityEngine.Purchasing.PendingOrder order, System.Action`2<UnityEngine.Purchasing.PendingOrder, UnityEngine.Purchasing.Order> purchaseSuccessAction)
+
+Disassembly:
+	0x036038E8 CSET W22, NE
+	0x036038EC B 0x3603904
+	0x036038F0 MOV X23, X31
+	0x036038F4 MOV W24, W31
+	0x036038F8 MOV W22, W31
+	0x036038FC B 0x36039EC
+	0x03603900 MOV W22, W31
+	0x03603904 ADRP X8, 0x5D4000
+	0x03603908 ADD X2, X31, 0x18
+	0x0360390C MOV X0, X23
+	0x03603910 LDR X8, [X8 + 0xFA0]
+	0x03603914 LDR X3, [X25]
+	0x03603918 LDR X1, [X8]
+	0x0360391C BL 0x22CC28C
+	0x03603920 TBZ X0, 0x0, 0x3603958
+	0x03603924 LDR X0, [X31 + 0x18]
+	0x03603928 CBZ X0, 0x3603AFC
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X1, X31
+	007 Move X19, X2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move X0, X21
+	011 Move X1, X20
+	012 Move [X0+16], X20
+	013 Call 0x19C9BAC
+	014 Move [X21+24], X19
+	015 Move X1, X19
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X0, X21
+	019 Move X30, [X31+32]
+	020 Move X21, [X31+40]
+	021 Call 0x19C9BAC
+	022 Return 
+

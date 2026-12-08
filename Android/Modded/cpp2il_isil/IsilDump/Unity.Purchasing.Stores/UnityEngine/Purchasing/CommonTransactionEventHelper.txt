@@ -1,0 +1,63 @@
+Type: UnityEngine.Purchasing.CommonTransactionEventHelper
+
+Method: System.String GetTransactionName(UnityEngine.Purchasing.Product product)
+
+Disassembly:
+	0x036281D0 B.NE 0x36281BC
+	0x036281D4 MOV X0, X22
+	0x036281D8 MOVZ W2, 0x2
+	0x036281DC BL 0x19FF14C
+	0x036281E0 B 0x362820C
+	0x036281E4 LDP X20, X19, [X31 + 0x20]
+	0x036281E8 LDP X22, X21, [X31 + 0x10]
+	0x036281EC LDP X30, X23, [X31], #0x30
+	0x036281F0 RET
+	0x036281F4 MOV X20, X8
+	0x036281F8 B 0x3628220
+	0x036281FC LDR W9, [X10]
+	0x03628200 ADD W9, W9, 0x2
+	0x03628204 ADD X8, X8, W9, 0x4, SXTW
+	0x03628208 ADD X0, X8, 0x138
+	0x0362820C LDP X8, X2, [X0]
+	0x03628210 MOV X0, X22
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Compare X0, 0
+	004 JumpIfEqual {27}
+	005 Move X8, [X0+24]
+	006 Move X19, X0
+	007 Compare X8, 0
+	008 JumpIfEqual {27}
+	009 Move X0, [X8+24]
+	010 Move X1, X31
+	011 Call String.IsNullOrEmpty, X0
+	012 Move TEMP, X0
+	013 And TEMP, TEMP, 1
+	014 Compare TEMP, 1
+	015 JumpIfNotEqual {24}
+	016 Move X8, [X19+16]
+	017 Compare X8, 0
+	018 JumpIfEqual {27}
+	019 Add X8, X8, 24
+	020 Move X0, [X8]
+	021 Move X30, [X31+16]
+	022 Move X19, [X31+24]
+	023 Return X0
+	024 Move X8, [X19+24]
+	025 Compare X8, 0
+	026 JumpIfNotEqual {19}
+	027 Call 0x19C9E78
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x03628214 MOV X1, X21
+	0x03628218 BLR X8
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+

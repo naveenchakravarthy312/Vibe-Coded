@@ -1,0 +1,95 @@
+Type: System.Runtime.CompilerServices.ConfiguredTaskAwaitable+ConfiguredTaskAwaiter
+
+Method: System.Void .ctor(System.Threading.Tasks.Task task, System.Boolean continueOnCapturedContext)
+
+Disassembly:
+	0x02D21168 ADRP X0, 0xEC9000
+	0x02D2116C LDR X0, [X0 + 0x4A8]
+	0x02D21170 BL 0x19C5C00
+	0x02D21174 ADRP X0, 0xEC9000
+	0x02D21178 LDR X0, [X0 + 0x4A0]
+	0x02D2117C BL 0x19C5C00
+	0x02D21180 ADRP X0, 0xEC5000
+	0x02D21184 LDR X0, [X0 + 0x478]
+	0x02D21188 BL 0x19C5C00
+	0x02D2118C MOVZ W8, 0x1
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W19, W2
+	005 Move X20, X0
+	006 Move [X0], X1
+	007 Call 0x19C9BAC
+	008 Move [X20+8], W19
+	009 Move X20, [X31+16]
+	010 Move X19, [X31+24]
+	011 Move X30, [X31+32]
+	012 Return 
+
+Method: System.Boolean get_IsCompleted()
+
+Disassembly:
+	0x02D2119C LDR X1, [X20]
+	0x02D211A0 MOV X20, X0
+	0x02D211A4 BL 0x22C9D78
+	0x02D211A8 MOV X0, X19
+	0x02D211AC MOV X1, X20
+	0x02D211B0 STR X20, [X0 + 0x18]!
+
+ISIL:
+	001 Move X0, [X0]
+	002 Compare X0, 0
+	003 JumpIfEqual {7}
+	004 Move X1, X31
+	005 Call Task.get_IsCompleted, X0
+	006 Return X0
+	007 Move [X31-16], X30
+	008 Call 0x19C9E78
+
+Method: System.Void OnCompleted(System.Action continuation)
+
+Disassembly:
+	0x02D211B4 BL 0x19C5BAC
+	0x02D211B8 LDR X0, [X22]
+	0x02D211BC BL 0x19C5E68
+	0x02D211C0 MOV X1, X31
+	0x02D211C4 MOV X20, X0
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move W2, [X0+8]
+	003 Move W3, 1
+	004 Move X0, X8
+	005 Call TaskAwaiter.OnCompletedInternal, X0, X1, X2, X3
+	006 Return 
+
+Method: System.Void UnsafeOnCompleted(System.Action continuation)
+
+Disassembly:
+	0x02D1FE30 ADD X1, X31, 0x4
+	0x02D1FE34 BL 0x19C5D54
+	0x02D1FE38 CBNZ X19, 0x2D1FE4C
+	0x02D1FE3C BL 0x19C5E78
+	0x02D1FE40 BL 0x19C5E78
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move W2, [X0+8]
+	003 Move W3, W31
+	004 Move X0, X8
+	005 Call TaskAwaiter.OnCompletedInternal, X0, X1, X2, X3
+	006 Return 
+
+Method: System.Void GetResult()
+
+Disassembly:
+	0x02D211C8 BL 0x2E2B20C
+	0x02D211CC MOV X0, X19
+
+ISIL:
+	001 Move X0, [X0]
+	002 Call TaskAwaiter.ValidateEnd, X0
+	003 Return 
+

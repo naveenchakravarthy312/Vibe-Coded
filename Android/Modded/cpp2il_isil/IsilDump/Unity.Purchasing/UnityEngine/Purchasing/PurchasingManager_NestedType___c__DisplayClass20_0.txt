@@ -1,0 +1,44 @@
+Type: UnityEngine.Purchasing.PurchasingManager+<>c__DisplayClass20_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0366D9BC ADRP X22, 0x825000
+	0x0366D9C0 ADRP X21, 0x5AE000
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Boolean <FindProductByProductId>b__0(UnityEngine.Purchasing.Product product)
+
+Disassembly:
+	0x0366E220 LDR X0, [X0 + 0xA70]
+	0x0366E224 BL 0x19C5C00
+	0x0366E228 ADRP X0, 0x567000
+	0x0366E22C LDR X0, [X0 + 0x588]
+	0x0366E230 BL 0x19C5C00
+	0x0366E234 ADRP X0, 0x56D000
+	0x0366E238 LDR X0, [X0 + 0x5D8]
+	0x0366E23C BL 0x19C5C00
+	0x0366E240 ADRP X0, 0x56D000
+	0x0366E244 LDR X0, [X0 + 0x5E0]
+	0x0366E248 BL 0x19C5C00
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Compare X1, 0
+	003 JumpIfEqual {14}
+	004 Move X8, [X1+16]
+	005 Compare X8, 0
+	006 JumpIfEqual {14}
+	007 Move X8, [X8+16]
+	008 Move X1, [X0+16]
+	009 Move X2, X31
+	010 Move X0, X8
+	011 Move X30, [X31+16]
+	012 Call String.op_Equality, X0, X1
+	013 Return X0
+	014 Call 0x19C9E78
+

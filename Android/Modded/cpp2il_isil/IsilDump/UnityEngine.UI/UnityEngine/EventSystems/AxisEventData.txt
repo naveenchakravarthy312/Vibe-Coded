@@ -1,0 +1,108 @@
+Type: UnityEngine.EventSystems.AxisEventData
+
+Method: UnityEngine.Vector2 get_moveVector()
+
+Disassembly:
+	0x039A74E0 ADD X0, X8, 0x138
+	0x039A74E4 LDP X3, X2, [X0]
+
+ISIL:
+	001 Move S0, [X0+32]
+	002 Move S1, [X0+36]
+	003 Return X0
+
+Method: System.Void set_moveVector(UnityEngine.Vector2 value)
+
+Disassembly:
+	0x039A74E8 MOV X0, X19
+	0x039A74EC MOV X1, X20
+
+ISIL:
+	001 Move [X0+32], S0
+	002 Move [X0+40], S1
+	003 Return 
+
+Method: UnityEngine.EventSystems.MoveDirection get_moveDir()
+
+Disassembly:
+	0x039A74F0 LDP X20, X19, [X31 + 0x20]
+	0x039A74F4 LDP X22, X21, [X31 + 0x10]
+
+ISIL:
+	001 Move W0, [X0+40]
+	002 Return X0
+
+Method: System.Void set_moveDir(UnityEngine.EventSystems.MoveDirection value)
+
+Disassembly:
+	0x039A74F8 LDR X30, [X31], #0x30
+	0x039A74FC BR X3
+
+ISIL:
+	001 Move [X0+40], W1
+	002 Return 
+
+Method: System.Void .ctor(UnityEngine.EventSystems.EventSystem eventSystem)
+
+Disassembly:
+	0x039A7500 BL 0x19C5E78
+	0x039A7504 STR X30, [X31 - 0x30]!
+	0x039A7508 STP X22, X21, [X31 + 0x10]
+	0x039A750C STP X20, X19, [X31 + 0x20]
+	0x039A7510 ADRP X22, 0x4F0000
+	0x039A7514 ADRP X21, 0x239000
+	0x039A7518 MOV X20, X1
+	0x039A751C LDRB W8, [X22 + 0x269]
+	0x039A7520 LDR X21, [X21 + 0xBF8]
+	0x039A7524 MOV X19, X0
+	0x039A7528 TBNZ X8, 0x0, 0x39A7558
+	0x039A752C ADRP X0, 0x28D000
+	0x039A7530 LDR X0, [X0 + 0x320]
+	0x039A7534 BL 0x19C5C00
+	0x039A7538 ADRP X0, 0x239000
+	0x039A753C LDR X0, [X0 + 0xBF8]
+	0x039A7540 BL 0x19C5C00
+	0x039A7544 ADRP X0, 0x28D000
+	0x039A7548 LDR X0, [X0 + 0x368]
+	0x039A754C BL 0x19C5C00
+	0x039A7550 MOVZ W8, 0x1
+	0x039A7554 STRB W8, [X22 + 0x269]
+	0x039A7558 LDR X0, [X21]
+	0x039A755C ADRP X21, 0x28D000
+	0x039A7560 LDR W8, [X0 + 0xE4]
+	0x039A7564 LDR X21, [X21 + 0x320]
+	0x039A7568 CBNZ W8, 0x39A7570
+	0x039A756C BL 0x19C5D4C
+	0x039A7570 LDR X1, [X21]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X20, X1
+	005 Move X1, X31
+	006 Move X19, X0
+	007 Call Object..ctor, X0
+	008 Move X0, X19
+	009 Move X1, X20
+	010 Move [X0+24], X20
+	011 Call 0x19C9BAC
+	012 Move W8, [0x4E5A5E]
+	013 Compare W8, 0
+	014 Invalid "Jump target not found in method."
+	015 Move X0, [0x237670]
+	016 Call 0x19C9C00
+	017 Move W8, 1
+	018 Move [X20+2654], W8
+	019 Move X8, [0x237670]
+	020 Move X8, [X8]
+	021 Move X8, [X8+184]
+	022 Move D0, [X8]
+	023 Move W8, 4
+	024 Move [X19+40], W8
+	025 Move [X19+32], D0
+	026 Move X20, [X31+16]
+	027 Move X19, [X31+24]
+	028 Move X30, [X31+32]
+	029 Return 
+

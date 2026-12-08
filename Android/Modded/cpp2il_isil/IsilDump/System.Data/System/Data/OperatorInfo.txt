@@ -1,0 +1,43 @@
+Type: System.Data.OperatorInfo
+
+Method: System.Void .ctor(System.Data.Nodes type, System.Int32 op, System.Int32 pri)
+
+Disassembly:
+	0x031580C0 MOV X0, X1
+	0x031580C4 BL 0x19C5D4C
+	0x031580C8 LDR X1, [X20]
+	0x031580CC MOV X0, X19
+	0x031580D0 BL 0x178A390
+	0x031580D4 LDP X8, X1, [X0]
+	0x031580D8 MOV X2, X31
+	0x031580DC MOV X0, X8
+	0x031580E0 BL 0x2E47B5C
+	0x031580E4 B 0x31581C4
+	0x031580E8 ADRP X20, 0xA88000
+	0x031580EC LDR X20, [X20 + 0x6B0]
+	0x031580F0 LDR X1, [X20]
+	0x031580F4 LDR W8, [X1 + 0xE4]
+	0x031580F8 CBNZ W8, 0x3158108
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move W21, W1
+	007 Move X1, X31
+	008 Move W19, W3
+	009 Move W20, W2
+	010 Move X22, X0
+	011 Call Object..ctor, X0
+	012 Move [X22+16], W21
+	013 Move [X22+20], W20
+	014 Move [X22+24], W19
+	015 Move X20, [X31+32]
+	016 Move X19, [X31+40]
+	017 Move X22, [X31+16]
+	018 Move X21, [X31+24]
+	019 Move X30, [X31+48]
+	020 Return 
+

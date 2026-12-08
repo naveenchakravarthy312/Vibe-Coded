@@ -1,0 +1,258 @@
+Type: Unity.Burst.Intrinsics.v64
+
+Method: System.Void .ctor(System.Byte b)
+
+Disassembly:
+	0x034E35F8 MOVI V0.2D, 0x0
+	0x034E35FC STP V0, V0, [X21]
+	0x034E3600 STP X22, X19, [X21]
+	0x034E3604 LDP X20, X19, [X31 + 0x20]
+	0x034E3608 STP X0, X1, [X21 + 0x10]
+
+ISIL:
+	001 Or X8, X31, 0x101010101010101
+	002 And X9, X1, 255
+	003 Multiply X8, X9, X8
+	004 Move [X0], X8
+	005 Return 
+
+Method: System.Void .ctor(System.Byte a, System.Byte b, System.Byte c, System.Byte d, System.Byte e, System.Byte f, System.Byte g, System.Byte h)
+
+Disassembly:
+	0x034E360C LDP X22, X21, [X31 + 0x10]
+	0x034E3610 LDR X30, [X31], #0x30
+	0x034E3614 RET
+	0x034E3618 STR X30, [X31 - 0x30]!
+	0x034E361C STP X22, X21, [X31 + 0x10]
+	0x034E3620 STP X20, X19, [X31 + 0x20]
+	0x034E3624 MOV X19, X1
+	0x034E3628 MOV X20, X0
+	0x034E362C LDR X0, [X0]
+	0x034E3630 LDP X2, X3, [X19]
+	0x034E3634 LDR X1, [X20 + 0x8]
+
+ISIL:
+	001 Move W8, [X31]
+	002 Move [X0], X31
+	003 Move [X0], W1
+	004 Move [X0+1], W2
+	005 Move [X0+2], W3
+	006 Move [X0+3], W4
+	007 Move [X0+4], W5
+	008 Move [X0+5], W6
+	009 Move [X0+6], W7
+	010 Move [X0+7], W8
+	011 Return 
+
+Method: System.Void .ctor(System.SByte b)
+
+Disassembly:
+	0x034E3638 MOV X4, X31
+	0x034E363C MOV X21, X8
+	0x034E3640 BL 0x34EC8F4
+	0x034E3644 MOV X22, X0
+	0x034E3648 LDP X0, X8, [X20 + 0x10]
+
+ISIL:
+	001 Or X8, X31, 0x101010101010101
+	002 And X9, X1, 255
+	003 Multiply X8, X9, X8
+	004 Move [X0], X8
+	005 Return 
+
+Method: System.Void .ctor(System.SByte a, System.SByte b, System.SByte c, System.SByte d, System.SByte e, System.SByte f, System.SByte g, System.SByte h)
+
+Disassembly:
+	0x034E364C LDP X2, X3, [X19 + 0x10]
+	0x034E3650 MOV X19, X1
+	0x034E3654 MOV X4, X31
+	0x034E3658 MOV X1, X8
+	0x034E365C BL 0x34EC8F4
+	0x034E3660 MOVI V0.2D, 0x0
+	0x034E3664 STP V0, V0, [X21]
+	0x034E3668 STP X22, X19, [X21]
+	0x034E366C LDP X20, X19, [X31 + 0x20]
+	0x034E3670 STP X0, X1, [X21 + 0x10]
+	0x034E3674 LDP X22, X21, [X31 + 0x10]
+
+ISIL:
+	001 Move W8, [X31]
+	002 Move [X0], X31
+	003 Move [X0], W1
+	004 Move [X0+1], W2
+	005 Move [X0+2], W3
+	006 Move [X0+3], W4
+	007 Move [X0+4], W5
+	008 Move [X0+5], W6
+	009 Move [X0+6], W7
+	010 Move [X0+7], W8
+	011 Return 
+
+Method: System.Void .ctor(System.Int16 v)
+
+Disassembly:
+	0x034E3678 LDR X30, [X31], #0x30
+	0x034E367C RET
+	0x034E3680 STP X30, X25, [X31 - 0x40]!
+
+ISIL:
+	001 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	002 Move [X0], D0
+	003 Return 
+
+Method: System.Void .ctor(System.Int16 a, System.Int16 b, System.Int16 c, System.Int16 d)
+
+Disassembly:
+	0x034E3684 STP X24, X23, [X31 + 0x10]
+	0x034E3688 STP X22, X21, [X31 + 0x20]
+	0x034E368C STP X20, X19, [X31 + 0x30]
+	0x034E3690 ADRP X23, 0x9AE000
+	0x034E3694 ADRP X22, 0x6FE000
+	0x034E3698 MOV X20, X1
+
+ISIL:
+	001 Move [X0], X31
+	002 NotImplemented "Instruction STRH not yet implemented."
+	003 NotImplemented "Instruction STRH not yet implemented."
+	004 NotImplemented "Instruction STRH not yet implemented."
+	005 NotImplemented "Instruction STRH not yet implemented."
+	006 Return 
+
+Method: System.Void .ctor(System.UInt16 v)
+
+Disassembly:
+	0x034E369C LDRB W9, [X23 + 0x905]
+	0x034E36A0 LDR X22, [X22 + 0x770]
+	0x034E36A4 MOV X21, X0
+
+ISIL:
+	001 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	002 Move [X0], D0
+	003 Return 
+
+Method: System.Void .ctor(System.UInt16 a, System.UInt16 b, System.UInt16 c, System.UInt16 d)
+
+Disassembly:
+	0x034E36A8 MOV X19, X8
+	0x034E36AC TBNZ X9, 0x0, 0x34E36C4
+	0x034E36B0 ADRP X0, 0x6FE000
+	0x034E36B4 LDR X0, [X0 + 0x770]
+	0x034E36B8 BL 0x19C5C00
+	0x034E36BC MOVZ W8, 0x1
+
+ISIL:
+	001 Move [X0], X31
+	002 NotImplemented "Instruction STRH not yet implemented."
+	003 NotImplemented "Instruction STRH not yet implemented."
+	004 NotImplemented "Instruction STRH not yet implemented."
+	005 NotImplemented "Instruction STRH not yet implemented."
+	006 Return 
+
+Method: System.Void .ctor(System.Int32 v)
+
+Disassembly:
+	0x034E36C0 STRB W8, [X23 + 0x905]
+	0x034E36C4 LDR X0, [X22]
+	0x034E36C8 LDP X22, X23, [X21]
+
+ISIL:
+	001 Move [X0], X31
+	002 Move [X0], W1
+	003 Move [X0+4], W1
+	004 Return 
+
+Method: System.Void .ctor(System.Int32 a, System.Int32 b)
+
+Disassembly:
+	0x034E36CC LDP X24, X25, [X20]
+	0x034E36D0 LDR W8, [X0 + 0xE4]
+	0x034E36D4 CBNZ W8, 0x34E36DC
+
+ISIL:
+	001 Move [X0], X31
+	002 Move [X0], W1
+	003 Move [X0+4], W2
+	004 Return 
+
+Method: System.Void .ctor(System.UInt32 v)
+
+Disassembly:
+	0x034E36D8 BL 0x19C5D4C
+	0x034E36DC MOV X0, X22
+	0x034E36E0 MOV X1, X23
+
+ISIL:
+	001 Move [X0], X31
+	002 Move [X0], W1
+	003 Move [X0+4], W1
+	004 Return 
+
+Method: System.Void .ctor(System.UInt32 a, System.UInt32 b)
+
+Disassembly:
+	0x034E36E4 MOV X2, X24
+	0x034E36E8 MOV X3, X25
+	0x034E36EC MOV X4, X31
+
+ISIL:
+	001 Move [X0], X31
+	002 Move [X0], W1
+	003 Move [X0+4], W2
+	004 Return 
+
+Method: System.Void .ctor(System.Single f)
+
+Disassembly:
+	0x034E36F0 BL 0x34F1068
+	0x034E36F4 MOV X22, X0
+	0x034E36F8 LDP X0, X8, [X21 + 0x10]
+
+ISIL:
+	001 Move [X0], X31
+	002 Move [X0], S0
+	003 Move [X0+8], S0
+	004 Return 
+
+Method: System.Void .ctor(System.Single a, System.Single b)
+
+Disassembly:
+	0x034E36FC LDP X2, X3, [X20 + 0x10]
+	0x034E3700 MOV X20, X1
+	0x034E3704 MOV X4, X31
+
+ISIL:
+	001 Move [X0], X31
+	002 Move [X0], S0
+	003 Move [X0+8], S1
+	004 Return 
+
+Method: System.Void .ctor(System.Double a)
+
+Disassembly:
+	0x034E3708 MOV X1, X8
+	0x034E370C BL 0x34F1068
+
+ISIL:
+	001 Move [X0], D0
+	002 Return 
+
+Method: System.Void .ctor(System.Int64 a)
+
+Disassembly:
+	0x034E3710 MOVI V0.2D, 0x0
+	0x034E3714 LDP X24, X23, [X31 + 0x10]
+
+ISIL:
+	001 Move [X0], X1
+	002 Return 
+
+Method: System.Void .ctor(System.UInt64 a)
+
+Disassembly:
+	0x034E3718 STP V0, V0, [X19]
+	0x034E371C STP X22, X20, [X19]
+
+ISIL:
+	001 Move [X0], X1
+	002 Return 
+

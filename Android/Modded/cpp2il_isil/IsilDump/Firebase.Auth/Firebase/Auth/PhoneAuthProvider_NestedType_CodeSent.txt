@@ -1,0 +1,155 @@
+Type: Firebase.Auth.PhoneAuthProvider+CodeSent
+
+Method: System.Void .ctor(System.Object object, System.IntPtr method)
+
+Disassembly:
+	0x01BE93AC CBZ X0, 0x1BE93D8
+	0x01BE93B0 ADRP X8, 0x1FF3000
+	0x01BE93B4 MOV X20, X0
+	0x01BE93B8 LDR X8, [X8 + 0x360]
+	0x01BE93BC LDR X0, [X8]
+	0x01BE93C0 BL 0x19C5E68
+	0x01BE93C4 MOV X1, X20
+	0x01BE93C8 MOV W2, W31
+	0x01BE93CC MOV X19, X0
+	0x01BE93D0 BL 0x1BE943C
+	0x01BE93D4 B 0x1BE93DC
+	0x01BE93D8 MOV X19, X31
+	0x01BE93DC LDR X0, [X21]
+	0x01BE93E0 LDR W8, [X0 + 0xE4]
+	0x01BE93E4 CBNZ W8, 0x1BE93EC
+	0x01BE93E8 BL 0x19C5D4C
+	0x01BE93EC MOV X0, X31
+	0x01BE93F0 BL 0x1BC2194
+	0x01BE93F4 TBNZ X0, 0x0, 0x1BE9408
+	0x01BE93F8 MOV X0, X19
+	0x01BE93FC LDP X20, X19, [X31 + 0x10]
+	0x01BE9400 LDP X30, X21, [X31], #0x20
+	0x01BE9404 RET
+	0x01BE9408 ADRP X0, 0x1FF1000
+	0x01BE940C LDR X0, [X0 + 0xDF8]
+	0x01BE9410 BL 0x19C5C14
+	0x01BE9414 BL 0x177D430
+	0x01BE9418 MOV X0, X31
+	0x01BE941C BL 0x1BC221C
+	0x01BE9420 MOV X19, X0
+	0x01BE9424 ADRP X0, 0x1FF3000
+	0x01BE9428 LDR X0, [X0 + 0x848]
+	0x01BE942C BL 0x19C5C14
+	0x01BE9430 MOV X1, X0
+	0x01BE9434 MOV X0, X19
+	0x01BE9438 BL 0x19C5D3C
+	0x01BE943C SUB X31, X31, 0x40
+	0x01BE9440 STP X30, X23, [X31 + 0x10]
+	0x01BE9444 STP X22, X21, [X31 + 0x20]
+	0x01BE9448 STP X20, X19, [X31 + 0x30]
+	0x01BE944C ADRP X22, 0x22A0000
+	0x01BE9450 ADRP X23, 0x1FF3000
+	0x01BE9454 MOV W21, W2
+	0x01BE9458 LDRB W8, [X22 + 0x536]
+	0x01BE945C LDR X23, [X23 + 0x338]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X8, [X2+8]
+	007 Move X21, X2
+	008 Move X20, X1
+	009 Move X19, X0
+	010 Move [X0+40], X2
+	011 Move [X0+16], X8
+	012 Move [X0+32], X1
+	013 Call 0x19C9BAC
+	014 Move W22, [X21+82]
+	015 Move X0, X21
+	016 Move [X19+64], X19
+	017 Call 0x19C9CD4
+	018 Move TEMP, X0
+	019 And TEMP, TEMP, 1
+	020 Compare TEMP, 1
+	021 JumpIfNotEqual {24}
+	022 NotImplemented "Instruction CMP not yet implemented."
+	023 Add X8, X8, 372
+	024 NotImplemented "Instruction CMP not yet implemented."
+	025 Add X8, X8, 340
+	026 Move [X19+24], X8
+	027 Compare X20, 0
+	028 Invalid "Jump target not found in method."
+	029 Move X8, [X19+16]
+	030 Move X9, [X19+32]
+	031 Move [X19+24], X8
+	032 Move [X19+64], X9
+	033 Add X8, X8, 252
+	034 Move [X19+56], X8
+	035 Move X20, [X31+32]
+	036 Move X19, [X31+40]
+	037 Move X22, [X31+16]
+	038 Move X21, [X31+24]
+	039 Move X30, [X31+48]
+	040 Return 
+	041 Add X1, X1, 805
+	042 Move X0, X31
+	043 Call 0x19C9E94
+	044 Move X1, X31
+	045 Call 0x19C9D3C
+
+Method: System.Void Invoke(System.String verificationId, Firebase.Auth.ForceResendingToken forceResendingToken)
+
+Disassembly:
+	0x01BE9460 MOV X20, X1
+	0x01BE9464 MOV X19, X0
+	0x01BE9468 TBNZ X8, 0x0, 0x1BE9480
+	0x01BE946C ADRP X0, 0x1FF3000
+	0x01BE9470 LDR X0, [X0 + 0x338]
+
+ISIL:
+	001 Move X8, [X0+64]
+	002 Move X3, [X0+40]
+	003 Move X4, [X0+24]
+	004 Move X0, X8
+	005 CallNoReturn X4
+
+Method: System.IAsyncResult BeginInvoke(System.String verificationId, Firebase.Auth.ForceResendingToken forceResendingToken, System.AsyncCallback callback, System.Object object)
+
+Disassembly:
+	0x01BE9474 BL 0x19C5C00
+	0x01BE9478 MOVZ W8, 0x1
+	0x01BE947C STRB W8, [X22 + 0x536]
+	0x01BE9480 LDR X0, [X23]
+	0x01BE9484 LDR W8, [X0 + 0xE4]
+	0x01BE9488 CBNZ W8, 0x1BE9490
+	0x01BE948C BL 0x19C5D4C
+	0x01BE9490 MOV X0, X20
+	0x01BE9494 MOV X1, X31
+	0x01BE9498 BL 0x1C02BD8
+
+ISIL:
+	001 Subtract X31, X31, 48
+	002 Move [X31+24], X31
+	003 Move [X31+32], X30
+	004 Move [X31+8], X1
+	005 Move [X31+16], X2
+	006 Add X1, X31, 8
+	007 Move X2, X3
+	008 Move X3, X4
+	009 Call 0x19C9BBC
+	010 Move X30, [X31+32]
+	011 Add X31, X31, 48
+	012 Return X0
+
+Method: System.Void EndInvoke(System.IAsyncResult result)
+
+Disassembly:
+	0x01BE949C MOV X1, X0
+	0x01BE94A0 AND W2, W21, 0x1
+	0x01BE94A4 MOV X0, X19
+
+ISIL:
+	001 Move X0, X1
+	002 Move X1, X31
+	003 Call 0x19C9BC0
+	004 Return 
+

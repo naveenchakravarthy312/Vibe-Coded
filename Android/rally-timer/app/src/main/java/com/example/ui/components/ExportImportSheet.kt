@@ -58,7 +58,7 @@ import com.example.ui.theme.ScratchpadMonoFontFamily
 fun ExportImportSheet(
     onExportJson: () -> String,
     onExportCsv: () -> String,
-    onImportJson: (String) -> Pair<Boolean, String>,
+    onImportJson: (String, (Boolean, String) -> Unit) -> Unit,
     onShowToast: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -115,10 +115,11 @@ fun ExportImportSheet(
                     if (trimmed.startsWith("Rally,Stage") || trimmed.startsWith("\"Rally\"") || trimmed.contains("\",\"")) {
                         onShowToast("Selected file is CSV. Please choose a JSON backup file.")
                     } else {
-                        val (success, message) = onImportJson(trimmed)
-                        onShowToast(message)
-                        if (success) {
-                            onDismiss()
+                        onImportJson(trimmed) { success, message ->
+                            onShowToast(message)
+                            if (success) {
+                                onDismiss()
+                            }
                         }
                     }
                 }
@@ -352,11 +353,12 @@ fun ExportImportSheet(
                 Button(
                     onClick = {
                         if (importText.isNotBlank()) {
-                            val (success, message) = onImportJson(importText.trim())
-                            onShowToast(message)
-                            if (success) {
-                                importText = ""
-                                onDismiss()
+                            onImportJson(importText.trim()) { success, message ->
+                                onShowToast(message)
+                                if (success) {
+                                    importText = ""
+                                    onDismiss()
+                                }
                             }
                         }
                     },

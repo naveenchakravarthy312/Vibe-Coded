@@ -1,0 +1,68 @@
+Type: Unity.Collections.LowLevel.Unsafe.NativeBitArrayUnsafeUtility
+
+Method: Unity.Collections.NativeBitArray ConvertExistingDataToNativeBitArray(System.Void* ptr, System.Int32 sizeInBytes, Unity.Collections.AllocatorManager+AllocatorHandle allocator)
+
+Disassembly:
+	0x0351CF10 AND X0, X23, 0xFFFF
+	0x0351CF14 AND X1, X22, 0xFFFF
+	0x0351CF18 MOV W2, W20
+	0x0351CF1C MOV X3, X31
+	0x0351CF20 BL 0x354AF18
+	0x0351CF24 MOV W20, W0
+	0x0351CF28 AND X0, X23, 0xFFFF
+	0x0351CF2C AND X1, X22, 0xFFFF
+	0x0351CF30 MOV W2, W19
+	0x0351CF34 MOV X3, X31
+	0x0351CF38 BL 0x354AF18
+	0x0351CF3C MOVZ W8, 0x1000000
+	0x0351CF40 ANDS W31, W0, 0x1
+	0x0351CF44 MOVZ W9, 0x10000
+	0x0351CF48 CSEL W8, W8, W31, NE
+	0x0351CF4C ANDS W31, W20, 0x1
+	0x0351CF50 MOVZ W10, 0x100
+	0x0351CF54 CSEL W9, W9, W31, NE
+	0x0351CF58 ANDS W31, W21, 0x1
+	0x0351CF5C CSEL W10, W10, W31, NE
+	0x0351CF60 LDP X20, X19, [X31 + 0x30]
+	0x0351CF64 BFM W10, W24, 0x0, 0x0
+	0x0351CF68 LDP X22, X21, [X31 + 0x20]
+	0x0351CF6C LDP X24, X23, [X31 + 0x10]
+	0x0351CF70 ORR W8, W9, W8, 0x0
+	0x0351CF74 ORR W0, W10, W8, 0x0
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move W20, W1
+	007 Move X21, X0
+	008 Move W0, 4
+	009 Move X1, X31
+	010 Move X19, X2
+	011 Call AllocatorHandle.op_Implicit, X0
+	012 Move W0, W0
+	013 Call UnsafeBitArray.Alloc, X0
+	014 Move W8, W20
+	015 ShiftRight W8, 29
+	016 And W8, W8, 0xFFFFFFF
+	017 Move X22, X0
+	018 Move [X0], X21
+	019 Move [X0+16], W19
+	020 Move [X0+20], W31
+	021 Move X1, X31
+	022 Move [X0+8], W8
+	023 Move [X0+12], W8
+	024 Move W0, 4
+	025 Call AllocatorHandle.op_Implicit, X0
+	026 Move W8, W0
+	027 Move X0, X22
+	028 Move X20, [X31+32]
+	029 Move X19, [X31+40]
+	030 Move W1, W8
+	031 Move X22, [X31+16]
+	032 Move X21, [X31+24]
+	033 Move X30, [X31+48]
+	034 Return X0
+

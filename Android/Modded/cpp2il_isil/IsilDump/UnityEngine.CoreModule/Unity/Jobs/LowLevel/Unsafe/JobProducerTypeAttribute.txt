@@ -1,0 +1,35 @@
+Type: Unity.Jobs.LowLevel.Unsafe.JobProducerTypeAttribute
+
+Method: System.Void .ctor(System.Type producerType)
+
+Disassembly:
+	0x036B1194 LDR X8, [X21 + 0xF88]
+	0x036B1198 LDR X20, [X20 + 0x130]
+	0x036B119C CBNZ X8, 0x36B11B4
+	0x036B11A0 ADRP X0, 0xFFFFFFFFFD40C000
+	0x036B11A4 ADD X0, X0, 0xDFF
+	0x036B11A8 BL 0x19C5BC4
+	0x036B11AC MOV X8, X0
+	0x036B11B0 STR X0, [X21 + 0xF88]
+	0x036B11B4 MOV X0, X19
+	0x036B11B8 BLR X8
+	0x036B11BC LDR X1, [X20]
+	0x036B11C0 LDP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Attribute..ctor, X0
+	008 Move [X20+16], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+

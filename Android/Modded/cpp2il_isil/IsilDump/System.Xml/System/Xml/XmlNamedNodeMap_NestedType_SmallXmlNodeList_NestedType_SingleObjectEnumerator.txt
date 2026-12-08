@@ -1,0 +1,121 @@
+Type: System.Xml.XmlNamedNodeMap+SmallXmlNodeList+SingleObjectEnumerator
+
+Method: System.Void .ctor(System.Object value)
+
+Disassembly:
+	0x03325CC4 MOV X0, X20
+	0x03325CC8 BL 0x332589C
+	0x03325CCC LDR X8, [X20 + 0x60]
+	0x03325CD0 CBZ X8, 0x3325CF4
+	0x03325CD4 LDR W9, [X8 + 0x18]
+	0x03325CD8 CMP W9, W19
+	0x03325CDC B.LS 0x3325CF8
+	0x03325CE0 ADD X8, X8, W19, 0x4, SXTW
+	0x03325CE4 LDP X20, X19, [X31 + 0x10]
+	0x03325CE8 LDR X0, [X8 + 0x28]
+	0x03325CEC LDR X30, [X31], #0x20
+	0x03325CF0 RET
+	0x03325CF4 BL 0x19C5E78
+	0x03325CF8 BL 0x19C5E80
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move TEMP, 0
+	006 Not TEMP
+	007 Move W8, TEMP
+	008 Move X1, X31
+	009 Move X20, X0
+	010 Move [X0+24], W8
+	011 Call Object..ctor, X0
+	012 Move [X20+16], X19
+	013 Move X0, X20
+	014 Move X1, X19
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move X30, [X31+32]
+	018 Call 0x19C9BAC
+	019 Return 
+
+Method: System.Object get_Current()
+
+Disassembly:
+	0x03325CFC STR X30, [X31 - 0x30]!
+	0x03325D00 STP X22, X21, [X31 + 0x10]
+	0x03325D04 STP X20, X19, [X31 + 0x20]
+	0x03325D08 LDR W8, [X0 + 0x48]
+	0x03325D0C MOV X19, X0
+	0x03325D10 MOV X20, X1
+	0x03325D14 ADDS W31, W8, 0x1
+	0x03325D18 B.NE 0x3325D28
+	0x03325D1C MOV X0, X19
+	0x03325D20 BL 0x332589C
+	0x03325D24 LDR W8, [X19 + 0x48]
+	0x03325D28 CMP W8, 0x1
+	0x03325D2C B.LT 0x3325D74
+	0x03325D30 MOV X21, X31
+	0x03325D34 MOVZ W22, 0x20
+	0x03325D38 LDR X8, [X19 + 0x60]
+	0x03325D3C CBZ X8, 0x3325D8C
+	0x03325D40 LDR W9, [X8 + 0x18]
+
+ISIL:
+	001 Move W8, [X0+24]
+	002 Compare W8, 0
+	003 JumpIfNotEqual {6}
+	004 Move X0, [X0+16]
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Move [X31-8], X19
+	008 Move X0, [0x8B3D30]
+	009 Call 0x19C9C14
+	010 Call 0x19C9E68
+	011 Move X1, X31
+	012 Move X19, X0
+	013 Call InvalidOperationException..ctor, X0
+	014 Move X0, [0x8EA360]
+	015 Call 0x19C9C14
+	016 Move X1, X0
+	017 Move X0, X19
+	018 Call 0x19C9D3C
+
+Method: System.Boolean MoveNext()
+
+Disassembly:
+	0x03325D44 CMP X21, X9
+	0x03325D48 B.CS 0x3325D90
+	0x03325D4C LDR X0, [X8, X22, LSL]
+	0x03325D50 MOV X1, X20
+	0x03325D54 MOV X2, X31
+	0x03325D58 BL 0x2C7C9CC
+	0x03325D5C TBNZ X0, 0x0, 0x3325D78
+
+ISIL:
+	001 Move W9, [X0+24]
+	002 Move X8, X0
+	003 NotImplemented "Instruction ORN not yet implemented."
+	004 Move W0, W9
+	005 ShiftRight W0, 31
+	006 And W0, W0, 0x7FFFFFFF
+	007 Move W9, W10
+	008 ShiftRight W9, 31
+	009 And W9, W9, 0x7FFFFFFF
+	010 Move [X8+24], W9
+	011 Return X0
+
+Method: System.Void Reset()
+
+Disassembly:
+	0x03325D60 LDRSW X8, [X19 + 0x48]
+	0x03325D64 ADD X21, X21, 0x1
+	0x03325D68 ADD X22, X22, 0x10
+
+ISIL:
+	001 Move TEMP, 0
+	002 Not TEMP
+	003 Move W8, TEMP
+	004 Move [X0+24], W8
+	005 Return 
+

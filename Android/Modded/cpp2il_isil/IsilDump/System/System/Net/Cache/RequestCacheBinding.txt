@@ -1,0 +1,91 @@
+Type: System.Net.Cache.RequestCacheBinding
+
+Method: System.Void .ctor(System.Net.Cache.RequestCache requestCache, System.Net.Cache.RequestCacheValidator cacheValidator, System.Net.Cache.RequestCachePolicy policy)
+
+Disassembly:
+	0x033BAE6C BL 0x19C5C14
+	0x033BAE70 MOV X1, X0
+	0x033BAE74 MOV X0, X19
+	0x033BAE78 BL 0x19C5D3C
+	0x033BAE7C ADRP X0, 0x853000
+	0x033BAE80 LDR X0, [X0 + 0x9C8]
+	0x033BAE84 BL 0x19C5C14
+	0x033BAE88 MOV X1, X31
+	0x033BAE8C BL 0x2C60278
+	0x033BAE90 MOV X19, X0
+	0x033BAE94 ADRP X0, 0x81A000
+	0x033BAE98 LDR X0, [X0 + 0xA90]
+	0x033BAE9C BL 0x19C5C14
+	0x033BAEA0 BL 0x19C5E68
+	0x033BAEA4 MOV X1, X19
+	0x033BAEA8 MOV X2, X31
+	0x033BAEAC MOV X20, X0
+	0x033BAEB0 BL 0x2DE4CEC
+	0x033BAEB4 ADRP X0, 0x853000
+	0x033BAEB8 LDR X0, [X0 + 0x9C0]
+	0x033BAEBC BL 0x19C5C14
+	0x033BAEC0 MOV X1, X0
+	0x033BAEC4 MOV X0, X20
+	0x033BAEC8 BL 0x19C5D3C
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X21, X1
+	007 Move X1, X31
+	008 Move X19, X3
+	009 Move X20, X2
+	010 Move X22, X0
+	011 Call Object..ctor, X0
+	012 Move X0, X22
+	013 Move X1, X21
+	014 Move [X0+16], X21
+	015 Call 0x19C9BAC
+	016 Move X0, X22
+	017 Move X1, X20
+	018 Move [X0+24], X20
+	019 Call 0x19C9BAC
+	020 Move [X22+32], X19
+	021 Move X0, X22
+	022 Move X1, X19
+	023 Move X20, [X31+32]
+	024 Move X19, [X31+40]
+	025 Move X22, [X31+16]
+	026 Move X21, [X31+24]
+	027 Move X30, [X31+48]
+	028 Call 0x19C9BAC
+	029 Return 
+
+Method: System.Net.Cache.RequestCache get_Cache()
+
+Disassembly:
+	0x033BAF04 MOV X22, X1
+	0x033BAF08 MOV X20, X0
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Net.Cache.RequestCacheValidator get_Validator()
+
+Disassembly:
+	0x033BAF0C STP X1, X2, [X31 + 0x10]
+	0x033BAF10 TBNZ X8, 0x0, 0x33BAFE8
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Net.Cache.RequestCachePolicy get_Policy()
+
+Disassembly:
+	0x033BAF14 ADRP X0, 0x828000
+	0x033BAF18 LDR X0, [X0 + 0x488]
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+

@@ -1,0 +1,26 @@
+Type: System.Xml.Schema.XmlSchemaPatternFacet
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0329FBE4 LDR X8, [X31 + 0x20]
+	0x0329FBE8 MOV X20, X0
+	0x0329FBEC STR X0, [X8]
+	0x0329FBF0 CBZ X0, 0x329FC4C
+	0x0329FBF4 LDR X8, [X20]
+	0x0329FBF8 LDR X1, [X22]
+	0x0329FBFC LDRH W9, [X8 + 0x12E]
+	0x0329FC00 CBZ X9, 0x329FC24
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X1, X31
+	004 Move X19, X0
+	005 Call Object..ctor, X0
+	006 Move W8, 4
+	007 Move [X19+92], W8
+	008 Move X30, [X31+16]
+	009 Move X19, [X31+24]
+	010 Return 
+

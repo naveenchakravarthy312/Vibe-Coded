@@ -1,0 +1,72 @@
+Type: System.Xml.XmlConfiguration.XmlReaderSection
+
+Method: System.Boolean get_ProhibitDefaultUrlResolver()
+
+Disassembly:
+	0x03377154 LDP X20, X19, [X31 + 0x20]
+	0x03377158 LDP X22, X21, [X31 + 0x10]
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+
+Method: System.Xml.XmlResolver CreateDefaultResolver()
+
+Disassembly:
+	0x0337715C LDR X30, [X31], #0x30
+	0x03377160 RET
+	0x03377164 LDR W9, [X10]
+	0x03377168 ADD W9, W9, 0x1
+	0x0337716C ADD X8, X8, W9, 0x4, SXTW
+	0x03377170 ADD X0, X8, 0x138
+	0x03377174 LDP X4, X3, [X0]
+	0x03377178 MOV X0, X21
+	0x0337717C MOV X1, X19
+	0x03377180 MOV W2, W20
+	0x03377184 LDP X20, X19, [X31 + 0x20]
+	0x03377188 LDP X22, X21, [X31 + 0x10]
+	0x0337718C LDR X30, [X31], #0x30
+	0x03377190 BR X4
+	0x03377194 ADRP X0, 0x895000
+	0x03377198 LDR X0, [X0 + 0x618]
+	0x0337719C BL 0x19C5C14
+	0x033771A0 MOV X1, X0
+	0x033771A4 MOV X0, X19
+	0x033771A8 BL 0x19C5D3C
+	0x033771AC STR X30, [X31 - 0x50]!
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W8, [0xB1DDF7]
+	005 Move X20, [0x894E28]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0x894E28]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X19+3575], W8
+	014 Move X0, [X20]
+	015 Call 0x19C9E68
+	016 Move X1, X31
+	017 Move X19, X0
+	018 Call XmlUrlResolver..ctor, X0
+	019 Move X0, X19
+	020 Move X20, [X31+16]
+	021 Move X19, [X31+24]
+	022 Move X30, [X31+32]
+	023 Return X0
+
+Method: System.Boolean get_CollapseWhiteSpaceIntoEmptyString()
+
+Disassembly:
+	0x033771B0 STP X26, X25, [X31 + 0x10]
+	0x033771B4 STP X24, X23, [X31 + 0x20]
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+

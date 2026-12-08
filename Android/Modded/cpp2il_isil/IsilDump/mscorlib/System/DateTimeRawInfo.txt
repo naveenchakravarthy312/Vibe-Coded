@@ -1,0 +1,56 @@
+Type: System.DateTimeRawInfo
+
+Method: System.Void Init(System.Int32* numberBuffer)
+
+Disassembly:
+	0x02DE5858 STP X24, X23, [X31 + 0x20]
+	0x02DE585C STP X22, X21, [X31 + 0x30]
+	0x02DE5860 STP X20, X19, [X31 + 0x40]
+	0x02DE5864 ADRP X26, 0x10A9000
+	0x02DE5868 MOV X20, X6
+	0x02DE586C MOV X23, X5
+	0x02DE5870 LDRB W8, [X26 + 0x117]
+	0x02DE5874 MOV X24, X4
+
+ISIL:
+	001 Move TEMP, 0
+	002 Not TEMP
+	003 Move X8, TEMP
+	004 Move [X0], X1
+	005 Move [X0+20], X8
+	006 Move [X0+12], X8
+	007 Move [X0+28], W8
+	008 Move X8, 0xBFF00000
+	009 Move [X0+32], X8
+	010 Return 
+
+Method: System.Void AddNumber(System.Int32 value)
+
+Disassembly:
+	0x02DE5878 MOV X19, X3
+	0x02DE587C MOV X21, X2
+	0x02DE5880 MOV X22, X1
+	0x02DE5884 MOV X25, X0
+	0x02DE5888 TBNZ X8, 0x0, 0x2DE58AC
+	0x02DE588C ADRP X0, 0xE07000
+
+ISIL:
+	001 NotImplemented "Instruction LDRSW not yet implemented."
+	002 Move X9, [X0]
+	003 Add W10, W8, 1
+	004 Move [X0+8], W10
+	005 Move [X9], W1
+	006 Return 
+
+Method: System.Int32 GetNumber(System.Int32 index)
+
+Disassembly:
+	0x02DE5890 LDR X0, [X0 + 0x788]
+	0x02DE5894 BL 0x19C5C00
+	0x02DE5898 ADRP X0, 0xE01000
+
+ISIL:
+	001 Move X8, [X0]
+	002 Move W0, [X8]
+	003 Return X0
+

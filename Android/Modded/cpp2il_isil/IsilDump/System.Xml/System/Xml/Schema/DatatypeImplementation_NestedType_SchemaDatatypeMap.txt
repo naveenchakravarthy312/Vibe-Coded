@@ -1,0 +1,174 @@
+Type: System.Xml.Schema.DatatypeImplementation+SchemaDatatypeMap
+
+Method: System.Void .ctor(System.String name, System.Xml.Schema.DatatypeImplementation type)
+
+Disassembly:
+	0x0338A59C LDRB W8, [X20 + 0xEA7]
+	0x0338A5A0 LDR X19, [X19 + 0x5E8]
+	0x0338A5A4 TBNZ X8, 0x0, 0x338A5BC
+	0x0338A5A8 ADRP X0, 0x87F000
+	0x0338A5AC LDR X0, [X0 + 0x5E8]
+	0x0338A5B0 BL 0x19C5C00
+	0x0338A5B4 MOVZ W8, 0x1
+	0x0338A5B8 STRB W8, [X20 + 0xEA7]
+	0x0338A5BC LDR X0, [X19]
+	0x0338A5C0 LDR W8, [X0 + 0xE4]
+	0x0338A5C4 CBNZ W8, 0x338A5D0
+	0x0338A5C8 BL 0x19C5D4C
+	0x0338A5CC LDR X0, [X19]
+	0x0338A5D0 LDR X8, [X0 + 0xB8]
+	0x0338A5D4 LDP X20, X19, [X31 + 0x10]
+	0x0338A5D8 LDR X0, [X8]
+	0x0338A5DC LDR X30, [X31], #0x20
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X1, X31
+	007 Move X19, X2
+	008 Move X21, X0
+	009 Call Object..ctor, X0
+	010 Move X0, X21
+	011 Move X1, X20
+	012 Move [X0+16], X20
+	013 Call 0x19C9BAC
+	014 Move [X21+24], X19
+	015 Move X1, X19
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X0, X21
+	019 Move X30, [X31+32]
+	020 Move X21, [X31+40]
+	021 Call 0x19C9BAC
+	022 Return 
+
+Method: System.Void .ctor(System.String name, System.Xml.Schema.DatatypeImplementation type, System.Int32 parentIndex)
+
+Disassembly:
+	0x0338A5E0 RET
+	0x0338A5E4 STR X30, [X31 - 0x20]!
+	0x0338A5E8 STP X20, X19, [X31 + 0x10]
+	0x0338A5EC ADRP X20, 0xB06000
+	0x0338A5F0 ADRP X19, 0x87E000
+	0x0338A5F4 LDRB W8, [X20 + 0xEA8]
+	0x0338A5F8 LDR X19, [X19 + 0x3F0]
+	0x0338A5FC TBNZ X8, 0x0, 0x338A614
+	0x0338A600 ADRP X0, 0x87E000
+	0x0338A604 LDR X0, [X0 + 0x3F0]
+	0x0338A608 BL 0x19C5C00
+	0x0338A60C MOVZ W8, 0x1
+	0x0338A610 STRB W8, [X20 + 0xEA8]
+	0x0338A614 LDR X0, [X19]
+	0x0338A618 LDR W8, [X0 + 0xE4]
+	0x0338A61C CBNZ W8, 0x338A628
+	0x0338A620 BL 0x19C5D4C
+	0x0338A624 LDR X0, [X19]
+	0x0338A628 LDR X8, [X0 + 0xB8]
+	0x0338A62C LDP X20, X19, [X31 + 0x10]
+	0x0338A630 LDR X0, [X8 + 0x60]
+	0x0338A634 LDR X30, [X31], #0x20
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X21, X1
+	007 Move X1, X31
+	008 Move W19, W3
+	009 Move X20, X2
+	010 Move X22, X0
+	011 Call Object..ctor, X0
+	012 Move X0, X22
+	013 Move X1, X21
+	014 Move [X0+16], X21
+	015 Call 0x19C9BAC
+	016 Move [X22+24], X20
+	017 Move X0, X22
+	018 Move X1, X20
+	019 Call 0x19C9BAC
+	020 Move [X22+8], W19
+	021 Move X20, [X31+32]
+	022 Move X19, [X31+40]
+	023 Move X22, [X31+16]
+	024 Move X21, [X31+24]
+	025 Move X30, [X31+48]
+	026 Return 
+
+Method: System.Xml.Schema.DatatypeImplementation op_Explicit(System.Xml.Schema.DatatypeImplementation+SchemaDatatypeMap sdm)
+
+Disassembly:
+	0x0338CB74 LDR X23, [X23 + 0x9B0]
+	0x0338CB78 MOV X22, X1
+	0x0338CB7C TBNZ X8, 0x0, 0x338CB94
+	0x0338CB80 ADRP X0, 0x848000
+	0x0338CB84 LDR X0, [X0 + 0x9B0]
+
+ISIL:
+	001 Compare X0, 0
+	002 JumpIfEqual {5}
+	003 Move X0, [X0+24]
+	004 Return X0
+	005 Move [X31-16], X30
+	006 Call 0x19C9E78
+
+Method: System.String get_Name()
+
+Disassembly:
+	0x0338CB88 BL 0x19C5C00
+	0x0338CB8C MOVZ W8, 0x1
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Int32 get_ParentIndex()
+
+Disassembly:
+	0x0338CB90 STRB W8, [X20 + 0xEED]
+	0x0338CB94 LDR X20, [X23]
+
+ISIL:
+	001 Move W0, [X0+32]
+	002 Return X0
+
+Method: System.Int32 CompareTo(System.Object obj)
+
+Disassembly:
+	0x0338CB98 CBZ X22, 0x338CBD4
+	0x0338CB9C MOV X0, X22
+	0x0338CBA0 MOV X1, X20
+	0x0338CBA4 BL 0x19C5D50
+	0x0338CBA8 CBZ X0, 0x338CBF4
+	0x0338CBAC LDR X20, [X23]
+	0x0338CBB0 MOV X21, X0
+	0x0338CBB4 CBZ X19, 0x338CBDC
+	0x0338CBB8 MOV X0, X19
+	0x0338CBBC MOV X1, X20
+	0x0338CBC0 BL 0x19C5D50
+	0x0338CBC4 MOV X2, X0
+	0x0338CBC8 CBNZ X0, 0x338CBE0
+	0x0338CBCC MOV X0, X19
+	0x0338CBD0 B 0x338CBF8
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Compare X1, 0
+	003 JumpIfEqual {8}
+	004 Move X8, [0x84CE38]
+	005 Move X9, [X1]
+	006 Move X8, [X8+144]
+	007 NotImplemented "Instruction CMP not yet implemented."
+	008 Move W2, 4
+	009 Move X3, X31
+	010 Call String.Compare, X0, X1, X2
+	011 Return X0
+	012 Move [X31-16], X30
+	013 Move X0, X1
+	014 Move X1, X8
+	015 Call 0x19CA1F8
+

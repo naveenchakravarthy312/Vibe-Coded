@@ -1,0 +1,109 @@
+Type: System.Xml.XmlWellFormedWriter+NamespaceResolverProxy
+
+Method: System.Void .ctor(System.Xml.XmlWellFormedWriter wfWriter)
+
+Disassembly:
+	0x03307760 BL 0x39BAC30
+	0x03307764 LDR X8, [X20]
+	0x03307768 STR X8, [X0]
+	0x0330776C ADRP X1, 0x6BA000
+	0x03307770 ADD X1, X1, 0xB8
+	0x03307774 MOV X2, X31
+	0x03307778 BL 0x39BAC40
+	0x0330777C MOV X20, X0
+	0x03307780 BL 0x39BAC20
+	0x03307784 MOV X0, X20
+	0x03307788 BL 0x1AB470C
+	0x0330778C BL 0x177D140
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+
+Method: System.Collections.Generic.IDictionary`2<System.String, System.String> System.Xml.IXmlNamespaceResolver.GetNamespacesInScope(System.Xml.XmlNamespaceScope scope)
+
+Disassembly:
+	0x0330DA80 ADD X10, X8, X22, 0x3, LSL
+	0x0330DA84 LDR X21, [X10 + 0x20]
+	0x0330DA88 CBZ X21, 0x330DAA0
+	0x0330DA8C MOV X0, X21
+	0x0330DA90 MOVZ W1, 0x2
+	0x0330DA94 MOV X2, X31
+	0x0330DA98 BL 0x32EB180
+	0x0330DA9C B 0x330DB74
+	0x0330DAA0 SUB W10, W9, 0x1
+	0x0330DAA4 CMP W10, W19
+	0x0330DAA8 B.GT 0x330DB00
+	0x0330DAAC ADRP X8, 0x8FD000
+	0x0330DAB0 UBFM W1, W9, 0x1F, 0x1E
+	0x0330DAB4 LDR X8, [X8 + 0xFD0]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x8CBAA0]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X1, X31
+	007 Move X19, X0
+	008 Call NotImplementedException..ctor, X0
+	009 Move X0, [0x901EF0]
+	010 Call 0x19C9C14
+	011 Move X1, X0
+	012 Move X0, X19
+	013 Call 0x19C9D3C
+
+Method: System.String System.Xml.IXmlNamespaceResolver.LookupNamespace(System.String prefix)
+
+Disassembly:
+	0x0330DAB8 LDR X0, [X8]
+	0x0330DABC BL 0x19C5CBC
+	0x0330DAC0 LDR X8, [X20]
+	0x0330DAC4 CBZ X8, 0x330DB88
+	0x0330DAC8 MOV X21, X0
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Compare X0, 0
+	003 JumpIfEqual {6}
+	004 Call XmlWellFormedWriter.LookupNamespace, X0, X1
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+
+Method: System.String System.Xml.IXmlNamespaceResolver.LookupPrefix(System.String namespaceName)
+
+Disassembly:
+	0x0330DACC LDR W4, [X8 + 0x18]
+	0x0330DAD0 MOV X0, X8
+	0x0330DAD4 MOV W1, W31
+	0x0330DAD8 MOV X2, X21
+	0x0330DADC MOV W3, W31
+	0x0330DAE0 MOV X5, X31
+	0x0330DAE4 BL 0x2E0C064
+	0x0330DAE8 MOV X0, X20
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Compare X0, 0
+	003 JumpIfEqual {8}
+	004 Move X8, [X0]
+	005 Move X2, [X8+800]
+	006 Move X3, [X8+792]
+	007 CallNoReturn X3
+	008 Move [X31-16], X30
+	009 Call 0x19C9E78
+

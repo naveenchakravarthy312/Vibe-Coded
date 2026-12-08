@@ -1,0 +1,15 @@
+Type: Unity.Collections.LowLevel.Unsafe.UnsafeStream+ConstructJob
+
+Method: System.Void Execute()
+
+Disassembly:
+	0x0351EDB0 ADRP X9, 0xFFFFFFFFFD583000
+	0x00000000 INVALID
+	0x0351EDB8 LDR V5, [X8 + 0x9A]
+
+ISIL:
+	001 Move X8, [X0+32]
+	002 Move W1, [X8]
+	003 Call UnsafeStream.AllocateForEach, X0, X1
+	004 Return 
+

@@ -1,0 +1,63 @@
+Type: UnityEngine.UIElements.StyleSheets.StyleSheetCache+SheetHandleKeyComparer
+
+Method: System.Boolean Equals(UnityEngine.UIElements.StyleSheets.StyleSheetCache+SheetHandleKey x, UnityEngine.UIElements.StyleSheets.StyleSheetCache+SheetHandleKey y)
+
+Disassembly:
+	0x038A8110 CBZ X0, 0x38A8260
+	0x038A8114 LDR W8, [X0 + 0x18]
+	0x038A8118 CMP W8, 0x1
+
+ISIL:
+	001 NotImplemented "Instruction CMP not yet implemented."
+	002 NotImplemented "Instruction CSET not yet implemented."
+	003 Return X0
+
+Method: System.Int32 GetHashCode(UnityEngine.UIElements.StyleSheets.StyleSheetCache+SheetHandleKey key)
+
+Disassembly:
+	0x038A811C B.LT 0x38A815C
+	0x038A8120 LDR X1, [X23]
+	0x038A8124 BL 0x2A18408
+	0x038A8128 CMP W0, W21
+	0x038A812C B.LE 0x38A815C
+	0x038A8130 CMP W0, 0x5
+	0x038A8134 B.EQ 0x38A815C
+	0x038A8138 MOV X0, X19
+	0x038A813C BL 0x38A87F8
+	0x038A8140 LDR X0, [X19 + 0x20]
+	0x038A8144 CBZ X0, 0x38A8260
+	0x038A8148 LDR W8, [X0 + 0x18]
+	0x038A814C CMP W8, 0x1
+	0x038A8150 B.GE 0x38A8120
+	0x038A8154 MOV W0, W31
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move [X31+8], X1
+	005 Add X0, X31, 8
+	006 Move X1, X31
+	007 Add X20, X31, 8
+	008 Call Int32.GetHashCode, X0
+	009 Move W19, W0
+	010 Or X0, X20, 7
+	011 Move X1, X31
+	012 Call Int32.GetHashCode, X0
+	013 Xor W0, W0, W19
+	014 Move X20, [X31+16]
+	015 Move X19, [X31+24]
+	016 Move X30, [X31+32]
+	017 Return X0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x038A8108 MOV W21, W0
+	0x038A810C LDR X0, [X19 + 0x20]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+

@@ -1,0 +1,88 @@
+Type: UnityEngine.U2D.Animation.PrepareDeformJob
+
+Method: System.Void Execute()
+
+Disassembly:
+	0x034A99E4 ADRP X0, 0x76B000
+	0x034A99E8 LDR X0, [X0 + 0x2F8]
+	0x034A99EC BL 0x19C5C00
+	0x034A99F0 ADRP X0, 0x76B000
+	0x034A99F4 LDR X0, [X0 + 0x300]
+	0x034A99F8 BL 0x19C5C00
+	0x034A99FC ADRP X0, 0x76B000
+	0x034A9A00 LDR X0, [X0 + 0x308]
+	0x034A9A04 BL 0x19C5C00
+	0x034A9A08 MOVZ W8, 0x1
+	0x034A9A0C STRB W8, [X20 + 0x7EE]
+	0x034A9A10 LDR X0, [X19 + 0x18]
+	0x034A9A14 STP X31, X31, [X31 + 0x18]
+	0x034A9A18 STR X31, [X31 + 0x28]
+	0x034A9A1C CBZ X0, 0x34A9ABC
+	0x034A9A20 ADRP X8, 0x76B000
+	0x034A9A24 LDR X8, [X8 + 0x2E8]
+	0x034A9A28 LDR X1, [X8]
+	0x034A9A2C BL 0x226F2C8
+	0x034A9A30 CBZ X0, 0x34A9ABC
+	0x034A9A34 ADRP X8, 0x76B000
+	0x034A9A38 ADRP X20, 0x76B000
+	0x034A9A3C ADRP X21, 0x76B000
+	0x034A9A40 LDR X8, [X8 + 0x308]
+	0x034A9A44 LDR X20, [X20 + 0x2F8]
+	0x034A9A48 LDR X21, [X21 + 0x2F0]
+	0x034A9A4C ADD X22, X31, 0x18
+	0x034A9A50 LDR X1, [X8]
+	0x034A9A54 ADD X8, X31, 0x18
+	0x034A9A58 BL 0x2B8DE04
+	0x034A9A5C MOV W19, W31
+	0x034A9A60 STP X31, X22, [X31 + 0x8]
+	0x034A9A64 LDR X1, [X20]
+	0x034A9A68 ADD X0, X31, 0x18
+	0x034A9A6C BL 0x23F0C0C
+	0x034A9A70 TBZ X0, 0x0, 0x34A9A90
+	0x034A9A74 LDR X8, [X31 + 0x28]
+	0x034A9A78 CBZ X8, 0x34A9AB4
+	0x034A9A7C LDR X8, [X8 + 0x20]
+	0x034A9A80 CBZ X8, 0x34A9AB8
+
+ISIL:
+	001 Move W8, [X0+16]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 Move X8, X31
+	004 Move W9, 20
+	005 Move X10, 1
+	006 Move X11, [X0]
+	007 NotImplemented "Instruction NOP not yet implemented."
+	008 NotImplemented "Instruction MADD not yet implemented."
+	009 Move W14, [X12+4]
+	010 Move W15, [X12+8]
+	011 Move W11, [X12+12]
+	012 Move W12, [X12+16]
+	013 Move X14, W14
+	014 Move X11, W11
+	015 NotImplemented "Instruction CMP not yet implemented."
+	016 Move X13, X14
+	017 ShiftRight X13, 61
+	018 And X13, X13, 0xFFFFFFF
+	019 Subtract W14, W15, W14
+	020 Move X15, X8
+	021 Move X16, [X0+24]
+	022 Subtract W14, W14, 1
+	023 Move [X16], X15
+	024 Add X13, X13, 8
+	025 Add X15, X15, X10
+	026 NotImplemented "Instruction CMP not yet implemented."
+	027 Move X13, X11
+	028 ShiftRight X13, 61
+	029 And X13, X13, 0xFFFFFFF
+	030 Subtract W11, W12, W11
+	031 Move X12, X8
+	032 Move X14, [X0+40]
+	033 Subtract W11, W11, 1
+	034 Move [X14], X12
+	035 Add X13, X13, 8
+	036 Add X12, X12, X10
+	037 NotImplemented "Instruction LDRSW not yet implemented."
+	038 Add X8, X8, 1
+	039 NotImplemented "Instruction CMP not yet implemented."
+	040 Return 
+

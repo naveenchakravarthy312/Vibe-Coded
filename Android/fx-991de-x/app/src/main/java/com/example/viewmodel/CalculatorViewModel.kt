@@ -1009,6 +1009,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
             it.copy(
                 matrixState = it.matrixState.copy(
                     subView = view,
+                    dimSelectingCols = false,
                     activeSlot = slot ?: it.matrixState.activeSlot
                 )
             )
@@ -1028,6 +1029,7 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
             s.copy(
                 matrixState = ms.copy(
                     editRows = rows, editCols = cols,
+                    dimSelectingCols = false,
                     matrices = ms.matrices + (ms.activeSlot to mat),
                     selectedRow = 0, selectedCol = 0, cellInput = "",
                     subView = MatrixSubView.DEFINE_EDIT

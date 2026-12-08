@@ -1,0 +1,93 @@
+Type: Firebase.Messaging.MessageReceivedEventArgs
+
+Method: System.Void .ctor(Firebase.Messaging.FirebaseMessage msg)
+
+Disassembly:
+	0x01C62A10 LDR X8, [X20]
+	0x01C62A14 ADD X9, X31, 0x24
+	0x01C62A18 STRB W31, [X31 + 0x24]
+	0x01C62A1C STP X31, X9, [X31 + 0x8]
+	0x01C62A20 LDR X8, [X8 + 0xB8]
+	0x01C62A24 LDR X0, [X8 + 0x8]
+	0x01C62A28 ADD X8, X31, 0x28
+	0x01C62A2C STR X8, [X31 + 0x18]
+	0x01C62A30 STR X0, [X31 + 0x28]
+	0x01C62A34 ADD X1, X31, 0x24
+	0x01C62A38 MOV X2, X31
+	0x01C62A3C BL 0x2E4C1B8
+	0x01C62A40 LDR X0, [X20]
+	0x01C62A44 LDR W8, [X0 + 0xE4]
+	0x01C62A48 CBNZ W8, 0x1C62A54
+	0x01C62A4C BL 0x19C5D4C
+	0x01C62A50 LDR X0, [X20]
+	0x01C62A54 LDR X8, [X0 + 0xB8]
+	0x01C62A58 MOV X19, X31
+	0x01C62A5C LDR W9, [X8]
+	0x01C62A60 ADD W9, W9, 0x1
+	0x01C62A64 STR W9, [X8]
+	0x01C62A68 ADD X8, X31, 0x24
+	0x01C62A6C LDRB W8, [X8]
+	0x01C62A70 CBZ W8, 0x1C62A84
+	0x01C62A74 LDR X8, [X31 + 0x18]
+	0x01C62A78 MOV X1, X31
+	0x01C62A7C LDR X0, [X8]
+	0x01C62A80 BL 0x2E4F214
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X1
+	007 Move W8, [0x222CD36]
+	008 Move X22, [0x1F7DC28]
+	009 Move X20, X0
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {18}
+	014 Move X0, [0x1F7DC28]
+	015 Call 0x19C9C00
+	016 Move W8, 1
+	017 Move [X21+3382], W8
+	018 Move X0, [X22]
+	019 Move W8, [X0+228]
+	020 Compare W8, 0
+	021 JumpIfNotEqual {23}
+	022 Call 0x19C9D4C
+	023 Move X0, X20
+	024 Move X1, X31
+	025 Call EventArgs..ctor, X0
+	026 Move [X20+16], X19
+	027 Move X0, X20
+	028 Move X1, X19
+	029 Move X20, [X31+32]
+	030 Move X19, [X31+40]
+	031 Move X22, [X31+16]
+	032 Move X21, [X31+24]
+	033 Move X30, [X31+48]
+	034 Call 0x19C9BAC
+	035 Return 
+
+Method: Firebase.Messaging.FirebaseMessage get_Message()
+
+Disassembly:
+	0x01C62A84 CBNZ X19, 0x1C62B48
+	0x01C62A88 LDP X20, X19, [X31 + 0x40]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_Message(Firebase.Messaging.FirebaseMessage value)
+
+Disassembly:
+	0x01C62A8C LDP X30, X21, [X31 + 0x30]
+	0x01C62A90 ADD X31, X31, 0x50
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+

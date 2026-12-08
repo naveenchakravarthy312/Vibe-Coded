@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -69,6 +70,21 @@ def _normalize_github_raw_url(url: str) -> str:
     return url.strip()
 
 
+def _safe_extract_zip(zf: zipfile.ZipFile, target_dir: Path) -> None:
+    """Safely extract zip members after rejecting path traversal and symlink entries."""
+    resolved_target = target_dir.resolve()
+    members = zf.infolist()
+    for member in members:
+        unix_mode = (member.external_attr >> 16) & 0o170000
+        if unix_mode == 0o120000:
+            raise ValueError(f"Blocked unsafe symlink entry in archive: {member.filename}")
+        dest = (resolved_target / member.filename).resolve()
+        if not dest.is_relative_to(resolved_target):
+            raise ValueError(f"Blocked unsafe archive path: {member.filename}")
+    for member in members:
+        zf.extract(member, target_dir)
+
+
 def load_apps_catalog() -> tuple[list[dict[str, Any]], str, Path, bool]:
     """Load apps.json and return (apps, github_raw_url, active_path, is_external)."""
     path, is_external = resolve_apps_json_path()
@@ -88,6 +104,8 @@ def sync_json_from_github(url: str, log: LogFn) -> tuple[bool, str]:
     url = _normalize_github_raw_url(url)
     if not url:
         return False, "GitHub raw URL is empty."
+    if urlparse(url).scheme.lower() != "https":
+        return False, "GitHub sync URL must use HTTPS."
 
     log("INFO", f"Fetching app catalog from: {url}")
     try:
@@ -124,12 +142,12 @@ def get_installers_download_dir() -> Path:
 
 
 def fetch_winget_installed_ids() -> set[str]:
-    """Query `winget list` to collect installed package IDs (lowercase)."""
+    """Query `winget list` to collect installed package IDs (lowercase) using column offsets."""
     if not IS_WINDOWS:
         return set()
     try:
         proc = subprocess.run(
-            ["winget", "list", "--accept-source-agreements"],
+            ["winget", "list", "--disable-interactivity", "--accept-source-agreements"],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -138,10 +156,33 @@ def fetch_winget_installed_ids() -> set[str]:
             creationflags=CREATE_NO_WINDOW,
         )
         ids: set[str] = set()
-        for line in proc.stdout.splitlines():
-            for token in line.split():
-                if "." in token and not token.startswith(".") and not token.endswith("."):
-                    ids.add(token.lower())
+        id_col: int | None = None
+        seen_divider = False
+        for raw_line in proc.stdout.splitlines():
+            line = raw_line.rsplit("\r", 1)[-1]
+            stripped = line.strip()
+            if not stripped:
+                continue
+            if id_col is None:
+                m_id = re.search(r"(?<=\s{2})(?:Id|ID)(?=\s{2,}|\s*$)", line)
+                if m_id:
+                    id_col = m_id.start()
+                continue
+            if not seen_divider:
+                if stripped.startswith("---"):
+                    seen_divider = True
+                continue
+            if len(line) <= id_col:
+                continue
+            col_start = id_col
+            while col_start > 0 and line[col_start] != " " and line[col_start - 1] != " ":
+                col_start -= 1
+            tail = line[col_start:].lstrip()
+            if not tail:
+                continue
+            token = tail.split(None, 1)[0]
+            if "." in token and not token.startswith(".") and not token.endswith("."):
+                ids.add(token.lower())
         return ids
     except Exception:
         return set()
@@ -319,18 +360,38 @@ def _url_ext(url: str) -> str:
     return os.path.splitext(path)[1].lower()
 
 
-def _download_file(url: str, dest_path: Path, log: LogFn) -> bool:
-    """Stream download from URL to dest_path."""
+def _download_file(
+    url: str,
+    dest_path: Path,
+    log: LogFn,
+    expected_sha256: str | None = None,
+) -> bool:
+    """Stream download from HTTPS URL to dest_path with optional SHA-256 verification."""
+    parsed = urlparse(url)
+    if parsed.scheme.lower() != "https":
+        raise ValueError(f"Blocked non-HTTPS download URL: {url}")
+
     dest_path.parent.mkdir(parents=True, exist_ok=True)
     log("INFO", f"Downloading {url} ...")
+    hasher = hashlib.sha256()
     with requests.get(url, headers=_HTTP_HEADERS, stream=True, timeout=60, allow_redirects=True) as resp:
         resp.raise_for_status()
         with open(dest_path, "wb") as fh:
             for chunk in resp.iter_content(chunk_size=65536):
                 if chunk:
                     fh.write(chunk)
+                    hasher.update(chunk)
+    digest = hasher.hexdigest().lower()
+    if expected_sha256:
+        want = expected_sha256.strip().lower()
+        if digest != want:
+            try:
+                dest_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+            raise ValueError(f"SHA-256 mismatch for {dest_path.name}: expected {want}, got {digest}")
     size_mb = dest_path.stat().st_size / (1024 * 1024)
-    log("OK", f"Downloaded {dest_path.name} ({size_mb:.1f} MB)")
+    log("OK", f"Downloaded {dest_path.name} ({size_mb:.1f} MB, sha256:{digest[:12]})")
     return True
 
 
@@ -343,6 +404,7 @@ def _download_and_install_url(
 ) -> tuple[bool, str]:
     """Download a .zip (extract to %USERPROFILE%\\Apps) or .exe/.msi installer."""
     name = app.get("name", app.get("id", "App"))
+    expected_sha256 = app.get("sha256")
 
     resolved = _resolve_github_latest_asset(url, prefer_zip=prefer_zip, log=log)
     if resolved:
@@ -360,10 +422,10 @@ def _download_and_install_url(
         os.close(tmp_fd)
         tmp_path = Path(tmp_str)
         try:
-            _download_file(url, tmp_path, log)
+            _download_file(url, tmp_path, log, expected_sha256=expected_sha256)
             log("INFO", f"Extracting archive to {target_dir} ...")
             with zipfile.ZipFile(tmp_path, "r") as zf:
-                zf.extractall(target_dir)
+                _safe_extract_zip(zf, target_dir)
             log("OK", f"Installed portable {name} to {target_dir}")
             return True, f"{name} installed to {target_dir}."
         except Exception as exc:
@@ -381,7 +443,7 @@ def _download_and_install_url(
     filename = os.path.basename(urlparse(url).path) or f"{name}{ext}"
     dest_installer = dl_dir / filename
     try:
-        _download_file(url, dest_installer, log)
+        _download_file(url, dest_installer, log, expected_sha256=expected_sha256)
         if auto_launch and IS_WINDOWS:
             log("INFO", f"Launching installer: {dest_installer}")
             os.startfile(str(dest_installer))  # type: ignore[attr-defined]
@@ -431,7 +493,7 @@ def _download_via_winget(
         target_dir = get_portable_apps_root() / name
         target_dir.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(installer, "r") as zf:
-            zf.extractall(target_dir)
+            _safe_extract_zip(zf, target_dir)
         log("OK", f"Extracted {installer.name} to {target_dir}")
         return True, f"{name} extracted to {target_dir}."
 

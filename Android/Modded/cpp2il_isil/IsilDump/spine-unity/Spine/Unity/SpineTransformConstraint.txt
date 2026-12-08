@@ -1,0 +1,60 @@
+Type: Spine.Unity.SpineTransformConstraint
+
+Method: System.Void .ctor(System.String startsWith = , System.String dataField = , System.Boolean includeNone = True, System.Boolean fallbackToTextField = False)
+
+Disassembly:
+	0x03060508 B.LT 0x30605AC
+	0x0306050C ADRP X28, 0xB75000
+	0x03060510 MOV W19, W31
+	0x03060514 LDR X28, [X28 + 0xAB8]
+	0x03060518 LDR X2, [X29]
+	0x0306051C MOV X0, X21
+	0x03060520 MOV W1, W19
+	0x03060524 BL 0x26D9000
+	0x03060528 LDR X8, [X20]
+	0x0306052C MOV X22, X0
+	0x03060530 LDR W9, [X8 + 0xE4]
+	0x03060534 CBNZ W9, 0x3060540
+	0x03060538 MOV X0, X8
+	0x0306053C BL 0x19C5D4C
+	0x03060540 MOV X0, X22
+	0x03060544 BL 0x306067C
+	0x03060548 TBZ X0, 0x0, 0x30605A0
+	0x0306054C LDR X0, [X20]
+	0x03060550 LDR W8, [X0 + 0xE4]
+	0x03060554 CBNZ W8, 0x3060560
+	0x03060558 BL 0x19C5D4C
+	0x0306055C LDR X0, [X20]
+	0x03060560 LDR X8, [X0 + 0xB8]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move W19, W4
+	008 Move W20, W3
+	009 Move X21, X2
+	010 Move X22, X1
+	011 Move X23, X0
+	012 Call SpineAttributeBase..ctor, X0
+	013 Move X0, X23
+	014 Move X1, X22
+	015 Move [X0+32], X22
+	016 Call 0x19C9BAC
+	017 Move [X23+24], X21
+	018 Move X0, X23
+	019 Move X1, X21
+	020 Call 0x19C9BAC
+	021 Move [X23+16], W20
+	022 Move X22, [X31+16]
+	023 Move X21, [X31+24]
+	024 Move [X23+17], W19
+	025 Move X20, [X31+32]
+	026 Move X19, [X31+40]
+	027 Move X30, [X31+48]
+	028 Move X23, [X31+56]
+	029 Return 
+

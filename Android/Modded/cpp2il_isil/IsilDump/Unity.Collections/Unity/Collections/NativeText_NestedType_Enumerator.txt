@@ -1,0 +1,241 @@
+Type: Unity.Collections.NativeText+Enumerator
+
+Method: System.Void .ctor(Unity.Collections.NativeText source)
+
+Disassembly:
+	0x03514750 CMP W10, W3
+	0x03514754 B.LE 0x3514760
+
+ISIL:
+	001 Move [X0], X1
+	002 Move [X0+8], X31
+	003 Return 
+
+Method: System.Void .ctor(Unity.Collections.NativeText+ReadOnly source)
+
+Disassembly:
+	0x0351547C MOV X19, X0
+	0x03515480 LDR X8, [X23 + 0x28]
+
+ISIL:
+	001 Move [X0], X1
+	002 Move [X0+8], X31
+	003 Return 
+
+Method: System.Void Dispose()
+
+Disassembly:
+	0x03515484 MOV X0, X31
+
+ISIL:
+	001 Return 
+
+Method: System.Boolean MoveNext()
+
+Disassembly:
+	0x03515488 MOV X21, X3
+	0x0351548C MOV X20, X2
+	0x03515490 MOV X22, X1
+	0x03515494 STR X8, [X31 + 0x488]
+	0x03515498 STR V0, [X31 + 0x46]
+	0x0351549C STR V0, [X31 + 0x47]
+	0x035154A0 STR V0, [X31 + 0x45]
+	0x035154A4 STR V0, [X31 + 0x44]
+	0x035154A8 STR V0, [X31 + 0x42]
+	0x035154AC STR V0, [X31 + 0x43]
+	0x035154B0 STR V0, [X31 + 0x41]
+	0x035154B4 STP V0, V0, [X31 + 0x3D0]
+	0x035154B8 STP V0, V0, [X31 + 0x3F0]
+	0x035154BC STR V0, [X31 + 0x3C]
+	0x035154C0 BL 0x34E333C
+	0x035154C4 TBZ X0, 0x0, 0x35157E0
+	0x035154C8 ADD X8, X31, 0x3A0
+	0x035154CC MOV X0, X22
+	0x035154D0 MOV X1, X31
+	0x035154D4 BL 0x34E1B44
+	0x035154D8 LDP V0, V1, [X31 + 0x3A0]
+	0x035154DC ADD X8, X31, 0x380
+	0x035154E0 MOV X0, X21
+	0x035154E4 MOV X1, X31
+	0x035154E8 STR V0, [X31 + 0x46]
+	0x035154EC STR V1, [X31 + 0x47]
+	0x035154F0 BL 0x34E1B44
+	0x035154F4 LDR V0, [X31 + 0x46]
+	0x035154F8 LDR V1, [X31 + 0x47]
+	0x035154FC ADD X8, X31, 0x360
+	0x03515500 ADD X0, X31, 0x340
+	0x03515504 ADD X1, X31, 0x320
+	0x03515508 MOV X2, X31
+	0x0351550C STP V0, V1, [X31 + 0x340]
+	0x03515510 LDP V0, V2, [X31 + 0x380]
+	0x03515514 STP V0, V2, [X31 + 0x320]
+	0x03515518 BL 0x34E3D4C
+	0x0351551C CBZ X20, 0x3515554
+	0x03515520 LDP V0, V1, [X31 + 0x360]
+	0x03515524 ADD X1, X31, 0x300
+	0x03515528 LDR V2, [X31 + 0x47]
+	0x0351552C MOV X0, X20
+	0x03515530 MOV X2, X31
+	0x03515534 STR V0, [X31 + 0x40]
+	0x03515538 LDR V0, [X31 + 0x46]
+	0x0351553C STR V1, [X31 + 0x41]
+	0x03515540 STP V0, V2, [X31 + 0x300]
+	0x03515544 BL 0x34E1B50
+	0x03515548 LDR V0, [X31 + 0x40]
+	0x0351554C LDR V1, [X31 + 0x41]
+	0x03515550 B 0x3515558
+	0x03515554 LDP V0, V1, [X31 + 0x360]
+	0x03515558 MOV W0, W31
+	0x0351555C MOVZ W1, 0x3
+	0x03515560 MOV W2, W31
+	0x03515564 MOVZ W3, 0x1
+	0x03515568 MOV X4, X31
+	0x0351556C STR V0, [X31 + 0x42]
+	0x03515570 STR V1, [X31 + 0x43]
+	0x03515574 BL 0x34EA4C8
+
+ISIL:
+	001 Move [X31-80], X30
+	002 Move [X31-72], X27
+	003 Move [X31+16], X26
+	004 Move [X31+24], X25
+	005 Move [X31+32], X24
+	006 Move [X31+40], X23
+	007 Move [X31+48], X22
+	008 Move [X31+56], X21
+	009 Move [X31+64], X20
+	010 Move [X31+72], X19
+	011 Move X19, X0
+	012 Move X21, [X0]
+	013 Move W8, [0x97A2A8]
+	014 Add X19, X19, 8
+	015 Move W22, [X19]
+	016 Move X20, X0
+	017 Compare W8, 0
+	018 Invalid "Jump target not found in method."
+	019 Move X0, [0x6CFD48]
+	020 Call 0x19C9C00
+	021 Move W8, 1
+	022 Move [X23+680], W8
+	023 Move W21, [X21+8]
+	024 Move W8, [0x97A2A9]
+	025 Compare W8, 0
+	026 JumpIfNotEqual {31}
+	027 Move X0, [0x6CFD50]
+	028 Call 0x19C9C00
+	029 Move W8, 1
+	030 Move [X25+681], W8
+	031 Subtract W24, W21, 1
+	032 NotImplemented "Instruction CMP not yet implemented."
+	033 Move X26, [X20+12]
+	034 Move W8, [0x97A2A8]
+	035 Move X21, [X26]
+	036 Compare W8, 0
+	037 Invalid "Jump target not found in method."
+	038 Move W26, [X26+8]
+	039 Move X0, [0x6CFD48]
+	040 Call 0x19C9C00
+	041 Move W8, [0x97A2A9]
+	042 Move W26, [X26+8]
+	043 Move W27, 1
+	044 Move [X23+680], W27
+	045 Compare W8, 0
+	046 JumpIfNotEqual {50}
+	047 Move X0, [0x6CFD50]
+	048 Call 0x19C9C00
+	049 Move [X25+681], W27
+	050 Subtract W3, W26, 1
+	051 Move X0, X20
+	052 Move X1, X21
+	053 Move X2, X19
+	054 Call Unicode.Utf8ToUcs, X0, X1, X2, X3
+	055 NotImplemented "Instruction CMP not yet implemented."
+	056 Move X20, [X31+64]
+	057 Move X19, [X31+72]
+	058 Move X22, [X31+48]
+	059 Move X21, [X31+56]
+	060 NotImplemented "Instruction CSET not yet implemented."
+	061 Move X24, [X31+32]
+	062 Move X23, [X31+40]
+	063 Move X26, [X31+16]
+	064 Move X25, [X31+24]
+	065 Move X30, [X31+80]
+	066 Move X27, [X31+88]
+	067 Return X0
+
+Method: System.Void Reset()
+
+Disassembly:
+	0x03515708 ADD X0, X31, 0xE0
+	0x0351570C MOV X2, X31
+
+ISIL:
+	001 Move [X0+8], X31
+	002 Return 
+
+Method: System.Object System.Collections.IEnumerator.get_Current()
+
+Disassembly:
+	0x03515710 STP V0, V1, [X31 + 0xE0]
+	0x03515714 BL 0x34E62A4
+	0x03515718 LDP V0, V1, [X31 + 0x3A0]
+	0x0351571C ADD X8, X31, 0x380
+	0x03515720 ADD X0, X31, 0xC0
+	0x03515724 ADD X1, X31, 0xA0
+	0x03515728 MOV X2, X31
+	0x0351572C STP V0, V1, [X31 + 0xA0]
+	0x03515730 LDP V0, V2, [X31 + 0x3E0]
+	0x03515734 STP V0, V2, [X31 + 0xC0]
+	0x03515738 BL 0x34E4AE0
+	0x0351573C LDP V0, V1, [X31 + 0x380]
+	0x03515740 MOVZ W0, 0x1
+	0x03515744 MOV W1, W31
+	0x03515748 MOVZ W2, 0x3
+	0x0351574C MOVZ W3, 0x2
+	0x03515750 MOV X4, X31
+	0x03515754 STR V0, [X31 + 0x44]
+	0x03515758 STR V1, [X31 + 0x45]
+	0x0351575C BL 0x34EA4C8
+	0x03515760 LDR V0, [X31 + 0x46]
+	0x03515764 LDR V1, [X31 + 0x47]
+	0x03515768 MOV W1, W0
+
+ISIL:
+	001 Subtract X31, X31, 48
+	002 Move [X31+16], X30
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X0
+	007 Move W8, [0x980AE6]
+	008 Move X20, [0x708298]
+	009 Move TEMP, X8
+	010 And TEMP, TEMP, 1
+	011 Compare TEMP, 1
+	012 JumpIfEqual {17}
+	013 Move X0, [0x708298]
+	014 Call 0x19C9C00
+	015 Move W8, 1
+	016 Move [X21+2790], W8
+	017 Move W8, [X19+12]
+	018 Move X0, [X20]
+	019 Add X1, X31, 12
+	020 Move [X31+12], W8
+	021 Call 0x19C9D54
+	022 Move X20, [X31+32]
+	023 Move X19, [X31+40]
+	024 Move X30, [X31+16]
+	025 Move X21, [X31+24]
+	026 Add X31, X31, 48
+	027 Return X0
+
+Method: Unity.Collections.Unicode+Rune get_Current()
+
+Disassembly:
+	0x0351576C ADD X8, X31, 0x360
+	0x03515770 ADD X0, X31, 0x80
+
+ISIL:
+	001 Move W0, [X0+12]
+	002 Return X0
+

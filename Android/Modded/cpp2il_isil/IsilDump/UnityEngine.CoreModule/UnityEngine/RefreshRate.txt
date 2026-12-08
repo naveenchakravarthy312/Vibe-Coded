@@ -1,0 +1,201 @@
+Type: UnityEngine.RefreshRate
+
+Method: System.Double get_value()
+
+Disassembly:
+	0x036C2258 ADRP X0, 0x524000
+	0x036C225C LDR X0, [X0 + 0x978]
+	0x036C2260 BL 0x19C5C00
+	0x036C2264 MOVZ W8, 0x1
+	0x036C2268 STRB W8, [X20 + 0x543]
+
+ISIL:
+	001 Move S0, [X0]
+	002 Move S1, [X0+4]
+	003 NotImplemented "Instruction UCVTF not yet implemented."
+	004 NotImplemented "Instruction UCVTF not yet implemented."
+	005 NotImplemented "Instruction FDIV not yet implemented."
+	006 Return V0
+
+Method: System.Boolean Equals(UnityEngine.RefreshRate other)
+
+Disassembly:
+	0x036C226C STP X31, X31, [X31 + 0x10]
+	0x036C2270 STP X31, X31, [X31]
+	0x036C2274 CBZ X19, 0x36C22E0
+	0x036C2278 LDR W8, [X19 + 0x10]
+	0x036C227C CBZ W8, 0x36C22E8
+	0x036C2280 ADRP X20, 0x7CB000
+	0x036C2284 LDRB W8, [X20 + 0x52D]
+	0x036C2288 CBNZ W8, 0x36C22A0
+	0x036C228C ADRP X0, 0x520000
+	0x036C2290 LDR X0, [X0 + 0x4D8]
+	0x036C2294 BL 0x19C5C00
+	0x036C2298 MOVZ W8, 0x1
+	0x036C229C STRB W8, [X20 + 0x52D]
+	0x036C22A0 MOV X0, X19
+	0x036C22A4 MOV X1, X31
+
+ISIL:
+	001 Move W9, [X0+4]
+	002 Or X8, X9, X1
+	003 NotImplemented "Instruction CMP not yet implemented."
+	004 NotImplemented "Instruction CSET not yet implemented."
+	005 Compare W9, 0
+	006 JumpIfEqual {18}
+	007 Move X10, X1
+	008 ShiftRight X10, 32
+	009 And X10, X10, 0x7FFFFFFF
+	010 Compare X10, 0
+	011 JumpIfEqual {18}
+	012 Move W8, [X0]
+	013 And X11, X1, 0
+	014 NotImplemented "Instruction UMADDL not yet implemented."
+	015 NotImplemented "Instruction UMADDL not yet implemented."
+	016 NotImplemented "Instruction CMP not yet implemented."
+	017 NotImplemented "Instruction CSET not yet implemented."
+	018 Move W0, W8
+	019 Return X0
+
+Method: System.Int32 CompareTo(UnityEngine.RefreshRate other)
+
+Disassembly:
+	0x036C22A8 BL 0x2C7B37C
+	0x036C22AC ADRP X8, 0x55D000
+	0x036C22B0 LDR X8, [X8 + 0x910]
+	0x036C22B4 LDR W9, [X19 + 0x10]
+	0x036C22B8 LDR X1, [X8]
+	0x036C22BC STP X0, X9, [X31 + 0x10]
+	0x036C22C0 ADD X0, X31, 0x10
+	0x036C22C4 BL 0x29EBF74
+	0x036C22C8 MOV X1, X0
+	0x036C22CC LDR W2, [X31 + 0x18]
+	0x036C22D0 ADD X0, X31, 0x0
+	0x036C22D4 MOV X3, X31
+	0x036C22D8 BL 0x36E4830
+	0x036C22DC B 0x36C231C
+	0x036C22E0 STP X31, X31, [X31]
+	0x036C22E4 B 0x36C231C
+	0x036C22E8 MOVZ W0, 0x1
+	0x036C22EC MOV X1, X31
+	0x036C22F0 BL 0x2E42498
+	0x036C22F4 MOV X1, X31
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X31
+	003 Move W8, [X0+4]
+	004 Move X9, X1
+	005 ShiftRight X9, 32
+	006 And X9, X9, 0x7FFFFFFF
+	007 Compare W8, 0
+	008 JumpIfEqual {19}
+	009 Compare W9, 0
+	010 JumpIfEqual {21}
+	011 Move W10, [X0]
+	012 Add X0, X31, 8
+	013 Move X2, X31
+	014 NotImplemented "Instruction UMADDL not yet implemented."
+	015 And X10, X1, 0
+	016 NotImplemented "Instruction UMADDL not yet implemented."
+	017 Move [X31+8], X9
+	018 Call UInt64.CompareTo, X0, X1
+	019 NotImplemented "Instruction CMP not yet implemented."
+	020 NotImplemented "Instruction CSET not yet implemented."
+	021 Move TEMP, 0
+	022 Not TEMP
+	023 Move W0, TEMP
+	024 Move X30, [X31+16]
+	025 Return X0
+
+Method: System.String ToString()
+
+Disassembly:
+	0x036C22F8 BL 0x2E4249C
+	0x036C22FC MOV X1, X0
+	0x036C2300 STP X31, X31, [X31 + 0x20]
+	0x036C2304 ADD X0, X31, 0x20
+	0x036C2308 MOV W2, W31
+	0x036C230C MOV X3, X31
+	0x036C2310 BL 0x36E4830
+	0x036C2314 LDR V0, [X31 + 0x2]
+	0x036C2318 STR V0, [X31]
+	0x036C231C ADRP X19, 0x7D1000
+	0x036C2320 LDR X8, [X19 + 0x558]
+	0x036C2324 CBNZ X8, 0x36C233C
+	0x036C2328 ADRP X0, 0xFFFFFFFFFD3E0000
+	0x036C232C ADD X0, X0, 0xF8F
+	0x036C2330 BL 0x19C5BC4
+	0x036C2334 MOV X8, X0
+	0x036C2338 STR X0, [X19 + 0x558]
+	0x036C233C ADD X0, X31, 0x0
+	0x036C2340 BLR X8
+	0x036C2344 LDP X20, X19, [X31 + 0x40]
+	0x036C2348 LDR X30, [X31 + 0x30]
+	0x036C234C ADD X31, X31, 0x50
+	0x036C2350 RET
+	0x036C2354 B 0x36C2364
+	0x036C2358 B 0x36C2364
+	0x036C235C B 0x36C2364
+	0x036C2360 B 0x36C2364
+	0x036C2364 CMP W1, 0x1
+	0x036C2368 B.NE 0x36C2390
+	0x036C236C BL 0x39BAC10
+	0x036C2370 LDR X19, [X0]
+	0x036C2374 BL 0x39BAC20
+	0x036C2378 CBNZ X19, 0x36C2384
+	0x036C237C MOV W0, W31
+	0x036C2380 B 0x36C2344
+	0x036C2384 MOV X0, X19
+	0x036C2388 BL 0x19C5E70
+	0x036C238C CBNZ X19, 0x36C2394
+	0x036C2390 BL 0x1AB470C
+
+ISIL:
+	001 Subtract X31, X31, 48
+	002 Move [X31+16], X30
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X0
+	007 Move W8, [0x7D52A9]
+	008 Move X20, [0x518620]
+	009 Move TEMP, X8
+	010 And TEMP, TEMP, 1
+	011 Compare TEMP, 1
+	012 JumpIfEqual {17}
+	013 Move X0, [0x518620]
+	014 Call 0x19C9C00
+	015 Move W8, 1
+	016 Move [X21+681], W8
+	017 Move S0, [X19]
+	018 Move S1, [X19+4]
+	019 Move X0, [X20]
+	020 Move W8, [X0+228]
+	021 NotImplemented "Instruction UCVTF not yet implemented."
+	022 NotImplemented "Instruction UCVTF not yet implemented."
+	023 NotImplemented "Instruction FDIV not yet implemented."
+	024 Move [X31+8], D0
+	025 Compare W8, 0
+	026 JumpIfNotEqual {28}
+	027 Call 0x19C9D4C
+	028 Move X0, X31
+	029 Call CultureInfo.get_InvariantCulture
+	030 Compare X0, 0
+	031 JumpIfEqual {46}
+	032 Move X8, [X0]
+	033 Move X9, [X8+536]
+	034 Move X1, [X8+544]
+	035 NotImplemented "Instruction BLR not yet implemented."
+	036 Move X1, X0
+	037 Add X0, X31, 8
+	038 Move X2, X31
+	039 Call Double.ToString, X0, X1
+	040 Move X20, [X31+32]
+	041 Move X19, [X31+40]
+	042 Move X30, [X31+16]
+	043 Move X21, [X31+24]
+	044 Add X31, X31, 48
+	045 Return X0
+	046 Call 0x19C9E78
+

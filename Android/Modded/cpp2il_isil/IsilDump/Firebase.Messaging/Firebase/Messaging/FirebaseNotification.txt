@@ -1,0 +1,567 @@
+Type: Firebase.Messaging.FirebaseNotification
+
+Method: Firebase.Messaging.FirebaseNotification FromInternal(Firebase.Messaging.FirebaseNotificationInternal other)
+
+Disassembly:
+	0x01C605B8 LDR D0, [X9 + 0x110]
+	0x01C605BC STP X8, X10, [X31 + 0x10]
+	0x01C605C0 MOVZ W8, 0x8
+	0x01C605C4 ADD X0, X31, 0x0
+	0x01C605C8 STR D0, [X31 + 0x20]
+	0x01C605CC STR W8, [X31 + 0x28]
+	0x01C605D0 STRB W31, [X31 + 0x2C]
+	0x01C605D4 BL 0x19C62AC
+	0x01C605D8 MOV X8, X0
+	0x01C605DC STR X0, [X20 + 0xE10]
+	0x01C605E0 MOV X0, X19
+	0x01C605E4 BLR X8
+	0x01C605E8 LDP X20, X19, [X31 + 0x40]
+	0x01C605EC LDR X30, [X31 + 0x30]
+	0x01C605F0 ADD X31, X31, 0x50
+	0x01C605F4 RET
+	0x01C605F8 SUB X31, X31, 0x50
+	0x01C605FC STR X30, [X31 + 0x30]
+	0x01C60600 STP X20, X19, [X31 + 0x40]
+	0x01C60604 ADRP X20, 0x222A000
+	0x01C60608 MOV X19, X1
+	0x01C6060C LDR X8, [X20 + 0xE18]
+	0x01C60610 CBNZ X8, 0x1C6065C
+	0x01C60614 ADRP X8, 0xFFFFFFFFFEE71000
+	0x01C60618 ADD X8, X8, 0x3C7
+	0x01C6061C MOVZ W9, 0x15
+	0x01C60620 STP X8, X9, [X31]
+	0x01C60624 ADRP X9, 0xFFFFFFFFFEE42000
+	0x01C60628 ADRP X8, 0xFFFFFFFFFEE62000
+	0x01C6062C ADD X8, X8, 0x4F8
+	0x01C60630 MOVZ W10, 0x42
+	0x01C60634 LDR D0, [X9 + 0x110]
+	0x01C60638 STP X8, X10, [X31 + 0x10]
+	0x01C6063C MOVZ W8, 0x8
+	0x01C60640 ADD X0, X31, 0x0
+	0x01C60644 STR D0, [X31 + 0x20]
+	0x01C60648 STR W8, [X31 + 0x28]
+	0x01C6064C STRB W31, [X31 + 0x2C]
+	0x01C60650 BL 0x19C62AC
+	0x01C60654 MOV X8, X0
+	0x01C60658 STR X0, [X20 + 0xE18]
+	0x01C6065C MOV X0, X19
+	0x01C60660 BLR X8
+	0x01C60664 LDP X20, X19, [X31 + 0x40]
+	0x01C60668 LDR X30, [X31 + 0x30]
+	0x01C6066C ADD X31, X31, 0x50
+	0x01C60670 RET
+	0x01C60674 SUB X31, X31, 0x30
+	0x01C60678 STP X30, X21, [X31 + 0x10]
+	0x01C6067C STP X20, X19, [X31 + 0x20]
+	0x01C60680 MOV X20, X1
+	0x01C60684 MOV X1, X31
+	0x01C60688 MOV W19, W2
+	0x01C6068C MOV X21, X0
+	0x01C60690 BL 0x2E2B20C
+	0x01C60694 ADD X0, X31, 0x0
+	0x01C60698 MOV X1, X21
+	0x01C6069C MOV X2, X20
+	0x01C606A0 MOV X3, X31
+	0x01C606A4 STRB W19, [X21 + 0x20]
+	0x01C606A8 STP X31, X31, [X31]
+	0x01C606AC BL 0x2D1889C
+	0x01C606B0 LDR V0, [X31]
+	0x01C606B4 ADD X0, X21, 0x10
+	0x01C606B8 MOV X1, X31
+	0x01C606BC STR V0, [X21 + 0x1]
+	0x01C606C0 BL 0x19C5BAC
+	0x01C606C4 LDP X20, X19, [X31 + 0x20]
+	0x01C606C8 LDP X30, X21, [X31 + 0x10]
+	0x01C606CC ADD X31, X31, 0x30
+	0x01C606D0 RET
+	0x01C606D4 CBZ X0, 0x1C606E8
+	0x01C606D8 MOV X8, X0
+	0x01C606DC LDR X0, [X0 + 0x10]
+	0x01C606E0 LDR X1, [X8 + 0x18]
+	0x01C606E4 RET
+	0x01C606E8 SUB X31, X31, 0x20
+	0x01C606EC STP X31, X30, [X31 + 0x8]
+	0x01C606F0 ADD X0, X31, 0x0
+	0x01C606F4 MOV X1, X31
+	0x01C606F8 MOV X2, X31
+	0x01C606FC MOV X3, X31
+	0x01C60700 STR X31, [X31]
+	0x01C60704 BL 0x2D1889C
+	0x01C60708 LDP X0, X1, [X31]
+	0x01C6070C LDR X30, [X31 + 0x10]
+	0x01C60710 ADD X31, X31, 0x20
+	0x01C60714 RET
+	0x01C60718 SUB X31, X31, 0x30
+	0x01C6071C STR X30, [X31 + 0x10]
+	0x01C60720 STP X20, X19, [X31 + 0x20]
+	0x01C60724 CBZ X0, 0x1C60740
+	0x01C60728 LDRB W8, [X0 + 0x20]
+	0x01C6072C CBZ W8, 0x1C60774
+	0x01C60730 LDP X19, X20, [X0 + 0x10]
+	0x01C60734 STRB W31, [X0 + 0x20]
+	0x01C60738 BL 0x1C607BC
+	0x01C6073C B 0x1C6075C
+	0x01C60740 ADD X0, X31, 0x0
+	0x01C60744 MOV X1, X31
+	0x01C60748 MOV X2, X31
+	0x01C6074C MOV X3, X31
+	0x01C60750 STP X31, X31, [X31]
+	0x01C60754 BL 0x2D1889C
+	0x01C60758 LDP X19, X20, [X31]
+	0x01C6075C MOV X0, X19
+	0x01C60760 MOV X1, X20
+	0x01C60764 LDR X30, [X31 + 0x10]
+	0x01C60768 LDP X20, X19, [X31 + 0x20]
+	0x01C6076C ADD X31, X31, 0x30
+	0x01C60770 RET
+	0x01C60774 ADRP X0, 0x1F7B000
+	0x01C60778 LDR X0, [X0 + 0x1D8]
+	0x01C6077C BL 0x19C5C14
+	0x01C60780 BL 0x19C5E68
+	0x01C60784 MOV X19, X0
+	0x01C60788 ADRP X0, 0x1F7B000
+	0x01C6078C LDR X0, [X0 + 0x1E0]
+	0x01C60790 BL 0x19C5C14
+	0x01C60794 MOV X1, X0
+	0x01C60798 MOV X0, X19
+	0x01C6079C MOV X2, X31
+	0x01C607A0 BL 0x2D678DC
+	0x01C607A4 ADRP X0, 0x1F7F000
+	0x01C607A8 LDR X0, [X0 + 0xB18]
+	0x01C607AC BL 0x19C5C14
+	0x01C607B0 MOV X1, X0
+	0x01C607B4 MOV X0, X19
+	0x01C607B8 BL 0x19C5D3C
+	0x01C607BC STP X30, X21, [X31 - 0x20]!
+	0x01C607C0 STP X20, X19, [X31 + 0x10]
+	0x01C607C4 ADRP X21, 0x222A000
+	0x01C607C8 ADRP X20, 0x1F74000
+	0x01C607CC MOV X19, X0
+	0x01C607D0 LDRB W8, [X21 + 0xD51]
+	0x01C607D4 LDR X20, [X20 + 0xD48]
+
+ISIL:
+	001 Move [X31-64], X30
+	002 Move [X31+16], X24
+	003 Move [X31+24], X23
+	004 Move [X31+32], X22
+	005 Move [X31+40], X21
+	006 Move [X31+48], X20
+	007 Move [X31+56], X19
+	008 Move X19, X0
+	009 Move W8, [0x222ED35]
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {22}
+	014 Move X0, [0x1F839F0]
+	015 Call 0x19C9C00
+	016 Move X0, [0x1F7F758]
+	017 Call 0x19C9C00
+	018 Move X0, [0x1F7A460]
+	019 Call 0x19C9C00
+	020 Move W8, 1
+	021 Move [X20+3381], W8
+	022 Compare X19, 0
+	023 JumpIfEqual {129}
+	024 Move X8, [0x1F839F0]
+	025 Move X0, [X8]
+	026 Call 0x19C9E68
+	027 Move X1, X31
+	028 Move X20, X0
+	029 Call Object..ctor, X0
+	030 Move X0, X19
+	031 Call FirebaseNotificationInternal.get_android, X0
+	032 Call AndroidNotificationParams.FromInternal, X0
+	033 Compare X20, 0
+	034 JumpIfEqual {139}
+	035 Move X1, X0
+	036 Move X24, [0x1F7A460]
+	037 Move X23, [0x1F7F758]
+	038 Move X0, X20
+	039 Move [X0+16], X1
+	040 Call 0x19C9BAC
+	041 Move X0, X19
+	042 Call FirebaseNotificationInternal.get_badge, X0
+	043 Move X1, X0
+	044 Move X0, X20
+	045 Move [X0+24], X1
+	046 Call 0x19C9BAC
+	047 Move X0, X19
+	048 Call FirebaseNotificationInternal.get_body, X0
+	049 Move X1, X0
+	050 Move X0, X20
+	051 Move [X0+32], X1
+	052 Call 0x19C9BAC
+	053 Move X0, X19
+	054 Call FirebaseNotificationInternal.get_body_loc_args, X0
+	055 Move X8, [X24]
+	056 Move X21, X0
+	057 Move X0, X8
+	058 Call 0x19C9E68
+	059 Move X2, [X23]
+	060 Move X1, X21
+	061 Move X22, X0
+	062 Call List`1<Object>..ctor, X0, X1
+	063 Move X0, X20
+	064 Move X1, X22
+	065 Move [X0+40], X22
+	066 Call 0x19C9BAC
+	067 Move X0, X19
+	068 Call FirebaseNotificationInternal.get_body_loc_key, X0
+	069 Move X1, X0
+	070 Move X0, X20
+	071 Move [X0+48], X1
+	072 Call 0x19C9BAC
+	073 Move X0, X19
+	074 Call FirebaseNotificationInternal.get_click_action, X0
+	075 Move X1, X0
+	076 Move X0, X20
+	077 Move [X0+56], X1
+	078 Call 0x19C9BAC
+	079 Move X0, X19
+	080 Call FirebaseNotificationInternal.get_color, X0
+	081 Move X1, X0
+	082 Move X0, X20
+	083 Move [X0+64], X1
+	084 Call 0x19C9BAC
+	085 Move X0, X19
+	086 Call FirebaseNotificationInternal.get_icon, X0
+	087 Move X1, X0
+	088 Move X0, X20
+	089 Move [X0+72], X1
+	090 Call 0x19C9BAC
+	091 Move X0, X19
+	092 Call FirebaseNotificationInternal.get_sound, X0
+	093 Move X1, X0
+	094 Move X0, X20
+	095 Move [X0+80], X1
+	096 Call 0x19C9BAC
+	097 Move X0, X19
+	098 Call FirebaseNotificationInternal.get_tag, X0
+	099 Move X1, X0
+	100 Move X0, X20
+	101 Move [X0+88], X1
+	102 Call 0x19C9BAC
+	103 Move X0, X19
+	104 Call FirebaseNotificationInternal.get_title, X0
+	105 Move X1, X0
+	106 Move X0, X20
+	107 Move [X0+96], X1
+	108 Call 0x19C9BAC
+	109 Move X0, X19
+	110 Call FirebaseNotificationInternal.get_title_loc_args, X0
+	111 Move X8, [X24]
+	112 Move X21, X0
+	113 Move X0, X8
+	114 Call 0x19C9E68
+	115 Move X2, [X23]
+	116 Move X1, X21
+	117 Move X22, X0
+	118 Call List`1<Object>..ctor, X0, X1
+	119 Move X0, X20
+	120 Move X1, X22
+	121 Move [X0+104], X22
+	122 Call 0x19C9BAC
+	123 Move X0, X19
+	124 Call FirebaseNotificationInternal.get_title_loc_key, X0
+	125 Move X1, X0
+	126 Move X0, X20
+	127 Move [X0+112], X1
+	128 Call 0x19C9BAC
+	129 Move X20, X31
+	130 Move X0, X20
+	131 Move X20, [X31+48]
+	132 Move X19, [X31+56]
+	133 Move X22, [X31+32]
+	134 Move X21, [X31+40]
+	135 Move X24, [X31+16]
+	136 Move X23, [X31+24]
+	137 Move X30, [X31+64]
+	138 Return X0
+	139 Call 0x19C9E78
+
+Method: Firebase.Messaging.AndroidNotificationParams get_Android()
+
+Disassembly:
+	0x01C62940 RET
+	0x01C62944 CMP W1, 0x1
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_Android(Firebase.Messaging.AndroidNotificationParams value)
+
+Disassembly:
+	0x01C62948 MOV X20, X0
+	0x01C6294C B.NE 0x1C62970
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_Badge()
+
+Disassembly:
+	0x01C62950 MOV X0, X20
+	0x01C62954 BL 0x39BAC10
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_Badge(System.String value)
+
+Disassembly:
+	0x01C62958 LDR X20, [X0]
+	0x01C6295C STR X20, [X31]
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_Body()
+
+Disassembly:
+	0x01C62960 BL 0x39BAC20
+	0x01C62964 LDR X8, [X31 + 0x8]
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+
+Method: System.Void set_Body(System.String value)
+
+Disassembly:
+	0x01C62968 B 0x1C62908
+	0x01C6296C MOV X20, X0
+
+ISIL:
+	001 Move [X0+32], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Collections.Generic.IEnumerable`1<System.String> get_BodyLocalizationArgs()
+
+Disassembly:
+	0x01C62970 ADD X0, X31, 0x0
+	0x01C62974 BL 0x177EF70
+
+ISIL:
+	001 Move X0, [X0+40]
+	002 Return X0
+
+Method: System.Void set_BodyLocalizationArgs(System.Collections.Generic.IEnumerable`1<System.String> value)
+
+Disassembly:
+	0x01C62978 MOV X0, X20
+	0x01C6297C BL 0x1AB470C
+
+ISIL:
+	001 Move [X0+40], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_BodyLocalizationKey()
+
+Disassembly:
+	0x01C62980 BL 0x177D140
+	0x01C62984 SUB X31, X31, 0x50
+
+ISIL:
+	001 Move X0, [X0+48]
+	002 Return X0
+
+Method: System.Void set_BodyLocalizationKey(System.String value)
+
+Disassembly:
+	0x01C62988 STP X30, X21, [X31 + 0x30]
+	0x01C6298C STP X20, X19, [X31 + 0x40]
+
+ISIL:
+	001 Move [X0+48], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_ClickAction()
+
+Disassembly:
+	0x01C62990 ADRP X21, 0x2228000
+	0x01C62994 ADRP X20, 0x1F7D000
+
+ISIL:
+	001 Move X0, [X0+56]
+	002 Return X0
+
+Method: System.Void set_ClickAction(System.String value)
+
+Disassembly:
+	0x01C62998 MOV X19, X0
+	0x01C6299C LDRB W8, [X21 + 0xF30]
+
+ISIL:
+	001 Move [X0+56], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_Color()
+
+Disassembly:
+	0x01C629A0 LDR X20, [X20 + 0xB48]
+	0x01C629A4 TBNZ X8, 0x0, 0x1C629BC
+
+ISIL:
+	001 Move X0, [X0+64]
+	002 Return X0
+
+Method: System.Void set_Color(System.String value)
+
+Disassembly:
+	0x01C629A8 ADRP X0, 0x1F7D000
+	0x01C629AC LDR X0, [X0 + 0xB48]
+
+ISIL:
+	001 Move [X0+64], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_Icon()
+
+Disassembly:
+	0x01C629B0 BL 0x19C5C00
+	0x01C629B4 MOVZ W8, 0x1
+
+ISIL:
+	001 Move X0, [X0+72]
+	002 Return X0
+
+Method: System.Void set_Icon(System.String value)
+
+Disassembly:
+	0x01C629B8 STRB W8, [X21 + 0xF30]
+	0x01C629BC LDR X0, [X20]
+
+ISIL:
+	001 Move [X0+72], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_Sound()
+
+Disassembly:
+	0x01C629C0 STR X31, [X31 + 0x28]
+	0x01C629C4 STRB W31, [X31 + 0x24]
+
+ISIL:
+	001 Move X0, [X0+80]
+	002 Return X0
+
+Method: System.Void set_Sound(System.String value)
+
+Disassembly:
+	0x01C629C8 LDR W8, [X0 + 0xE4]
+	0x01C629CC CBNZ W8, 0x1C629D8
+
+ISIL:
+	001 Move [X0+80], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_Tag()
+
+Disassembly:
+	0x01C629D0 BL 0x19C5D4C
+	0x01C629D4 LDR X0, [X20]
+
+ISIL:
+	001 Move X0, [X0+88]
+	002 Return X0
+
+Method: System.Void set_Tag(System.String value)
+
+Disassembly:
+	0x01C629D8 BL 0x19C5C18
+	0x01C629DC LDR X8, [X0]
+
+ISIL:
+	001 Move [X0+88], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_Title()
+
+Disassembly:
+	0x01C629E0 CBNZ X8, 0x1C62A98
+	0x01C629E4 LDR X0, [X20]
+
+ISIL:
+	001 Move X0, [X0+96]
+	002 Return X0
+
+Method: System.Void set_Title(System.String value)
+
+Disassembly:
+	0x01C629E8 LDR W8, [X0 + 0xE4]
+	0x01C629EC CBNZ W8, 0x1C629F8
+
+ISIL:
+	001 Move [X0+96], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Collections.Generic.IEnumerable`1<System.String> get_TitleLocalizationArgs()
+
+Disassembly:
+	0x01C629F0 BL 0x19C5D4C
+	0x01C629F4 LDR X0, [X20]
+
+ISIL:
+	001 Move X0, [X0+104]
+	002 Return X0
+
+Method: System.Void set_TitleLocalizationArgs(System.Collections.Generic.IEnumerable`1<System.String> value)
+
+Disassembly:
+	0x01C629F8 BL 0x19C5C18
+	0x01C629FC STR X19, [X0]
+
+ISIL:
+	001 Move [X0+104], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_TitleLocalizationKey()
+
+Disassembly:
+	0x01C62A00 LDR X0, [X20]
+	0x01C62A04 BL 0x19C5C18
+
+ISIL:
+	001 Move X0, [X0+112]
+	002 Return X0
+
+Method: System.Void set_TitleLocalizationKey(System.String value)
+
+Disassembly:
+	0x01C62A08 MOV X1, X19
+	0x01C62A0C BL 0x19C5BAC
+
+ISIL:
+	001 Move [X0+112], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x01C61E04 LDR X0, [X0 + 0xB48]
+	0x01C61E08 BL 0x19C5C00
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+

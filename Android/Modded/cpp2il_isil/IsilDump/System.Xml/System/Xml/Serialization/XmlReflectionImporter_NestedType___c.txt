@@ -1,0 +1,124 @@
+Type: System.Xml.Serialization.XmlReflectionImporter+<>c
+
+Method: System.Void .cctor()
+
+Disassembly:
+	0x0335DA30 MOV X2, X31
+	0x0335DA34 BL 0x3342ED8
+	0x0335DA38 TBZ X0, 0x0, 0x335DA58
+	0x0335DA3C LDR X0, [X24]
+	0x0335DA40 BL 0x19C5E68
+	0x0335DA44 MOV X1, X22
+	0x0335DA48 MOV X2, X21
+	0x0335DA4C MOV X3, X31
+	0x0335DA50 MOV X23, X0
+	0x0335DA54 BL 0x33429FC
+	0x0335DA58 LDR X0, [X20 + 0x18]
+	0x0335DA5C CBZ X0, 0x335DBD8
+	0x0335DA60 LDR X8, [X0]
+	0x0335DA64 LDR X2, [X20 + 0x98]
+	0x0335DA68 LDR X1, [X20 + 0xC0]
+	0x0335DA6C LDR X9, [X8 + 0x2A8]
+	0x0335DA70 LDR X3, [X8 + 0x2B0]
+	0x0335DA74 BLR X9
+	0x0335DA78 LDR X8, [X24]
+	0x0335DA7C LDR X22, [X20 + 0xC8]
+	0x0335DA80 MOV X21, X0
+	0x0335DA84 LDR W9, [X8 + 0xE4]
+	0x0335DA88 CBNZ W9, 0x335DA94
+	0x0335DA8C MOV X0, X8
+	0x0335DA90 BL 0x19C5D4C
+	0x0335DA94 MOV X0, X23
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W8, [0xB37D55]
+	005 Move X20, [0x8B2F70]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0x8B2F70]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X19+3413], W8
+	014 Move X0, [X20]
+	015 Call 0x19C9E68
+	016 Move X1, X31
+	017 Move X19, X0
+	018 Call Object..ctor, X0
+	019 Move X8, [X20]
+	020 Move X1, X19
+	021 Move X8, [X8+184]
+	022 Move [X8], X19
+	023 Move X8, [X20]
+	024 Move X20, [X31+16]
+	025 Move X19, [X31+24]
+	026 Move X0, [X8+184]
+	027 Move X30, [X31+32]
+	028 Call 0x19C9BAC
+	029 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0335DA98 MOV X1, X22
+	0x0335DA9C MOV X2, X31
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Int32 <ImportClassMapping>b__28_0(System.Xml.Serialization.XmlReflectionMember m1, System.Xml.Serialization.XmlReflectionMember m2)
+
+Disassembly:
+	0x0335DAA0 BL 0x3342ED8
+	0x0335DAA4 CBNZ X21, 0x335DB14
+	0x0335DAA8 TBNZ X0, 0x0, 0x335DB14
+	0x0335DAAC MOV X0, X20
+	0x0335DAB0 MOV X1, X23
+	0x0335DAB4 BL 0x335BAD0
+	0x0335DAB8 CBZ X0, 0x335DBB4
+	0x0335DABC LDR X8, [X0 + 0x28]
+	0x0335DAC0 CBZ X8, 0x335DBD8
+	0x0335DAC4 LDP X20, X19, [X31 + 0x40]
+	0x0335DAC8 LDR X0, [X8 + 0x40]
+	0x0335DACC LDP X22, X21, [X31 + 0x30]
+	0x0335DAD0 LDR X1, [X8 + 0x28]
+	0x0335DAD4 LDR X2, [X8 + 0x18]
+	0x0335DAD8 LDR X30, [X31 + 0x10]
+	0x0335DADC LDP X24, X23, [X31 + 0x20]
+	0x0335DAE0 ADD X31, X31, 0x50
+	0x0335DAE4 BR X2
+	0x0335DAE8 MOV X0, X19
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Compare X1, 0
+	005 JumpIfEqual {25}
+	006 Move X0, X1
+	007 Move X19, X2
+	008 Call XmlReflectionMember.get_XmlAttributes, X0
+	009 Compare X0, 0
+	010 JumpIfEqual {25}
+	011 Call XmlAttributes.get_SortableOrder, X0
+	012 Compare X19, 0
+	013 JumpIfEqual {25}
+	014 Move W20, W0
+	015 Move X0, X19
+	016 Call XmlReflectionMember.get_XmlAttributes, X0
+	017 Compare X0, 0
+	018 JumpIfEqual {25}
+	019 Call XmlAttributes.get_SortableOrder, X0
+	020 Subtract W0, W20, W0
+	021 Move X20, [X31+16]
+	022 Move X19, [X31+24]
+	023 Move X30, [X31+32]
+	024 Return X0
+	025 Call 0x19C9E78
+

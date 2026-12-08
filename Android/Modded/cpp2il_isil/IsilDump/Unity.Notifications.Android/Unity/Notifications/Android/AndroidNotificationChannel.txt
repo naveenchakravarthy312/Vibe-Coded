@@ -1,0 +1,319 @@
+Type: Unity.Notifications.Android.AndroidNotificationChannel
+
+Method: System.String get_Id()
+
+Disassembly:
+	0x035F497C MOV W21, W0
+	0x035F4980 ADD X0, X31, 0x130
+
+ISIL:
+	001 Move X0, [X0]
+	002 Return X0
+
+Method: System.Void set_Id(System.String value)
+
+Disassembly:
+	0x035F4984 MOV X1, X25
+	0x035F4988 MOVZ W2, 0x60
+
+ISIL:
+	001 Move [X0], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_Name()
+
+Disassembly:
+	0x035F498C BL 0x39BAC70
+	0x035F4990 ADD X8, X31, 0x39
+
+ISIL:
+	001 Move X0, [X0+8]
+	002 Return X0
+
+Method: System.Void set_Name(System.String value)
+
+Disassembly:
+	0x035F4994 LDP X22, X1, [X25 + 0x20]
+	0x035F4998 LDUR V0, [X8 + 0xFF]
+
+ISIL:
+	001 Move [X0+8], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_Description()
+
+Disassembly:
+	0x035F499C LDR X8, [X31 + 0x148]
+	0x035F49A0 STR V0, [X31 + 0x19]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_Description(System.String value)
+
+Disassembly:
+	0x035F49A4 STR X8, [X31 + 0x1A0]
+	0x035F49A8 BL 0x35F4CC8
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_Group()
+
+Disassembly:
+	0x035F49AC MOV W24, W0
+	0x035F49B0 ADD X0, X31, 0xD0
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_Group(System.String value)
+
+Disassembly:
+	0x035F49B4 MOV X1, X25
+	0x035F49B8 MOVZ W2, 0x60
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Unity.Notifications.Android.Importance get_Importance()
+
+Disassembly:
+	0x035F49BC BL 0x39BAC70
+	0x035F49C0 LDR V0, [X31 + 0x10]
+
+ISIL:
+	001 Move W0, [X0+32]
+	002 Return X0
+
+Method: System.Void set_Importance(Unity.Notifications.Android.Importance value)
+
+Disassembly:
+	0x035F49C4 MOV W1, W24
+	0x035F49C8 STR V0, [X31 + 0x4]
+
+ISIL:
+	001 Move [X0+32], W1
+	002 Return 
+
+Method: System.Boolean get_CanBypassDnd()
+
+Disassembly:
+	0x035F49CC LDP X26, X3, [X31 + 0x40]
+	0x035F49D0 MOV X2, X26
+
+ISIL:
+	001 Move W0, [X0+36]
+	002 Return X0
+
+Method: System.Void set_CanBypassDnd(System.Boolean value)
+
+Disassembly:
+	0x035F49D4 BL 0x35F4DB4
+	0x035F49D8 MOV X23, X0
+
+ISIL:
+	001 Move [X0+36], W1
+	002 Return 
+
+Method: System.Boolean get_CanShowBadge()
+
+Disassembly:
+	0x035F49DC ADD X0, X31, 0x70
+	0x035F49E0 MOV X1, X25
+
+ISIL:
+	001 Move W0, [X0+37]
+	002 Return X0
+
+Method: System.Void set_CanShowBadge(System.Boolean value)
+
+Disassembly:
+	0x035F49E4 MOVZ W2, 0x60
+	0x035F49E8 BL 0x39BAC70
+
+ISIL:
+	001 Move [X0+37], W1
+	002 Return 
+
+Method: System.Boolean get_EnableLights()
+
+Disassembly:
+	0x035F49EC LDR V0, [X31 + 0xB]
+	0x035F49F0 LDR X0, [X29]
+
+ISIL:
+	001 Move W0, [X0+38]
+	002 Return X0
+
+Method: System.Void set_EnableLights(System.Boolean value)
+
+Disassembly:
+	0x035F49F4 ADD X1, X31, 0x30
+	0x035F49F8 STR V0, [X31 + 0x3]
+
+ISIL:
+	001 Move [X0+38], W1
+	002 Return 
+
+Method: System.Boolean get_EnableVibration()
+
+Disassembly:
+	0x035F49FC BL 0x19C5D54
+	0x035F4A00 LDR X8, [X28]
+
+ISIL:
+	001 Move W0, [X0+39]
+	002 Return X0
+
+Method: System.Void set_EnableVibration(System.Boolean value)
+
+Disassembly:
+	0x035F4A04 MOV X19, X28
+	0x035F4A08 MOV X25, X0
+
+ISIL:
+	001 Move [X0+39], W1
+	002 Return 
+
+Method: System.Int64[] get_VibrationPattern()
+
+Disassembly:
+	0x035F4A0C LDR W9, [X8 + 0xE4]
+	0x035F4A10 CBNZ W9, 0x35F4A1C
+
+ISIL:
+	001 Move X0, [X0+40]
+	002 Return X0
+
+Method: System.Void set_VibrationPattern(System.Int64[] value)
+
+Disassembly:
+	0x035F4A14 MOV X0, X8
+	0x035F4A18 BL 0x19C5D4C
+
+ISIL:
+	001 Move [X0+40], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Unity.Notifications.Android.LockScreenVisibility get_LockScreenVisibility()
+
+Disassembly:
+	0x035F4A1C ADRP X29, 0x626000
+	0x035F4A20 ADRP X28, 0x5EC000
+
+ISIL:
+	001 Move W0, [X0+48]
+	002 Return X0
+
+Method: System.Void set_LockScreenVisibility(Unity.Notifications.Android.LockScreenVisibility value)
+
+Disassembly:
+	0x035F4A24 MOV X0, X25
+	0x035F4A28 LDR X29, [X29 + 0xA40]
+
+ISIL:
+	001 Move [X0+48], W1
+	002 Return 
+
+Method: System.Boolean get_Enabled()
+
+Disassembly:
+	0x035F4A2C LDR X28, [X28 + 0x828]
+	0x035F4A30 MOV X1, X31
+	0x035F4A34 BL 0x2D710E8
+	0x035F4A38 ANDS X31, X26, 0xFF
+
+ISIL:
+	001 Move W8, [X0+32]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Void .ctor(System.String id, System.String name, System.String description, Unity.Notifications.Android.Importance importance)
+
+Disassembly:
+	0x035F4A3C MOV W25, W0
+	0x035F4A40 B.EQ 0x35F4A84
+	0x035F4A44 ADRP X8, 0x605000
+	0x035F4A48 ADD X0, X31, 0x40
+	0x035F4A4C LDR X8, [X8 + 0x440]
+	0x035F4A50 LDR X1, [X8]
+	0x035F4A54 BL 0x2869434
+	0x035F4A58 LDR X8, [X19]
+	0x035F4A5C MOV X26, X0
+	0x035F4A60 LDR W9, [X8 + 0xE4]
+	0x035F4A64 CBNZ W9, 0x35F4A70
+	0x035F4A68 MOV X0, X8
+	0x035F4A6C BL 0x19C5D4C
+	0x035F4A70 MOV X0, X26
+	0x035F4A74 MOV X1, X31
+	0x035F4A78 BL 0x2D7134C
+	0x035F4A7C MOV W26, W0
+	0x035F4A80 B 0x35F4A88
+	0x035F4A84 MOV W26, W31
+	0x035F4A88 LDR X2, [X29]
+	0x035F4A8C ADD X0, X31, 0x130
+	0x035F4A90 MOV W1, W24
+	0x035F4A94 STR X31, [X31 + 0x130]
+	0x035F4A98 BL 0x2869064
+	0x035F4A9C LDR X2, [X28]
+	0x035F4AA0 ADD X0, X31, 0xD0
+	0x035F4AA4 MOV W1, W26
+	0x035F4AA8 STR X31, [X31 + 0xD0]
+	0x035F4AAC BL 0x2868CD8
+	0x035F4AB0 LDR X2, [X28]
+	0x035F4AB4 ADD X0, X31, 0x70
+	0x035F4AB8 MOV W1, W25
+	0x035F4ABC STR X31, [X31 + 0x70]
+	0x035F4AC0 BL 0x2868CD8
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move W19, W4
+	007 Move X20, X3
+	008 Move X21, X2
+	009 Move X22, X0
+	010 Move [X0], X1
+	011 Call 0x19C9BAC
+	012 Move X0, X22
+	013 Move X1, X21
+	014 Move [X0+8], X21
+	015 Call 0x19C9BAC
+	016 Move X0, X22
+	017 Move X1, X20
+	018 Move [X0+16], X20
+	019 Call 0x19C9BAC
+	020 Move X0, X22
+	021 Move X1, X31
+	022 Move [X0+24], X31
+	023 Call 0x19C9BAC
+	024 NotImplemented "Instruction MOVI not yet implemented."
+	025 Move [X22+40], X31
+	026 Move X0, X22
+	027 Move X1, X31
+	028 Move [X22-8], W19
+	029 Move [X22-4], S0
+	030 Call 0x19C9BAC
+	031 Move W8, 1
+	032 Move X20, [X31+32]
+	033 Move X19, [X31+40]
+	034 Move [X22+8], W8
+	035 Move X22, [X31+16]
+	036 Move X21, [X31+24]
+	037 Move X30, [X31+48]
+	038 Return 
+

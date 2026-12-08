@@ -186,6 +186,82 @@ class VibeWatchCoreTests(unittest.TestCase):
         self.assertFalse(evs[2].is_afk)
         self.assertTrue(evs[3].is_afk)
 
+    def test_breeze_kdeglobals_theme_loader(self) -> None:
+        try:
+            import dashboard as vw_dashboard
+        except ImportError:
+            self.skipTest("PyQt6 not installed in current interpreter")
+
+        dark_cfg = self.root / "kdeglobals_dark"
+        dark_cfg.write_text(
+            "[Colors:Window]\n"
+            "BackgroundNormal=30,54,64\n"
+            "ForegroundNormal=220,236,242\n"
+            "ForegroundInactive=126,163,176\n"
+            "[Colors:View]\n"
+            "BackgroundNormal=25,44,52\n"
+            "BackgroundAlternate=21,37,44\n"
+            "[Colors:Button]\n"
+            "BackgroundNormal=35,65,77\n"
+            "DecorationHover=54,135,157\n"
+            "[Colors:Selection]\n"
+            "BackgroundNormal=45,107,125\n"
+            "ForegroundNormal=255,255,255\n"
+            "[General]\n"
+            "AccentColor=54,135,157\n"
+            "font=JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n"
+            "[KDE]\n"
+            "frameContrast=0.2\n",
+            encoding="utf-8",
+        )
+        t_dark = vw_dashboard.load_breeze_theme(kdeglobals_path=dark_cfg)
+        self.assertTrue(t_dark.is_dark)
+        self.assertEqual(t_dark.window_bg, "#1e3640")
+        self.assertEqual(t_dark.view_bg, "#192c34")
+        self.assertEqual(t_dark.accent, "#36879d")
+        self.assertEqual(t_dark.ui_font_family, "JetBrains Mono")
+        self.assertEqual(t_dark.ui_font_pt, 10)
+
+        light_cfg = self.root / "kdeglobals_light"
+        light_cfg.write_text(
+            "[Colors:Window]\n"
+            "BackgroundNormal=239,240,241\n"
+            "ForegroundNormal=35,38,41\n"
+            "[Colors:View]\n"
+            "BackgroundNormal=255,255,255\n"
+            "[General]\n"
+            "AccentColor=61,174,233\n",
+            encoding="utf-8",
+        )
+        t_light = vw_dashboard.load_breeze_theme(kdeglobals_path=light_cfg)
+        self.assertFalse(t_light.is_dark)
+        self.assertEqual(t_light.window_bg, "#eff0f1")
+        self.assertEqual(t_light.view_bg, "#ffffff")
+        self.assertEqual(t_light.accent, "#3daee9")
+
+    def test_dashboard_breeze_window_smoke(self) -> None:
+        try:
+            from PyQt6.QtWidgets import QApplication
+            import dashboard as vw_dashboard
+        except ImportError:
+            self.skipTest("PyQt6 not installed in current interpreter")
+
+        app = QApplication.instance() or QApplication([])
+        vw_dashboard._select_breeze_style(app)
+        win = vw_dashboard.VibeWatchWindow(db_path=self.root / "activity.db")
+        win.set_range_mode("30d")
+        win.set_timeline_span(2)
+        win.toggle_afk()
+        win.adjust_zoom(1)
+        win.reset_zoom()
+        win.show()
+        app.processEvents()
+        pix = win.grab()
+        self.assertFalse(pix.isNull())
+        self.assertGreater(pix.width(), 400)
+        win.close()
+        app.processEvents()
+
     def test_duration_formatting_and_setup_renderers(self) -> None:
         self.assertEqual(format_duration(0), "0m")
         self.assertEqual(format_duration(35), "< 1m")

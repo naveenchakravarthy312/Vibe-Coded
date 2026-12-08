@@ -1,0 +1,194 @@
+Type: System.Text.RegularExpressions.GroupCollection+Enumerator
+
+Method: System.Void .ctor(System.Text.RegularExpressions.GroupCollection collection)
+
+Disassembly:
+	0x033EBE1C BL 0x19C5D4C
+	0x033EBE20 LDR X0, [X22]
+	0x033EBE24 LDR X8, [X0 + 0xB8]
+	0x033EBE28 MOV X0, X21
+	0x033EBE2C MOV X1, X20
+	0x033EBE30 MOV X2, X19
+	0x033EBE34 LDP X20, X19, [X31 + 0x20]
+	0x033EBE38 LDP X22, X21, [X31 + 0x10]
+	0x033EBE3C LDR X4, [X8 + 0x30]
+	0x033EBE40 MOV W3, W31
+	0x033EBE44 LDP X30, X23, [X31], #0x30
+	0x033EBE48 B 0x33EBE4C
+	0x033EBE4C STP X30, X25, [X31 - 0x40]!
+	0x033EBE50 STP X24, X23, [X31 + 0x10]
+	0x033EBE54 STP X22, X21, [X31 + 0x20]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Call 0x19C9BAC
+	012 Move TEMP, 0
+	013 Not TEMP
+	014 Move W8, TEMP
+	015 Move [X20+8], W8
+	016 Move X20, [X31+16]
+	017 Move X19, [X31+24]
+	018 Move X30, [X31+32]
+	019 Return 
+
+Method: System.Boolean MoveNext()
+
+Disassembly:
+	0x033ECB68 MOV X0, X19
+	0x033ECB6C MOV X1, X20
+	0x033ECB70 STR X20, [X0 + 0x50]!
+	0x033ECB74 BL 0x19C5BAC
+	0x033ECB78 LDR X0, [X21]
+	0x033ECB7C BL 0x19C5E68
+	0x033ECB80 LDR X2, [X22]
+	0x033ECB84 MOV X1, X31
+	0x033ECB88 MOV X20, X0
+	0x033ECB8C BL 0x217D600
+	0x033ECB90 STR X20, [X19 + 0x58]!
+	0x033ECB94 MOV X0, X19
+	0x033ECB98 MOV X1, X20
+	0x033ECB9C LDP X20, X19, [X31 + 0x20]
+	0x033ECBA0 LDP X22, X21, [X31 + 0x10]
+	0x033ECBA4 LDR X30, [X31], #0x30
+	0x033ECBA8 B 0x19C5BAC
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move X0, [X0+16]
+	005 Compare X0, 0
+	006 JumpIfEqual {18}
+	007 Call GroupCollection.get_Count, X0
+	008 Move W8, [X19+24]
+	009 NotImplemented "Instruction CMP not yet implemented."
+	010 Add W8, W8, 1
+	011 NotImplemented "Instruction CMP not yet implemented."
+	012 Move [X19+24], W8
+	013 NotImplemented "Instruction CSET not yet implemented."
+	014 Move W0, W31
+	015 Move X30, [X31+16]
+	016 Move X19, [X31+24]
+	017 Return X0
+	018 Call 0x19C9E78
+
+Method: System.Text.RegularExpressions.Group get_Current()
+
+Disassembly:
+	0x033ECBAC ADRP X0, 0x7E8000
+	0x033ECBB0 LDR X0, [X0 + 0xA90]
+	0x033ECBB4 BL 0x19C5C14
+	0x033ECBB8 BL 0x19C5E68
+	0x033ECBBC MOV X19, X0
+	0x033ECBC0 ADRP X0, 0x822000
+	0x033ECBC4 LDR X0, [X0 + 0xE70]
+	0x033ECBC8 BL 0x19C5C14
+	0x033ECBCC MOV X1, X0
+	0x033ECBD0 MOV X0, X19
+	0x033ECBD4 MOV X2, X31
+	0x033ECBD8 BL 0x2DE4CEC
+	0x033ECBDC ADRP X0, 0x822000
+	0x033ECBE0 LDR X0, [X0 + 0xE78]
+	0x033ECBE4 BL 0x19C5C14
+	0x033ECBE8 MOV X1, X0
+	0x033ECBEC MOV X0, X19
+	0x033ECBF0 BL 0x19C5D3C
+	0x033ECBF4 LDR W0, [X0 + 0x20]
+	0x033ECBF8 RET
+	0x033ECBFC LDR X0, [X0 + 0x18]
+	0x033ECC00 RET
+	0x033ECC04 LDRB W8, [X0 + 0x21]
+	0x033ECC08 UBFM W0, W8, 0x1, 0x1
+	0x033ECC0C RET
+	0x033ECC10 SUB X31, X31, 0x40
+	0x033ECC14 STP X30, X21, [X31 + 0x20]
+	0x033ECC18 STP X20, X19, [X31 + 0x30]
+	0x033ECC1C ADRP X21, 0xAA5000
+	0x033ECC20 MOV X20, X1
+	0x033ECC24 MOV X19, X0
+	0x033ECC28 LDRB W8, [X21 + 0x223]
+	0x033ECC2C TBNZ X8, 0x0, 0x33ECC44
+	0x033ECC30 ADRP X0, 0x822000
+	0x033ECC34 LDR X0, [X0 + 0xE80]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W20, [X0+24]
+	005 Move TEMP, X20
+	006 And TEMP, TEMP, -2147483648
+	007 Compare TEMP, -2147483648
+	008 Invalid "Jump target not found in method."
+	009 Move X19, X0
+	010 Move X0, [X0+16]
+	011 Compare X0, 0
+	012 JumpIfEqual {39}
+	013 Call GroupCollection.get_Count, X0
+	014 NotImplemented "Instruction CMP not yet implemented."
+	015 Move X0, [X19+16]
+	016 Compare X0, 0
+	017 JumpIfEqual {39}
+	018 Move W1, [X19+24]
+	019 Move X20, [X31+16]
+	020 Move X19, [X31+24]
+	021 Move X30, [X31+32]
+	022 Call GroupCollection.GetGroup, X0, X1
+	023 Return X0
+	024 Move X0, [0x7ECD30]
+	025 Call 0x19C9C14
+	026 Call 0x19C9E68
+	027 Move X19, X0
+	028 Move X0, [0x7FA300]
+	029 Call 0x19C9C14
+	030 Move X1, X0
+	031 Move X0, X19
+	032 Move X2, X31
+	033 Call InvalidOperationException..ctor, X0, X1
+	034 Move X0, [0x826C60]
+	035 Call 0x19C9C14
+	036 Move X1, X0
+	037 Move X0, X19
+	038 Call 0x19C9D3C
+	039 Call 0x19C9E78
+
+Method: System.Object System.Collections.IEnumerator.get_Current()
+
+Disassembly:
+	0x033ECC38 BL 0x19C5C00
+
+ISIL:
+	001 Call Enumerator.get_Current, X0
+	002 Return X0
+
+Method: System.Void System.Collections.IEnumerator.Reset()
+
+Disassembly:
+	0x033ECC3C MOVZ W8, 0x1
+	0x033ECC40 STRB W8, [X21 + 0x223]
+	0x033ECC44 CBZ X20, 0x33ECC60
+
+ISIL:
+	001 Move TEMP, 0
+	002 Not TEMP
+	003 Move W8, TEMP
+	004 Move [X0+24], W8
+	005 Return 
+
+Method: System.Void System.IDisposable.Dispose()
+
+Disassembly:
+	0x033ECC48 ADRP X8, 0x822000
+
+ISIL:
+	001 Return 
+

@@ -1,0 +1,19 @@
+Type: UnityEngine.MaterialPropertyBlock+BindingsMarshaller
+
+Method: System.IntPtr ConvertToNative(UnityEngine.MaterialPropertyBlock materialPropertyBlock)
+
+Disassembly:
+	0x036C4484 LDR W8, [X0]
+	0x036C4488 CMP W8, W1
+	0x036C448C CSET W0, EQ
+	0x036C4490 RET
+	0x036C4494 STR X30, [X31 - 0x20]!
+
+ISIL:
+	001 Compare X0, 0
+	002 JumpIfEqual {5}
+	003 Move X0, [X0+16]
+	004 Return X0
+	005 Move [X31-16], X30
+	006 Call 0x19C9E78
+

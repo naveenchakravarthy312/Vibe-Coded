@@ -1,0 +1,185 @@
+Type: Nakama.Ninja.WebSockets.WebSocketHttpContext
+
+Method: System.Boolean get_IsWebSocketRequest()
+
+Disassembly:
+	0x02F0A574 BL 0x19C5BAC
+	0x02F0A578 LDR X0, [X23]
+
+ISIL:
+	001 Move W0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_IsWebSocketRequest(System.Boolean value)
+
+Disassembly:
+	0x02F0A57C LDR W8, [X0 + 0xE4]
+	0x02F0A580 CBNZ W8, 0x2F0A588
+
+ISIL:
+	001 Move [X0+16], W1
+	002 Return 
+
+Method: System.Collections.Generic.IList`1<System.String> get_WebSocketRequestedProtocols()
+
+Disassembly:
+	0x02F0A584 BL 0x19C5D4C
+	0x02F0A588 ADRP X8, 0xCEC000
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_WebSocketRequestedProtocols(System.Collections.Generic.IList`1<System.String> value)
+
+Disassembly:
+	0x02F0A58C LDR X8, [X8 + 0x950]
+	0x02F0A590 LDR X3, [X8]
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_HttpHeader()
+
+Disassembly:
+	0x02F0A594 ADD X0, X19, 0x8
+	0x02F0A598 ADD X1, X31, 0x48
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+
+Method: System.Void set_HttpHeader(System.String value)
+
+Disassembly:
+	0x02F0A59C MOV X2, X19
+	0x02F0A5A0 BL 0x1CA66AC
+
+ISIL:
+	001 Move [X0+32], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String get_Path()
+
+Disassembly:
+	0x02F0A5A4 B 0x2F0A4F4
+	0x02F0A5A8 LDR X8, [X31 + 0x58]
+
+ISIL:
+	001 Move X0, [X0+40]
+	002 Return X0
+
+Method: System.Void set_Path(System.String value)
+
+Disassembly:
+	0x02F0A5AC MOV X0, X19
+	0x02F0A5B0 STR W31, [X19]
+
+ISIL:
+	001 Move [X0+40], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.IO.Stream get_Stream()
+
+Disassembly:
+	0x02F0A5B4 STR X8, [X0 + 0x78]!
+	0x02F0A5B8 MOV X1, X31
+
+ISIL:
+	001 Move X0, [X0+48]
+	002 Return X0
+
+Method: System.Void set_Stream(System.IO.Stream value)
+
+Disassembly:
+	0x02F0A5BC BL 0x19C5BAC
+	0x02F0A5C0 LDR X0, [X23]
+
+ISIL:
+	001 Move [X0+48], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Void .ctor(System.Boolean isWebSocketRequest, System.Collections.Generic.IList`1<System.String> webSocketRequestedProtocols, System.String httpHeader, System.String path, System.IO.Stream stream)
+
+Disassembly:
+	0x02F0A5C4 LDR W8, [X0 + 0xE4]
+	0x02F0A5C8 CBNZ W8, 0x2F0A5D0
+	0x02F0A5CC BL 0x19C5D4C
+	0x02F0A5D0 ADRP X8, 0xCEC000
+	0x02F0A5D4 LDR X8, [X8 + 0x958]
+	0x02F0A5D8 LDR X3, [X8]
+	0x02F0A5DC ADD X0, X19, 0x8
+	0x02F0A5E0 ADD X1, X31, 0x58
+	0x02F0A5E4 MOV X2, X19
+	0x02F0A5E8 BL 0x1CA7B34
+	0x02F0A5EC B 0x2F0A4F4
+	0x02F0A5F0 LDP X1, X4, [X19 + 0x20]
+	0x02F0A5F4 LDR W0, [X19 + 0x60]
+	0x02F0A5F8 LDP X2, X3, [X19 + 0x30]
+	0x02F0A5FC BL 0x2F0817C
+	0x02F0A600 CBZ X0, 0x2F0A6D4
+	0x02F0A604 MOV X1, X31
+	0x02F0A608 BL 0x2E5CFF0
+	0x02F0A60C STR X0, [X31 + 0x58]
+	0x02F0A610 ADD X0, X31, 0x58
+	0x02F0A614 MOV X1, X31
+	0x02F0A618 BL 0x2D1CB04
+	0x02F0A61C TBNZ X0, 0x0, 0x2F0A2D0
+	0x02F0A620 LDR X9, [X31 + 0x58]
+	0x02F0A624 MOVZ W8, 0x4
+	0x02F0A628 MOV X0, X19
+	0x02F0A62C STR W8, [X19]
+	0x02F0A630 STR X9, [X0 + 0x78]!
+	0x02F0A634 MOV X1, X31
+	0x02F0A638 BL 0x19C5BAC
+	0x02F0A63C LDR X0, [X23]
+	0x02F0A640 LDR W8, [X0 + 0xE4]
+	0x02F0A644 CBNZ W8, 0x2F0A64C
+
+ISIL:
+	001 Move [X31-64], X30
+	002 Move [X31+16], X24
+	003 Move [X31+24], X23
+	004 Move [X31+32], X22
+	005 Move [X31+40], X21
+	006 Move [X31+48], X20
+	007 Move [X31+56], X19
+	008 Move W23, W1
+	009 Move X1, X31
+	010 Move X19, X5
+	011 Move X20, X4
+	012 Move X21, X3
+	013 Move X22, X2
+	014 Move X24, X0
+	015 Call Object..ctor, X0
+	016 Move X0, X24
+	017 Move X1, X22
+	018 Move [X24+16], W23
+	019 Move [X0+24], X22
+	020 Call 0x19C9BAC
+	021 Move X0, X24
+	022 Move X1, X21
+	023 Move [X0+32], X21
+	024 Call 0x19C9BAC
+	025 Move X0, X24
+	026 Move X1, X20
+	027 Move [X0+40], X20
+	028 Call 0x19C9BAC
+	029 Move [X24+48], X19
+	030 Move X0, X24
+	031 Move X1, X19
+	032 Move X20, [X31+48]
+	033 Move X19, [X31+56]
+	034 Move X22, [X31+32]
+	035 Move X21, [X31+40]
+	036 Move X24, [X31+16]
+	037 Move X23, [X31+24]
+	038 Move X30, [X31+64]
+	039 Call 0x19C9BAC
+	040 Return 
+

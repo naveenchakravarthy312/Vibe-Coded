@@ -1,0 +1,35 @@
+Type: UnityEngine.UIElements.TypeConverterRegistry+ConverterKey
+
+Method: System.Void .ctor(System.Type source, System.Type destination)
+
+Disassembly:
+	0x037C32A0 CBZ X8, 0x37C401C
+	0x037C32A4 ADRP X26, 0x411000
+	0x037C32A8 ADRP X24, 0x463000
+	0x037C32AC LDR X26, [X26 + 0xE38]
+	0x037C32B0 LDR X8, [X8 + 0x28]
+	0x037C32B4 LDR X0, [X26 + 0xE0]
+	0x037C32B8 LDR W9, [X0 + 0xE4]
+	0x037C32BC LDR X24, [X24 + 0xAA0]
+	0x037C32C0 LDR X19, [X26 + 0x18]
+	0x037C32C4 STR X8, [X31 + 0x8]
+	0x037C32C8 CBNZ W9, 0x37C32D0
+	0x037C32CC BL 0x19C5D4C
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X2
+	005 Move X20, X0
+	006 Move [X0], X1
+	007 Call 0x19C9BAC
+	008 Move [X20+8], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+

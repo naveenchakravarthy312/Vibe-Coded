@@ -1,0 +1,62 @@
+Type: System.Runtime.CompilerServices.FixedBufferAttribute
+
+Method: System.Void .ctor(System.Type elementType, System.Int32 length)
+
+Disassembly:
+	0x02D1FF58 CBZ X0, 0x2D200E8
+	0x02D1FF5C LDR X8, [X0]
+	0x02D1FF60 MOV W20, W1
+	0x02D1FF64 LDP X9, X1, [X8 + 0x188]
+	0x02D1FF68 BLR X9
+	0x02D1FF6C CBZ X0, 0x2D200E8
+	0x02D1FF70 LDR X8, [X19 + 0x28]
+	0x02D1FF74 LDR X9, [X0]
+	0x02D1FF78 MOV W2, W31
+	0x02D1FF7C ADD X1, X8, W20, SXTW
+	0x02D1FF80 LDR X8, [X9 + 0x328]
+	0x02D1FF84 LDR X3, [X9 + 0x330]
+	0x02D1FF88 BLR X8
+	0x02D1FF8C LDR X0, [X19 + 0x10]
+	0x02D1FF90 CBZ X0, 0x2D200E8
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X20, X1
+	006 Move X1, X31
+	007 Move W19, W2
+	008 Move X21, X0
+	009 Call Attribute..ctor, X0
+	010 Move [X21+16], X20
+	011 Move X0, X21
+	012 Move X1, X20
+	013 Call 0x19C9BAC
+	014 Move [X21+8], W19
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move X30, [X31+32]
+	018 Move X21, [X31+40]
+	019 Return 
+
+Method: System.Type get_ElementType()
+
+Disassembly:
+	0x02D1FF94 MOV X1, X31
+	0x02D1FF98 BL 0x2DB9518
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Int32 get_Length()
+
+Disassembly:
+	0x02D1FF9C LDR W8, [X19 + 0x78]
+	0x02D1FFA0 MOV W20, W0
+
+ISIL:
+	001 Move W0, [X0+24]
+	002 Return X0
+

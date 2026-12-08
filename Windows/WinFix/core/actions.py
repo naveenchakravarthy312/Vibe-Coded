@@ -7,6 +7,7 @@ import os
 import shutil
 import socket
 import subprocess
+import sys
 from typing import Callable
 
 from core.system_info import IS_WINDOWS, is_admin, shell_execute_elevated
@@ -97,8 +98,18 @@ def steps_fix_stuck_printer() -> list[ShellStep]:
     ]
 
 
+def _path_overlaps(entry_path: str, protected_norm: str) -> bool:
+    """Return True if entry_path equals or is an ancestor/descendant of protected_norm."""
+    entry_norm = os.path.normcase(os.path.realpath(os.path.abspath(entry_path)))
+    try:
+        common = os.path.commonpath([entry_norm, protected_norm])
+    except ValueError:
+        return False
+    return common in (entry_norm, protected_norm)
+
+
 def task_clean_temp_cache(log: LogFn) -> tuple[bool, str]:
-    """Safely wipe %TEMP% without touching user documents or browser data."""
+    """Safely wipe %TEMP% without touching user documents, _MEIPASS, or browser data."""
     temp_dir = os.environ.get("TEMP") or os.environ.get("TMP")
     if not temp_dir or not os.path.isdir(temp_dir):
         return False, "Could not locate %TEMP% directory."
@@ -107,12 +118,25 @@ def task_clean_temp_cache(log: LogFn) -> tuple[bool, str]:
     removed = 0
     skipped = 0
 
+    meipass_raw = getattr(sys, "_MEIPASS", None)
+    meipass_norm = (
+        os.path.normcase(os.path.realpath(os.path.abspath(str(meipass_raw))))
+        if meipass_raw
+        else None
+    )
+
     try:
         entries = list(os.scandir(temp_dir))
     except OSError as exc:
         return False, f"Could not scan %TEMP%: {exc}"
 
     for entry in entries:
+        if entry.name.startswith("winfix_elev_"):
+            skipped += 1
+            continue
+        if meipass_norm and _path_overlaps(entry.path, meipass_norm):
+            skipped += 1
+            continue
         try:
             if entry.is_dir(follow_symlinks=False):
                 shutil.rmtree(entry.path, ignore_errors=False)
@@ -128,21 +152,60 @@ def task_clean_temp_cache(log: LogFn) -> tuple[bool, str]:
         wu_dl = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "SoftwareDistribution", "Download")
         if os.path.isdir(wu_dl):
             log("INFO", f"Cleaning Windows Update download cache: {wu_dl}")
-            wu_removed = 0
+            wu_was_running = False
             try:
-                wu_entries = list(os.scandir(wu_dl))
-            except OSError:
-                wu_entries = []
-            for entry in wu_entries:
+                q_res = subprocess.run(
+                    ["sc", "query", "wuauserv"],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=10,
+                    creationflags=CREATE_NO_WINDOW,
+                )
+                wu_was_running = "RUNNING" in q_res.stdout.upper()
+            except Exception:
+                wu_was_running = False
+
+            wu_stopped = False
+            try:
+                if wu_was_running:
+                    stop_res = subprocess.run(
+                        ["net", "stop", "wuauserv"],
+                        capture_output=True,
+                        text=True,
+                        encoding="utf-8",
+                        errors="replace",
+                        timeout=30,
+                        creationflags=CREATE_NO_WINDOW,
+                    )
+                    wu_stopped = stop_res.returncode == 0
+                wu_removed = 0
                 try:
-                    if entry.is_dir(follow_symlinks=False):
-                        shutil.rmtree(entry.path, ignore_errors=True)
-                    else:
-                        os.unlink(entry.path)
-                    wu_removed += 1
-                except Exception:
-                    pass
-            log("OK", f"Windows Update cache items cleaned: {wu_removed}")
+                    wu_entries = list(os.scandir(wu_dl))
+                except OSError:
+                    wu_entries = []
+                for entry in wu_entries:
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            shutil.rmtree(entry.path, ignore_errors=True)
+                        else:
+                            os.unlink(entry.path)
+                        wu_removed += 1
+                    except Exception:
+                        pass
+                log("OK", f"Windows Update cache items cleaned: {wu_removed}")
+            finally:
+                if wu_stopped:
+                    subprocess.run(
+                        ["net", "start", "wuauserv"],
+                        capture_output=True,
+                        text=True,
+                        encoding="utf-8",
+                        errors="replace",
+                        timeout=30,
+                        creationflags=CREATE_NO_WINDOW,
+                    )
     else:
         log("INFO", "Skipping Windows Update system cache (requires Administrator).")
 

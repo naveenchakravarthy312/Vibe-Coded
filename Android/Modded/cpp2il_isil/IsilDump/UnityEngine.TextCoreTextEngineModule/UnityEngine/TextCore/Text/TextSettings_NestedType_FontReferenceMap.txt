@@ -1,0 +1,35 @@
+Type: UnityEngine.TextCore.Text.TextSettings+FontReferenceMap
+
+Method: System.Void .ctor(UnityEngine.Font font, UnityEngine.TextCore.Text.FontAsset fontAsset)
+
+Disassembly:
+	0x03794104 CMP W8, 0x8
+	0x03794108 B.LS 0x379498C
+	0x0379410C LDR X1, [X25]
+	0x03794110 ADRP X26, 0x491000
+	0x03794114 MOV X0, X21
+	0x03794118 LDR X26, [X26 + 0x728]
+	0x0379411C STR X1, [X0 + 0x60]!
+	0x03794120 BL 0x19C5BAC
+	0x03794124 LDR W8, [X19 + 0xA0]
+	0x03794128 LDR X0, [X26]
+	0x0379412C ADD X1, X31, 0x48
+	0x03794130 STR W8, [X31 + 0x48]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X2
+	005 Move X20, X0
+	006 Move [X0], X1
+	007 Call 0x19C9BAC
+	008 Move [X20+8], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+

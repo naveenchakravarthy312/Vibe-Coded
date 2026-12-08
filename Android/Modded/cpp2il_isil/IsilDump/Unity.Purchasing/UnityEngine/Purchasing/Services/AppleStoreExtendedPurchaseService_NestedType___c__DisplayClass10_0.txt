@@ -1,0 +1,50 @@
+Type: UnityEngine.Purchasing.Services.AppleStoreExtendedPurchaseService+<>c__DisplayClass10_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0367DC08 LDR X0, [X0 + 0xF70]
+	0x0367DC0C BL 0x19C5C00
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Boolean <DoesOrderContainAnyRevokedProductIds>b__0(UnityEngine.Purchasing.CartItem cartItem)
+
+Disassembly:
+	0x0367E3FC LDR X21, [X19 + 0x20]
+	0x0367E400 CBZ X21, 0x367E66C
+	0x0367E404 LDR X8, [X21]
+	0x0367E408 LDR X1, [X23]
+	0x0367E40C LDRH W9, [X8 + 0x12E]
+	0x0367E410 CBZ X9, 0x367E434
+	0x0367E414 LDR X10, [X8 + 0xB0]
+	0x0367E418 ADD X10, X10, 0x8
+	0x0367E41C LDUR X11, [X10 - 0x8]
+	0x0367E420 CMP X11, X1
+	0x0367E424 B.EQ 0x367E46C
+	0x0367E428 SUBS X9, X9, 0x1
+	0x0367E42C ADD X10, X10, 0x10
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Compare X1, 0
+	003 JumpIfEqual {18}
+	004 Move X8, [X1+16]
+	005 Compare X8, 0
+	006 JumpIfEqual {18}
+	007 Move X8, [X8+16]
+	008 Compare X8, 0
+	009 JumpIfEqual {18}
+	010 Move X0, [X0+16]
+	011 Compare X0, 0
+	012 JumpIfEqual {18}
+	013 Move X1, [X8+24]
+	014 Move X2, X31
+	015 Move X30, [X31+16]
+	016 Call String.Contains, X0, X1
+	017 Return X0
+	018 Call 0x19C9E78
+

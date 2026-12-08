@@ -1,0 +1,87 @@
+Type: Unity.Services.Core.Telemetry.Internal.Diagnostics
+
+Method: System.Void SendDiagnostic(System.String name, System.String message, System.Collections.Generic.IDictionary`2<System.String, System.String> tags = null)
+
+Disassembly:
+	0x03691438 LDR X8, [X19]
+
+ISIL:
+	001 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0369143C LDP X20, X19, [X31 + 0x10]
+	0x03691440 LDR X0, [X8 + 0xB8]
+	0x03691444 LDR X30, [X31], #0x20
+	0x03691448 B 0x19C5BAC
+	0x0369144C STR X30, [X31 - 0x20]!
+	0x03691450 STP X20, X19, [X31 + 0x10]
+	0x03691454 ADRP X19, 0x801000
+	0x03691458 ADRP X20, 0x58E000
+	0x0369145C LDRB W8, [X19 + 0x4E9]
+	0x03691460 LDR X20, [X20 + 0x700]
+	0x03691464 TBNZ X8, 0x0, 0x369147C
+	0x03691468 ADRP X0, 0x58E000
+	0x0369146C LDR X0, [X0 + 0x700]
+	0x03691470 BL 0x19C5C00
+	0x03691474 MOVZ W8, 0x1
+	0x03691478 STRB W8, [X19 + 0x4E9]
+	0x0369147C LDR X8, [X20]
+	0x03691480 LDR X8, [X8 + 0xB8]
+	0x03691484 LDR X8, [X8]
+	0x03691488 CBZ X8, 0x36914A4
+	0x0369148C LDP X20, X19, [X31 + 0x10]
+	0x03691490 LDR X0, [X8 + 0x40]
+	0x03691494 LDR X1, [X8 + 0x28]
+	0x03691498 LDR X2, [X8 + 0x18]
+	0x0369149C LDR X30, [X31], #0x20
+	0x036914A0 BR X2
+	0x036914A4 LDP X20, X19, [X31 + 0x10]
+	0x036914A8 LDR X30, [X31], #0x20
+	0x036914AC RET
+	0x036914B0 STR X30, [X31 - 0x30]!
+	0x036914B4 STP X22, X21, [X31 + 0x10]
+	0x036914B8 STP X20, X19, [X31 + 0x20]
+	0x036914BC LDR X8, [X2 + 0x8]
+	0x036914C0 MOV X21, X2
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move W8, [0x80544C]
+	007 Move X22, [0x5499F0]
+	008 Move X20, [0x5499E8]
+	009 Move X19, X0
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {20}
+	014 Move X0, [0x5499E8]
+	015 Call 0x19C9C00
+	016 Move X0, [0x5499F0]
+	017 Call 0x19C9C00
+	018 Move W8, 1
+	019 Move [X21+1100], W8
+	020 Move X0, [X22]
+	021 Call 0x19C9E68
+	022 Move X1, [X20]
+	023 Move X20, X0
+	024 Call Dictionary`2<Object, Object>..ctor, X0
+	025 Move X0, X19
+	026 Move X1, X20
+	027 Move [X0+16], X20
+	028 Call 0x19C9BAC
+	029 Move X0, X19
+	030 Move X20, [X31+32]
+	031 Move X19, [X31+40]
+	032 Move X22, [X31+16]
+	033 Move X21, [X31+24]
+	034 Move X1, X31
+	035 Move X30, [X31+48]
+	036 Call Object..ctor, X0
+	037 Return 
+

@@ -1,0 +1,50 @@
+Type: Unity.Mathematics.bool4+DebuggerProxy
+
+Method: System.Void .ctor(Unity.Mathematics.bool4 v)
+
+Disassembly:
+	0x03581D44 LDR X8, [X19]
+	0x03581D48 MOV X0, X21
+	0x03581D4C LDR X1, [X8 + 0x40]
+	0x03581D50 BL 0x19C5D50
+	0x03581D54 CBZ X0, 0x3581E3C
+	0x03581D58 LDR W8, [X19 + 0x18]
+	0x03581D5C CMP W8, 0x5
+	0x03581D60 B.LS 0x3581E38
+	0x03581D64 MOV X0, X19
+	0x03581D68 MOV X1, X21
+	0x03581D6C STR X21, [X0 + 0x48]!
+	0x03581D70 BL 0x19C5BAC
+	0x03581D74 LDRB W8, [X20 + 0x3]
+	0x03581D78 LDR X0, [X22 + 0x28]
+	0x03581D7C ADD X1, X31, 0xC
+	0x03581D80 STRB W8, [X31 + 0xC]
+	0x03581D84 BL 0x19C5D54
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 And W8, W19, 1
+	009 Move W9, W19
+	010 ShiftRight W9, 8
+	011 And W9, W9, 255
+	012 Move W10, W19
+	013 ShiftRight W10, 16
+	014 And W10, W10, 0xFFFF
+	015 Move [X20+16], W8
+	016 Move W8, W19
+	017 ShiftRight W8, 24
+	018 And W8, W8, 0xFFFFFF
+	019 Move [X20+17], W9
+	020 Move [X20+18], W10
+	021 Move [X20+19], W8
+	022 Move X20, [X31+16]
+	023 Move X19, [X31+24]
+	024 Move X30, [X31+32]
+	025 Return 
+

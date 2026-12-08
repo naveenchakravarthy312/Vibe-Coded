@@ -1,0 +1,165 @@
+Type: UnityEngine.UIElements.CountingBloomFilter
+
+Method: System.Void AdjustSlot(System.UInt32 index, System.Boolean increment)
+
+Disassembly:
+	0x03912124 ADRP X0, 0x31F000
+	0x03912128 LDR X0, [X0 + 0x320]
+	0x0391212C BL 0x19C5C00
+	0x03912130 ADRP X0, 0x31F000
+	0x03912134 LDR X0, [X0 + 0x300]
+	0x03912138 BL 0x19C5C00
+	0x0391213C ADRP X0, 0x2CF000
+	0x03912140 LDR X0, [X0 + 0xEA0]
+	0x03912144 BL 0x19C5C00
+	0x03912148 ADRP X0, 0x31F000
+	0x0391214C LDR X0, [X0 + 0x328]
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move TEMP, X2
+	003 And TEMP, TEMP, 1
+	004 Compare TEMP, 1
+	005 JumpIfNotEqual {8}
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 Move W9, 1
+	008 Compare W8, 0
+	009 JumpIfEqual {13}
+	010 Move W9, 255
+	011 Add W8, W8, W9
+	012 Move [X0], W8
+	013 Return 
+
+Method: System.UInt32 Hash1(System.UInt32 hash)
+
+Disassembly:
+	0x03912150 BL 0x19C5C00
+	0x03912154 ADRP X0, 0x31F000
+
+ISIL:
+	001 And W0, W1, 0x3FFF
+	002 Return X0
+
+Method: System.UInt32 Hash2(System.UInt32 hash)
+
+Disassembly:
+	0x03912158 LDR X0, [X0 + 0x330]
+	0x0391215C BL 0x19C5C00
+
+ISIL:
+	001 Move W0, W1
+	002 ShiftRight W0, 14
+	003 And W0, W0, 0x7FFFFFF
+	004 Return X0
+
+Method: System.Boolean IsSlotEmpty(System.UInt32 index)
+
+Disassembly:
+	0x03912160 MOVZ W8, 0x1
+	0x03912164 STRB W8, [X20 + 0x9D6]
+	0x03912168 MOV X0, X19
+	0x0391216C STP X31, X31, [X31]
+
+ISIL:
+	001 Move W8, [X0]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.Void InsertHash(System.UInt32 hash)
+
+Disassembly:
+	0x03912170 STR W31, [X31 + 0x10]
+	0x03912174 BL 0x3911EF8
+	0x03912178 CBZ X0, 0x39123A4
+	0x0391217C ADRP X24, 0x31F000
+	0x03912180 LDR X8, [X0]
+	0x03912184 MOV X20, X0
+	0x03912188 LDR X24, [X24 + 0x300]
+	0x0391218C LDRH W9, [X8 + 0x12E]
+	0x03912190 LDR X1, [X24]
+	0x03912194 CBZ X9, 0x39121B8
+	0x03912198 LDR X10, [X8 + 0xB0]
+	0x0391219C ADD X10, X10, 0x8
+	0x039121A0 LDUR X11, [X10 - 0x8]
+	0x039121A4 CMP X11, X1
+
+ISIL:
+	001 Move W8, W1
+	002 And X8, X8, 0x3FFF
+	003 Move W9, [X8]
+	004 NotImplemented "Instruction CMP not yet implemented."
+	005 Add W9, W9, 1
+	006 Move [X0], W9
+	007 Move X8, X1
+	008 ShiftRight X8, 14
+	009 And X8, X8, 0x7FFFFFF
+	010 Move W9, [X8]
+	011 NotImplemented "Instruction CMP not yet implemented."
+	012 Add W9, W9, 1
+	013 Move [X0], W9
+	014 Return 
+
+Method: System.Void RemoveHash(System.UInt32 hash)
+
+Disassembly:
+	0x039121A8 B.EQ 0x39121C8
+	0x039121AC SUBS X9, X9, 0x1
+	0x039121B0 ADD X10, X10, 0x10
+	0x039121B4 B.NE 0x39121A0
+	0x039121B8 MOV X0, X20
+	0x039121BC MOVZ W2, 0x3
+	0x039121C0 BL 0x19FF14C
+	0x039121C4 B 0x39121D8
+	0x039121C8 LDR W9, [X10]
+	0x039121CC ADD W9, W9, 0x3
+	0x039121D0 ADD X8, X8, W9, 0x4, SXTW
+	0x039121D4 ADD X0, X8, 0x138
+
+ISIL:
+	001 Move W8, W1
+	002 And X8, X8, 0x3FFF
+	003 Move W9, [X8]
+	004 Compare W9, 0
+	005 JumpIfEqual {8}
+	006 Subtract W9, W9, 1
+	007 Move [X0], W9
+	008 Move X8, X1
+	009 ShiftRight X8, 14
+	010 And X8, X8, 0x7FFFFFF
+	011 Move W9, [X8]
+	012 Compare W9, 0
+	013 JumpIfEqual {16}
+	014 Subtract W9, W9, 1
+	015 Move [X0], W9
+	016 Return 
+
+Method: System.Boolean ContainsHash(System.UInt32 hash)
+
+Disassembly:
+	0x039121D8 LDP X9, X1, [X0]
+	0x039121DC ADD X8, X31, 0x18
+	0x039121E0 MOV X0, X20
+	0x039121E4 BLR X9
+	0x039121E8 LDP W8, W25, [X31 + 0x30]
+	0x039121EC LDP S8, S9, [X31 + 0x18]
+	0x039121F0 LDUR V0, [X31 + 0x20]
+	0x039121F4 STR V0, [X31]
+	0x039121F8 STR W8, [X31 + 0x10]
+	0x039121FC CBZ W25, 0x3912378
+
+ISIL:
+	001 And X8, X1, 0x3FFF
+	002 Move W8, [X8]
+	003 Compare W8, 0
+	004 JumpIfEqual {12}
+	005 Move X8, X1
+	006 ShiftRight X8, 14
+	007 And X8, X8, 0x7FFFFFF
+	008 Move W8, [X8]
+	009 NotImplemented "Instruction CMP not yet implemented."
+	010 NotImplemented "Instruction CSET not yet implemented."
+	011 Return X0
+	012 Move W0, W31
+	013 Return X0
+

@@ -1,0 +1,169 @@
+Type: System.Collections.Generic.InternalStringComparer
+
+Method: System.Int32 GetHashCode(System.String obj)
+
+Disassembly:
+	0x02DA21FC BL 0x19C5BAC
+	0x02DA2200 MOV X0, X20
+	0x02DA2204 LDP X20, X19, [X31 + 0x40]
+	0x02DA2208 LDP X22, X21, [X31 + 0x30]
+	0x02DA220C LDP X30, X23, [X31 + 0x20]
+	0x02DA2210 ADD X31, X31, 0x50
+	0x02DA2214 RET
+	0x02DA2218 ADRP X0, 0xE39000
+
+ISIL:
+	001 Compare X1, 0
+	002 JumpIfEqual {9}
+	003 Move X9, [X1]
+	004 Move X0, X1
+	005 Move X2, [X9+344]
+	006 Move X8, [X9+352]
+	007 Move X1, X8
+	008 CallNoReturn X2
+	009 Move W0, W31
+	010 Return X0
+
+Method: System.Boolean Equals(System.String x, System.String y)
+
+Disassembly:
+	0x02DA221C LDR X0, [X0 + 0x268]
+	0x02DA2220 BL 0x19C5C14
+	0x02DA2224 BL 0x19C5E68
+	0x02DA2228 MOV X19, X0
+	0x02DA222C ADRP X0, 0xE45000
+	0x02DA2230 LDR X0, [X0 + 0x958]
+	0x02DA2234 BL 0x19C5C14
+	0x02DA2238 MOV X20, X0
+	0x02DA223C ADRP X0, 0xE4C000
+	0x02DA2240 LDR X0, [X0 + 0x8D0]
+	0x02DA2244 BL 0x19C5C14
+	0x02DA2248 MOV X2, X0
+
+ISIL:
+	001 Compare X1, 0
+	002 JumpIfEqual {9}
+	003 NotImplemented "Instruction CMP not yet implemented."
+	004 Move X0, X1
+	005 Move X1, X2
+	006 Move X2, X31
+	007 Call String.Equals, X0, X1
+	008 Return X0
+	009 NotImplemented "Instruction CMP not yet implemented."
+	010 NotImplemented "Instruction CSET not yet implemented."
+	011 Return X0
+	012 Move W0, 1
+	013 Return X0
+
+Method: System.Int32 IndexOf(System.String[] array, System.String value, System.Int32 startIndex, System.Int32 count)
+
+Disassembly:
+	0x02DA224C MOV X0, X19
+	0x02DA2250 MOV X1, X20
+	0x02DA2254 MOV X3, X31
+	0x02DA2258 BL 0x2D67D58
+	0x02DA225C B 0x2DA22F8
+	0x02DA2260 ADRP X0, 0xE34000
+	0x02DA2264 LDR X0, [X0 + 0x310]
+	0x02DA2268 BL 0x19C5C14
+	0x02DA226C BL 0x19C5E68
+	0x02DA2270 MOV X19, X0
+	0x02DA2274 ADRP X0, 0xE42000
+	0x02DA2278 LDR X0, [X0 + 0x620]
+	0x02DA227C B 0x2DA229C
+	0x02DA2280 ADRP X0, 0xE34000
+	0x02DA2284 LDR X0, [X0 + 0x310]
+	0x02DA2288 BL 0x19C5C14
+	0x02DA228C BL 0x19C5E68
+	0x02DA2290 MOV X19, X0
+	0x02DA2294 ADRP X0, 0xE35000
+	0x02DA2298 LDR X0, [X0 + 0x270]
+	0x02DA229C BL 0x19C5C14
+	0x02DA22A0 MOV X20, X0
+	0x02DA22A4 ADRP X0, 0xE3E000
+	0x02DA22A8 LDR X0, [X0 + 0x740]
+	0x02DA22AC BL 0x19C5C14
+	0x02DA22B0 MOV X2, X0
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Add W8, W4, W3
+	007 NotImplemented "Instruction CMP not yet implemented."
+	008 Add X8, X1, W3
+	009 Move W20, W4
+	010 Move W19, W3
+	011 Move X21, X2
+	012 Add X22, X8, 32
+	013 Move X0, [X22]
+	014 Move X1, X21
+	015 Move X2, X31
+	016 Call String.op_Equality, X0, X1
+	017 Move TEMP, X0
+	018 And TEMP, TEMP, 1
+	019 Compare TEMP, 1
+	020 JumpIfEqual {27}
+	021 Subtract W20, W20, 1
+	022 Add W19, W19, 1
+	023 Add X22, X22, 8
+	024 Move TEMP, 0
+	025 Not TEMP
+	026 Move W19, TEMP
+	027 Move W0, W19
+	028 Move X20, [X31+32]
+	029 Move X19, [X31+40]
+	030 Move X22, [X31+16]
+	031 Move X21, [X31+24]
+	032 Move X30, [X31+48]
+	033 Return X0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02DA22B4 MOV X0, X19
+	0x02DA22B8 MOV X1, X20
+	0x02DA22BC MOV X3, X31
+	0x02DA22C0 BL 0x2D635DC
+	0x02DA22C4 B 0x2DA22F8
+	0x02DA22C8 ADRP X0, 0xE34000
+	0x02DA22CC LDR X0, [X0 + 0xB48]
+	0x02DA22D0 BL 0x19C5C14
+	0x02DA22D4 BL 0x19C5E68
+	0x02DA22D8 MOV X19, X0
+	0x02DA22DC ADRP X0, 0xE3E000
+	0x02DA22E0 LDR X0, [X0 + 0x750]
+	0x02DA22E4 BL 0x19C5C14
+	0x02DA22E8 MOV X1, X0
+	0x02DA22EC MOV X0, X19
+	0x02DA22F0 MOV X2, X31
+	0x02DA22F4 BL 0x2D667A8
+	0x02DA22F8 ADRP X0, 0xE4C000
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0x10EFE61]
+	007 Move X21, [0xE507E0]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0xE507E0]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X20+3681], W8
+	016 Move X0, X19
+	017 Move X20, [X31+16]
+	018 Move X19, [X31+24]
+	019 Move X1, [X21]
+	020 Move X30, [X31+32]
+	021 Move X21, [X31+40]
+	022 Call EqualityComparer`1<Object>..ctor, X0
+	023 Return 
+

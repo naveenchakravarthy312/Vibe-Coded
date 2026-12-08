@@ -1,0 +1,470 @@
+Type: Spine.AttachmentTimeline
+
+Method: System.Void .ctor(System.Int32 frameCount)
+
+Disassembly:
+	0x0301117C LDR X10, [X10 + 0x8B0]
+	0x03011180 LDR X10, [X10]
+	0x03011184 LDRB W11, [X10 + 0x130]
+	0x03011188 CMP W9, W11
+	0x0301118C B.CC 0x30111A4
+	0x03011190 LDR X9, [X8 + 0xC8]
+	0x03011194 ADD X9, X9, X11, 0x3, LSL
+	0x03011198 LDUR X9, [X9 - 0x8]
+	0x0301119C CMP X9, X10
+	0x030111A0 B.EQ 0x3011268
+	0x030111A4 ADRP X10, 0xBEB000
+	0x030111A8 LDRH W9, [X8 + 0x12E]
+	0x030111AC LDR X10, [X10 + 0x728]
+	0x030111B0 LDR X1, [X10]
+	0x030111B4 CBZ X9, 0x30111D8
+	0x030111B8 LDR X10, [X8 + 0xB0]
+	0x030111BC ADD X10, X10, 0x8
+	0x030111C0 LDUR X11, [X10 - 0x8]
+	0x030111C4 CMP X11, X1
+	0x030111C8 B.EQ 0x30111E8
+	0x030111CC SUBS X9, X9, 0x1
+	0x030111D0 ADD X10, X10, 0x10
+	0x030111D4 B.NE 0x30111C0
+	0x030111D8 MOV X0, X27
+	0x030111DC MOV W2, W31
+	0x030111E0 BL 0x19FF14C
+	0x030111E4 B 0x30111F4
+	0x030111E8 LDRSW X9, [X10]
+	0x030111EC ADD X8, X8, X9, 0x4, LSL
+	0x030111F0 ADD X0, X8, 0x138
+	0x030111F4 FMOV S0, S10
+	0x030111F8 FMOV S1, S9
+	0x030111FC MOV X1, X20
+	0x03011200 FMOV S2, S8
+	0x03011204 LDP X8, X5, [X0]
+	0x03011208 MOV X0, X27
+	0x0301120C MOV X2, X21
+	0x03011210 MOV W3, W26
+	0x03011214 MOV W4, W31
+	0x03011218 BLR X8
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31-40], X23
+	003 Move [X31+16], X22
+	004 Move [X31+24], X21
+	005 Move [X31+32], X20
+	006 Move [X31+40], X19
+	007 Move W8, [0xE82396]
+	008 Move X22, [0xBC82F8]
+	009 Move X21, [0xBC7D68]
+	010 Move W19, W1
+	011 Move X20, X0
+	012 Move TEMP, X8
+	013 And TEMP, TEMP, 1
+	014 Compare TEMP, 1
+	015 JumpIfEqual {22}
+	016 Move X0, [0xBC82F8]
+	017 Call 0x19C9C00
+	018 Move X0, [0xBC7D68]
+	019 Call 0x19C9C00
+	020 Move W8, 1
+	021 Move [X23+918], W8
+	022 Move X0, X20
+	023 Move X1, X31
+	024 Call Object..ctor, X0
+	025 Move X0, [X22]
+	026 Move W1, W19
+	027 Call 0x19C9CBC
+	028 Move X1, X0
+	029 Move X0, X20
+	030 Move [X0+24], X1
+	031 Call 0x19C9BAC
+	032 Move X0, [X21]
+	033 Move W1, W19
+	034 Call 0x19C9CBC
+	035 Move [X20+32], X0
+	036 Move X1, X0
+	037 Move X0, X20
+	038 Move X20, [X31+32]
+	039 Move X19, [X31+40]
+	040 Move X22, [X31+16]
+	041 Move X21, [X31+24]
+	042 Move X30, [X31+48]
+	043 Move X23, [X31+56]
+	044 Call 0x19C9BAC
+	045 Return 
+
+Method: System.Int32 get_PropertyId()
+
+Disassembly:
+	0x0301121C B 0x3011284
+	0x03011220 ADRP X8, 0xBEB000
+	0x03011224 LDR X8, [X8 + 0x8A8]
+	0x03011228 LDR X0, [X8]
+
+ISIL:
+	001 Move W8, [X0+16]
+	002 Move W9, 0x4000000
+	003 Add W0, W8, W9
+	004 Return X0
+
+Method: System.Int32 get_FrameCount()
+
+Disassembly:
+	0x0301122C LDR W8, [X0 + 0xE4]
+	0x03011230 CBNZ W8, 0x3011238
+	0x03011234 BL 0x19C5D4C
+	0x03011238 LDP W9, W8, [X31 + 0x18]
+	0x0301123C FMOV S0, S9
+	0x03011240 FMOV S1, S8
+
+ISIL:
+	001 Move X8, [X0+24]
+	002 Compare X8, 0
+	003 JumpIfEqual {6}
+	004 Move W0, [X8+24]
+	005 Return X0
+	006 Move [X31-16], X30
+	007 Call 0x19C9E78
+
+Method: System.Void set_SlotIndex(System.Int32 value)
+
+Disassembly:
+	0x03011244 UBFM W4, W19, 0x1F, 0x1E
+	0x03011248 LDR X3, [X31 + 0x10]
+	0x0301124C MOV X0, X27
+	0x03011250 MOV X1, X20
+	0x03011254 CMP W8, W9
+	0x03011258 MOV W2, W26
+	0x0301125C CSET W5, NE
+	0x03011260 BL 0x3011E08
+	0x03011264 B 0x3011284
+	0x03011268 FMOV S0, S9
+	0x0301126C LDR X0, [X31 + 0x28]
+	0x03011270 MOV X1, X27
+	0x03011274 MOV X2, X20
+	0x03011278 MOV W3, W23
+	0x0301127C MOVZ W4, 0x1
+	0x03011280 BL 0x3011CF4
+	0x03011284 ADD W8, W19, 0x1
+	0x03011288 CMP W8, W29
+	0x0301128C B.NE 0x3011108
+	0x03011290 B 0x3011398
+	0x03011294 CMP W29, 0x1
+	0x03011298 B.LT 0x3011398
+
+ISIL:
+	001 Move TEMP, X1
+	002 And TEMP, TEMP, -2147483648
+	003 Compare TEMP, -2147483648
+	004 JumpIfEqual {7}
+	005 Move [X0+16], W1
+	006 Return 
+	007 Move [X31-16], X30
+	008 Move [X31-8], X19
+	009 Move X0, [0xBC9310]
+	010 Call 0x19C9C14
+	011 Call 0x19C9E68
+	012 Move X19, X0
+	013 Move X0, [0xBEF780]
+	014 Call 0x19C9C14
+	015 Move X1, X0
+	016 Move X0, X19
+	017 Move X2, X31
+	018 Call ArgumentOutOfRangeException..ctor, X0, X1
+	019 Move X0, [0xBEF7A8]
+	020 Call 0x19C9C14
+	021 Move X1, X0
+	022 Move X0, X19
+	023 Call 0x19C9D3C
+
+Method: System.Int32 get_SlotIndex()
+
+Disassembly:
+	0x0301129C CBZ X25, 0x30114C8
+	0x030112A0 MOV W19, W31
+
+ISIL:
+	001 Move W0, [X0+16]
+	002 Return X0
+
+Method: System.Single[] get_Frames()
+
+Disassembly:
+	0x030112A4 LDR W8, [X25 + 0x18]
+	0x030112A8 CMP W19, W8
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_Frames(System.Single[] value)
+
+Disassembly:
+	0x030112AC B.CS 0x30114CC
+	0x030112B0 ADD X8, X25, W19, 0x3, UXTW
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String[] get_AttachmentNames()
+
+Disassembly:
+	0x030112B4 LDR X24, [X8 + 0x20]
+	0x030112B8 CBZ X24, 0x30114C8
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+
+Method: System.Void set_AttachmentNames(System.String[] value)
+
+Disassembly:
+	0x030112BC ADRP X8, 0xBEB000
+	0x030112C0 LDR X8, [X8 + 0x8B0]
+
+ISIL:
+	001 Move [X0+32], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Void SetFrame(System.Int32 frameIndex, System.Single time, System.String attachmentName)
+
+Disassembly:
+	0x030112C4 LDR X9, [X8]
+	0x030112C8 LDR X8, [X24]
+	0x030112CC LDRB W11, [X8 + 0x130]
+	0x030112D0 LDRB W10, [X9 + 0x130]
+	0x030112D4 CMP W11, W10
+	0x030112D8 B.CC 0x30112F0
+	0x030112DC LDR X11, [X8 + 0xC8]
+	0x030112E0 ADD X10, X11, X10, 0x3, LSL
+	0x030112E4 LDUR X10, [X10 - 0x8]
+	0x030112E8 CMP X10, X9
+	0x030112EC B.EQ 0x3011378
+	0x030112F0 ADRP X10, 0xBEB000
+	0x030112F4 LDRH W9, [X8 + 0x12E]
+	0x030112F8 LDR X10, [X10 + 0x728]
+	0x030112FC LDR X1, [X10]
+	0x03011300 CBZ X9, 0x3011324
+	0x03011304 LDR X10, [X8 + 0xB0]
+	0x03011308 ADD X10, X10, 0x8
+	0x0301130C LDUR X11, [X10 - 0x8]
+	0x03011310 CMP X11, X1
+	0x03011314 B.EQ 0x3011334
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move X9, [X0+24]
+	003 Compare X9, 0
+	004 JumpIfEqual {21}
+	005 Move W8, [X9+24]
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 Move X8, W1
+	008 Add X10, X9, X8
+	009 Move X9, [X0+32]
+	010 Move [X10+32], S0
+	011 Compare X9, 0
+	012 JumpIfEqual {21}
+	013 Move W10, [X9+24]
+	014 NotImplemented "Instruction CMP not yet implemented."
+	015 Add X0, X9, X8
+	016 Move X1, X2
+	017 Move [X0+32], X2
+	018 Move X30, [X31+16]
+	019 Call 0x19C9BAC
+	020 Return 
+	021 Call 0x19C9E78
+	022 Call 0x19C9E80
+
+Method: System.Void Apply(Spine.Skeleton skeleton, System.Single lastTime, System.Single time, Spine.ExposedList`1<Spine.Event> firedEvents, System.Single alpha, Spine.MixBlend blend, Spine.MixDirection direction)
+
+Disassembly:
+	0x03011318 SUBS X9, X9, 0x1
+	0x0301131C ADD X10, X10, 0x10
+	0x03011320 B.NE 0x301130C
+	0x03011324 MOV X0, X24
+	0x03011328 MOV W2, W31
+	0x0301132C BL 0x19FF14C
+	0x03011330 B 0x3011340
+	0x03011334 LDRSW X9, [X10]
+	0x03011338 ADD X8, X8, X9, 0x4, LSL
+	0x0301133C ADD X0, X8, 0x138
+	0x03011340 FMOV S0, S10
+	0x03011344 FMOV S1, S9
+	0x03011348 MOV X1, X20
+	0x0301134C FMOV S2, S8
+	0x03011350 LDP X8, X5, [X0]
+	0x03011354 MOV X0, X24
+	0x03011358 MOV X2, X21
+	0x0301135C MOV W3, W23
+	0x03011360 MOV W4, W31
+	0x03011364 BLR X8
+	0x03011368 ADD W19, W19, 0x1
+	0x0301136C CMP W19, W29
+	0x03011370 B.NE 0x30112A4
+	0x03011374 B 0x3011398
+	0x03011378 FMOV S0, S9
+	0x0301137C LDR X0, [X31 + 0x28]
+	0x03011380 MOV X1, X24
+	0x03011384 MOV X2, X20
+	0x03011388 MOV W3, W23
+	0x0301138C MOVZ W4, 0x1
+	0x03011390 BL 0x3011CF4
+	0x03011394 B 0x3011368
+	0x03011398 FMOV S0, S9
+	0x0301139C LDR X27, [X31 + 0x28]
+	0x030113A0 MOV X1, X22
+	0x030113A4 MOV X0, X27
+	0x030113A8 BL 0x3012350
+	0x030113AC CBZ X21, 0x30114C8
+	0x030113B0 ADRP X8, 0xBEB000
+	0x030113B4 MOV X0, X21
+	0x030113B8 MOV W1, W31
+	0x030113BC LDR X8, [X8 + 0x8B8]
+	0x030113C0 LDR X2, [X8]
+	0x030113C4 BL 0x24E8AA0
+	0x030113C8 LDP X25, X24, [X31]
+	0x030113CC MOVZ W19, 0x1
+	0x030113D0 LDR S0, [X22 + 0x88]
+	0x030113D4 STR S9, [X22 + 0x80]
+	0x030113D8 STR S0, [X22 + 0x90]
+	0x030113DC ADD X28, X28, 0x1
+	0x030113E0 CMP X28, X24
+	0x030113E4 B.NE 0x3010FFC
+	0x030113E8 B 0x30113F0
+	0x030113EC MOV W19, W31
+	0x030113F0 LDR X9, [X20 + 0x20]
+	0x030113F4 CBZ X9, 0x30114C8
+	0x030113F8 LDR W22, [X9 + 0x18]
+	0x030113FC LDR W8, [X27 + 0x70]
+	0x03011400 CMP W22, 0x1
+	0x03011404 B.LT 0x3011484
+	0x03011408 LDR X23, [X9 + 0x10]
+	0x0301140C CBZ X23, 0x30114C8
+	0x03011410 MOV X24, X31
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Compare X1, 0
+	006 JumpIfEqual {71}
+	007 Move X8, [X1+32]
+	008 Move X19, X1
+	009 Compare X8, 0
+	010 JumpIfEqual {71}
+	011 Move X8, [X8+16]
+	012 Compare X8, 0
+	013 JumpIfEqual {71}
+	014 NotImplemented "Instruction LDRSW not yet implemented."
+	015 Move W10, [X8+24]
+	016 Move X20, X0
+	017 NotImplemented "Instruction CMP not yet implemented."
+	018 Add X8, X8, X9
+	019 Move X21, [X8+32]
+	020 Compare X21, 0
+	021 JumpIfEqual {71}
+	022 Move X8, [X21+24]
+	023 Compare X8, 0
+	024 JumpIfEqual {71}
+	025 Move W8, [X8+133]
+	026 Compare W8, 0
+	027 JumpIfEqual {31}
+	028 NotImplemented "Instruction CMP not yet implemented."
+	029 Compare W3, 0
+	030 JumpIfEqual {45}
+	031 Move X20, [X31+16]
+	032 Move X19, [X31+24]
+	033 Move X30, [X31+32]
+	034 Move X21, [X31+40]
+	035 Return 
+	036 Move X0, [X20+24]
+	037 Compare X0, 0
+	038 JumpIfEqual {71}
+	039 Move W8, [X0+24]
+	040 Compare W8, 0
+	041 JumpIfEqual {72}
+	042 Move S0, [X0+32]
+	043 NotImplemented "Instruction FCMP not yet implemented."
+	044 NotImplemented "Instruction CMP not yet implemented."
+	045 Move X8, [X21+16]
+	046 Compare X8, 0
+	047 JumpIfEqual {71}
+	048 Add X8, X8, 72
+	049 Subtract W8, W8, 1
+	050 Add X9, X0, W8
+	051 Move S0, [X9+32]
+	052 NotImplemented "Instruction FCMP not yet implemented."
+	053 Move S0, S1
+	054 Call Animation.BinarySearch, X0, V0
+	055 Subtract W8, W0, 1
+	056 Move X9, [X20+32]
+	057 Compare X9, 0
+	058 JumpIfEqual {71}
+	059 Move W10, [X9+24]
+	060 NotImplemented "Instruction CMP not yet implemented."
+	061 Add X8, X9, W8
+	062 Add X8, X8, 32
+	063 Move X0, X20
+	064 Move X1, X19
+	065 Move X3, [X8]
+	066 Move X20, [X31+16]
+	067 Move X19, [X31+24]
+	068 Move X2, X21
+	069 Move X30, [X31+32]
+	070 Move X21, [X31+40]
+	071 Call 0x19C9E78
+	072 Call 0x19C9E80
+
+Method: System.Void SetAttachment(Spine.Skeleton skeleton, Spine.Slot slot, System.String attachmentName)
+
+Disassembly:
+	0x03011414 ADD W25, W8, 0x1
+	0x03011418 ADD X26, X23, 0x20
+	0x0301141C LDR W8, [X23 + 0x18]
+	0x03011420 CMP W24, W8
+	0x03011424 B.CS 0x30114CC
+	0x03011428 LDR X21, [X26, X24, LSL #3]
+	0x0301142C CBZ X21, 0x30114C8
+	0x03011430 LDR W8, [X21 + 0x58]
+	0x03011434 CMP W8, W25
+	0x03011438 B.NE 0x3011474
+	0x0301143C LDR X8, [X21 + 0x10]
+	0x03011440 CBZ X8, 0x30114C8
+	0x03011444 LDR X2, [X8 + 0x48]
+	0x03011448 CBZ X2, 0x3011464
+	0x0301144C LDR W1, [X8 + 0x10]
+	0x03011450 MOV X0, X20
+	0x03011454 MOV X3, X31
+	0x03011458 BL 0x30212C8
+	0x0301145C MOV X1, X0
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X2
+	004 Compare X3, 0
+	005 JumpIfEqual {23}
+	006 Compare X1, 0
+	007 JumpIfEqual {26}
+	008 Move W8, [X0+16]
+	009 Move X0, X1
+	010 Move X2, X3
+	011 Move X3, X31
+	012 Move W1, W8
+	013 Call Skeleton.GetAttachment, X0, X1, X2
+	014 Move X1, X0
+	015 Compare X19, 0
+	016 JumpIfEqual {26}
+	017 Move X0, X19
+	018 Move X2, X31
+	019 Move X30, [X31+16]
+	020 Move X19, [X31+24]
+	021 Call Slot.set_Attachment, X0, X1
+	022 Return 
+	023 Move X1, X31
+	024 Compare X19, 0
+	025 JumpIfNotEqual {17}
+	026 Call 0x19C9E78
+

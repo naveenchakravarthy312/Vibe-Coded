@@ -1,0 +1,112 @@
+Type: UnityEngine.UIElements.ColorPage
+
+Method: UnityEngine.UIElements.ColorPage Init(UnityEngine.UIElements.UIR.RenderChain renderChain, UnityEngine.UIElements.UIR.BMPAlloc alloc)
+
+Disassembly:
+	0x03968620 LDR W10, [X9 + 0xE4]
+	0x03968624 STR X0, [X8]
+	0x03968628 CBNZ W10, 0x3968640
+	0x0396862C MOV X0, X9
+	0x03968630 BL 0x19C5D4C
+	0x03968634 LDR X8, [X19]
+	0x03968638 LDR X9, [X20]
+	0x0396863C LDR X8, [X8 + 0xB8]
+	0x03968640 LDR X9, [X9 + 0xB8]
+	0x03968644 LDR X1, [X9 + 0x10]
+	0x03968648 STR X1, [X8 + 0x8]!
+	0x0396864C MOV X0, X8
+	0x03968650 BL 0x19C5BAC
+	0x03968654 LDR X8, [X20]
+	0x03968658 LDR X9, [X19]
+	0x0396865C LDP X20, X19, [X31 + 0x20]
+	0x03968660 LDR X8, [X8 + 0xB8]
+	0x03968664 LDR X0, [X9 + 0xB8]
+	0x03968668 LDP X22, X21, [X31 + 0x10]
+	0x0396866C LDR X1, [X8 + 0x18]
+	0x03968670 STR X1, [X0 + 0x10]!
+	0x03968674 LDR X30, [X31], #0x30
+	0x03968678 B 0x19C5BAC
+	0x0396867C LDR X0, [X0]
+	0x03968680 RET
+	0x03968684 STR X1, [X0]
+	0x03968688 RET
+	0x0396868C LDR X0, [X0 + 0x8]
+	0x03968690 RET
+	0x03968694 STR X1, [X0 + 0x8]
+	0x03968698 RET
+	0x0396869C LDP X9, X8, [X0]
+	0x039686A0 SUB X0, X8, X9
+	0x039686A4 RET
+	0x039686A8 STP X30, X21, [X31 - 0x20]!
+	0x039686AC STP X20, X19, [X31 + 0x10]
+	0x039686B0 ADRP X21, 0x52E000
+	0x039686B4 MOV X20, X1
+	0x039686B8 MOV X19, X0
+
+ISIL:
+	001 Subtract X31, X31, 48
+	002 Move [X31+16], X30
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X0
+	007 Move W8, ""
+	008 Move X21, [0x2C8B28]
+	009 Move [X31+8], X1
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {18}
+	014 Move X0, [0x2C8B28]
+	015 Call 0x19C9C00
+	016 Move W8, 1
+	017 Move [X20+3509], W8
+	018 Move X0, [X21]
+	019 Move W8, [X0+228]
+	020 Compare W8, 0
+	021 JumpIfNotEqual {23}
+	022 Call 0x19C9D4C
+	023 Add X0, X31, 8
+	024 Move X1, X31
+	025 Call BMPAlloc.IsValid, X0
+	026 Move W20, W0
+	027 Move X8, X31
+	028 Move TEMP, X0
+	029 And TEMP, TEMP, 1
+	030 Compare TEMP, 1
+	031 JumpIfNotEqual {43}
+	032 Compare X19, 0
+	033 JumpIfEqual {51}
+	034 Move X0, [X19+328]
+	035 Compare X0, 0
+	036 JumpIfEqual {51}
+	037 Move X1, [X31+8]
+	038 Move X2, X31
+	039 Call UIRVEShaderInfoAllocator.ColorAllocToVertexData, X0, X1
+	040 Move X8, X0
+	041 ShiftRight X8, 32
+	042 And X8, X8, 0x7FFFFFFF
+	043 And X9, X20, 1
+	044 Move X20, [X31+32]
+	045 Move X19, [X31+40]
+	046 Move X30, [X31+16]
+	047 Move X21, [X31+24]
+	048 Or X0, X8, X9
+	049 Add X31, X31, 48
+	050 Return X0
+	051 Call 0x19C9E78
+
+Method: UnityEngine.UIElements.MeshBuilderNative+NativeColorPage ToNativeColorPage()
+
+Disassembly:
+	0x039686BC LDRB W8, [X21 + 0xDF0]
+	0x039686C0 TBNZ X8, 0x0, 0x39686D8
+	0x039686C4 ADRP X0, 0x2CB000
+	0x039686C8 LDR X0, [X0 + 0x130]
+
+ISIL:
+	001 Move W8, [X0]
+	002 Move W9, [X0+4]
+	003 Or X0, X8, X9
+	004 Return X0
+

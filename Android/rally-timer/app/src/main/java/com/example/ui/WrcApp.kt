@@ -614,7 +614,7 @@ fun WrcApp(
         ExportImportSheet(
             onExportJson = { viewModel.exportRecordsToJson() },
             onExportCsv = { viewModel.exportRecordsToCsv() },
-            onImportJson = { viewModel.importRecordsFromJson(it) },
+            onImportJson = { json, onComplete -> viewModel.importRecordsFromJson(json, onComplete) },
             onShowToast = { viewModel.showToast(it) },
             onDismiss = { viewModel.closeExportImportSheet() }
         )

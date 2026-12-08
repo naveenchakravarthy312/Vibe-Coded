@@ -1,0 +1,111 @@
+Type: System.Xml.XmlTextReaderImpl+NoNamespaceManager
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x032FBF4C LDR X9, [X0]
+	0x032FBF50 LDR X1, [X8]
+
+ISIL:
+	001 Move X1, X31
+	002 Call XmlNamespaceManager..ctor, X0
+	003 Return 
+
+Method: System.String get_DefaultNamespace()
+
+Disassembly:
+	0x032FBF54 LDR X8, [X9 + 0x238]
+	0x032FBF58 LDR X2, [X9 + 0x240]
+	0x032FBF5C BLR X8
+	0x032FBF60 CBZ X20, 0x32FBF78
+	0x032FBF64 LDR X0, [X19 + 0x20]
+	0x032FBF68 CBZ X0, 0x32FC000
+
+ISIL:
+	001 Move X8, [0x8DDE38]
+	002 Move X8, [X8+144]
+	003 Move X8, [X8+184]
+	004 Move X0, [X8]
+	005 Return X0
+
+Method: System.Void PushScope()
+
+Disassembly:
+	0x032FBF6C MOV X1, X20
+
+ISIL:
+	001 Return 
+
+Method: System.Boolean PopScope()
+
+Disassembly:
+	0x032FBF70 MOV X2, X31
+	0x032FBF74 BL 0x32F6F70
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+
+Method: System.Void AddNamespace(System.String prefix, System.String uri)
+
+Disassembly:
+	0x032FBF78 LDR X0, [X19 + 0x18]
+
+ISIL:
+	001 Return 
+
+Method: System.Void RemoveNamespace(System.String prefix, System.String uri)
+
+Disassembly:
+	0x032FBF7C CBZ X0, 0x32FBFFC
+
+ISIL:
+	001 Return 
+
+Method: System.Collections.IEnumerator GetEnumerator()
+
+Disassembly:
+	0x032FBF80 ADRP X8, 0x90F000
+	0x032FBF84 LDR X8, [X8 + 0xB80]
+
+ISIL:
+	001 Move X0, X31
+	002 Return X0
+
+Method: System.Collections.Generic.IDictionary`2<System.String, System.String> GetNamespacesInScope(System.Xml.XmlNamespaceScope scope)
+
+Disassembly:
+	0x032FBF88 LDR X9, [X0]
+	0x032FBF8C LDR X1, [X8]
+
+ISIL:
+	001 Move X0, X31
+	002 Return X0
+
+Method: System.String LookupNamespace(System.String prefix)
+
+Disassembly:
+	0x032FBF90 LDR X8, [X9 + 0x238]
+	0x032FBF94 LDR X2, [X9 + 0x240]
+	0x032FBF98 BLR X8
+	0x032FBF9C LDP X20, X19, [X31 + 0x10]
+	0x032FBFA0 LDP X30, X21, [X31], #0x20
+	0x032FBFA4 RET
+
+ISIL:
+	001 Move X8, [0x8DDE38]
+	002 Move X8, [X8+144]
+	003 Move X8, [X8+184]
+	004 Move X0, [X8]
+	005 Return X0
+
+Method: System.String LookupPrefix(System.String uri)
+
+Disassembly:
+	0x032FBFA8 ADRP X0, 0x90D000
+	0x032FBFAC LDR X0, [X0 + 0x190]
+
+ISIL:
+	001 Move X0, X31
+	002 Return X0
+

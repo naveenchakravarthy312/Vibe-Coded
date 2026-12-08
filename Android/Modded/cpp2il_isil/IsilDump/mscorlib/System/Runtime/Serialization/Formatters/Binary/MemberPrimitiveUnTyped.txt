@@ -1,0 +1,110 @@
+Type: System.Runtime.Serialization.Formatters.Binary.MemberPrimitiveUnTyped
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02D09304 STR X8, [X31 + 0x10]
+	0x02D09308 STR X0, [X31 + 0x38]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void Set(System.Runtime.Serialization.Formatters.Binary.InternalPrimitiveTypeE typeInformation, System.Object value)
+
+Disassembly:
+	0x02D0930C ADD X1, X31, 0x2C
+	0x02D09310 MOV X2, X31
+	0x02D09314 BL 0x2E4C1B8
+	0x02D09318 LDR X0, [X23]
+	0x02D0931C STR X31, [X31 + 0x20]
+
+ISIL:
+	001 Move W8, W1
+	002 Move X1, X2
+	003 Move [X0+24], X2
+	004 Move [X0-8], W8
+	005 Call 0x19C9BAC
+	006 Return 
+
+Method: System.Void Set(System.Runtime.Serialization.Formatters.Binary.InternalPrimitiveTypeE typeInformation)
+
+Disassembly:
+	0x02D09320 LDR W8, [X0 + 0xE4]
+	0x02D09324 CBNZ W8, 0x2D09330
+
+ISIL:
+	001 Move [X0+16], W1
+	002 Return 
+
+Method: System.Void Write(System.Runtime.Serialization.Formatters.Binary.__BinaryWriter sout)
+
+Disassembly:
+	0x02D09328 BL 0x19C5D4C
+	0x02D0932C LDR X0, [X23]
+	0x02D09330 LDR X8, [X0 + 0xB8]
+	0x02D09334 LDR X0, [X8]
+	0x02D09338 CBZ X0, 0x2D09448
+	0x02D0933C ADRP X8, 0xEE0000
+	0x02D09340 LDR X8, [X8 + 0xC50]
+	0x02D09344 LDR X3, [X8]
+
+ISIL:
+	001 Compare X1, 0
+	002 JumpIfEqual {9}
+	003 Move W8, [X0+16]
+	004 Move X2, [X0+24]
+	005 Move X0, X1
+	006 Move W1, W8
+	007 Call __BinaryWriter.WriteValue, X0, X1, X2
+	008 Return 
+	009 Move [X31-16], X30
+	010 Call 0x19C9E78
+
+Method: System.Void Read(System.Runtime.Serialization.Formatters.Binary.__BinaryParser input)
+
+Disassembly:
+	0x02D09348 ADD X2, X31, 0x20
+	0x02D0934C MOV X1, X19
+	0x02D09350 BL 0x22CC28C
+	0x02D09354 TBNZ X0, 0x0, 0x2D093FC
+	0x02D09358 ADRP X8, 0xEE0000
+	0x02D0935C LDR X8, [X8 + 0x550]
+	0x02D09360 LDR X0, [X8]
+	0x02D09364 LDR W8, [X0 + 0xE4]
+	0x02D09368 CBNZ W8, 0x2D09370
+	0x02D0936C BL 0x19C5D4C
+	0x02D09370 ADD X1, X31, 0x1C
+	0x02D09374 MOV X0, X19
+	0x02D09378 MOV X2, X31
+	0x02D0937C BL 0x2CF9A80
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Compare X1, 0
+	004 JumpIfEqual {18}
+	005 Move W8, [X0+16]
+	006 Move X19, X0
+	007 Move X0, X1
+	008 Move X2, X31
+	009 Move W1, W8
+	010 Call __BinaryParser.ReadValue, X0, X1
+	011 Move X1, X0
+	012 Move [X19+24], X0
+	013 Move X0, X19
+	014 Move X30, [X31+16]
+	015 Move X19, [X31+24]
+	016 Call 0x19C9BAC
+	017 Return 
+	018 Call 0x19C9E78
+
+Method: System.Void Dump()
+
+Disassembly:
+	0x02D09380 MOV X20, X0
+
+ISIL:
+	001 Return 
+

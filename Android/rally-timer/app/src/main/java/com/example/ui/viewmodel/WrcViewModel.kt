@@ -15,17 +15,24 @@ import com.example.data.preferences.ThemeConfig
 import com.example.data.preferences.ThemePreferences
 import com.example.data.repository.WrcRepository
 import com.example.ui.theme.AppThemeMode
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 data class RallyFilterState(
     val selectedRallyId: String? = null,
@@ -124,7 +131,7 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
             list = pbs
         }
         list
-    }.stateIn(
+    }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList()
@@ -134,7 +141,7 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
     val bestTimesMap: StateFlow<Map<String, Long>> = allRecords.map { records ->
         records.groupBy { "${it.rallyId}__${it.stageName}" }
             .mapValues { entry -> entry.value.minOfOrNull { it.timeMillis } ?: 0L }
-    }.stateIn(
+    }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptyMap()
@@ -485,46 +492,76 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
         val sb = StringBuilder()
         sb.append("Rally,Stage,Distance_km,Time,Time_ms,Weather,Camera,Car,Class,Transmission,Date,Notes\n")
         for (r in allRecords.value) {
-            val cleanNotes = r.notes.replace("\"", "\"\"")
-            sb.append("\"${r.rallyName}\",\"${r.stageName}\",${r.stageDistanceKm},\"${TimeFormatter.formatMillis(r.timeMillis)}\",${r.timeMillis},\"${r.weather}\",\"${r.camera}\",\"${r.carName}\",\"${r.carClass}\",\"${r.transmission}\",${r.recordedAt},\"$cleanNotes\"\n")
+            sb.append(
+                listOf(
+                    csvEscape(r.rallyName),
+                    csvEscape(r.stageName),
+                    r.stageDistanceKm.toString(),
+                    csvEscape(TimeFormatter.formatMillis(r.timeMillis)),
+                    r.timeMillis.toString(),
+                    csvEscape(r.weather),
+                    csvEscape(r.camera),
+                    csvEscape(r.carName),
+                    csvEscape(r.carClass),
+                    csvEscape(r.transmission),
+                    csvEscape(formatIsoUtc(r.recordedAt)),
+                    csvEscape(r.notes)
+                ).joinToString(",")
+            ).append('\n')
         }
         return sb.toString()
     }
 
-    fun importRecordsFromJson(jsonStr: String): Pair<Boolean, String> {
-        return try {
-            val array = JSONArray(jsonStr)
-            val list = mutableListOf<StageTimeRecord>()
-            for (i in 0 until array.length()) {
-                val obj = array.getJSONObject(i)
-                list.add(
-                    StageTimeRecord(
-                        rallyId = obj.optString("rallyId", "monte_carlo"),
-                        rallyName = obj.optString("rallyName", "Rallye Monte-Carlo"),
-                        stageName = obj.optString("stageName", "Stage"),
-                        stageDistanceKm = obj.optDouble("stageDistanceKm", 5.0),
-                        timeMillis = obj.optLong("timeMillis", 0L),
-                        weather = obj.optString("weather", "Clear / Sunny"),
-                        camera = obj.optString("camera", "Cockpit / Dash"),
-                        carName = obj.optString("carName", "Rally Spec 4WD"),
-                        carClass = obj.optString("carClass", "Class 1"),
-                        transmission = obj.optString("transmission", "Sequential"),
-                        notes = obj.optString("notes", ""),
-                        recordedAt = obj.optLong("recordedAt", System.currentTimeMillis()),
-                        isFavorite = obj.optBoolean("isFavorite", false)
-                    )
-                )
-            }
-            if (list.isNotEmpty()) {
-                viewModelScope.launch {
-                    repository.insertAll(list)
+    fun importRecordsFromJson(jsonStr: String, onResult: (Boolean, String) -> Unit = { _, _ -> }) {
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                try {
+                    val array = JSONArray(jsonStr)
+                    val list = mutableListOf<StageTimeRecord>()
+                    for (i in 0 until array.length()) {
+                        val obj = array.getJSONObject(i)
+                        list.add(
+                            StageTimeRecord(
+                                rallyId = obj.optString("rallyId", "monte_carlo"),
+                                rallyName = obj.optString("rallyName", "Rallye Monte-Carlo"),
+                                stageName = obj.optString("stageName", "Stage"),
+                                stageDistanceKm = obj.optDouble("stageDistanceKm", 5.0),
+                                timeMillis = obj.optLong("timeMillis", 0L),
+                                weather = obj.optString("weather", "Clear / Sunny"),
+                                camera = obj.optString("camera", "Cockpit / Dash"),
+                                carName = obj.optString("carName", "Rally Spec 4WD"),
+                                carClass = obj.optString("carClass", "Class 1"),
+                                transmission = obj.optString("transmission", "Sequential"),
+                                notes = obj.optString("notes", ""),
+                                recordedAt = obj.optLong("recordedAt", System.currentTimeMillis()),
+                                isFavorite = obj.optBoolean("isFavorite", false)
+                            )
+                        )
+                    }
+                    if (list.isNotEmpty()) {
+                        repository.insertAll(list)
+                        Pair(true, "Successfully imported ${list.size} stage records.")
+                    } else {
+                        Pair(false, "No valid records found in JSON.")
+                    }
+                } catch (e: Exception) {
+                    Pair(false, "Import failed: ${e.message}")
                 }
-                Pair(true, "Successfully imported ${list.size} stage records.")
-            } else {
-                Pair(false, "No valid records found in JSON.")
             }
-        } catch (e: Exception) {
-            Pair(false, "Import failed: ${e.message}")
+            onResult(outcome.first, outcome.second)
+        }
+    }
+
+    companion object {
+        fun csvEscape(value: String): String {
+            val normalized = value.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
+            return "\"${normalized.replace("\"", "\"\"")}\""
+        }
+
+        fun formatIsoUtc(epochMillis: Long): String {
+            val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
+            fmt.timeZone = TimeZone.getTimeZone("UTC")
+            return fmt.format(Date(epochMillis))
         }
     }
 }

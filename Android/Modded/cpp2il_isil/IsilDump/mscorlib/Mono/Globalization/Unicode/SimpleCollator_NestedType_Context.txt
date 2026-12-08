@@ -1,0 +1,26 @@
+Type: Mono.Globalization.Unicode.SimpleCollator+Context
+
+Method: System.Void .ctor(System.Globalization.CompareOptions opt, System.Byte* alwaysMatchFlags, System.Byte* neverMatchFlags, System.Byte* buffer1, System.Byte* buffer2, System.Byte* prev1)
+
+Disassembly:
+	0x02C6BB1C CBZ X20, 0x2C6BF98
+	0x02C6BB20 ADRP X22, 0xF69000
+	0x02C6BB24 ADRP X23, 0xF7B000
+	0x02C6BB28 LDR X22, [X22 + 0x9B0]
+	0x02C6BB2C LDR W8, [X20 + 0x10]
+	0x02C6BB30 LDR X23, [X23 + 0x5B8]
+	0x02C6BB34 CBZ W8, 0x2C6BB7C
+
+ISIL:
+	001 Move TEMP, 0
+	002 Not TEMP
+	003 Move W8, TEMP
+	004 Move [X0], W1
+	005 Move [X0+8], X3
+	006 Move [X0+16], X2
+	007 Move [X0+24], X4
+	008 Move [X0+32], X5
+	009 Move [X0+48], X6
+	010 Move [X0+40], W8
+	011 Return 
+

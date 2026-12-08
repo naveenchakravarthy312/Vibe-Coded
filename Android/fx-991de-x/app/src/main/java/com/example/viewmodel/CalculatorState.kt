@@ -79,6 +79,7 @@ data class MatrixModeState(
     ),
     val editRows: Int = 2,
     val editCols: Int = 2,
+    val dimSelectingCols: Boolean = false,
     val selectedRow: Int = 0,
     val selectedCol: Int = 0,
     val cellInput: String = ""

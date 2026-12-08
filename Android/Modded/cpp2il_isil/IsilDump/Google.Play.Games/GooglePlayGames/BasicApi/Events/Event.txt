@@ -1,0 +1,148 @@
+Type: GooglePlayGames.BasicApi.Events.Event
+
+Method: System.Void .ctor(System.String id, System.String name, System.String description, System.String imageUrl, System.UInt64 currentCount, GooglePlayGames.BasicApi.Events.EventVisibility visibility)
+
+Disassembly:
+	0x02C29BA8 BL 0x19C5C00
+	0x02C29BAC MOVZ W8, 0x1
+	0x02C29BB0 STRB W8, [X19 + 0x236]
+	0x02C29BB4 ADRP X21, 0xFAB000
+	0x02C29BB8 MOV X0, X20
+	0x02C29BBC MOV X1, X31
+	0x02C29BC0 LDR X21, [X21 + 0xF38]
+	0x02C29BC4 BL 0x2C7D948
+	0x02C29BC8 MOV X19, X31
+	0x02C29BCC TBNZ X0, 0x0, 0x2C29C18
+	0x02C29BD0 MOV X0, X20
+	0x02C29BD4 BL 0x2C39550
+	0x02C29BD8 CBZ X0, 0x2C29BFC
+	0x02C29BDC ADRP X8, 0xFAC000
+	0x02C29BE0 LDR X8, [X8 + 0x238]
+	0x02C29BE4 LDR X9, [X0]
+	0x02C29BE8 LDR X8, [X8]
+	0x02C29BEC LDRB W11, [X9 + 0x130]
+	0x02C29BF0 LDRB W10, [X8 + 0x130]
+	0x02C29BF4 CMP W11, W10
+	0x02C29BF8 B.CS 0x2C29C04
+	0x02C29BFC MOV X19, X31
+	0x02C29C00 B 0x2C29C18
+	0x02C29C04 LDR X9, [X9 + 0xC8]
+	0x02C29C08 ADD X9, X9, X10, 0x3, LSL
+	0x02C29C0C LDUR X9, [X9 - 0x8]
+	0x02C29C10 CMP X9, X8
+	0x02C29C14 CSEL X19, X0, X31, EQ
+	0x02C29C18 ADRP X23, 0xFBB000
+	0x02C29C1C ADRP X22, 0xFBB000
+	0x02C29C20 ADRP X20, 0xFB1000
+	0x02C29C24 LDR X23, [X23 + 0xB50]
+	0x02C29C28 LDR X0, [X21]
+	0x02C29C2C ADRP X21, 0xFB1000
+	0x02C29C30 LDR X22, [X22 + 0xB58]
+	0x02C29C34 LDR X21, [X21 + 0x648]
+
+ISIL:
+	001 Move [X31-64], X30
+	002 Move [X31-56], X25
+	003 Move [X31+16], X24
+	004 Move [X31+24], X23
+	005 Move [X31+32], X22
+	006 Move [X31+40], X21
+	007 Move [X31+48], X20
+	008 Move [X31+56], X19
+	009 Move X24, X1
+	010 Move X1, X31
+	011 Move W19, W6
+	012 Move X20, X5
+	013 Move X21, X4
+	014 Move X22, X3
+	015 Move X23, X2
+	016 Move X25, X0
+	017 Call Object..ctor, X0
+	018 Move X0, X25
+	019 Move X1, X24
+	020 Move [X0+16], X24
+	021 Call 0x19C9BAC
+	022 Move X0, X25
+	023 Move X1, X23
+	024 Move [X0+24], X23
+	025 Call 0x19C9BAC
+	026 Move X0, X25
+	027 Move X1, X22
+	028 Move [X0+32], X22
+	029 Call 0x19C9BAC
+	030 Move [X25+40], X21
+	031 Move X0, X25
+	032 Move X1, X21
+	033 Call 0x19C9BAC
+	034 Move [X25+8], X20
+	035 Move X22, [X31+32]
+	036 Move X21, [X31+40]
+	037 Move [X25+16], W19
+	038 Move X20, [X31+48]
+	039 Move X19, [X31+56]
+	040 Move X24, [X31+16]
+	041 Move X23, [X31+24]
+	042 Move X30, [X31+64]
+	043 Move X25, [X31+72]
+	044 Return 
+
+Method: System.String get_Id()
+
+Disassembly:
+	0x02C29C38 LDR W8, [X0 + 0xE4]
+	0x02C29C3C LDR X20, [X20 + 0x640]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.String get_Name()
+
+Disassembly:
+	0x02C29C40 CBNZ W8, 0x2C29C48
+	0x02C29C44 BL 0x19C5D4C
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.String get_Description()
+
+Disassembly:
+	0x02C29C48 MOVI D0, 0x0
+	0x02C29C4C LDR X1, [X23]
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+
+Method: System.String get_ImageUrl()
+
+Disassembly:
+	0x02C29C50 MOV X0, X19
+	0x02C29C54 BL 0x2C2E4A8
+
+ISIL:
+	001 Move X0, [X0+40]
+	002 Return X0
+
+Method: System.UInt64 get_CurrentCount()
+
+Disassembly:
+	0x02C29C58 FMOV S8, S0
+	0x02C29C5C MOVI D0, 0x0
+
+ISIL:
+	001 Move X0, [X0+48]
+	002 Return X0
+
+Method: GooglePlayGames.BasicApi.Events.EventVisibility get_Visibility()
+
+Disassembly:
+	0x02C29C60 LDR X1, [X22]
+	0x02C29C64 MOV X0, X19
+
+ISIL:
+	001 Move W0, [X0+56]
+	002 Return X0
+

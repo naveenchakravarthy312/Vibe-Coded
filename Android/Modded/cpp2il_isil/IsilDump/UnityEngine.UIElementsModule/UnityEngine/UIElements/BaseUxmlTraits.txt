@@ -1,0 +1,36 @@
+Type: UnityEngine.UIElements.BaseUxmlTraits
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0385001C BL 0x23E6F30
+	0x03850020 MOV W0, W19
+	0x03850024 LDP X20, X19, [X31 + 0x50]
+	0x03850028 LDP X22, X21, [X31 + 0x40]
+	0x0385002C LDR X30, [X31 + 0x30]
+	0x03850030 ADD X31, X31, 0x60
+	0x03850034 RET
+	0x03850038 CMP W1, 0x1
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X1, X31
+	004 Move X19, X0
+	005 Call Object..ctor, X0
+	006 Move W8, 1
+	007 Move [X19+16], W8
+	008 Move X30, [X31+16]
+	009 Move X19, [X31+24]
+	010 Return 
+
+Method: System.Void set_canHaveAnyAttribute(System.Boolean value)
+
+Disassembly:
+	0x0385003C MOV X20, X0
+	0x03850040 B.NE 0x3850074
+
+ISIL:
+	001 Move [X0+16], W1
+	002 Return 
+

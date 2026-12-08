@@ -354,6 +354,7 @@ class KWinDBusCollector:
         self._oneshot_script_path: Optional[Path] = None
         self._loaded_plugins: set[str] = set()
         self._available: bool = False
+        self._oneshot_seeded: bool = False
 
     async def _call_scripting(self, member: str, signature: str = "", body: Optional[List[Any]] = None) -> Any:
         if self.bus is None or Message is None:
@@ -409,6 +410,8 @@ class KWinDBusCollector:
                     if self.receiver.last_received_ts > 0.0:
                         break
                     await asyncio.sleep(0.03)
+                if self.receiver.last_received_ts > 0.0:
+                    self._oneshot_seeded = True
             self._available = loaded
             return loaded
         except Exception as exc:
@@ -437,7 +440,7 @@ class KWinDBusCollector:
         if not self._available or self.receiver is None:
             return None
 
-        # If no push received in the last 10s, ensure bridge is still loaded or run one-shot probe
+        # If no push received in the last 10s, verify persistent bridge and seed initial window once
         if not self.once and (time.monotonic() - self.receiver.last_received_ts > 10.0):
             bridge_loaded = False
             try:
@@ -447,9 +450,11 @@ class KWinDBusCollector:
 
             if not bridge_loaded and self._persistent_script_path is not None:
                 await self._load_and_start(self._persistent_script_path, self._bridge_plugin)
+                self._oneshot_seeded = False
                 await asyncio.sleep(0.06)
-            elif self._oneshot_script_path is not None:
+            elif not self._oneshot_seeded and self._oneshot_script_path is not None:
                 await self._load_and_start(self._oneshot_script_path, self._probe_plugin)
+                self._oneshot_seeded = True
                 await asyncio.sleep(0.06)
 
         if self.receiver.last_received_ts <= 0.0:
@@ -628,7 +633,7 @@ class VibeWatchDaemon:
     """Orchestrates multi-tier Wayland/X11 polling, AFK detection, and SQLite heartbeats."""
 
     def __init__(self, db_path: Path = DEFAULT_DB_PATH, once: bool = False) -> None:
-        self.db = ActivityDatabase(db_path=db_path)
+        self.db = ActivityDatabase(db_path=db_path, persistent=True)
         self.categories = CategoryEngine()
         self.once = once
         self.kwin = KWinDBusCollector(once=once)
@@ -639,13 +644,13 @@ class VibeWatchDaemon:
     async def poll_once(self) -> Tuple[Optional[ActiveWindowSample], bool, int]:
         sample = await self.kwin.poll()
         if sample is None:
-            sample = collect_via_kdotool()
+            sample = await asyncio.to_thread(collect_via_kdotool)
         if sample is None:
-            sample = collect_via_xprop()
+            sample = await asyncio.to_thread(collect_via_xprop)
 
         locked = await self.kwin.query_screen_locked()
         if locked is None:
-            cli_afk, cli_idle = query_afk_cli_fallback()
+            cli_afk, cli_idle = await asyncio.to_thread(query_afk_cli_fallback)
             locked = cli_afk
             idle_ms = self.wayland_idle.current_idle_ms() if self.wayland_idle.available else cli_idle
         else:
@@ -740,6 +745,7 @@ class VibeWatchDaemon:
                 write_daemon_status(state="stopped", active_app="none", backend="none", is_afk=False)
             await self.wayland_idle.stop()
             await self.kwin.stop()
+            self.db.close()
 
     def request_stop(self) -> None:
         self._running = False

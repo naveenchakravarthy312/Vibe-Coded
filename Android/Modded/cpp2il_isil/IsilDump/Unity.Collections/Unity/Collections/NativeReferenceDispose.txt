@@ -1,0 +1,30 @@
+Type: Unity.Collections.NativeReferenceDispose
+
+Method: System.Void Dispose()
+
+Disassembly:
+	0x03512AC4 STP X31, X31, [X19]
+	0x03512AC8 STR X31, [X19 + 0x10]
+	0x03512ACC LDP X20, X19, [X31 + 0x10]
+	0x03512AD0 LDP X30, X21, [X31], #0x20
+	0x03512AD4 RET
+	0x03512AD8 STR X31, [X0 + 0x10]
+	0x03512ADC RET
+	0x03512AE0 STP X30, X21, [X31 - 0x20]!
+	0x03512AE4 STP X20, X19, [X31 + 0x10]
+	0x03512AE8 ADRP X20, 0x97F000
+
+ISIL:
+	001 Move X8, X0
+	002 Move X0, [X0]
+	003 Compare X0, 0
+	004 JumpIfEqual {12}
+	005 Move W3, [X8+8]
+	006 Move W1, 1
+	007 Move X2, X31
+	008 Move W4, 1
+	009 Move W5, 1
+	010 Call Array.Resize, X0, X1, X2, X3, X4, X5
+	011 Return 
+	012 Return 
+

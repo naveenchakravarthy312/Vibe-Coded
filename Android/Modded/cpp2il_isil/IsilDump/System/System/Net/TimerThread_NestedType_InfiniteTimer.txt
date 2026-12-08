@@ -1,0 +1,68 @@
+Type: System.Net.TimerThread+InfiniteTimer
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x03480CA8 CMP X8, X1
+	0x03480CAC B.NE 0x3480EA8
+	0x03480CB0 CBZ X22, 0x3480EA4
+	0x03480CB4 LDR X8, [X22]
+	0x03480CB8 LDR X1, [X26]
+	0x03480CBC LDRH W9, [X8 + 0x12E]
+	0x03480CC0 CBZ X9, 0x3480CE4
+	0x03480CC4 LDR X10, [X8 + 0xB0]
+	0x03480CC8 ADD X10, X10, 0x8
+	0x03480CCC LDUR X11, [X10 - 0x8]
+	0x03480CD0 CMP X11, X1
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X1, X31
+	004 Move X19, X0
+	005 Call Object..ctor, X0
+	006 Move TEMP, 0
+	007 Not TEMP
+	008 Move W8, TEMP
+	009 Move X0, X31
+	010 Move [X19+20], W8
+	011 Call Environment.get_TickCount
+	012 Move [X19+16], W0
+	013 Move X30, [X31+16]
+	014 Move X19, [X31+24]
+	015 Return 
+
+Method: System.Boolean get_HasExpired()
+
+Disassembly:
+	0x03480E70 CMP W8, 0x1
+	0x03480E74 B.EQ 0x3480E80
+
+ISIL:
+	001 Move W0, W31
+	002 Return X0
+
+Method: System.Boolean Cancel()
+
+Disassembly:
+	0x03480E78 MOVZ W8, 0x1
+	0x03480E7C STRB W8, [X19 + 0x28]
+	0x03480E80 MOV W0, W22
+	0x03480E84 LDP X20, X19, [X31 + 0x70]
+	0x03480E88 LDP X22, X21, [X31 + 0x60]
+	0x03480E8C LDP X24, X23, [X31 + 0x50]
+	0x03480E90 LDP X26, X25, [X31 + 0x40]
+	0x03480E94 LDP X30, X27, [X31 + 0x30]
+	0x03480E98 ADD X31, X31, 0x80
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Add X0, X0, 24
+	003 Move W1, 1
+	004 Move X2, X31
+	005 Call Interlocked.Exchange, X0, X1
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSET not yet implemented."
+	008 Move X30, [X31+16]
+	009 Return X0
+

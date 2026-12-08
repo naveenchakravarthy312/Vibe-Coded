@@ -1,0 +1,107 @@
+Type: System.Runtime.CompilerServices.DecimalConstantAttribute
+
+Method: System.Void .ctor(System.Byte scale, System.Byte sign, System.UInt32 hi, System.UInt32 mid, System.UInt32 low)
+
+Disassembly:
+	0x02D1FEA8 ADRP X0, 0xECB000
+	0x02D1FEAC LDR X0, [X0 + 0x438]
+	0x02D1FEB0 BL 0x19C5C14
+	0x02D1FEB4 MOV X1, X0
+	0x02D1FEB8 MOV X0, X20
+	0x02D1FEBC BL 0x19C5D3C
+	0x02D1FEC0 B 0x2D1FEFC
+	0x02D1FEC4 B 0x2D1FEFC
+	0x02D1FEC8 B 0x2D1FEFC
+	0x02D1FECC B 0x2D1FEFC
+	0x02D1FED0 B 0x2D1FEFC
+	0x02D1FED4 B 0x2D1FEFC
+	0x02D1FED8 B 0x2D1FEFC
+	0x02D1FEDC B 0x2D1FEFC
+	0x02D1FEE0 B 0x2D1FEFC
+	0x02D1FEE4 B 0x2D1FEFC
+	0x02D1FEE8 B 0x2D1FEFC
+	0x02D1FEEC B 0x2D1FEFC
+	0x02D1FEF0 B 0x2D1FEFC
+	0x02D1FEF4 B 0x2D1FEFC
+	0x02D1FEF8 B 0x2D1FEFC
+	0x02D1FEFC MOV X19, X0
+	0x02D1FF00 CMP W1, 0x1
+	0x02D1FF04 B.NE 0x2D1FF2C
+	0x02D1FF08 MOV X0, X19
+	0x02D1FF0C BL 0x39BAC10
+	0x02D1FF10 LDR X19, [X0]
+	0x02D1FF14 STR X19, [X31 + 0x8]
+	0x02D1FF18 BL 0x39BAC20
+	0x02D1FF1C LDR X8, [X31 + 0x10]
+	0x02D1FF20 MOVN W22, 0x0
+	0x02D1FF24 B 0x2D1FDC0
+	0x02D1FF28 MOV X19, X0
+	0x02D1FF2C ADD X0, X31, 0x8
+	0x02D1FF30 BL 0x177EF70
+	0x02D1FF34 MOV X0, X19
+	0x02D1FF38 BL 0x1AB470C
+	0x02D1FF3C BL 0x177D140
+	0x02D1FF40 SUB X31, X31, 0x50
+
+ISIL:
+	001 Subtract X31, X31, 96
+	002 Move [X31+32], X30
+	003 Move [X31+40], X25
+	004 Move [X31+48], X24
+	005 Move [X31+56], X23
+	006 Move [X31+64], X22
+	007 Move [X31+72], X21
+	008 Move [X31+80], X20
+	009 Move [X31+88], X19
+	010 NotImplemented "Instruction MRS not yet implemented."
+	011 Move W23, W1
+	012 Move X1, X31
+	013 Move X8, [X25+40]
+	014 Move W19, W5
+	015 Move W20, W4
+	016 Move W21, W3
+	017 Move W22, W2
+	018 Move X24, X0
+	019 Move [X31+24], X8
+	020 Call Attribute..ctor, X0
+	021 And W31, W22, 255
+	022 Add X0, X31, 8
+	023 Move W1, W19
+	024 NotImplemented "Instruction CSET not yet implemented."
+	025 Move W2, W20
+	026 Move W3, W21
+	027 Move W5, W23
+	028 Move X6, X31
+	029 Move [X31+8], X31
+	030 Move [X31+16], X31
+	031 Call Decimal..ctor, X0, X1, X2, X3, X4, X5
+	032 NotImplemented "Instruction LDUR not yet implemented."
+	033 Move [X24+1], V0
+	034 Move X8, [X25+40]
+	035 Move X9, [X31+24]
+	036 NotImplemented "Instruction CMP not yet implemented."
+	037 Move X20, [X31+80]
+	038 Move X19, [X31+88]
+	039 Move X22, [X31+64]
+	040 Move X21, [X31+72]
+	041 Move X24, [X31+48]
+	042 Move X23, [X31+56]
+	043 Move X30, [X31+32]
+	044 Move X25, [X31+40]
+	045 Add X31, X31, 96
+	046 Return 
+	047 Call 0x39BEC80
+
+Method: System.Decimal get_Value()
+
+Disassembly:
+	0x02D1FF44 STR X30, [X31 + 0x20]
+	0x02D1FF48 STP X22, X21, [X31 + 0x30]
+	0x02D1FF4C STP X20, X19, [X31 + 0x40]
+
+ISIL:
+	001 Move X8, [X0+16]
+	002 Move X1, [X0+24]
+	003 Move X0, X8
+	004 Return X0
+

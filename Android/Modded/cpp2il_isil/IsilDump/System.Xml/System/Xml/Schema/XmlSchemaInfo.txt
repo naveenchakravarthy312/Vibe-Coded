@@ -1,0 +1,444 @@
+Type: System.Xml.Schema.XmlSchemaInfo
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x032A0144 LDR X8, [X0]
+	0x032A0148 MOV X1, X27
+	0x032A014C MOV X2, X26
+	0x032A0150 LDR X9, [X8 + 0x2A8]
+	0x032A0154 LDR X3, [X8 + 0x2B0]
+	0x032A0158 BLR X9
+	0x032A015C LDR X26, [X26 + 0x48]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X1, X31
+	004 Move X19, X0
+	005 Call Object..ctor, X0
+	006 Move X0, X19
+	007 Move X30, [X31+16]
+	008 Move X19, [X31+24]
+
+Method: System.Void .ctor(System.Xml.Schema.XmlSchemaValidity validity)
+
+Disassembly:
+	0x032A01BC LDR X9, [X8 + 0x2A8]
+	0x032A01C0 LDR X1, [X8 + 0x2B0]
+	0x032A01C4 BLR X9
+	0x032A01C8 CMP W25, W0
+	0x032A01CC B.LT 0x329FFA4
+	0x032A01D0 MOV X0, X19
+	0x032A01D4 BL 0x32A6138
+	0x032A01D8 LDR X0, [X31 + 0x10]
+	0x032A01DC BL 0x329F328
+	0x032A01E0 CBZ X0, 0x32A13B4
+	0x032A01E4 BL 0x329D504
+	0x032A01E8 CBZ X0, 0x32A13B4
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W19, W1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move X0, X20
+	009 Call XmlSchemaInfo.Clear, X0
+	010 Move [X20+56], W19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Return 
+
+Method: System.Xml.Schema.XmlSchemaValidity get_Validity()
+
+Disassembly:
+	0x032A01EC ADRP X10, 0x93B000
+	0x032A01F0 LDR X8, [X0]
+
+ISIL:
+	001 Move W0, [X0+56]
+	002 Return X0
+
+Method: System.Void set_Validity(System.Xml.Schema.XmlSchemaValidity value)
+
+Disassembly:
+	0x032A01F4 MOV X25, X0
+	0x032A01F8 LDR X10, [X10 + 0x798]
+
+ISIL:
+	001 Move [X0+56], W1
+	002 Return 
+
+Method: System.Boolean get_IsDefault()
+
+Disassembly:
+	0x032A01FC LDRH W9, [X8 + 0x12E]
+	0x032A0200 LDR X1, [X10]
+
+ISIL:
+	001 Move W0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_IsDefault(System.Boolean value)
+
+Disassembly:
+	0x032A0204 CBZ X9, 0x32A0228
+	0x032A0208 LDR X10, [X8 + 0xB0]
+
+ISIL:
+	001 Move [X0+16], W1
+	002 Return 
+
+Method: System.Boolean get_IsNil()
+
+Disassembly:
+	0x032A020C ADD X10, X10, 0x8
+	0x032A0210 LDUR X11, [X10 - 0x8]
+
+ISIL:
+	001 Move W0, [X0+17]
+	002 Return X0
+
+Method: System.Void set_IsNil(System.Boolean value)
+
+Disassembly:
+	0x032A0214 CMP X11, X1
+	0x032A0218 B.EQ 0x32A0238
+
+ISIL:
+	001 Move [X0+17], W1
+	002 Return 
+
+Method: System.Xml.Schema.XmlSchemaSimpleType get_MemberType()
+
+Disassembly:
+	0x032A021C SUBS X9, X9, 0x1
+	0x032A0220 ADD X10, X10, 0x10
+
+ISIL:
+	001 Move X0, [X0+48]
+	002 Return X0
+
+Method: System.Void set_MemberType(System.Xml.Schema.XmlSchemaSimpleType value)
+
+Disassembly:
+	0x032A0224 B.NE 0x32A0210
+	0x032A0228 MOV X0, X25
+
+ISIL:
+	001 Move [X0+48], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Xml.Schema.XmlSchemaType get_SchemaType()
+
+Disassembly:
+	0x032A022C MOV W2, W31
+	0x032A0230 BL 0x19FF14C
+
+ISIL:
+	001 Move X0, [X0+40]
+	002 Return X0
+
+Method: System.Void set_SchemaType(System.Xml.Schema.XmlSchemaType value)
+
+Disassembly:
+	0x032A0234 B 0x32A0244
+	0x032A0238 LDRSW X9, [X10]
+	0x032A023C ADD X8, X8, X9, 0x4, LSL
+	0x032A0240 ADD X0, X8, 0x138
+	0x032A0244 ADRP X28, 0x935000
+	0x032A0248 ADRP X21, 0x964000
+	0x032A024C LDR X28, [X28 + 0x588]
+	0x032A0250 LDR X21, [X21 + 0xFE0]
+	0x032A0254 LDP X8, X1, [X0]
+	0x032A0258 MOV X0, X25
+	0x032A025C BLR X8
+	0x032A0260 ADD X8, X31, 0x38
+	0x032A0264 STR X0, [X31 + 0x38]
+	0x032A0268 STP X31, X8, [X31 + 0x18]
+	0x032A026C ADD X8, X31, 0x30
+	0x032A0270 STR X8, [X31 + 0x28]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X20, X0
+	005 Move X19, X0
+	006 Move [X20+40], X1
+	007 Move X0, X20
+	008 Call 0x19C9BAC
+	009 Move X8, [X20]
+	010 Compare X8, 0
+	011 JumpIfEqual {13}
+	012 Move W8, [X8+144]
+	013 Move W8, 1
+	014 Move [X19+60], W8
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move X30, [X31+32]
+	018 Return 
+
+Method: System.Xml.Schema.XmlSchemaElement get_SchemaElement()
+
+Disassembly:
+	0x032A0274 LDR X25, [X31 + 0x38]
+	0x032A0278 CBZ X25, 0x32A13D8
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_SchemaElement(System.Xml.Schema.XmlSchemaElement value)
+
+Disassembly:
+	0x032A027C LDR X8, [X25]
+	0x032A0280 LDR X1, [X28]
+	0x032A0284 LDRH W9, [X8 + 0x12E]
+	0x032A0288 CBZ X9, 0x32A02AC
+	0x032A028C LDR X10, [X8 + 0xB0]
+	0x032A0290 ADD X10, X10, 0x8
+	0x032A0294 LDUR X11, [X10 - 0x8]
+	0x032A0298 CMP X11, X1
+	0x032A029C B.EQ 0x32A02BC
+	0x032A02A0 SUBS X9, X9, 0x1
+	0x032A02A4 ADD X10, X10, 0x10
+	0x032A02A8 B.NE 0x32A0294
+	0x032A02AC MOV X0, X25
+	0x032A02B0 MOV W2, W31
+	0x032A02B4 BL 0x19FF14C
+	0x032A02B8 B 0x32A02C8
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X20, X1
+	005 Move X19, X0
+	006 Move [X0+24], X1
+	007 Call 0x19C9BAC
+	008 Compare X20, 0
+	009 JumpIfEqual {18}
+	010 Move [X19+32], X31
+	011 Move X0, X19
+	012 Move X20, [X31+16]
+	013 Move X19, [X31+24]
+	014 Move X1, X31
+	015 Move X30, [X31+32]
+	016 Call 0x19C9BAC
+	017 Return 
+	018 Move X20, [X31+16]
+	019 Move X19, [X31+24]
+	020 Move X30, [X31+32]
+	021 Return 
+
+Method: System.Xml.Schema.XmlSchemaAttribute get_SchemaAttribute()
+
+Disassembly:
+	0x032A02BC LDRSW X9, [X10]
+	0x032A02C0 ADD X8, X8, X9, 0x4, LSL
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+
+Method: System.Void set_SchemaAttribute(System.Xml.Schema.XmlSchemaAttribute value)
+
+Disassembly:
+	0x032A02C4 ADD X0, X8, 0x138
+	0x032A02C8 LDP X8, X1, [X0]
+	0x032A02CC MOV X0, X25
+	0x032A02D0 BLR X8
+	0x032A02D4 TBZ X0, 0x0, 0x32A0390
+	0x032A02D8 LDR X25, [X31 + 0x38]
+	0x032A02DC CBZ X25, 0x32A13DC
+	0x032A02E0 LDR X8, [X25]
+	0x032A02E4 LDR X1, [X28]
+	0x032A02E8 LDRH W9, [X8 + 0x12E]
+	0x032A02EC CBZ X9, 0x32A0310
+	0x032A02F0 LDR X10, [X8 + 0xB0]
+	0x032A02F4 ADD X10, X10, 0x8
+	0x032A02F8 LDUR X11, [X10 - 0x8]
+	0x032A02FC CMP X11, X1
+	0x032A0300 B.EQ 0x32A0320
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X20, X1
+	005 Move X19, X0
+	006 Move [X0+32], X1
+	007 Call 0x19C9BAC
+	008 Compare X20, 0
+	009 JumpIfEqual {18}
+	010 Move [X19+24], X31
+	011 Move X0, X19
+	012 Move X20, [X31+16]
+	013 Move X19, [X31+24]
+	014 Move X1, X31
+	015 Move X30, [X31+32]
+	016 Call 0x19C9BAC
+	017 Return 
+	018 Move X20, [X31+16]
+	019 Move X19, [X31+24]
+	020 Move X30, [X31+32]
+	021 Return 
+
+Method: System.Xml.Schema.XmlSchemaContentType get_ContentType()
+
+Disassembly:
+	0x032A0304 SUBS X9, X9, 0x1
+	0x032A0308 ADD X10, X10, 0x10
+
+ISIL:
+	001 Move W0, [X0+60]
+	002 Return X0
+
+Method: System.Xml.Schema.XmlSchemaType get_XmlType()
+
+Disassembly:
+	0x032A030C B.NE 0x32A02F8
+	0x032A0310 MOV X0, X25
+	0x032A0314 MOVZ W2, 0x1
+	0x032A0318 BL 0x19FF14C
+	0x032A031C B 0x32A0330
+	0x032A0320 LDR W9, [X10]
+	0x032A0324 ADD W9, W9, 0x1
+
+ISIL:
+	001 Move X9, [X0+48]
+	002 Move W8, 48
+	003 NotImplemented "Instruction CMP not yet implemented."
+	004 Move W9, 40
+	005 NotImplemented "Instruction CSEL not yet implemented."
+	006 Move X0, [X0]
+	007 Return X0
+
+Method: System.Boolean get_HasDefaultValue()
+
+Disassembly:
+	0x032A0328 ADD X8, X8, W9, 0x4, SXTW
+	0x032A032C ADD X0, X8, 0x138
+	0x032A0330 LDP X8, X1, [X0]
+	0x032A0334 MOV X0, X25
+	0x032A0338 BLR X8
+	0x032A033C MOV X3, X0
+	0x032A0340 CBZ X0, 0x32A13E0
+	0x032A0344 LDR X1, [X21]
+	0x032A0348 LDR X8, [X3]
+	0x032A034C LDRB W10, [X8 + 0x130]
+	0x032A0350 LDRB W9, [X1 + 0x130]
+	0x032A0354 CMP W10, W9
+
+ISIL:
+	001 Move X8, [X0+24]
+	002 Compare X8, 0
+	003 JumpIfEqual {11}
+	004 Move X8, [X8+224]
+	005 Compare X8, 0
+	006 JumpIfEqual {13}
+	007 Move X8, [X8+64]
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 NotImplemented "Instruction CSET not yet implemented."
+	010 Return X0
+	011 Move W0, W31
+	012 Return X0
+	013 Move [X31-16], X30
+	014 Call 0x19C9E78
+
+Method: System.Boolean get_IsUnionType()
+
+Disassembly:
+	0x032A0358 B.CC 0x32A13C0
+	0x032A035C LDR X8, [X8 + 0xC8]
+	0x032A0360 ADD X8, X8, X9, 0x3, LSL
+	0x032A0364 LDUR X8, [X8 - 0x8]
+	0x032A0368 CMP X8, X1
+	0x032A036C B.NE 0x32A13C0
+	0x032A0370 LDR X1, [X19 + 0x80]
+	0x032A0374 LDR X2, [X3 + 0xC0]
+	0x032A0378 MOV X0, X19
+	0x032A037C BL 0x32A5DC0
+	0x032A0380 TBNZ X0, 0x0, 0x32A0274
+	0x032A0384 MOV X25, X31
+	0x032A0388 MOVZ W22, 0xC
+	0x032A038C B 0x32A0398
+
+ISIL:
+	001 Move X8, [X0+40]
+	002 Compare X8, 0
+	003 JumpIfEqual {16}
+	004 Move X0, [X8+104]
+	005 Compare X0, 0
+	006 JumpIfEqual {15}
+	007 Move [X31-16], X30
+	008 Move X8, [X0]
+	009 Move X9, [X8+424]
+	010 Move X1, [X8+432]
+	011 NotImplemented "Instruction BLR not yet implemented."
+	012 NotImplemented "Instruction CMP not yet implemented."
+	013 NotImplemented "Instruction CSET not yet implemented."
+	014 Move X30, [X31+16]
+	015 Return X0
+	016 Move W0, W31
+	017 Return X0
+
+Method: System.Void Clear()
+
+Disassembly:
+	0x032A0160 CBNZ X26, 0x32A0170
+	0x032A0164 LDR X8, [X22 + 0x90]
+	0x032A0168 LDR X8, [X8 + 0xB8]
+	0x032A016C LDR X26, [X8]
+	0x032A0170 LDR X0, [X19 + 0x50]
+	0x032A0174 CBZ X0, 0x32A13B4
+	0x032A0178 LDR X8, [X0]
+	0x032A017C MOV X1, X26
+	0x032A0180 LDR X9, [X8 + 0x308]
+	0x032A0184 LDR X2, [X8 + 0x310]
+	0x032A0188 BLR X9
+	0x032A018C CBNZ X0, 0x32A01B0
+	0x032A0190 LDR X0, [X19 + 0x50]
+	0x032A0194 CBZ X0, 0x32A13B4
+	0x032A0198 LDR X8, [X0]
+	0x032A019C MOV X1, X26
+	0x032A01A0 MOV X2, X26
+	0x032A01A4 LDR X9, [X8 + 0x2A8]
+	0x032A01A8 LDR X3, [X8 + 0x2B0]
+	0x032A01AC BLR X9
+	0x032A01B0 LDR X8, [X24]
+	0x032A01B4 MOV X0, X24
+	0x032A01B8 ADD W25, W25, 0x1
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X1, X31
+	004 Move X19, X0
+	005 NotImplemented "Instruction STRH not yet implemented."
+	006 Move [X0+40], X31
+	007 Call 0x19C9BAC
+	008 Move X0, X19
+	009 Move X1, X31
+	010 Move [X0+24], X31
+	011 Call 0x19C9BAC
+	012 Move X0, X19
+	013 Move X1, X31
+	014 Move [X0+32], X31
+	015 Call 0x19C9BAC
+	016 Move [X19+48], X31
+	017 Move X0, X19
+	018 Move X1, X31
+	019 Call 0x19C9BAC
+	020 Move D0, [41918088]
+	021 Move [X19+8], D0
+	022 Move X30, [X31+16]
+	023 Move X19, [X31+24]
+	024 Return 
+

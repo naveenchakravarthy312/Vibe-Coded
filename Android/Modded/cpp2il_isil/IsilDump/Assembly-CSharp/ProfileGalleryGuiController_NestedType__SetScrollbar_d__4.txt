@@ -1,0 +1,166 @@
+Type: ProfileGalleryGuiController+<SetScrollbar>d__4
+
+Method: System.Void .ctor(System.Int32 <>1__state)
+
+Disassembly:
+	0x01AE20A8 LDR X0, [X31 + 0x10]
+	0x01AE20AC LDR X1, [X23]
+	0x01AE20B0 BL 0x23BAE68
+	0x01AE20B4 CBZ X19, 0x1AE2034
+	0x01AE20B8 MOV X0, X19
+	0x01AE20BC BL 0x19C5E70
+	0x01AE20C0 MOV X19, X0
+	0x01AE20C4 ADD X0, X31, 0x8
+	0x01AE20C8 BL 0x177D440
+	0x01AE20CC MOV X0, X19
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W19, W1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], W19
+	009 Move X20, [X31+16]
+	010 Move X19, [X31+24]
+	011 Move X30, [X31+32]
+	012 Return 
+
+Method: System.Void System.IDisposable.Dispose()
+
+Disassembly:
+	0x01AE2148 ADRP X0, 0x20F3000
+
+ISIL:
+	001 Return 
+
+Method: System.Boolean MoveNext()
+
+Disassembly:
+	0x01AE214C LDR X0, [X0 + 0xE88]
+	0x01AE2150 BL 0x19C5C00
+	0x01AE2154 MOVZ W8, 0x1
+	0x01AE2158 STRB W8, [X21 + 0x2AA]
+	0x01AE215C LDR X8, [X22]
+	0x01AE2160 LDR X8, [X8 + 0xB8]
+	0x01AE2164 LDR X0, [X8]
+	0x01AE2168 CBZ X0, 0x1AE23A4
+	0x01AE216C ADRP X21, 0x20F2000
+	0x01AE2170 MOVZ W1, 0x1
+	0x01AE2174 MOVZ W2, 0x2
+	0x01AE2178 LDR X21, [X21 + 0xD98]
+	0x01AE217C MOV W3, W20
+	0x01AE2180 MOV X4, X31
+	0x01AE2184 MOVZ W22, 0x1
+	0x01AE2188 BL 0x1AC6C44
+	0x01AE218C ADRP X23, 0x23A6000
+	0x01AE2190 LDRB W8, [X23 + 0x1D6]
+	0x01AE2194 CBNZ W8, 0x1AE21A8
+	0x01AE2198 ADRP X0, 0x20F2000
+	0x01AE219C LDR X0, [X0 + 0xD98]
+	0x01AE21A0 BL 0x19C5C00
+	0x01AE21A4 STRB W22, [X23 + 0x1D6]
+	0x01AE21A8 LDR X8, [X21]
+	0x01AE21AC LDR X8, [X8 + 0xB8]
+	0x01AE21B0 LDR W8, [X8 + 0x18]
+	0x01AE21B4 CMP W8, W20
+	0x01AE21B8 B.GE 0x1AE22F0
+	0x01AE21BC LDR X0, [X19 + 0x58]
+	0x01AE21C0 CBZ X0, 0x1AE23A4
+	0x01AE21C4 ADRP X8, 0x20F3000
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W20, [X0+16]
+	005 Move X19, X0
+	006 Compare W20, 0
+	007 JumpIfEqual {22}
+	008 NotImplemented "Instruction CMP not yet implemented."
+	009 Move X8, [X19+32]
+	010 Move TEMP, 0
+	011 Not TEMP
+	012 Move W9, TEMP
+	013 Move [X19+16], W9
+	014 Compare X8, 0
+	015 JumpIfEqual {38}
+	016 Move X0, [X8+32]
+	017 Compare X0, 0
+	018 JumpIfEqual {38}
+	019 Move S0, 1
+	020 Move X1, X31
+	021 Call Scrollbar.set_value, X0, V0
+	022 Move [X19+24], X31
+	023 Move TEMP, 0
+	024 Not TEMP
+	025 Move W8, TEMP
+	026 Move X0, X19
+	027 Move X1, X31
+	028 Move [X19-8], W8
+	029 Call 0x19C9BAC
+	030 Move W8, 1
+	031 Move [X19-8], W8
+	032 NotImplemented "Instruction CMP not yet implemented."
+	033 Move X20, [X31+16]
+	034 Move X19, [X31+24]
+	035 NotImplemented "Instruction CSET not yet implemented."
+	036 Move X30, [X31+32]
+	037 Return X0
+	038 Call 0x19C9E78
+
+Method: System.Object System.Collections.Generic.IEnumerator<System.Object>.get_Current()
+
+Disassembly:
+	0x01AE21C8 LDR X8, [X8 + 0xE70]
+	0x01AE21CC LDR X1, [X8]
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void System.Collections.IEnumerator.Reset()
+
+Disassembly:
+	0x01AE21D0 BL 0x1E7E7E0
+	0x01AE21D4 CBZ X0, 0x1AE23A4
+	0x01AE21D8 MOV W1, W31
+	0x01AE21DC MOV X2, X31
+	0x01AE21E0 BL 0x36DF534
+	0x01AE21E4 LDR X0, [X19 + 0x58]
+	0x01AE21E8 CBZ X0, 0x1AE23A4
+	0x01AE21EC MOV X1, X31
+	0x01AE21F0 BL 0x36E4018
+	0x01AE21F4 CBZ X0, 0x1AE23A4
+	0x01AE21F8 MOVZ W1, 0x1
+	0x01AE21FC MOV X2, X31
+	0x01AE2200 BL 0x36F2028
+	0x01AE2204 CBZ X0, 0x1AE23A4
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X0, [0x20F6A90]
+	004 Call 0x19C9C14
+	005 Call 0x19C9E68
+	006 Move X1, X31
+	007 Move X19, X0
+	008 Call NotSupportedException..ctor, X0
+	009 Move X0, [0x20F7C78]
+	010 Call 0x19C9C14
+	011 Move X1, X0
+	012 Move X0, X19
+	013 Call 0x19C9D3C
+
+Method: System.Object System.Collections.IEnumerator.get_Current()
+
+Disassembly:
+	0x01AE2208 MOV X1, X31
+	0x01AE220C BL 0x36E1244
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+

@@ -1,0 +1,151 @@
+Type: System.AttributeUsageAttribute
+
+Method: System.Void .ctor(System.AttributeTargets validOn)
+
+Disassembly:
+	0x02D6C474 B.HI 0x2D6C49C
+	0x02D6C478 SUB W8, W19, 0x61
+	0x02D6C47C AND W8, W8, 0xFFFF
+	0x02D6C480 CMP W8, 0x1A
+	0x02D6C484 CSET W0, CC
+	0x02D6C488 B 0x2D6C4BC
+	0x02D6C48C MOV W0, W19
+	0x02D6C490 MOV X1, X31
+	0x02D6C494 BL 0x2D3ACC4
+	0x02D6C498 B 0x2D6C4B4
+	0x02D6C49C LDR X0, [X20 + 0x88]
+	0x02D6C4A0 LDR W8, [X0 + 0xE4]
+	0x02D6C4A4 CBNZ W8, 0x2D6C4AC
+	0x02D6C4A8 BL 0x19C5D4C
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W19, W1
+	005 Move W8, 0x7FFF
+	006 Move W9, 1
+	007 Move X1, X31
+	008 Move X20, X0
+	009 Move [X0+16], W8
+	010 Move [X0+21], W9
+	011 Call Attribute..ctor, X0
+	012 Move [X20+16], W19
+	013 Move X20, [X31+16]
+	014 Move X19, [X31+24]
+	015 Move X30, [X31+32]
+	016 Return 
+
+Method: System.Boolean get_AllowMultiple()
+
+Disassembly:
+	0x02D6C4AC MOV W0, W19
+	0x02D6C4B0 BL 0x2D6C020
+
+ISIL:
+	001 Move W0, [X0+20]
+	002 Return X0
+
+Method: System.Void set_AllowMultiple(System.Boolean value)
+
+Disassembly:
+	0x02D6C4B4 CMP W0, 0x1
+	0x02D6C4B8 CSET W0, EQ
+
+ISIL:
+	001 Move [X0+20], W1
+	002 Return 
+
+Method: System.Boolean get_Inherited()
+
+Disassembly:
+	0x02D6C4BC LDP X20, X19, [X31 + 0x10]
+	0x02D6C4C0 LDR X30, [X31], #0x20
+
+ISIL:
+	001 Move W0, [X0+21]
+	002 Return X0
+
+Method: System.Void set_Inherited(System.Boolean value)
+
+Disassembly:
+	0x02D6C4C4 RET
+	0x02D6C4C8 SUB W8, W0, 0x12
+
+ISIL:
+	001 Move [X0+21], W1
+	002 Return 
+
+Method: System.Void .cctor()
+
+Disassembly:
+	0x02D6C4CC CMP W8, 0x7
+	0x02D6C4D0 CSET W0, CC
+	0x02D6C4D4 RET
+	0x02D6C4D8 STR X30, [X31 - 0x20]!
+	0x02D6C4DC STP X20, X19, [X31 + 0x10]
+	0x02D6C4E0 ADRP X20, 0xE68000
+	0x02D6C4E4 MOV W19, W0
+	0x02D6C4E8 LDR X20, [X20 + 0xE38]
+	0x02D6C4EC LDR X8, [X20 + 0x88]
+	0x02D6C4F0 LDR W9, [X8 + 0xE4]
+	0x02D6C4F4 CBNZ W9, 0x2D6C500
+	0x02D6C4F8 MOV X0, X8
+	0x02D6C4FC BL 0x19C5D4C
+	0x02D6C500 AND W8, W19, 0xFFFF
+	0x02D6C504 CMP W8, 0xFF
+	0x02D6C508 B.HI 0x2D6C52C
+	0x02D6C50C LDR X0, [X20 + 0x88]
+	0x02D6C510 LDR W8, [X0 + 0xE4]
+	0x02D6C514 CBNZ W8, 0x2D6C51C
+	0x02D6C518 BL 0x19C5D4C
+	0x02D6C51C MOV W0, W19
+	0x02D6C520 BL 0x2D6C020
+	0x02D6C524 MOV W19, W0
+	0x02D6C528 B 0x2D6C550
+	0x02D6C52C MOV W0, W19
+	0x02D6C530 MOV X1, X31
+	0x02D6C534 BL 0x2D3ACC4
+	0x02D6C538 LDR X8, [X20 + 0x88]
+	0x02D6C53C MOV W19, W0
+	0x02D6C540 LDR W9, [X8 + 0xE4]
+	0x02D6C544 CBNZ W9, 0x2D6C550
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W8, [0x1125C89]
+	006 Move X20, [0xE84698]
+	007 Move TEMP, X8
+	008 And TEMP, TEMP, 1
+	009 Compare TEMP, 1
+	010 JumpIfEqual {15}
+	011 Move X0, [0xE84698]
+	012 Call 0x19C9C00
+	013 Move W8, 1
+	014 Move [X19+3209], W8
+	015 Move X0, [X20]
+	016 Call 0x19C9E68
+	017 Move W21, 0x7FFF
+	018 Move W8, 1
+	019 Move X1, X31
+	020 Move X19, X0
+	021 Move [X0+16], W21
+	022 Move [X0+21], W8
+	023 Call Attribute..ctor, X0
+	024 Move X8, [X20]
+	025 Move X1, X19
+	026 Move [X19+16], W21
+	027 Move X8, [X8+184]
+	028 Move [X8], X19
+	029 Move X8, [X20]
+	030 Move X20, [X31+16]
+	031 Move X19, [X31+24]
+	032 Move X0, [X8+184]
+	033 Move X30, [X31+32]
+	034 Move X21, [X31+40]
+	035 Call 0x19C9BAC
+	036 Return 
+

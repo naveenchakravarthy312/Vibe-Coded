@@ -1,0 +1,123 @@
+Type: UnityEngine.UIElements.BindingContext
+
+Method: UnityEngine.UIElements.VisualElement get_targetElement()
+
+Disassembly:
+	0x037C11C0 MOV X1, X19
+	0x037C11C4 MOV X2, X20
+
+ISIL:
+	001 Move X0, [X0]
+	002 Return X0
+
+Method: UnityEngine.UIElements.BindingId get_bindingId()
+
+Disassembly:
+	0x037C11C8 MOV X3, X21
+	0x037C11CC BL 0x37BF1B4
+	0x037C11D0 LDR X0, [X23]
+	0x037C11D4 LDR W8, [X0 + 0xE4]
+
+ISIL:
+	001 Add X1, X0, 8
+	002 Move X0, X8
+	003 Move W2, 152
+	004 Call 0x39BEC70
+	005 Return X0
+
+Method: Unity.Properties.PropertyPath get_dataSourcePath()
+
+Disassembly:
+	0x037C11D8 CBNZ W8, 0x37C11E4
+	0x037C11DC BL 0x19C5D4C
+	0x037C11E0 LDR X0, [X23]
+	0x037C11E4 LDR X8, [X0 + 0xB8]
+
+ISIL:
+	001 Add X1, X0, 160
+	002 Move X0, X8
+	003 Move W2, 144
+	004 Call 0x39BEC70
+	005 Return X0
+
+Method: System.Object get_dataSource()
+
+Disassembly:
+	0x037C11E8 LDR X8, [X8 + 0x8]
+	0x037C11EC CBZ X8, 0x37C14F4
+
+ISIL:
+	001 Move X0, [X0+304]
+	002 Return X0
+
+Method: System.Void .ctor(UnityEngine.UIElements.VisualElement targetElement, in UnityEngine.UIElements.BindingId bindingId, in Unity.Properties.PropertyPath resolvedDataSourcePath, System.Object resolvedDataSource)
+
+Disassembly:
+	0x037C11F0 LDR X0, [X26 + 0xE0]
+	0x037C11F4 LDR X8, [X8 + 0x28]
+	0x037C11F8 LDR X19, [X26 + 0x38]
+	0x037C11FC LDR W9, [X0 + 0xE4]
+	0x037C1200 STR X8, [X31 + 0x8]
+	0x037C1204 CBNZ W9, 0x37C120C
+	0x037C1208 BL 0x19C5D4C
+	0x037C120C ADD X0, X19, 0x20
+	0x037C1210 MOV X1, X31
+	0x037C1214 BL 0x2DF8B00
+	0x037C1218 LDR X8, [X26 + 0x78]
+	0x037C121C MOV X19, X0
+	0x037C1220 MOV X1, X31
+	0x037C1224 ADD X0, X8, 0x20
+	0x037C1228 BL 0x2DF8B00
+	0x037C122C LDR X8, [X24]
+	0x037C1230 MOV X20, X0
+	0x037C1234 LDR W9, [X8 + 0xE4]
+	0x037C1238 CBNZ W9, 0x37C1248
+	0x037C123C MOV X0, X8
+	0x037C1240 BL 0x19C5D4C
+	0x037C1244 LDR X8, [X24]
+	0x037C1248 LDR X9, [X8 + 0xB8]
+	0x037C124C LDR X21, [X9 + 0xB0]
+	0x037C1250 CBNZ X21, 0x37C12B0
+	0x037C1254 LDR W10, [X8 + 0xE4]
+	0x037C1258 CBNZ W10, 0x37C126C
+	0x037C125C MOV X0, X8
+	0x037C1260 BL 0x19C5D4C
+	0x037C1264 LDR X8, [X24]
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X19, X4
+	007 Move X20, X3
+	008 Move X21, X2
+	009 Move X22, X0
+	010 Move [X0], X1
+	011 Call 0x19C9BAC
+	012 Add X0, X22, 8
+	013 Move X1, X21
+	014 Move W2, 152
+	015 Call 0x39BECB0
+	016 Add X0, X22, 16
+	017 Move X1, X31
+	018 Call 0x19C9BAC
+	019 Add X0, X22, 160
+	020 Move X1, X20
+	021 Move W2, 144
+	022 Call 0x39BECB0
+	023 Add X0, X22, 168
+	024 Move X1, X31
+	025 Call 0x19C9BAC
+	026 Add X0, X22, 304
+	027 Move X1, X19
+	028 Move [X22+304], X19
+	029 Move X20, [X31+32]
+	030 Move X19, [X31+40]
+	031 Move X22, [X31+16]
+	032 Move X21, [X31+24]
+	033 Move X30, [X31+48]
+	034 Call 0x19C9BAC
+	035 Return 
+

@@ -1,0 +1,38 @@
+Type: UnityEngine.IMGUITextHandle+TextHandleTuple
+
+Method: System.Void .ctor(System.Single lastTimeUsed, System.Int32 hashCode)
+
+Disassembly:
+	0x0372658C CBZ W8, 0x37265A4
+	0x03726590 LDR S8, [X19 + 0x4]
+	0x03726594 LDR S11, [X19 + 0xC]
+	0x03726598 FMOV S9, S0
+	0x0372659C FMOV S10, S2
+	0x037265A0 B 0x37265B4
+	0x037265A4 FMOV S8, S1
+	0x037265A8 FMOV S11, S3
+	0x037265AC LDR S9, [X19]
+	0x037265B0 LDR S10, [X19 + 0x8]
+	0x037265B4 MOV X0, X31
+	0x037265B8 BL 0x37102FC
+	0x037265BC LDR X8, [X22]
+	0x037265C0 MOV X20, X0
+
+ISIL:
+	001 Move [X31-32], D8
+	002 Move [X31+8], X30
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move W19, W1
+	006 Move X1, X31
+	007 Move S8, S0
+	008 Move X20, X0
+	009 Call Object..ctor, X0
+	010 Move [X20+20], W19
+	011 Move X30, [X31+8]
+	012 Move [X20+16], S8
+	013 Move X20, [X31+16]
+	014 Move X19, [X31+24]
+	015 Move V8, [X31+32]
+	016 Return 
+

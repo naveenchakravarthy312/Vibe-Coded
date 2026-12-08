@@ -1,0 +1,380 @@
+Type: UnityEngine.UI.FontData
+
+Method: UnityEngine.UI.FontData get_defaultFontData()
+
+Disassembly:
+	0x037B3AC8 B 0x19C5BAC
+	0x037B3ACC STP X30, X21, [X31 - 0x20]!
+	0x037B3AD0 STP X20, X19, [X31 + 0x10]
+	0x037B3AD4 ADRP X21, 0x6E2000
+	0x037B3AD8 ADRP X20, 0x473000
+	0x037B3ADC ADRP X19, 0x473000
+	0x037B3AE0 LDRB W8, [X21 + 0x9C5]
+	0x037B3AE4 LDR X20, [X20 + 0x368]
+	0x037B3AE8 LDR X19, [X19 + 0x498]
+	0x037B3AEC TBNZ X8, 0x0, 0x37B3B10
+	0x037B3AF0 ADRP X0, 0x473000
+	0x037B3AF4 LDR X0, [X0 + 0x368]
+	0x037B3AF8 BL 0x19C5C00
+	0x037B3AFC ADRP X0, 0x473000
+	0x037B3B00 LDR X0, [X0 + 0x498]
+	0x037B3B04 BL 0x19C5C00
+	0x037B3B08 MOVZ W8, 0x1
+	0x037B3B0C STRB W8, [X21 + 0x9C5]
+	0x037B3B10 LDR X8, [X20]
+	0x037B3B14 MOV X1, X31
+	0x037B3B18 LDR X8, [X8 + 0xB8]
+	0x037B3B1C STR X31, [X8]
+	0x037B3B20 LDR X8, [X20]
+	0x037B3B24 LDR X0, [X8 + 0xB8]
+	0x037B3B28 BL 0x19C5BAC
+	0x037B3B2C LDR X8, [X20]
+	0x037B3B30 MOV X1, X31
+	0x037B3B34 LDR X0, [X8 + 0xB8]
+	0x037B3B38 STR X31, [X0 + 0x8]!
+	0x037B3B3C BL 0x19C5BAC
+	0x037B3B40 LDR X0, [X19]
+	0x037B3B44 BL 0x19C5E68
+	0x037B3B48 MOV X1, X31
+	0x037B3B4C MOV X19, X0
+	0x037B3B50 BL 0x399DF0C
+	0x037B3B54 LDR X8, [X20]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W8, [0x6E6998]
+	005 Move X20, [0x4772C8]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0x4772C8]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X19+2456], W8
+	014 Move X0, [X20]
+	015 Call 0x19C9E68
+	016 Move X1, X31
+	017 Move X19, X0
+	018 Call Object..ctor, X0
+	019 Compare X19, 0
+	020 JumpIfEqual {38}
+	021 Move W8, 0x3F800000
+	022 Move D0, [47238376]
+	023 Move D1, [47238904]
+	024 Move [X19+56], W31
+	025 Move [X19+60], W8
+	026 Move W8, 256
+	027 Move [X19+32], W31
+	028 Move X0, X19
+	029 Move [X19+24], D0
+	030 Move [X19+36], D1
+	031 Move [X19+44], W31
+	032 Move [X19+52], W31
+	033 NotImplemented "Instruction STRH not yet implemented."
+	034 Move X20, [X31+16]
+	035 Move X19, [X31+24]
+	036 Move X30, [X31+32]
+	037 Return X0
+	038 Call 0x19C9E78
+
+Method: UnityEngine.Font get_font()
+
+Disassembly:
+	0x037B3B60 STR X19, [X0 + 0x18]!
+	0x037B3B64 LDP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_font(UnityEngine.Font value)
+
+Disassembly:
+	0x037B3B68 LDP X30, X21, [X31], #0x20
+	0x037B3B6C B 0x19C5BAC
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Int32 get_fontSize()
+
+Disassembly:
+	0x037B3B70 MOV X1, X31
+	0x037B3B74 B 0x36E1138
+
+ISIL:
+	001 Move W0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_fontSize(System.Int32 value)
+
+Disassembly:
+	0x037B3B78 STP X30, X19, [X31 - 0x10]!
+	0x037B3B7C MOV X19, X0
+
+ISIL:
+	001 Move [X0+24], W1
+	002 Return 
+
+Method: UnityEngine.FontStyle get_fontStyle()
+
+Disassembly:
+	0x037B3B80 BL 0x37B3BC0
+	0x037B3B84 CBZ X0, 0x37B3BBC
+
+ISIL:
+	001 Move W0, [X0+28]
+	002 Return X0
+
+Method: System.Void set_fontStyle(UnityEngine.FontStyle value)
+
+Disassembly:
+	0x037B3B88 MOV X1, X31
+	0x037B3B8C BL 0x39784E0
+
+ISIL:
+	001 Move [X0+28], W1
+	002 Return 
+
+Method: System.Boolean get_bestFit()
+
+Disassembly:
+	0x037B3B90 CBZ W0, 0x37B3BA4
+	0x037B3B94 MOV X0, X19
+
+ISIL:
+	001 Move W0, [X0+32]
+	002 Return X0
+
+Method: System.Void set_bestFit(System.Boolean value)
+
+Disassembly:
+	0x037B3B98 MOV X1, X31
+	0x037B3B9C LDP X30, X19, [X31], #0x10
+
+ISIL:
+	001 Move [X0+32], W1
+	002 Return 
+
+Method: System.Int32 get_minSize()
+
+Disassembly:
+	0x037B3BA0 B 0x39AEF2C
+	0x037B3BA4 MOV X0, X19
+
+ISIL:
+	001 Move W0, [X0+36]
+	002 Return X0
+
+Method: System.Void set_minSize(System.Int32 value)
+
+Disassembly:
+	0x037B3BA8 BL 0x37B3BC0
+	0x037B3BAC CBZ X0, 0x37B3BBC
+
+ISIL:
+	001 Move [X0+36], W1
+	002 Return 
+
+Method: System.Int32 get_maxSize()
+
+Disassembly:
+	0x037B3BB0 MOV X1, X31
+	0x037B3BB4 LDP X30, X19, [X31], #0x10
+
+ISIL:
+	001 Move W0, [X0+40]
+	002 Return X0
+
+Method: System.Void set_maxSize(System.Int32 value)
+
+Disassembly:
+	0x037B3BB8 B 0x3978C38
+	0x037B3BBC BL 0x19C5E78
+
+ISIL:
+	001 Move [X0+40], W1
+	002 Return 
+
+Method: UnityEngine.TextAnchor get_alignment()
+
+Disassembly:
+	0x037B3BC0 STP X30, X21, [X31 - 0x20]!
+	0x037B3BC4 STP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Move W0, [X0+44]
+	002 Return X0
+
+Method: System.Void set_alignment(UnityEngine.TextAnchor value)
+
+Disassembly:
+	0x037B3BC8 ADRP X21, 0x6E2000
+	0x037B3BCC ADRP X20, 0x421000
+
+ISIL:
+	001 Move [X0+44], W1
+	002 Return 
+
+Method: System.Boolean get_alignByGeometry()
+
+Disassembly:
+	0x037B3BD0 MOV X19, X0
+	0x037B3BD4 LDRB W8, [X21 + 0x9C7]
+
+ISIL:
+	001 Move W0, [X0+48]
+	002 Return X0
+
+Method: System.Void set_alignByGeometry(System.Boolean value)
+
+Disassembly:
+	0x037B3BD8 LDR X20, [X20 + 0x9C0]
+	0x037B3BDC TBNZ X8, 0x0, 0x37B3C00
+
+ISIL:
+	001 Move [X0+48], W1
+	002 Return 
+
+Method: System.Boolean get_richText()
+
+Disassembly:
+	0x037B3BE0 ADRP X0, 0x473000
+	0x037B3BE4 LDR X0, [X0 + 0x198]
+
+ISIL:
+	001 Move W0, [X0+49]
+	002 Return X0
+
+Method: System.Void set_richText(System.Boolean value)
+
+Disassembly:
+	0x037B3BE8 BL 0x19C5C00
+	0x037B3BEC ADRP X0, 0x421000
+
+ISIL:
+	001 Move [X0+49], W1
+	002 Return 
+
+Method: UnityEngine.HorizontalWrapMode get_horizontalOverflow()
+
+Disassembly:
+	0x037B3BF0 LDR X0, [X0 + 0x9C0]
+	0x037B3BF4 BL 0x19C5C00
+
+ISIL:
+	001 Move W0, [X0+52]
+	002 Return X0
+
+Method: System.Void set_horizontalOverflow(UnityEngine.HorizontalWrapMode value)
+
+Disassembly:
+	0x037B3BF8 MOVZ W8, 0x1
+	0x037B3BFC STRB W8, [X21 + 0x9C7]
+
+ISIL:
+	001 Move [X0+52], W1
+	002 Return 
+
+Method: UnityEngine.VerticalWrapMode get_verticalOverflow()
+
+Disassembly:
+	0x037B3C00 LDR X0, [X20]
+	0x037B3C04 MOV X20, X19
+
+ISIL:
+	001 Move W0, [X0+56]
+	002 Return X0
+
+Method: System.Void set_verticalOverflow(UnityEngine.VerticalWrapMode value)
+
+Disassembly:
+	0x037B3C08 LDR X21, [X20 + 0x38]!
+	0x037B3C0C LDR W8, [X0 + 0xE4]
+
+ISIL:
+	001 Move [X0+56], W1
+	002 Return 
+
+Method: System.Single get_lineSpacing()
+
+Disassembly:
+	0x037B3C10 CBNZ W8, 0x37B3C18
+	0x037B3C14 BL 0x19C5D4C
+
+ISIL:
+	001 Move S0, [X0+60]
+	002 Return V0
+
+Method: System.Void set_lineSpacing(System.Single value)
+
+Disassembly:
+	0x037B3C18 MOV X0, X21
+	0x037B3C1C MOV X1, X31
+
+ISIL:
+	001 Move [X0+60], S0
+	002 Return 
+
+Method: System.Void UnityEngine.ISerializationCallbackReceiver.OnBeforeSerialize()
+
+Disassembly:
+	0x037B3C20 MOV X2, X31
+
+ISIL:
+	001 Return 
+
+Method: System.Void UnityEngine.ISerializationCallbackReceiver.OnAfterDeserialize()
+
+Disassembly:
+	0x037B3C24 BL 0x36E3C10
+	0x037B3C28 TBNZ X0, 0x0, 0x37B3C50
+	0x037B3C2C ADRP X8, 0x473000
+	0x037B3C30 MOV X0, X19
+	0x037B3C34 LDR X8, [X8 + 0x198]
+	0x037B3C38 LDR X1, [X8]
+	0x037B3C3C BL 0x1E0D2DC
+	0x037B3C40 MOV X1, X0
+	0x037B3C44 STR X0, [X19 + 0x38]
+	0x037B3C48 MOV X0, X20
+	0x037B3C4C BL 0x19C5BAC
+	0x037B3C50 LDR X0, [X20]
+	0x037B3C54 LDP X20, X19, [X31 + 0x10]
+	0x037B3C58 LDP X30, X21, [X31], #0x20
+	0x037B3C5C RET
+	0x037B3C60 STP X30, X19, [X31 - 0x10]!
+
+ISIL:
+	001 Move W9, [X0+24]
+	002 Move W8, 300
+	003 NotImplemented "Instruction MOVI not yet implemented."
+	004 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	005 NotImplemented "Instruction LDUR not yet implemented."
+	006 NotImplemented "Instruction CMP not yet implemented."
+	007 NotImplemented "Instruction CSEL not yet implemented."
+	008 NotImplemented "Instruction BIC not yet implemented."
+	009 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	010 NotImplemented "Instruction UNIMPLEMENTED not yet implemented."
+	011 Move [X0+24], W8
+	012 NotImplemented "Instruction SMIN not yet implemented."
+	013 NotImplemented "Instruction CMGT not yet implemented."
+	014 NotImplemented "Instruction INVALID not yet implemented."
+	015 Move [X0+36], D0
+	016 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x037B3B58 MOV X1, X19
+	0x037B3B5C LDR X0, [X8 + 0xB8]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+

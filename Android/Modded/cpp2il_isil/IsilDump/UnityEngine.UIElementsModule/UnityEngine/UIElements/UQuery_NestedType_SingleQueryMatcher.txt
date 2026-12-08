@@ -1,0 +1,119 @@
+Type: UnityEngine.UIElements.UQuery+SingleQueryMatcher
+
+Method: UnityEngine.UIElements.VisualElement get_match()
+
+Disassembly:
+	0x0384A6FC MOV X4, X31
+	0x0384A700 BL 0x2DFC9DC
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_match(UnityEngine.UIElements.VisualElement value)
+
+Disassembly:
+	0x0384A704 LDR S0, [X31 + 0xC]
+	0x0384A708 ANDS W31, W0, 0x1
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Void Run(UnityEngine.UIElements.VisualElement root, System.Collections.Generic.List`1<UnityEngine.UIElements.RuleMatcher> matchers)
+
+Disassembly:
+	0x0384A70C FCSEL S8, S0, S8, NE
+	0x0384A710 LDP X20, X19, [X31 + 0x20]
+	0x0384A714 FMOV S0, S8
+	0x0384A718 LDR X30, [X31 + 0x18]
+	0x0384A71C LDR D8, [X31 + 0x10]
+	0x0384A720 ADD X31, X31, 0x30
+	0x0384A724 RET
+	0x0384A728 STR X30, [X31 - 0x20]!
+	0x0384A72C STP X20, X19, [X31 + 0x10]
+	0x0384A730 ADRP X19, 0x64C000
+	0x0384A734 ADRP X20, 0x3E1000
+	0x0384A738 LDRB W8, [X19 + 0x160]
+	0x0384A73C LDR X20, [X20 + 0x228]
+	0x0384A740 TBNZ X8, 0x0, 0x384A758
+	0x0384A744 ADRP X0, 0x3E1000
+	0x0384A748 LDR X0, [X0 + 0x228]
+	0x0384A74C BL 0x19C5C00
+	0x0384A750 MOVZ W8, 0x1
+	0x0384A754 STRB W8, [X19 + 0x160]
+	0x0384A758 LDR X0, [X20]
+	0x0384A75C BL 0x19C5E68
+	0x0384A760 MOV X1, X31
+	0x0384A764 MOV X19, X0
+	0x0384A768 BL 0x2E2B20C
+	0x0384A76C LDR X8, [X20]
+	0x0384A770 MOV X1, X19
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X20, X1
+	007 Move X1, X31
+	008 Move X19, X2
+	009 Move X21, X0
+	010 Move [X0+24], X31
+	011 Call 0x19C9BAC
+	012 Move X22, X21
+	013 Move X1, X19
+	014 Move [X22+16], X19
+	015 Move X0, X22
+	016 Call 0x19C9BAC
+	017 Move X8, [X21]
+	018 Move X0, X21
+	019 Move X1, X20
+	020 Move X9, [X8+376]
+	021 Move X2, [X8+384]
+	022 NotImplemented "Instruction BLR not yet implemented."
+	023 Move X0, X22
+	024 Move [X22], X31
+	025 Move X1, X31
+	026 Move X20, [X31+32]
+	027 Move X19, [X31+40]
+	028 Move X22, [X31+16]
+	029 Move X21, [X31+24]
+	030 Move X30, [X31+48]
+	031 Call 0x19C9BAC
+	032 Return 
+
+Method: System.Boolean IsInUse()
+
+Disassembly:
+	0x0384A774 LDR X8, [X8 + 0xB8]
+	0x0384A778 STR X19, [X8]
+	0x0384A77C LDR X8, [X20]
+	0x0384A780 LDP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Move X8, [X0+16]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: UnityEngine.UIElements.UQuery+SingleQueryMatcher CreateNew()
+
+Disassembly:
+	
+
+ISIL:
+No ISIL was generated
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0384A784 LDR X0, [X8 + 0xB8]
+	0x0384A788 LDR X30, [X31], #0x20
+
+ISIL:
+	001 Move X1, X31
+	002 Call HierarchyTraversal..ctor, X0
+	003 Return 
+

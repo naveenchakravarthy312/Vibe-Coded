@@ -19,7 +19,6 @@ Engineered as a sibling to Scratchpad in the Vibe-Coding Linux Desktop Design Sy
 from __future__ import annotations
 
 import ctypes
-import ctypes.util
 import datetime
 import glob
 import json
@@ -33,6 +32,7 @@ import sys
 import threading
 import time
 import urllib.parse
+import wave
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -54,10 +54,21 @@ if (
     os.environ["_MINIMAL_MUSIC_PLAYER_VENV"] = "1"
     os.execv(str(_VENV_PYTHON), [str(_VENV_PYTHON), *sys.argv])
 
-import mutagen  # type: ignore[import-not-found,reportMissingImports]
+# Audio-only player: disable FFmpeg hardware video acceleration probes
+# (VAAPI/Vulkan/VDPAU) before Qt loads libffmpegmediaplugin, avoiding ~55-65 MB
+# of unnecessary Mesa + LLVM shared libraries in RSS.
+os.environ.setdefault("QT_FFMPEG_DECODING_HW_DEVICE_TYPES", ",")
+os.environ.setdefault("QT_FFMPEG_ENCODING_HW_DEVICE_TYPES", ",")
+os.environ.setdefault("QT_DISABLE_HW_TEXTURES_CONVERSION", "1")
+
+_mutagen_mod: Any = None
+_qt_multimedia_mods: tuple[Any, Any, Any] | None = None
+
 from PyQt6.QtCore import (  # type: ignore[import-not-found,reportMissingImports]
+    QAbstractTableModel,
     QEvent,
     QMetaType,
+    QModelIndex,
     QObject,
     QPoint,
     QRect,
@@ -71,17 +82,13 @@ from PyQt6.QtCore import (  # type: ignore[import-not-found,reportMissingImports
     pyqtSlot,
 )
 from PyQt6.QtGui import (  # type: ignore[import-not-found,reportMissingImports]
+    QBrush,
     QColor,
     QFont,
     QFontDatabase,
     QFontMetrics,
     QIcon,
     QPainter,
-)
-from PyQt6.QtMultimedia import (  # type: ignore[import-not-found,reportMissingImports]
-    QAudio,
-    QAudioOutput,
-    QMediaPlayer,
 )
 from PyQt6.QtWidgets import (  # type: ignore[import-not-found,reportMissingImports]
     QAbstractItemView,
@@ -96,8 +103,7 @@ from PyQt6.QtWidgets import (  # type: ignore[import-not-found,reportMissingImpo
     QScrollArea,
     QSizePolicy,
     QStackedWidget,
-    QTableWidget,
-    QTableWidgetItem,
+    QTableView,
     QVBoxLayout,
     QWidget,
 )
@@ -113,6 +119,38 @@ try:
     _HAS_QTDBUS = True
 except ImportError:
     _HAS_QTDBUS = False
+
+_HANDLED_APP_EVENTS: frozenset[QEvent.Type] = frozenset(
+    {
+        QEvent.Type.KeyPress,
+        QEvent.Type.Wheel,
+        QEvent.Type.MouseMove,
+        QEvent.Type.MouseButtonPress,
+        QEvent.Type.MouseButtonRelease,
+    }
+)
+
+
+def _get_mutagen() -> Any:
+    """Lazy-import mutagen only on first metadata cache miss for non-WAV files."""
+    global _mutagen_mod
+    if _mutagen_mod is None:
+        import mutagen  # type: ignore[import-not-found,reportMissingImports]
+        _mutagen_mod = mutagen
+    return _mutagen_mod
+
+
+def _get_qt_multimedia() -> tuple[Any, Any, Any]:
+    """Lazy-import PyQt6.QtMultimedia only when audio playback is initialized."""
+    global _qt_multimedia_mods
+    if _qt_multimedia_mods is None:
+        from PyQt6.QtMultimedia import (  # type: ignore[import-not-found,reportMissingImports]
+            QAudio,
+            QAudioOutput,
+            QMediaPlayer,
+        )
+        _qt_multimedia_mods = (QAudio, QAudioOutput, QMediaPlayer)
+    return _qt_multimedia_mods
 
 
 # ---------------------------------------------------------------------------
@@ -306,7 +344,7 @@ def auto_generate_playlist_name(tracks: list[Track], fallback_dir: str = "") -> 
 # ---------------------------------------------------------------------------
 # Track & Saved Playlist Models + SQLite Repository (Scratchpad Pattern)
 # ---------------------------------------------------------------------------
-@dataclass
+@dataclass(slots=True)
 class Track:
     path: Path
     title: str
@@ -315,7 +353,7 @@ class Track:
     metadata_loaded: bool = False
 
 
-@dataclass
+@dataclass(slots=True)
 class SavedPlaylist:
     id: int
     name: str
@@ -327,7 +365,7 @@ class SavedPlaylist:
 
 
 class PlaylistRepository:
-    """SQLite persistence for Saved Playlists Library, active session, and preferences."""
+    """SQLite persistence for Saved Playlists Library, track metadata cache, session, and preferences."""
 
     def __init__(self, db_path: Path | None = None) -> None:
         self.db_path = db_path if db_path is not None else DB_PATH
@@ -361,12 +399,28 @@ class PlaylistRepository:
                 )
                 """
             )
+            self._conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS track_metadata_cache (
+                    path TEXT PRIMARY KEY,
+                    mtime_ns INTEGER NOT NULL,
+                    size INTEGER NOT NULL,
+                    title TEXT NOT NULL,
+                    artist TEXT NOT NULL,
+                    duration_ms INTEGER NOT NULL
+                )
+                """
+            )
 
     def close(self) -> None:
         try:
             self._conn.close()
         except Exception:
             pass
+
+    def get_all_prefs(self) -> dict[str, str]:
+        rows = self._conn.execute("SELECT key, value FROM preferences").fetchall()
+        return {str(r["key"]): str(r["value"]) for r in rows}
 
     def get_pref(self, key: str, default: str = "") -> str:
         row = self._conn.execute(
@@ -387,6 +441,51 @@ class PlaylistRepository:
                 "INSERT OR REPLACE INTO preferences (key, value) VALUES (?, ?)",
                 [(k, str(v)) for k, v in mapping.items()],
             )
+
+    def get_cached_metadata(
+        self, paths: list[str]
+    ) -> dict[str, tuple[int, int, str, str, int]]:
+        """Batch-fetch cached (mtime_ns, size, title, artist, duration_ms) by file path."""
+        if not paths:
+            return {}
+        result: dict[str, tuple[int, int, str, str, int]] = {}
+        chunk_size = 450
+        for start in range(0, len(paths), chunk_size):
+            chunk = paths[start : start + chunk_size]
+            placeholders = ",".join("?" for _ in chunk)
+            rows = self._conn.execute(
+                f"SELECT path, mtime_ns, size, title, artist, duration_ms "
+                f"FROM track_metadata_cache WHERE path IN ({placeholders})",
+                chunk,
+            ).fetchall()
+            for r in rows:
+                result[str(r["path"])] = (
+                    int(r["mtime_ns"]),
+                    int(r["size"]),
+                    str(r["title"]),
+                    str(r["artist"]),
+                    int(r["duration_ms"]),
+                )
+        return result
+
+    def upsert_metadata_batch(
+        self, rows: list[tuple[str, int, int, str, str, int]]
+    ) -> None:
+        """Persist text-only track metadata entries to SQLite cache (zero cover art)."""
+        if not rows:
+            return
+        try:
+            with self._conn:
+                self._conn.executemany(
+                    """
+                    INSERT OR REPLACE INTO track_metadata_cache
+                        (path, mtime_ns, size, title, artist, duration_ms)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    rows,
+                )
+        except sqlite3.Error:
+            pass
 
     @staticmethod
     def _row_to_playlist(row: sqlite3.Row) -> SavedPlaylist:
@@ -503,16 +602,27 @@ class PlaylistRepository:
 # ---------------------------------------------------------------------------
 def read_track_metadata(path: Path) -> tuple[str, str, int]:
     """
-    Read strictly text title, artist, and duration via mutagen (easy=True).
-    Zero cover art frames (APIC/covr/pictures) are ever accessed or decoded.
+    Read strictly text title, artist, and duration (zero cover art frames).
+    Uses stdlib wave fast-path for uncompressed .wav files and lazy-loads
+    mutagen (easy=True) only for tagged compressed formats.
     """
     fallback_title = clean_filename_title(path)
     title = fallback_title
     artist = "Unknown Artist"
     duration_ms = 0
 
+    if path.suffix.lower() == ".wav":
+        try:
+            with wave.open(str(path), "rb") as wf:
+                rate = wf.getframerate()
+                if rate > 0:
+                    duration_ms = int(round((wf.getnframes() / float(rate)) * 1000))
+            return title, artist, duration_ms
+        except Exception:
+            pass
+
     try:
-        audio = mutagen.File(str(path), easy=True)
+        audio = _get_mutagen().File(str(path), easy=True)
         if audio is not None:
             raw_title = audio.get("title")
             if raw_title and isinstance(raw_title, list) and str(raw_title[0]).strip():
@@ -609,17 +719,19 @@ def scan_audio_targets(targets: list[Path]) -> list[Path]:
             for root, dirs, files in os.walk(resolved):
                 dirs[:] = sorted(
                     (d for d in dirs if not d.startswith(".")),
-                    key=lambda s: s.lower(),
+                    key=str.lower,
                 )
                 root_path = Path(root)
                 for fname in files:
                     if fname.startswith("."):
                         continue
+                    dot = fname.rfind(".")
+                    if dot <= 0 or fname[dot:].lower() not in SUPPORTED_AUDIO_EXTENSIONS:
+                        continue
                     fpath = root_path / fname
-                    if fpath.suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS:
-                        if fpath not in seen:
-                            seen.add(fpath)
-                            dir_files.append(fpath)
+                    if fpath not in seen:
+                        seen.add(fpath)
+                        dir_files.append(fpath)
             dir_files.sort(key=natural_sort_key)
             discovered.extend(dir_files)
 
@@ -629,7 +741,8 @@ def scan_audio_targets(targets: list[Path]) -> list[Path]:
 class MetadataWorker(QThread):
     """Background reader for track text metadata & duration (zero cover art)."""
 
-    batchReady = pyqtSignal(list)  # list of (path_str, title, artist, duration_ms)
+    # list of (path_str, mtime_ns, size, title, artist, duration_ms)
+    batchReady = pyqtSignal(list)
 
     def __init__(self, tracks: list[Track], start_index: int = 0) -> None:
         super().__init__()
@@ -642,14 +755,22 @@ class MetadataWorker(QThread):
             indexed.sort(key=lambda pair: (pair[0] < start_index, pair[0]))
         self._paths: list[Path] = [p for _, p in indexed]
 
+    def has_work(self) -> bool:
+        return bool(self._paths)
+
     def run(self) -> None:
-        batch: list[tuple[str, str, str, int]] = []
+        batch: list[tuple[str, int, int, str, str, int]] = []
         for path in self._paths:
             if self.isInterruptionRequested():
                 return
+            try:
+                st = os.stat(path)
+                mtime_ns, size = st.st_mtime_ns, st.st_size
+            except OSError:
+                mtime_ns, size = 0, 0
             title, artist, duration_ms = read_track_metadata(path)
-            batch.append((str(path), title, artist, duration_ms))
-            if len(batch) >= 24:
+            batch.append((str(path), mtime_ns, size, title, artist, duration_ms))
+            if len(batch) >= 64:
                 self.batchReady.emit(batch)
                 batch = []
         if batch and not self.isInterruptionRequested():
@@ -661,6 +782,11 @@ class MetadataWorker(QThread):
 # ---------------------------------------------------------------------------
 EV_KEY = 0x01
 _INPUT_EVENT_STRUCT = struct.Struct("llHHi")
+
+# Desktop environments that route hardware media keys natively via MPRIS2
+_MPRIS_MEDIA_KEY_DESKTOPS: frozenset[str] = frozenset(
+    {"kde", "plasma", "gnome", "ubuntu", "xfce", "cinnamon", "mate", "budgie", "cosmic", "lxqt"}
+)
 
 # Linux kernel input-event-codes.h hardware media keycodes
 EVDEV_MEDIA_KEY_MAP: dict[int, str] = {
@@ -688,6 +814,14 @@ X11_MEDIA_KEYSYMS: tuple[tuple[int, str], ...] = (
 )
 
 
+def _desktop_routes_mpris_media_keys() -> bool:
+    desktops = os.environ.get("XDG_CURRENT_DESKTOP", "").lower()
+    if not desktops:
+        return False
+    tokens = {part.strip() for part in re.split(r"[:;,\s]+", desktops) if part.strip()}
+    return bool(tokens & _MPRIS_MEDIA_KEY_DESKTOPS)
+
+
 def _device_supports_media_keys(event_dev_path: str) -> bool:
     """Check /sys/class/input/eventN/device/capabilities/key bitmask for media keys."""
     name = os.path.basename(event_dev_path)
@@ -710,27 +844,39 @@ def _device_supports_media_keys(event_dev_path: str) -> bool:
 class GlobalMediaKeyListener(QObject):
     """
     Captures hardware media keys globally even when the window is unfocused or minimized:
-      1. Direct kernel /dev/input/event* reader (works on Wayland, X11, and virtual terminals).
-      2. X11 / XWayland XQueryKeymap fallback when kernel device nodes are root-only.
+      1. Direct kernel /dev/input/event* reader (blocking select, 0% idle CPU).
+      2. Lean X11 XQueryKeymap fallback (only if evdev is unavailable AND the active
+         desktop environment does not already route media keys via MPRIS2).
     """
 
     actionTriggered = pyqtSignal(str)
 
-    def __init__(self, parent: QObject | None = None, *, enable_threads: bool = True) -> None:
+    def __init__(
+        self,
+        parent: QObject | None = None,
+        *,
+        enable_threads: bool = True,
+        mpris_registered: bool = False,
+    ) -> None:
         super().__init__(parent)
         self._stop_event = threading.Event()
+        self._started = False
+        self._mpris_registered = mpris_registered
         self.active_backends: list[str] = []
         self._threads: list[threading.Thread] = []
 
         if enable_threads:
-            t_evdev = threading.Thread(target=self._evdev_loop, daemon=True)
-            t_evdev.start()
-            self._threads.append(t_evdev)
+            self.start()
 
-            if os.environ.get("DISPLAY") and os.environ.get("QT_QPA_PLATFORM") != "offscreen":
-                t_x11 = threading.Thread(target=self._x11_keymap_loop, daemon=True)
-                t_x11.start()
-                self._threads.append(t_x11)
+    def start(self, *, mpris_registered: bool | None = None) -> None:
+        if self._started or self._stop_event.is_set():
+            return
+        self._started = True
+        if mpris_registered is not None:
+            self._mpris_registered = mpris_registered
+        t_worker = threading.Thread(target=self._listener_worker, daemon=True)
+        t_worker.start()
+        self._threads.append(t_worker)
 
     def stop(self) -> None:
         self._stop_event.set()
@@ -739,9 +885,24 @@ class GlobalMediaKeyListener(QObject):
                 t.join(timeout=0.35)
         self._threads.clear()
 
-    def _evdev_loop(self) -> None:
+    def _listener_worker(self) -> None:
+        # 1. Try zero-polling kernel evdev first
+        if self._evdev_loop():
+            return
+        # 2. Only fall back to X11 keymap polling if MPRIS2 isn't handling media keys
+        if (
+            not self._stop_event.is_set()
+            and os.environ.get("DISPLAY")
+            and os.environ.get("QT_QPA_PLATFORM") != "offscreen"
+            and not (self._mpris_registered and _desktop_routes_mpris_media_keys())
+        ):
+            self._x11_keymap_loop()
+
+    def _evdev_loop(self) -> bool:
         fds: list[int] = []
         for path in sorted(glob.glob("/dev/input/event*")):
+            if self._stop_event.is_set():
+                break
             if not _device_supports_media_keys(path):
                 continue
             try:
@@ -751,19 +912,21 @@ class GlobalMediaKeyListener(QObject):
                 continue
 
         if not fds:
-            return
+            return False
 
         self.active_backends.append("evdev")
-        rec_size = _INPUT_EVENT_STRUCT.size
+        ev_struct_24 = struct.Struct("<qqHHi")
+        ev_struct_16 = struct.Struct("<IIHHi")
+        read_chunk = 384  # LCM(24, 16) * 8 so whole events align cleanly
         try:
             while not self._stop_event.is_set() and fds:
                 try:
-                    ready, _, _ = select.select(fds, [], [], 0.15)
+                    ready, _, _ = select.select(fds, [], [], 0.25)
                 except OSError:
                     break
                 for fd in ready:
                     try:
-                        data = os.read(fd, rec_size * 16)
+                        data = os.read(fd, read_chunk)
                     except BlockingIOError:
                         continue
                     except OSError:
@@ -774,9 +937,20 @@ class GlobalMediaKeyListener(QObject):
                             pass
                         continue
 
+                    if len(data) % 24 == 0 and (
+                        len(data) % 16 != 0
+                        or _INPUT_EVENT_STRUCT.size == 24
+                    ):
+                        rec_struct = ev_struct_24
+                    elif len(data) % 16 == 0:
+                        rec_struct = ev_struct_16
+                    else:
+                        rec_struct = _INPUT_EVENT_STRUCT
+                    rec_size = rec_struct.size
+
                     offset = 0
                     while offset + rec_size <= len(data):
-                        _sec, _usec, ev_type, ev_code, ev_value = _INPUT_EVENT_STRUCT.unpack_from(
+                        _sec, _usec, ev_type, ev_code, ev_value = rec_struct.unpack_from(
                             data, offset
                         )
                         offset += rec_size
@@ -791,15 +965,20 @@ class GlobalMediaKeyListener(QObject):
                     os.close(fd)
                 except OSError:
                     pass
+        return True
 
     def _x11_keymap_loop(self) -> None:
         x11 = None
         disp = None
         try:
-            x11_path = ctypes.util.find_library("X11")
-            if not x11_path:
+            for lib_name in ("libX11.so.6", "libX11.so"):
+                try:
+                    x11 = ctypes.cdll.LoadLibrary(lib_name)
+                    break
+                except OSError:
+                    continue
+            if x11 is None:
                 return
-            x11 = ctypes.cdll.LoadLibrary(x11_path)
             x11.XOpenDisplay.restype = ctypes.c_void_p
             x11.XOpenDisplay.argtypes = [ctypes.c_char_p]
             x11.XCloseDisplay.argtypes = [ctypes.c_void_p]
@@ -835,7 +1014,7 @@ class GlobalMediaKeyListener(QObject):
                     if is_pressed and not was_pressed[kc]:
                         self.actionTriggered.emit(action)
                     was_pressed[kc] = is_pressed
-                time.sleep(0.03)
+                time.sleep(0.06)
         except Exception:
             pass
         finally:
@@ -1212,17 +1391,204 @@ class FlatProgressBar(QWidget):
             painter.fillRect(0, 0, min(w, fill_w), h, self._fill_color)
 
 
-class ZeroChromePlaylistTable(QTableWidget):
+class PlaylistTableModel(QAbstractTableModel):
     """
-    Zero-chrome 4-column table (#, Title, Artist, Duration) that aligns every
-    column to the exact pixel regardless of CJK/Japanese/fullwidth character widths.
-    Zero borders, zero gridlines, zero headers, zero scrollbars.
+    Virtualized 4-column table model (#, Title, Artist, Duration).
+    Allocates zero per-cell QTableWidgetItem objects regardless of playlist size
+    (500 or 50,000 tracks) and caches QFont/QBrush instances for fast painting.
+    """
+
+    _ALIGN_LEFT = int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+    _ALIGN_RIGHT = int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+
+    def __init__(self, parent: QObject | None = None) -> None:
+        super().__init__(parent)
+        self._tracks: list[Track] = []
+        self._indices: list[int] | None = None  # None => identity [0..len(tracks)-1]
+        self._playing_index: int = -1
+        self._selected_row: int = -1
+        self._use_cursor_marker: bool = False
+        self._idx_width: int = 2
+        self._row_count: int = 0
+
+        self._row_font = QFont()
+        self._bold_row_font = QFont()
+        self._mono_font = QFont()
+        self._bold_mono_font = QFont()
+
+        self._sel_bg = QBrush(QColor(PALETTE_DARK["sel_bg"]))
+        self._sel_fg = QBrush(QColor(PALETTE_DARK["sel_fg"]))
+        self._canvas_bg = QBrush(QColor(PALETTE_DARK["canvas"]))
+        self._fg_brush = QBrush(QColor(PALETTE_DARK["fg"]))
+        self._meta_brush = QBrush(QColor(PALETTE_DARK["meta"]))
+
+    def set_style(
+        self,
+        palette: dict[str, str],
+        row_font: QFont,
+        mono_font: QFont,
+    ) -> None:
+        self._row_font = QFont(row_font)
+        self._bold_row_font = QFont(row_font)
+        self._bold_row_font.setBold(True)
+        self._mono_font = QFont(mono_font)
+        self._bold_mono_font = QFont(mono_font)
+        self._bold_mono_font.setBold(True)
+
+        self._sel_bg = QBrush(QColor(palette["sel_bg"]))
+        self._sel_fg = QBrush(QColor(palette["sel_fg"]))
+        self._canvas_bg = QBrush(QColor(palette["canvas"]))
+        self._fg_brush = QBrush(QColor(palette["fg"]))
+        self._meta_brush = QBrush(QColor(palette["meta"]))
+
+        if self._row_count > 0:
+            self.dataChanged.emit(self.index(0, 0), self.index(self._row_count - 1, 3))
+
+    def rowCount(self, parent: QModelIndex = QModelIndex()) -> int:
+        if parent.isValid():
+            return 0
+        return self._row_count
+
+    def columnCount(self, parent: QModelIndex = QModelIndex()) -> int:
+        if parent.isValid():
+            return 0
+        return 4
+
+    def track_index_for_row(self, row: int) -> int | None:
+        if not (0 <= row < self._row_count):
+            return None
+        return row if self._indices is None else self._indices[row]
+
+    def data(self, index: QModelIndex, role: int = Qt.ItemDataRole.DisplayRole) -> Any:
+        if not index.isValid():
+            return None
+        row = index.row()
+        col = index.column()
+        if not (0 <= row < self._row_count) or not (0 <= col < 4):
+            return None
+
+        track_idx = row if self._indices is None else self._indices[row]
+
+        if role == Qt.ItemDataRole.UserRole:
+            return track_idx
+
+        if role == Qt.ItemDataRole.TextAlignmentRole:
+            return self._ALIGN_RIGHT if col == 3 else self._ALIGN_LEFT
+
+        is_sel = row == self._selected_row
+        is_playing = track_idx == self._playing_index
+
+        if role == Qt.ItemDataRole.DisplayRole:
+            track = self._tracks[track_idx]
+            if col == 0:
+                if self._use_cursor_marker:
+                    marker = "›" if is_sel else ("▸" if is_playing else " ")
+                else:
+                    marker = "▸" if is_playing else " "
+                return f"{marker} {track_idx + 1:0{self._idx_width}d}"
+            if col == 1:
+                return track.title
+            if col == 2:
+                return track.artist
+            return format_mm_ss(track.duration_ms) if track.duration_ms > 0 else "--:--"
+
+        if role == Qt.ItemDataRole.FontRole:
+            if col in (0, 3):
+                return self._bold_mono_font if is_sel else self._mono_font
+            return self._bold_row_font if is_sel else self._row_font
+
+        if role == Qt.ItemDataRole.ForegroundRole:
+            if is_sel:
+                return self._sel_fg
+            return self._fg_brush if is_playing else self._meta_brush
+
+        if role == Qt.ItemDataRole.BackgroundRole:
+            return self._sel_bg if is_sel else self._canvas_bg
+
+        return None
+
+    def set_selected_row(self, selected_row: int) -> None:
+        old_sel = self._selected_row
+        if old_sel == selected_row:
+            return
+        self._selected_row = selected_row
+        for r in (old_sel, selected_row):
+            if 0 <= r < self._row_count:
+                self.dataChanged.emit(self.index(r, 0), self.index(r, 3))
+
+    def refresh_all(self) -> None:
+        if self._row_count > 0:
+            self.dataChanged.emit(self.index(0, 0), self.index(self._row_count - 1, 3))
+
+    def update_rows(
+        self,
+        tracks: list[Track],
+        indices: list[int] | None,
+        playing_index: int,
+        selected_row: int,
+        *,
+        use_cursor_marker: bool = False,
+        structure_changed: bool = True,
+    ) -> None:
+        new_count = len(tracks) if indices is None else len(indices)
+        new_idx_w = max(2, len(str(len(tracks)))) if tracks else 2
+
+        if (
+            not structure_changed
+            and self._tracks is tracks
+            and self._row_count == new_count
+            and self._idx_width == new_idx_w
+            and self._use_cursor_marker == use_cursor_marker
+            and (
+                (self._indices is None and indices is None)
+                or (self._indices is indices)
+            )
+        ):
+            old_playing = self._playing_index
+            old_selected = self._selected_row
+            self._playing_index = playing_index
+            self._selected_row = selected_row
+            changed_rows: set[int] = set()
+            if old_selected != selected_row:
+                changed_rows.add(old_selected)
+                changed_rows.add(selected_row)
+            if old_playing != playing_index:
+                if self._indices is None:
+                    changed_rows.add(old_playing)
+                    changed_rows.add(playing_index)
+                else:
+                    self.refresh_all()
+                    return
+            for r in changed_rows:
+                if 0 <= r < self._row_count:
+                    self.dataChanged.emit(self.index(r, 0), self.index(r, 3))
+            return
+
+        self.beginResetModel()
+        self._tracks = tracks
+        self._indices = indices
+        self._playing_index = playing_index
+        self._selected_row = selected_row
+        self._use_cursor_marker = use_cursor_marker
+        self._idx_width = new_idx_w
+        self._row_count = new_count
+        self.endResetModel()
+
+
+class ZeroChromePlaylistTable(QTableView):
+    """
+    Virtualized zero-chrome 4-column table (#, Title, Artist, Duration) that aligns
+    every column to the exact pixel regardless of CJK/Japanese/fullwidth character widths.
+    Zero borders, zero gridlines, zero headers, zero scrollbars, zero per-cell widget bloat.
     """
 
     trackActivated = pyqtSignal(int)
 
     def __init__(self, parent: QWidget | None = None) -> None:
-        super().__init__(0, 4, parent)
+        super().__init__(parent)
+        self._model = PlaylistTableModel(self)
+        self.setModel(self._model)
+
         self.setMouseTracking(True)
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setShowGrid(False)
@@ -1251,14 +1617,43 @@ class ZeroChromePlaylistTable(QTableWidget):
         self._row_font: QFont = QFont()
         self._mono_font: QFont = QFont()
 
-        self.cellClicked.connect(self._on_cell_clicked)
+        self.clicked.connect(self._on_index_clicked)
 
-    def _on_cell_clicked(self, row: int, _col: int) -> None:
-        item = self.item(row, 0)
-        if item is not None:
-            track_idx = item.data(Qt.ItemDataRole.UserRole)
-            if isinstance(track_idx, int):
-                self.trackActivated.emit(track_idx)
+    def _on_index_clicked(self, index: QModelIndex) -> None:
+        if index.isValid():
+            self.activate_row(index.row())
+
+    def activate_row(self, row: int) -> None:
+        track_idx = self._model.track_index_for_row(row)
+        if track_idx is not None:
+            self.trackActivated.emit(track_idx)
+
+    def rowCount(self) -> int:
+        return self._model.rowCount()
+
+    def columnCount(self) -> int:
+        return self._model.columnCount()
+
+    def cell_text(self, row: int, col: int) -> str:
+        val = self._model.data(self._model.index(row, col), Qt.ItemDataRole.DisplayRole)
+        return str(val) if val is not None else ""
+
+    def cell_rect(self, row: int, col: int) -> QRect:
+        return self.visualRect(self._model.index(row, col))
+
+    def clear_rows(self) -> None:
+        self._model.update_rows([], [], -1, -1, use_cursor_marker=False, structure_changed=True)
+
+    def set_selected_row(self, selected_row: int) -> None:
+        self._model.set_selected_row(selected_row)
+        if 0 <= selected_row < self._model.rowCount():
+            self.scrollTo(
+                self._model.index(selected_row, 0),
+                QAbstractItemView.ScrollHint.EnsureVisible,
+            )
+
+    def refresh_visible_data(self) -> None:
+        self._model.refresh_all()
 
     def apply_style(
         self,
@@ -1278,19 +1673,20 @@ class ZeroChromePlaylistTable(QTableWidget):
 
         self.setStyleSheet(
             f"""
-            QTableWidget {{
+            QTableView {{
                 background-color: {palette['canvas']};
                 color: {palette['meta']};
                 border: none;
                 outline: none;
                 gridline-color: transparent;
             }}
-            QTableWidget::item {{
+            QTableView::item {{
                 padding: 0px 6px;
                 border: none;
             }}
             """
         )
+        self._model.set_style(palette, row_font, mono_font)
         self._recompute_column_widths()
 
     def _recompute_column_widths(self) -> None:
@@ -1314,78 +1710,30 @@ class ZeroChromePlaylistTable(QTableWidget):
     def populate_rows(
         self,
         tracks: list[Track],
-        indices: list[int],
+        indices: list[int] | None,
         playing_index: int,
         selected_row: int,
         *,
         use_cursor_marker: bool = False,
+        structure_changed: bool = True,
     ) -> None:
-        total_all = len(tracks)
-        total_rows = len(indices)
-        self.setRowCount(total_rows)
+        self._model.update_rows(
+            tracks,
+            indices,
+            playing_index,
+            selected_row,
+            use_cursor_marker=use_cursor_marker,
+            structure_changed=structure_changed,
+        )
+        if structure_changed:
+            self._recompute_column_widths()
 
-        if total_rows == 0:
-            return
-
-        bold_row_font = QFont(self._row_font)
-        bold_row_font.setBold(True)
-        bold_mono_font = QFont(self._mono_font)
-        bold_mono_font.setBold(True)
-
-        sel_bg = QColor(self._palette["sel_bg"])
-        sel_fg = QColor(self._palette["sel_fg"])
-        canvas_bg = QColor(self._palette["canvas"])
-        fg_color = QColor(self._palette["fg"])
-        meta_color = QColor(self._palette["meta"])
-
-        idx_width = max(2, len(str(total_all)))
-
-        for row, track_idx in enumerate(indices):
-            track = tracks[track_idx]
-            is_sel = row == selected_row
-            is_playing = track_idx == playing_index
-
-            if use_cursor_marker:
-                marker = "›" if is_sel else ("▸" if is_playing else " ")
-            else:
-                marker = "▸" if is_playing else " "
-
-            idx_text = f"{marker} {track_idx + 1:0{idx_width}d}"
-            dur_text = format_mm_ss(track.duration_ms) if track.duration_ms > 0 else "--:--"
-
-            bg = sel_bg if is_sel else canvas_bg
-            fg = sel_fg if is_sel else (fg_color if is_playing else meta_color)
-            f_text = bold_row_font if is_sel else self._row_font
-            f_mono = bold_mono_font if is_sel else self._mono_font
-
-            cells = (
-                (idx_text, f_mono, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
-                (track.title, f_text, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
-                (track.artist, f_text, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
-                (dur_text, f_mono, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter),
-            )
-
-            for col, (text, font, align) in enumerate(cells):
-                item = self.item(row, col)
-                if item is None:
-                    item = QTableWidgetItem()
-                    self.setItem(row, col, item)
-                item.setText(text)
-                item.setFont(font)
-                item.setTextAlignment(align)
-                item.setBackground(bg)
-                item.setForeground(fg)
-                if col == 0:
-                    item.setData(Qt.ItemDataRole.UserRole, track_idx)
-
-        self._recompute_column_widths()
-
+        total_rows = self._model.rowCount()
         if 0 <= selected_row < total_rows:
-            anchor_item = self.item(selected_row, 0)
-            if anchor_item is not None:
-                self.scrollToItem(
-                    anchor_item, QAbstractItemView.ScrollHint.EnsureVisible
-                )
+            self.scrollTo(
+                self._model.index(selected_row, 0),
+                QAbstractItemView.ScrollHint.EnsureVisible,
+            )
 
     def resizeEvent(self, a0: Any) -> None:
         super().resizeEvent(a0)
@@ -1540,18 +1888,28 @@ class PlaybackCanvas(QWidget):
         self.duration_label.setText(format_mm_ss(duration_ms))
         self.progress_bar.set_progress(position_ms, duration_ms)
 
-    def sync_playlist(self, tracks: list[Track], playing_index: int) -> None:
+    def sync_playlist(
+        self,
+        tracks: list[Track],
+        playing_index: int,
+        *,
+        structure_changed: bool = True,
+    ) -> None:
         """Render the current playlist queue in the aligned 4-column table."""
         self._tracks = tracks
         self._playing_index = playing_index
-        indices = list(range(len(tracks)))
         self.playlist_table.populate_rows(
             tracks,
-            indices,
+            None,
             playing_index=playing_index,
             selected_row=playing_index,
             use_cursor_marker=False,
+            structure_changed=structure_changed,
         )
+
+    def refresh_playlist_data(self) -> None:
+        """Repaint visible table rows in-place when track metadata/durations arrive."""
+        self.playlist_table.refresh_visible_data()
 
     def apply_style(
         self,
@@ -1610,7 +1968,8 @@ class PlaybackCanvas(QWidget):
 
         self.progress_bar.set_colors(palette["meta"], palette["active"])
         self.playlist_table.apply_style(palette, list_font, timer_font)
-        self.sync_playlist(self._tracks, self._playing_index)
+        if self._tracks:
+            self.playlist_table.refresh_visible_data()
 
 
 class TrackSwitcherOverlay(QWidget):
@@ -1737,7 +2096,7 @@ class TrackSwitcherOverlay(QWidget):
 
         if total_shown == 0:
             self._selected_pos = 0
-            self.table.setRowCount(0)
+            self.table.clear_rows()
             self.table.hide()
             self._empty_lbl.setFont(self._row_font)
             self._empty_lbl.setStyleSheet(
@@ -1755,19 +2114,20 @@ class TrackSwitcherOverlay(QWidget):
             playing_index=self._playing_index,
             selected_row=self._selected_pos,
             use_cursor_marker=True,
+            structure_changed=True,
         )
 
     def move_selection(self, delta: int) -> None:
         if not self._filtered_indices:
             return
         self._selected_pos = (self._selected_pos + delta) % len(self._filtered_indices)
-        self.refresh_list()
+        self.table.set_selected_row(self._selected_pos)
 
     def jump_edge(self, to_end: bool) -> None:
         if not self._filtered_indices:
             return
         self._selected_pos = len(self._filtered_indices) - 1 if to_end else 0
-        self.refresh_list()
+        self.table.set_selected_row(self._selected_pos)
 
     def apply_style(
         self,
@@ -1803,7 +2163,8 @@ class TrackSwitcherOverlay(QWidget):
             }}
             """
         )
-        self.refresh_list()
+        if self._all_tracks:
+            self.table.refresh_visible_data()
 
     def eventFilter(self, a0: Any, a1: Any) -> bool:
         watched, event = a0, a1
@@ -1859,6 +2220,23 @@ class TrackSwitcherOverlay(QWidget):
         return super().eventFilter(watched, event)
 
 
+class ClickableLabel(QLabel):
+    """Minimal clickable plain-text row label for zero-chrome list views."""
+
+    clicked = pyqtSignal()
+
+    def __init__(self, text: str = "", parent: QWidget | None = None) -> None:
+        super().__init__(text, parent)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def mousePressEvent(self, ev: Any) -> None:
+        if ev is not None and ev.button() == Qt.MouseButton.LeftButton:
+            self.clicked.emit()
+            ev.accept()
+            return
+        super().mousePressEvent(ev)
+
+
 class SavedPlaylistsView(QWidget):
     """
     Scratchpad-style zero-chrome Saved Playlists Library (Ctrl+L):
@@ -1890,7 +2268,7 @@ class SavedPlaylistsView(QWidget):
         self._playlists: list[SavedPlaylist] = []
         self._selected_idx: int = 0
         self._active_playlist_id: int | None = None
-        self._row_labels: list[QLabel] = []
+        self._row_labels: list[ClickableLabel] = []
         self._palette: dict[str, str] = PALETTE_DARK
         self._row_font: QFont = QFont()
         self._meta_font: QFont = QFont()
@@ -1944,6 +2322,12 @@ class SavedPlaylistsView(QWidget):
         self.rows_layout.addWidget(self._empty_lbl)
         self.rows_layout.addStretch(1)
 
+    def _on_row_clicked(self, idx: int) -> None:
+        if 0 <= idx < len(self._playlists):
+            self._selected_idx = idx
+            self.refresh_list()
+            self._on_select_playlist(self._playlists[idx])
+
     def open_view(self, active_playlist_id: int | None) -> None:
         self._active_playlist_id = active_playlist_id
         self.search_input.blockSignals(True)
@@ -1986,9 +2370,11 @@ class SavedPlaylistsView(QWidget):
         bold_font.setBold(True)
 
         while len(self._row_labels) < total:
-            lbl = QLabel(self.rows_widget)
+            row_idx = len(self._row_labels)
+            lbl = ClickableLabel("", self.rows_widget)
             lbl.setTextFormat(Qt.TextFormat.PlainText)
             lbl.setMouseTracking(True)
+            lbl.clicked.connect(lambda _idx=row_idx: self._on_row_clicked(_idx))
             insert_at = max(0, self.rows_layout.count() - 1)
             self.rows_layout.insertWidget(insert_at, lbl)
             self._row_labels.append(lbl)
@@ -2216,37 +2602,48 @@ class MinimalMusicPlayerWindow(QMainWindow):
         super().__init__()
 
         self.repo = PlaylistRepository(db_path=db_path)
+        prefs = self.repo.get_all_prefs()
 
-        # Typography stacks probed from installed system fonts
-        self._mono_family = probe_font_family(PREFERRED_MONO_FONTS, "monospace")
-        self._sans_family = probe_font_family(PREFERRED_SANS_FONTS, "sans-serif")
+        # Typography stacks: validate cached font families against installed fonts
+        available_families = set(QFontDatabase.families())
+        cached_mono = prefs.get("mono_family", "")
+        cached_sans = prefs.get("sans_family", "")
+        if cached_mono in available_families and cached_sans in available_families:
+            self._mono_family = cached_mono
+            self._sans_family = cached_sans
+        else:
+            self._mono_family = probe_font_family(PREFERRED_MONO_FONTS, "monospace")
+            self._sans_family = probe_font_family(PREFERRED_SANS_FONTS, "sans-serif")
+            self.repo.set_prefs(
+                {"mono_family": self._mono_family, "sans_family": self._sans_family}
+            )
 
         # Load persisted typography, palette, and audio preferences (Scratchpad style)
         try:
-            saved_size = int(self.repo.get_pref("font_size", str(DEFAULT_FONT_SIZE)))
+            saved_size = int(prefs.get("font_size", str(DEFAULT_FONT_SIZE)))
             self._font_size = max(MIN_FONT_SIZE, min(MAX_FONT_SIZE, saved_size))
         except ValueError:
             self._font_size = DEFAULT_FONT_SIZE
 
-        self._use_monospace_primary = self.repo.get_pref("is_monospace", "0") == "1"
-        self._is_dark = self.repo.get_pref("is_dark", "1") != "0"
+        self._use_monospace_primary = prefs.get("is_monospace", "0") == "1"
+        self._is_dark = prefs.get("is_dark", "1") != "0"
 
         try:
-            saved_vol = int(self.repo.get_pref("volume_pct", str(DEFAULT_VOLUME_PCT)))
+            saved_vol = int(prefs.get("volume_pct", str(DEFAULT_VOLUME_PCT)))
             self._volume_pct = max(0, min(100, saved_vol))
         except ValueError:
             self._volume_pct = DEFAULT_VOLUME_PCT
 
-        self._muted: bool = self.repo.get_pref("muted", "0") == "1"
-        self._shuffle: bool = self.repo.get_pref("shuffle", "0") == "1"
+        self._muted: bool = prefs.get("muted", "0") == "1"
+        self._shuffle: bool = prefs.get("shuffle", "0") == "1"
         try:
-            saved_rep = int(self.repo.get_pref("repeat_mode_idx", "0"))
+            saved_rep = int(prefs.get("repeat_mode_idx", "0"))
             self._repeat_mode_idx = saved_rep % len(REPEAT_MODES)
         except ValueError:
             self._repeat_mode_idx = 0
 
-        self._last_folder: str = self.repo.get_pref("last_folder", str(Path.home()))
-        self._show_playlist: bool = self.repo.get_pref("show_playlist", "1") != "0"
+        self._last_folder: str = prefs.get("last_folder", str(Path.home()))
+        self._show_playlist: bool = prefs.get("show_playlist", "1") != "0"
         self._telemetry_mode: int = 0
 
         # Window chrome / drag-resize state
@@ -2266,6 +2663,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._shuffle_pos: int = -1
         self._error_flag: bool = False
         self._last_position_ms: int = 0
+        self._source_loaded: bool = False
         self._metadata_worker: MetadataWorker | None = None
 
         # Active playlist metadata & undo state (mirroring Scratchpad)
@@ -2291,7 +2689,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
-        # Stacked zero-chrome views
+        # Stacked zero-chrome views (overlays are lazily constructed on first open)
         self.stack = QStackedWidget(self)
         self.stack.setMouseTracking(True)
         self.setCentralWidget(self.stack)
@@ -2303,29 +2701,15 @@ class MinimalMusicPlayerWindow(QMainWindow):
             lambda idx: self._load_track_at(idx, auto_play=True)
         )
 
-        self.switcher_overlay = TrackSwitcherOverlay(
-            on_activate_track=self._on_switcher_track_activated,
-            on_remove_track=self._remove_track_at,
-            on_reorder_track=self._reorder_track,
-            on_undo_remove=self.undo_remove_track,
-            on_close=self._return_to_player,
-            parent=self.stack,
-        )
-        self.playlists_view = SavedPlaylistsView(
-            repo=self.repo,
-            on_select_playlist=self._on_playlist_selected_from_library,
-            on_export_playlist=self.export_saved_playlist_to_m3u,
-            on_delete_playlist=self.delete_saved_playlist,
-            on_undo_delete=self.undo_delete_playlist,
-            on_close=self._return_to_player,
-            parent=self.stack,
-        )
-        self.help_overlay = ShortcutsHelpOverlay(self.stack)
+        self._switcher_overlay: TrackSwitcherOverlay | None = None
+        self._playlists_view: SavedPlaylistsView | None = None
+        self._help_overlay: ShortcutsHelpOverlay | None = None
+        self._style_cache: dict[str, Any] = {}
 
-        self.stack.addWidget(self.player_canvas)     # 0
-        self.stack.addWidget(self.switcher_overlay)  # 1
-        self.stack.addWidget(self.playlists_view)    # 2
-        self.stack.addWidget(self.help_overlay)      # 3
+        self.stack.addWidget(self.player_canvas)    # 0: VIEW_PLAYER
+        self.stack.addWidget(QWidget(self.stack))   # 1: VIEW_SWITCHER placeholder
+        self.stack.addWidget(QWidget(self.stack))   # 2: VIEW_PLAYLISTS placeholder
+        self.stack.addWidget(QWidget(self.stack))   # 3: VIEW_HELP placeholder
 
         # Whisper-quiet bottom-right telemetry (never shows keybinding hints)
         self.telemetry_label = QLabel("", self)
@@ -2343,23 +2727,26 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._status_timer.setSingleShot(True)
         self._status_timer.timeout.connect(self._clear_transient_status)
 
-        # Audio engine (QMediaPlayer + QAudioOutput)
-        self.audio_output = QAudioOutput(self)
-        self.media_player = QMediaPlayer(self)
-        self.media_player.setAudioOutput(self.audio_output)
-        self._apply_audio_volume()
+        # Debounced scalar playback preference timer (volume/mute/shuffle/repeat)
+        self._playback_prefs_timer = QTimer(self)
+        self._playback_prefs_timer.setSingleShot(True)
+        self._playback_prefs_timer.setInterval(300)
+        self._playback_prefs_timer.timeout.connect(self._save_playback_prefs)
 
-        self.media_player.positionChanged.connect(self._on_position_changed)
-        self.media_player.durationChanged.connect(self._on_duration_changed)
-        self.media_player.playbackStateChanged.connect(self._on_playback_state_changed)
-        self.media_player.mediaStatusChanged.connect(self._on_media_status_changed)
-        self.media_player.errorOccurred.connect(self._on_media_error)
+        # Lazy audio engine (created on first playback so paused/idle startups stay instant & lean)
+        self._audio_output: Any = None
+        self._media_player: Any = None
 
-        # Global unfocused media key listeners (Linux MPRIS2 D-Bus + kernel /dev/input + X11)
+        # Global unfocused media key listeners (MPRIS2 D-Bus immediately + deferred kernel/X11)
         self._last_media_action_ts: dict[str, float] = {}
         self.mpris_service = MprisService(self)
-        self.global_media_keys = GlobalMediaKeyListener(self)
+        self.global_media_keys = GlobalMediaKeyListener(
+            self,
+            enable_threads=False,
+            mpris_registered=self.mpris_service.registered,
+        )
         self.global_media_keys.actionTriggered.connect(self.dispatch_media_action)
+        QTimer.singleShot(80, self._start_deferred_media_keys)
 
         # Application-level event filter for frameless drag/resize, wheel zoom & global Ctrl keys
         app = QApplication.instance()
@@ -2372,9 +2759,115 @@ class MinimalMusicPlayerWindow(QMainWindow):
         if initial_targets:
             self.load_targets(initial_targets, auto_play=True)
         else:
-            self._restore_last_session()
+            self._restore_last_session(prefs)
 
         self._update_telemetry()
+
+    def _start_deferred_media_keys(self) -> None:
+        if not self._has_closed:
+            self.global_media_keys.start(mpris_registered=self.mpris_service.registered)
+
+    # -----------------------------------------------------------------------
+    # Lazy Overlays & Lazy Audio Engine
+    # -----------------------------------------------------------------------
+    def _replace_stack_widget(self, index: int, widget: QWidget) -> None:
+        old = self.stack.widget(index)
+        self.stack.insertWidget(index, widget)
+        if old is not None:
+            self.stack.removeWidget(old)
+            old.deleteLater()
+
+    @property
+    def switcher_overlay(self) -> TrackSwitcherOverlay:
+        if self._switcher_overlay is None:
+            overlay = TrackSwitcherOverlay(
+                on_activate_track=self._on_switcher_track_activated,
+                on_remove_track=self._remove_track_at,
+                on_reorder_track=self._reorder_track,
+                on_undo_remove=self.undo_remove_track,
+                on_close=self._return_to_player,
+                parent=self.stack,
+            )
+            if self._style_cache:
+                overlay.apply_style(
+                    self._style_cache["pal"],
+                    self._style_cache["list_font"],
+                    self._style_cache["timer_font"],
+                )
+            self._replace_stack_widget(self.VIEW_SWITCHER, overlay)
+            self._switcher_overlay = overlay
+        return self._switcher_overlay
+
+    @property
+    def playlists_view(self) -> SavedPlaylistsView:
+        if self._playlists_view is None:
+            view = SavedPlaylistsView(
+                repo=self.repo,
+                on_select_playlist=self._on_playlist_selected_from_library,
+                on_export_playlist=self.export_saved_playlist_to_m3u,
+                on_delete_playlist=self.delete_saved_playlist,
+                on_undo_delete=self.undo_delete_playlist,
+                on_close=self._return_to_player,
+                parent=self.stack,
+            )
+            if self._style_cache:
+                view.apply_style(
+                    self._style_cache["pal"],
+                    self._style_cache["list_font"],
+                    self._style_cache["timer_font"],
+                )
+            self._replace_stack_widget(self.VIEW_PLAYLISTS, view)
+            self._playlists_view = view
+        return self._playlists_view
+
+    @property
+    def help_overlay(self) -> ShortcutsHelpOverlay:
+        if self._help_overlay is None:
+            overlay = ShortcutsHelpOverlay(self.stack)
+            if self._style_cache:
+                overlay.apply_style(
+                    self._style_cache["pal"],
+                    self._style_cache["help_font"],
+                    self._style_cache["help_header_font"],
+                )
+            self._replace_stack_widget(self.VIEW_HELP, overlay)
+            self._help_overlay = overlay
+        return self._help_overlay
+
+    def _ensure_audio_engine(self) -> Any:
+        if self._media_player is None:
+            _QAudio, QAudioOutput, QMediaPlayer = _get_qt_multimedia()
+            self._audio_output = QAudioOutput(self)
+            self._media_player = QMediaPlayer(self)
+            self._media_player.setAudioOutput(self._audio_output)
+            self._apply_audio_volume()
+            self._media_player.positionChanged.connect(self._on_position_changed)
+            self._media_player.durationChanged.connect(self._on_duration_changed)
+            self._media_player.playbackStateChanged.connect(self._on_playback_state_changed)
+            self._media_player.mediaStatusChanged.connect(self._on_media_status_changed)
+            self._media_player.errorOccurred.connect(self._on_media_error)
+        return self._media_player
+
+    @property
+    def media_player(self) -> Any:
+        return self._ensure_audio_engine()
+
+    @property
+    def audio_output(self) -> Any:
+        self._ensure_audio_engine()
+        return self._audio_output
+
+    def _is_playing(self) -> bool:
+        if self._media_player is None:
+            return False
+        _, _, QMediaPlayer = _get_qt_multimedia()
+        return self._media_player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
+
+    def _is_paused(self) -> bool:
+        if self._media_player is None:
+            return False
+        _, _, QMediaPlayer = _get_qt_multimedia()
+        return self._media_player.playbackState() == QMediaPlayer.PlaybackState.PausedState
 
     # -----------------------------------------------------------------------
     # Palette & Typography Application
@@ -2410,6 +2903,14 @@ class MinimalMusicPlayerWindow(QMainWindow):
         )
         prompt_font = make_font(self._mono_family, timer_pt, monospace=True)
 
+        self._style_cache = {
+            "pal": pal,
+            "list_font": list_font,
+            "timer_font": timer_font,
+            "help_font": help_font,
+            "help_header_font": help_header_font,
+        }
+
         self.setStyleSheet(
             f"QMainWindow {{ background-color: {pal['canvas']}; border: none; }}"
         )
@@ -2420,9 +2921,12 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self.player_canvas.apply_style(
             pal, title_font, artist_font, timer_font, list_font, prompt_font
         )
-        self.switcher_overlay.apply_style(pal, list_font, timer_font)
-        self.playlists_view.apply_style(pal, list_font, timer_font)
-        self.help_overlay.apply_style(pal, help_font, help_header_font)
+        if self._switcher_overlay is not None:
+            self._switcher_overlay.apply_style(pal, list_font, timer_font)
+        if self._playlists_view is not None:
+            self._playlists_view.apply_style(pal, list_font, timer_font)
+        if self._help_overlay is not None:
+            self._help_overlay.apply_style(pal, help_font, help_header_font)
 
         self.telemetry_label.setFont(telemetry_font)
         self.telemetry_label.setStyleSheet(
@@ -2489,12 +2993,11 @@ class MinimalMusicPlayerWindow(QMainWindow):
             state_str = "idle"
             index_str = "00/00"
         else:
-            pb_state = self.media_player.playbackState()
             if self._error_flag:
                 state_str = "error"
-            elif pb_state == QMediaPlayer.PlaybackState.PlayingState:
+            elif self._is_playing():
                 state_str = "playing"
-            elif pb_state == QMediaPlayer.PlaybackState.PausedState:
+            elif self._is_paused():
                 state_str = "paused"
             else:
                 state_str = "stopped"
@@ -2548,7 +3051,24 @@ class MinimalMusicPlayerWindow(QMainWindow):
     # -----------------------------------------------------------------------
     # Session Persistence (Scratchpad Draft-Style Auto-Restore)
     # -----------------------------------------------------------------------
+    def _save_playback_prefs(self) -> None:
+        """Persist scalar playback preferences without re-serializing session_tracks JSON."""
+        self.repo.set_prefs(
+            {
+                "volume_pct": str(self._volume_pct),
+                "muted": "1" if self._muted else "0",
+                "shuffle": "1" if self._shuffle else "0",
+                "repeat_mode_idx": str(self._repeat_mode_idx),
+                "last_folder": self._last_folder,
+            }
+        )
+
+    def _schedule_playback_prefs_save(self) -> None:
+        self._playback_prefs_timer.start()
+
     def _save_session_state(self) -> None:
+        if self._playback_prefs_timer.isActive():
+            self._playback_prefs_timer.stop()
         self.repo.set_prefs(
             {
                 "volume_pct": str(self._volume_pct),
@@ -2567,8 +3087,9 @@ class MinimalMusicPlayerWindow(QMainWindow):
             }
         )
 
-    def _restore_last_session(self) -> None:
-        raw_tracks = self.repo.get_pref("session_tracks", "")
+    def _restore_last_session(self, prefs: dict[str, str] | None = None) -> None:
+        src = prefs if prefs is not None else self.repo.get_all_prefs()
+        raw_tracks = src.get("session_tracks", "")
         if not raw_tracks:
             return
         try:
@@ -2578,30 +3099,32 @@ class MinimalMusicPlayerWindow(QMainWindow):
         except Exception:
             return
 
-        existing = [
-            Path(p)
-            for p in paths_list
-            if Path(p).is_file() and Path(p).suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS
-        ]
+        existing: list[Path] = []
+        for p in paths_list:
+            if not isinstance(p, str):
+                continue
+            dot = p.rfind(".")
+            if dot > 0 and p[dot:].lower() in SUPPORTED_AUDIO_EXTENSIONS and os.path.isfile(p):
+                existing.append(Path(p))
         if not existing:
             return
 
-        saved_id = self.repo.get_pref("session_playlist_id", "")
-        saved_name = self.repo.get_pref("session_playlist_name", "")
-        saved_m3u = self.repo.get_pref("session_m3u_path", "")
-        saved_mod = self.repo.get_pref("session_modified", "0") == "1"
+        saved_id = src.get("session_playlist_id", "")
+        saved_name = src.get("session_playlist_name", "")
+        saved_m3u = src.get("session_m3u_path", "")
+        saved_mod = src.get("session_modified", "0") == "1"
         try:
-            saved_idx = int(self.repo.get_pref("session_index", "0"))
+            saved_idx = int(src.get("session_index", "0"))
         except ValueError:
             saved_idx = 0
 
         self._active_playlist_id = int(saved_id) if saved_id.isdigit() else None
         self._active_playlist_name = saved_name
-        self._active_m3u_path = Path(saved_m3u) if saved_m3u and Path(saved_m3u).is_file() else None
+        self._active_m3u_path = Path(saved_m3u) if saved_m3u and os.path.isfile(saved_m3u) else None
         self._playlist_modified = saved_mod
 
         start_idx = max(0, min(saved_idx, len(existing) - 1))
-        self._set_queue_paths(existing, start_index=start_idx, auto_play=False)
+        self._set_queue_paths(existing, start_index=start_idx, auto_play=False, persist=False)
 
     # -----------------------------------------------------------------------
     # Library, Folder & Playlist Loading / Editing
@@ -2614,6 +3137,33 @@ class MinimalMusicPlayerWindow(QMainWindow):
                 self._metadata_worker.wait(1000)
             self._metadata_worker.deleteLater()
             self._metadata_worker = None
+
+    def _hydrate_tracks_from_cache(self, tracks: list[Track]) -> int:
+        """
+        Hydrate Track metadata from SQLite track_metadata_cache when file
+        (mtime_ns, size) still matches. Returns count of uncached tracks.
+        """
+        if not tracks:
+            return 0
+        path_strs = [str(t.path) for t in tracks]
+        cached = self.repo.get_cached_metadata(path_strs)
+        uncached = 0
+        for track, p_str in zip(tracks, path_strs):
+            entry = cached.get(p_str)
+            if entry is not None:
+                c_mtime, c_size, c_title, c_artist, c_dur = entry
+                try:
+                    st = os.stat(p_str)
+                    if st.st_mtime_ns == c_mtime and st.st_size == c_size:
+                        track.title = c_title
+                        track.artist = c_artist
+                        track.duration_ms = c_dur
+                        track.metadata_loaded = True
+                        continue
+                except OSError:
+                    pass
+            uncached += 1
+        return uncached
 
     def open_folder_dialog(self) -> None:
         folder = QFileDialog.getExistingDirectory(
@@ -2705,8 +3255,9 @@ class MinimalMusicPlayerWindow(QMainWindow):
             return
 
         was_count = len(self._tracks)
-        for p in new_files:
-            self._tracks.append(Track(path=p, title=clean_filename_title(p)))
+        new_tracks = [Track(path=p, title=clean_filename_title(p)) for p in new_files]
+        uncached = self._hydrate_tracks_from_cache(new_tracks)
+        self._tracks.extend(new_tracks)
 
         if self._shuffle:
             extra_indices = list(range(was_count, len(self._tracks)))
@@ -2714,11 +3265,14 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self._shuffle_order.extend(extra_indices)
 
         self._playlist_modified = True
-        self._start_metadata_worker(start_index=was_count)
+        if uncached > 0:
+            self._start_metadata_worker(start_index=was_count)
 
-        self.player_canvas.sync_playlist(self._tracks, self._current_index)
-        if self.stack.currentIndex() == self.VIEW_SWITCHER:
-            self.switcher_overlay.sync_tracks(self._tracks, self._current_index)
+        self.player_canvas.sync_playlist(
+            self._tracks, self._current_index, structure_changed=True
+        )
+        if self._switcher_overlay is not None and self.stack.currentIndex() == self.VIEW_SWITCHER:
+            self._switcher_overlay.sync_tracks(self._tracks, self._current_index)
 
         self._save_session_state()
         added = len(new_files)
@@ -2730,16 +3284,22 @@ class MinimalMusicPlayerWindow(QMainWindow):
         *,
         start_index: int = 0,
         auto_play: bool = True,
+        persist: bool = True,
     ) -> None:
         self._stop_metadata_worker()
-        self.media_player.stop()
+        if self._media_player is not None:
+            self._media_player.stop()
+        self._source_loaded = False
 
         self._tracks = [Track(path=p, title=clean_filename_title(p)) for p in paths]
+        uncached = self._hydrate_tracks_from_cache(self._tracks)
         self._current_index = max(0, min(start_index, len(self._tracks) - 1))
         self._error_flag = False
         self._last_position_ms = 0
 
-        self._ensure_track_metadata(self._current_index)
+        if not self._tracks[self._current_index].metadata_loaded:
+            self._ensure_track_metadata(self._current_index)
+            uncached = max(0, uncached - 1)
 
         if self._shuffle:
             self._rebuild_shuffle_order(anchor_index=self._current_index)
@@ -2747,18 +3307,22 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self._shuffle_order.clear()
             self._shuffle_pos = -1
 
-        if len(self._tracks) > 1:
+        if uncached > 0:
             self._start_metadata_worker(start_index=self._current_index)
 
-        if self.stack.currentIndex() == self.VIEW_SWITCHER:
-            self.switcher_overlay.sync_tracks(self._tracks, self._current_index)
+        if self._switcher_overlay is not None and self.stack.currentIndex() == self.VIEW_SWITCHER:
+            self._switcher_overlay.sync_tracks(self._tracks, self._current_index)
 
-        self._load_track_at(self._current_index, auto_play=auto_play)
-        self._save_session_state()
+        self._load_track_at(self._current_index, auto_play=auto_play, structure_changed=True)
+        if persist:
+            self._save_session_state()
 
     def _start_metadata_worker(self, start_index: int = 0) -> None:
         self._stop_metadata_worker()
         worker = MetadataWorker(self._tracks, start_index=start_index)
+        if not worker.has_work():
+            worker.deleteLater()
+            return
         worker.batchReady.connect(self._on_metadata_batch_ready)
         self._metadata_worker = worker
         worker.start()
@@ -2768,15 +3332,30 @@ class MinimalMusicPlayerWindow(QMainWindow):
             return
         track = self._tracks[index]
         if not track.metadata_loaded:
+            try:
+                st = os.stat(track.path)
+                mtime_ns, size = st.st_mtime_ns, st.st_size
+            except OSError:
+                mtime_ns, size = 0, 0
             title, artist, duration_ms = read_track_metadata(track.path)
             track.title = title
             track.artist = artist
             if duration_ms > 0:
                 track.duration_ms = duration_ms
             track.metadata_loaded = True
+            if mtime_ns > 0:
+                self.repo.upsert_metadata_batch(
+                    [(str(track.path), mtime_ns, size, title, artist, track.duration_ms)]
+                )
 
-    def _on_metadata_batch_ready(self, batch: list[tuple[str, str, str, int]]) -> None:
-        by_path = {p: (t, a, d) for p, t, a, d in batch}
+    def _on_metadata_batch_ready(
+        self, batch: list[tuple[str, int, int, str, str, int]]
+    ) -> None:
+        cache_rows = [row for row in batch if row[1] > 0]
+        if cache_rows:
+            self.repo.upsert_metadata_batch(cache_rows)
+
+        by_path = {p: (t, a, d) for p, _m, _s, t, a, d in batch}
         cur_updated = False
         any_updated = False
 
@@ -2799,9 +3378,9 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self._notify_mpris_state()
 
         if any_updated:
-            self.player_canvas.sync_playlist(self._tracks, self._current_index)
-            if self.stack.currentIndex() == self.VIEW_SWITCHER:
-                self.switcher_overlay.refresh_list()
+            self.player_canvas.refresh_playlist_data()
+            if self._switcher_overlay is not None and self.stack.currentIndex() == self.VIEW_SWITCHER:
+                self._switcher_overlay.refresh_list()
 
     def clear_queue(self) -> None:
         """Clear active queue (Ctrl+N / Ctrl+W) with Ctrl+Z undo support."""
@@ -2815,8 +3394,10 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self._active_m3u_path,
         )
         self._stop_metadata_worker()
-        self.media_player.stop()
-        self.media_player.setSource(QUrl())
+        if self._media_player is not None:
+            self._media_player.stop()
+            self._media_player.setSource(QUrl())
+        self._source_loaded = False
         self._tracks = []
         self._current_index = -1
         self._shuffle_order.clear()
@@ -2830,7 +3411,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
 
         self.player_canvas.set_track_info("No Track Loaded", "—", 0)
         self.player_canvas.set_time(0, 0)
-        self.player_canvas.sync_playlist(self._tracks, self._current_index)
+        self.player_canvas.sync_playlist(self._tracks, self._current_index, structure_changed=True)
         self._save_session_state()
         self._return_to_player()
         self.show_status("cleared queue")
@@ -2848,9 +3429,11 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._playlist_modified = False
         if self._tracks:
             target = max(0, min(cur_idx, len(self._tracks) - 1))
-            self._load_track_at(target, auto_play=False)
+            self._load_track_at(target, auto_play=False, structure_changed=True)
         else:
-            self.player_canvas.sync_playlist(self._tracks, self._current_index)
+            self.player_canvas.sync_playlist(
+                self._tracks, self._current_index, structure_changed=True
+            )
         self._save_session_state()
         self.show_status("restored queue")
         return True
@@ -2862,30 +3445,33 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._last_removed_track = (track_index, removed)
         self._playlist_modified = True
 
-        was_playing = self.media_player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
+        was_playing = self._is_playing()
 
         if not self._tracks:
-            self.media_player.stop()
-            self.media_player.setSource(QUrl())
+            if self._media_player is not None:
+                self._media_player.stop()
+                self._media_player.setSource(QUrl())
+            self._source_loaded = False
             self._current_index = -1
             self._last_position_ms = 0
             self.player_canvas.set_track_info("No Track Loaded", "—", 0)
             self.player_canvas.set_time(0, 0)
         elif track_index == self._current_index:
             new_idx = min(track_index, len(self._tracks) - 1)
-            self._load_track_at(new_idx, auto_play=was_playing)
+            self._load_track_at(new_idx, auto_play=was_playing, structure_changed=True)
         elif track_index < self._current_index:
             self._current_index -= 1
 
         if self._shuffle:
             self._rebuild_shuffle_order(anchor_index=max(0, self._current_index))
 
-        self.player_canvas.sync_playlist(self._tracks, self._current_index)
-        self.switcher_overlay.sync_tracks(
-            self._tracks,
-            self._current_index,
-            keep_selected_pos=max(0, min(selected_pos, len(self._tracks) - 1)),
-        )
+        self.player_canvas.sync_playlist(self._tracks, self._current_index, structure_changed=True)
+        if self._switcher_overlay is not None:
+            self._switcher_overlay.sync_tracks(
+                self._tracks,
+                self._current_index,
+                keep_selected_pos=max(0, min(selected_pos, len(self._tracks) - 1)),
+            )
         self._save_session_state()
         self._update_telemetry()
         self._notify_mpris_state()
@@ -2898,16 +3484,17 @@ class MinimalMusicPlayerWindow(QMainWindow):
         insert_at = max(0, min(idx, len(self._tracks)))
         self._tracks.insert(insert_at, track)
         if self._current_index < 0:
-            self._load_track_at(insert_at, auto_play=False)
+            self._load_track_at(insert_at, auto_play=False, structure_changed=True)
         elif insert_at <= self._current_index:
             self._current_index += 1
         if self._shuffle:
             self._rebuild_shuffle_order(anchor_index=max(0, self._current_index))
         self._playlist_modified = True
-        self.player_canvas.sync_playlist(self._tracks, self._current_index)
-        self.switcher_overlay.sync_tracks(
-            self._tracks, self._current_index, keep_selected_pos=insert_at
-        )
+        self.player_canvas.sync_playlist(self._tracks, self._current_index, structure_changed=True)
+        if self._switcher_overlay is not None:
+            self._switcher_overlay.sync_tracks(
+                self._tracks, self._current_index, keep_selected_pos=insert_at
+            )
         self._save_session_state()
         self._update_telemetry()
         return True
@@ -2926,10 +3513,11 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self._current_index = track_index
 
         self._playlist_modified = True
-        self.player_canvas.sync_playlist(self._tracks, self._current_index)
-        self.switcher_overlay.sync_tracks(
-            self._tracks, self._current_index, keep_selected_pos=target
-        )
+        self.player_canvas.sync_playlist(self._tracks, self._current_index, structure_changed=True)
+        if self._switcher_overlay is not None:
+            self._switcher_overlay.sync_tracks(
+                self._tracks, self._current_index, keep_selected_pos=target
+            )
         self._save_session_state()
         self._update_telemetry()
 
@@ -3069,6 +3657,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
         if not target.suffix:
             target = target.with_suffix(".m3u" if "M3U Playlist" in selected_filter else ".m3u8")
         tracks = [Track(path=Path(p), title=clean_filename_title(Path(p))) for p in playlist.track_paths]
+        self._hydrate_tracks_from_cache(tracks)
         try:
             write_m3u_playlist(target, tracks)
             self.show_status(f"exported {target.name}")
@@ -3115,7 +3704,13 @@ class MinimalMusicPlayerWindow(QMainWindow):
     # -----------------------------------------------------------------------
     # Playback Controls
     # -----------------------------------------------------------------------
-    def _load_track_at(self, index: int, auto_play: bool = True) -> None:
+    def _load_track_at(
+        self,
+        index: int,
+        auto_play: bool = True,
+        *,
+        structure_changed: bool = False,
+    ) -> None:
         if not (0 <= index < len(self._tracks)):
             return
 
@@ -3134,11 +3729,20 @@ class MinimalMusicPlayerWindow(QMainWindow):
 
         self.player_canvas.set_track_info(track.title, track.artist, track.duration_ms)
         self.player_canvas.set_time(0, track.duration_ms)
-        self.player_canvas.sync_playlist(self._tracks, self._current_index)
+        self.player_canvas.sync_playlist(
+            self._tracks, self._current_index, structure_changed=structure_changed
+        )
 
-        self.media_player.setSource(QUrl.fromLocalFile(str(track.path)))
         if auto_play:
-            self.media_player.play()
+            player = self._ensure_audio_engine()
+            player.setSource(QUrl.fromLocalFile(str(track.path)))
+            self._source_loaded = True
+            player.play()
+        else:
+            if self._media_player is not None:
+                self._media_player.stop()
+            self._source_loaded = False
+
         self._update_telemetry()
         self._notify_mpris_state()
 
@@ -3148,10 +3752,9 @@ class MinimalMusicPlayerWindow(QMainWindow):
         return f"/org/mpris/MediaPlayer2/Track/{self._mpris_track_gen}_{self._current_index}"
 
     def mpris_playback_status(self) -> str:
-        state = self.media_player.playbackState()
-        if state == QMediaPlayer.PlaybackState.PlayingState:
+        if self._is_playing():
             return "Playing"
-        if state == QMediaPlayer.PlaybackState.PausedState:
+        if self._is_paused():
             return "Paused"
         return "Stopped"
 
@@ -3253,17 +3856,18 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self.toggle_play_pause()
             return True
         if action == "play":
-            if self.media_player.playbackState() != QMediaPlayer.PlaybackState.PlayingState:
+            if not self._is_playing():
                 self.toggle_play_pause()
             return True
         if action == "pause":
-            if self.media_player.playbackState() == QMediaPlayer.PlaybackState.PlayingState:
-                self.media_player.pause()
+            if self._is_playing() and self._media_player is not None:
+                self._media_player.pause()
                 self._update_telemetry()
                 self._notify_mpris_state()
             return True
         if action == "stop":
-            self.media_player.stop()
+            if self._media_player is not None:
+                self._media_player.stop()
             self._last_position_ms = 0
             self.player_canvas.set_time(0, self._effective_duration_ms())
             self._update_telemetry()
@@ -3286,14 +3890,20 @@ class MinimalMusicPlayerWindow(QMainWindow):
     def toggle_play_pause(self) -> None:
         if not self._tracks:
             return
-        state = self.media_player.playbackState()
-        if state == QMediaPlayer.PlaybackState.PlayingState:
-            self.media_player.pause()
+        if self._is_playing() and self._media_player is not None:
+            self._media_player.pause()
         else:
             if self._current_index < 0:
                 self._load_track_at(0, auto_play=True)
-            else:
-                self.media_player.play()
+                return
+            player = self._ensure_audio_engine()
+            if not self._source_loaded:
+                track = self._tracks[self._current_index]
+                player.setSource(QUrl.fromLocalFile(str(track.path)))
+                self._source_loaded = True
+                if self._last_position_ms > 0:
+                    player.setPosition(self._last_position_ms)
+            player.play()
         self._update_telemetry()
         self._notify_mpris_state()
 
@@ -3305,7 +3915,8 @@ class MinimalMusicPlayerWindow(QMainWindow):
         if duration > 0:
             target = min(target, max(0, duration - 100))
         self._last_position_ms = target
-        self.media_player.setPosition(target)
+        if self._media_player is not None and self._source_loaded:
+            self._media_player.setPosition(target)
         self.player_canvas.set_time(target, duration)
         if hasattr(self, "mpris_service"):
             self.mpris_service.emit_seeked(int(target * 1000))
@@ -3316,9 +3927,10 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self.seek_to(self._last_position_ms + delta_ms)
 
     def _effective_duration_ms(self) -> int:
-        dur = self.media_player.duration()
-        if dur > 0:
-            return dur
+        if self._media_player is not None and self._source_loaded:
+            dur = self._media_player.duration()
+            if dur > 0:
+                return dur
         if 0 <= self._current_index < len(self._tracks):
             return self._tracks[self._current_index].duration_ms
         return 0
@@ -3349,8 +3961,9 @@ class MinimalMusicPlayerWindow(QMainWindow):
 
         if from_end_of_media and repeat_mode == "One":
             self._last_position_ms = 0
-            self.media_player.setPosition(0)
-            self.media_player.play()
+            player = self._ensure_audio_engine()
+            player.setPosition(0)
+            player.play()
             if hasattr(self, "mpris_service"):
                 self.mpris_service.emit_seeked(0)
             return
@@ -3362,7 +3975,8 @@ class MinimalMusicPlayerWindow(QMainWindow):
             if next_pos >= n:
                 if from_end_of_media and repeat_mode == "Off":
                     self._last_position_ms = 0
-                    self.media_player.stop()
+                    if self._media_player is not None:
+                        self._media_player.stop()
                     self.player_canvas.set_time(0, self._effective_duration_ms())
                     self._update_telemetry()
                     self._notify_mpris_state()
@@ -3377,7 +3991,8 @@ class MinimalMusicPlayerWindow(QMainWindow):
         if next_idx >= n:
             if from_end_of_media and repeat_mode == "Off":
                 self._last_position_ms = 0
-                self.media_player.stop()
+                if self._media_player is not None:
+                    self._media_player.stop()
                 self.player_canvas.set_time(0, self._effective_duration_ms())
                 self._update_telemetry()
                 self._notify_mpris_state()
@@ -3391,9 +4006,15 @@ class MinimalMusicPlayerWindow(QMainWindow):
         if n == 0:
             return
 
-        if max(self.media_player.position(), self._last_position_ms) > PREV_RESTART_THRESHOLD_MS:
+        cur_pos = (
+            self._media_player.position()
+            if (self._media_player is not None and self._source_loaded)
+            else 0
+        )
+        if max(cur_pos, self._last_position_ms) > PREV_RESTART_THRESHOLD_MS:
             self._last_position_ms = 0
-            self.media_player.setPosition(0)
+            if self._media_player is not None and self._source_loaded:
+                self._media_player.setPosition(0)
             self.player_canvas.set_time(0, self._effective_duration_ms())
             if hasattr(self, "mpris_service"):
                 self.mpris_service.emit_seeked(0)
@@ -3416,6 +4037,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self._muted = False
         self._volume_pct = new_vol
         self._apply_audio_volume()
+        self._schedule_playback_prefs_save()
         self._update_telemetry()
         if hasattr(self, "mpris_service"):
             self.mpris_service.emit_properties_changed(
@@ -3425,6 +4047,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
     def toggle_mute(self) -> None:
         self._muted = not self._muted
         self._apply_audio_volume()
+        self._schedule_playback_prefs_save()
         self._update_telemetry()
         if hasattr(self, "mpris_service"):
             self.mpris_service.emit_properties_changed(
@@ -3432,13 +4055,16 @@ class MinimalMusicPlayerWindow(QMainWindow):
             )
 
     def _apply_audio_volume(self) -> None:
+        if self._audio_output is None:
+            return
+        QAudio, _, _ = _get_qt_multimedia()
         linear = QAudio.convertVolume(
             self._volume_pct / 100.0,
             QAudio.VolumeScale.LogarithmicVolumeScale,
             QAudio.VolumeScale.LinearVolumeScale,
         )
-        self.audio_output.setVolume(float(linear))
-        self.audio_output.setMuted(self._muted)
+        self._audio_output.setVolume(float(linear))
+        self._audio_output.setMuted(self._muted)
 
     def toggle_shuffle(self) -> None:
         self._shuffle = not self._shuffle
@@ -3448,12 +4074,14 @@ class MinimalMusicPlayerWindow(QMainWindow):
         else:
             self._shuffle_order.clear()
             self._shuffle_pos = -1
+        self._schedule_playback_prefs_save()
         self._update_telemetry()
         if hasattr(self, "mpris_service"):
             self.mpris_service.emit_properties_changed({"Shuffle": self._shuffle})
 
     def cycle_repeat(self) -> None:
         self._repeat_mode_idx = (self._repeat_mode_idx + 1) % len(REPEAT_MODES)
+        self._schedule_playback_prefs_save()
         self._update_telemetry()
         if hasattr(self, "mpris_service"):
             self.mpris_service.emit_properties_changed(
@@ -3469,20 +4097,23 @@ class MinimalMusicPlayerWindow(QMainWindow):
 
     def _on_duration_changed(self, duration_ms: int) -> None:
         if duration_ms > 0 and 0 <= self._current_index < len(self._tracks):
-            self._tracks[self._current_index].duration_ms = duration_ms
-            self.player_canvas.sync_playlist(self._tracks, self._current_index)
-            self._notify_mpris_state()
+            track = self._tracks[self._current_index]
+            if track.duration_ms != duration_ms:
+                track.duration_ms = duration_ms
+                self.player_canvas.refresh_playlist_data()
+                self._notify_mpris_state()
         self.player_canvas.set_time(self._last_position_ms, self._effective_duration_ms())
 
-    def _on_playback_state_changed(self, _state: QMediaPlayer.PlaybackState) -> None:
+    def _on_playback_state_changed(self, _state: Any) -> None:
         self._update_telemetry()
         self._notify_mpris_state()
 
-    def _on_media_status_changed(self, status: QMediaPlayer.MediaStatus) -> None:
+    def _on_media_status_changed(self, status: Any) -> None:
+        _, _, QMediaPlayer = _get_qt_multimedia()
         if status == QMediaPlayer.MediaStatus.EndOfMedia:
             self.next_track(from_end_of_media=True)
 
-    def _on_media_error(self, _error: QMediaPlayer.Error, _error_string: str) -> None:
+    def _on_media_error(self, _error: Any, _error_string: str) -> None:
         self._error_flag = True
         self._update_telemetry()
 
@@ -3500,6 +4131,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
         if self.stack.currentIndex() == self.VIEW_HELP:
             self._return_to_player()
         else:
+            _ = self.help_overlay
             self.stack.setCurrentIndex(self.VIEW_HELP)
             self._position_telemetry()
             self.setFocus()
@@ -3884,14 +4516,18 @@ class MinimalMusicPlayerWindow(QMainWindow):
     # Application Event Filter (Inline Save Prompt, Global Keys, Drag & Resize)
     # -----------------------------------------------------------------------
     def eventFilter(self, a0: Any, a1: Any) -> bool:
+        if a1 is None:
+            return False
+        etype = a1.type()
+        if etype not in _HANDLED_APP_EVENTS:
+            return False
+
         watched, event = a0, a1
-        if event is None or not isinstance(watched, QWidget):
-            return super().eventFilter(watched, event)
+        if not isinstance(watched, QWidget):
+            return False
 
         if watched.window() is not self:
-            return super().eventFilter(watched, event)
-
-        etype = event.type()
+            return False
 
         if etype == QEvent.Type.KeyPress:
             key = event.key()
@@ -3923,6 +4559,12 @@ class MinimalMusicPlayerWindow(QMainWindow):
 
         # Hover cursor feedback along 8px outer resize perimeter when frameless
         if etype == QEvent.Type.MouseMove:
+            if (
+                not self._frameless
+                and self._manual_drag_offset is None
+                and self._manual_resize_edges == Qt.Edge(0)
+            ):
+                return False
             global_pos = event.globalPosition().toPoint()
             if self._manual_drag_offset is not None:
                 self.move(global_pos - self._manual_drag_offset)
@@ -3972,7 +4614,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
                 self._manual_resize_origin_geom = None
                 return True
 
-        return super().eventFilter(watched, event)
+        return False
 
     # -----------------------------------------------------------------------
     # Drag & Drop Audio Files, Folders & .m3u/.m3u8 Playlists
@@ -4020,21 +4662,23 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self.mpris_service.unregister()
         self._save_session_state()
         self._stop_metadata_worker()
-        for sig, slot in (
-            (self.media_player.positionChanged, self._on_position_changed),
-            (self.media_player.durationChanged, self._on_duration_changed),
-            (self.media_player.playbackStateChanged, self._on_playback_state_changed),
-            (self.media_player.mediaStatusChanged, self._on_media_status_changed),
-            (self.media_player.errorOccurred, self._on_media_error),
-        ):
-            try:
-                sig.disconnect(slot)
-            except TypeError:
-                pass
-        self.media_player.stop()
-        self.media_player.setSource(QUrl())
-        self.media_player.setAudioOutput(None)
-        self.audio_output.setMuted(True)
+        if self._media_player is not None:
+            for sig, slot in (
+                (self._media_player.positionChanged, self._on_position_changed),
+                (self._media_player.durationChanged, self._on_duration_changed),
+                (self._media_player.playbackStateChanged, self._on_playback_state_changed),
+                (self._media_player.mediaStatusChanged, self._on_media_status_changed),
+                (self._media_player.errorOccurred, self._on_media_error),
+            ):
+                try:
+                    sig.disconnect(slot)
+                except TypeError:
+                    pass
+            self._media_player.stop()
+            self._media_player.setSource(QUrl())
+            self._media_player.setAudioOutput(None)
+        if self._audio_output is not None:
+            self._audio_output.setMuted(True)
         self.repo.close()
 
     def instant_quit(self) -> None:

@@ -1,0 +1,64 @@
+Type: UnityEngine.UIElements.SafeHandleAccess
+
+Method: System.Void .ctor(System.IntPtr ptr)
+
+Disassembly:
+	0x03964A10 B 0x387F4B4
+	0x03964A14 STR X30, [X31 - 0x10]!
+
+ISIL:
+	001 Move [X0], X1
+	002 Return 
+
+Method: System.Boolean IsNull()
+
+Disassembly:
+	0x03964A18 BL 0x19C5E78
+	0x03964A1C STR X30, [X31 - 0x20]!
+	0x03964A20 STP X20, X19, [X31 + 0x10]
+	0x03964A24 MOV X20, X0
+
+ISIL:
+	001 Move X8, [X0]
+	002 NotImplemented "Instruction CMP not yet implemented."
+	003 NotImplemented "Instruction CSET not yet implemented."
+	004 Return X0
+
+Method: System.IntPtr op_Implicit(UnityEngine.UIElements.SafeHandleAccess a)
+
+Disassembly:
+	0x03964A28 LDR X0, [X0 + 0x48]
+	0x03964A2C CBZ X0, 0x3964A60
+	0x03964A30 MOV X19, X1
+	0x03964A34 LDR X1, [X20 + 0x50]
+	0x03964A38 MOV X2, X31
+	0x03964A3C BL 0x386A944
+	0x03964A40 LDR X8, [X20 + 0x38]
+	0x03964A44 CBZ X8, 0x3964A60
+	0x03964A48 MOV X2, X19
+	0x03964A4C LDP X20, X19, [X31 + 0x10]
+	0x03964A50 MOV X1, X0
+	0x03964A54 MOV X0, X8
+	0x03964A58 LDR X30, [X31], #0x20
+	0x03964A5C B 0x3964A64
+	0x03964A60 BL 0x19C5E78
+	0x03964A64 STP X30, X19, [X31 - 0x10]!
+
+ISIL:
+	001 Compare X0, 0
+	002 JumpIfEqual {4}
+	003 Return X0
+	004 Move [X31-16], X30
+	005 Move [X31-8], X19
+	006 Move X0, [0x27B268]
+	007 Call 0x19C9C14
+	008 Call 0x19C9E68
+	009 Move X1, X31
+	010 Move X19, X0
+	011 Call ArgumentNullException..ctor, X0
+	012 Move X0, [0x2D2E00]
+	013 Call 0x19C9C14
+	014 Move X1, X0
+	015 Move X0, X19
+	016 Call 0x19C9D3C
+

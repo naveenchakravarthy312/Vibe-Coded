@@ -1,0 +1,22 @@
+Type: Unity.Collections.LowLevel.Unsafe.UnsafeStream+ConstructJobList
+
+Method: System.Void Execute()
+
+Disassembly:
+	0x0351ED98 ADRP X9, 0xFFFFFFFFFD582000
+	0x0351ED9C LDR V16, [X8 + 0x10]
+	0x0351EDA0 AND V6.16B, V18.16B, V6.16B
+	0x0351EDA4 LDR V17, [X9 + 0xBD]
+	0x0351EDA8 UNIMPLEMENTED
+	0x0351EDAC ADRP X8, 0xFFFFFFFFFD583000
+
+ISIL:
+	001 Move X8, [X0+32]
+	002 Compare X8, 0
+	003 JumpIfEqual {7}
+	004 Move W1, [X8+8]
+	005 Call UnsafeStream.AllocateForEach, X0, X1
+	006 Return 
+	007 Move [X31-16], X30
+	008 Call 0x19C9E78
+

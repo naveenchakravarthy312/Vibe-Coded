@@ -1,0 +1,139 @@
+Type: UnityEngine.Purchasing.PurchaseService+<>c__DisplayClass63_0
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x0360B90C B 0x360B920
+	0x0360B910 LDR W9, [X10]
+
+ISIL:
+	001 Move X1, X31
+	002 Call Object..ctor, X0
+	003 Return 
+
+Method: System.Void <RestoreTransactions>b__0(System.Boolean success, System.String error)
+
+Disassembly:
+	0x0360BD08 ORR X0, X22, 0xF
+	0x0360BD0C BL 0x2946308
+	0x0360BD10 LDP X20, X19, [X31 + 0x70]
+	0x0360BD14 LDR X30, [X31 + 0x50]
+	0x0360BD18 LDP X22, X21, [X31 + 0x60]
+	0x0360BD1C ADD X31, X31, 0x80
+	0x0360BD20 RET
+	0x0360BD24 STP X30, X19, [X31 - 0x10]!
+	0x0360BD28 MOV X19, X0
+	0x0360BD2C MOV X0, X31
+	0x0360BD30 BL 0x36ED5BC
+	0x0360BD34 LDR W9, [X19 + 0x14]
+	0x0360BD38 LDR X8, [X19 + 0x18]
+	0x0360BD3C STR S0, [X19 + 0x10]
+	0x0360BD40 ADD W9, W9, 0x1
+	0x0360BD44 STR W9, [X19 + 0x14]
+	0x0360BD48 CBZ X8, 0x360BD60
+	0x0360BD4C LDR X0, [X8 + 0x40]
+	0x0360BD50 LDR X1, [X8 + 0x28]
+	0x0360BD54 LDR X2, [X8 + 0x18]
+	0x0360BD58 LDP X30, X19, [X31], #0x10
+	0x0360BD5C BR X2
+	0x0360BD60 BL 0x19C5E78
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X2
+	006 Move W20, W1
+	007 Move X21, X0
+	008 Move TEMP, X1
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfNotEqual {16}
+	012 Move X0, [X21+16]
+	013 Compare X0, 0
+	014 JumpIfEqual {34}
+	015 Call PurchaseService.FetchPurchases, X0
+	016 Move X8, [X21+24]
+	017 Compare X8, 0
+	018 JumpIfEqual {29}
+	019 And W1, W20, 1
+	020 Move X2, X19
+	021 Move X0, [X8+64]
+	022 Move X20, [X31+16]
+	023 Move X19, [X31+24]
+	024 Move X3, [X8+40]
+	025 Move X4, [X8+24]
+	026 Move X30, [X31+32]
+	027 Move X21, [X31+40]
+	028 CallNoReturn X4
+	029 Move X20, [X31+16]
+	030 Move X19, [X31+24]
+	031 Move X30, [X31+32]
+	032 Move X21, [X31+40]
+	033 Return 
+	034 Call 0x19C9E78
+
+Method: System.Void <RestoreTransactions>b__1(System.Boolean success, System.String error)
+
+Disassembly:
+	0x0360BD64 SUB X31, X31, 0x90
+	0x0360BD68 STP X30, X23, [X31 + 0x60]
+	0x0360BD6C STP X22, X21, [X31 + 0x70]
+	0x0360BD70 STP X20, X19, [X31 + 0x80]
+	0x0360BD74 ADRP X22, 0x886000
+	0x0360BD78 ADRP X21, 0x5CF000
+	0x0360BD7C MOV X19, X1
+	0x0360BD80 LDRB W8, [X22 + 0xEEB]
+	0x0360BD84 LDR X21, [X21 + 0xA50]
+	0x0360BD88 MOV X20, X0
+	0x0360BD8C TBNZ X8, 0x0, 0x360BDC8
+	0x0360BD90 ADRP X0, 0x5CF000
+	0x0360BD94 LDR X0, [X0 + 0xA58]
+	0x0360BD98 BL 0x19C5C00
+	0x0360BD9C ADRP X0, 0x610000
+	0x0360BDA0 LDR X0, [X0 + 0x718]
+	0x0360BDA4 BL 0x19C5C00
+	0x0360BDA8 ADRP X0, 0x5CF000
+	0x0360BDAC LDR X0, [X0 + 0xA68]
+	0x0360BDB0 BL 0x19C5C00
+	0x0360BDB4 ADRP X0, 0x5CF000
+	0x0360BDB8 LDR X0, [X0 + 0xA50]
+	0x0360BDBC BL 0x19C5C00
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X2
+	006 Move W20, W1
+	007 Move X21, X0
+	008 Move TEMP, X1
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfNotEqual {16}
+	012 Move X0, [X21+16]
+	013 Compare X0, 0
+	014 JumpIfEqual {34}
+	015 Call PurchaseService.FetchPurchases, X0
+	016 Move X8, [X21+24]
+	017 Compare X8, 0
+	018 JumpIfEqual {29}
+	019 And W1, W20, 1
+	020 Move X2, X19
+	021 Move X0, [X8+64]
+	022 Move X20, [X31+16]
+	023 Move X19, [X31+24]
+	024 Move X3, [X8+40]
+	025 Move X4, [X8+24]
+	026 Move X30, [X31+32]
+	027 Move X21, [X31+40]
+	028 CallNoReturn X4
+	029 Move X20, [X31+16]
+	030 Move X19, [X31+24]
+	031 Move X30, [X31+32]
+	032 Move X21, [X31+40]
+	033 Return 
+	034 Call 0x19C9E78
+

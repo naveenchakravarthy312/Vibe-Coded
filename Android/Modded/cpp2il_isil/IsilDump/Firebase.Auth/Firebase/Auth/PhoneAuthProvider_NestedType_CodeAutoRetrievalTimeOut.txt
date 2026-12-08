@@ -1,0 +1,150 @@
+Type: Firebase.Auth.PhoneAuthProvider+CodeAutoRetrievalTimeOut
+
+Method: System.Void .ctor(System.Object object, System.IntPtr method)
+
+Disassembly:
+	0x01BE94A8 BL 0x1BE7778
+	0x01BE94AC ADD X0, X31, 0x0
+	0x01BE94B0 MOV X1, X19
+	0x01BE94B4 MOV X2, X20
+	0x01BE94B8 MOV X3, X31
+	0x01BE94BC STP X31, X31, [X31]
+	0x01BE94C0 BL 0x2D1889C
+	0x01BE94C4 LDR V0, [X31]
+	0x01BE94C8 ADD X0, X19, 0x28
+	0x01BE94CC MOV X1, X31
+	0x01BE94D0 STUR V0, [X19 + 0x28]
+	0x01BE94D4 BL 0x19C5BAC
+	0x01BE94D8 LDP X20, X19, [X31 + 0x30]
+	0x01BE94DC LDP X22, X21, [X31 + 0x20]
+	0x01BE94E0 LDP X30, X23, [X31 + 0x10]
+	0x01BE94E4 ADD X31, X31, 0x40
+	0x01BE94E8 RET
+	0x01BE94EC STP X30, X21, [X31 - 0x20]!
+	0x01BE94F0 STP X20, X19, [X31 + 0x10]
+	0x01BE94F4 ADRP X21, 0x22A0000
+	0x01BE94F8 ADRP X20, 0x1FF3000
+	0x01BE94FC ADRP X19, 0x1FF1000
+	0x01BE9500 LDRB W8, [X21 + 0x4A7]
+	0x01BE9504 LDR X20, [X20 + 0x7A0]
+	0x01BE9508 LDR X19, [X19 + 0x288]
+	0x01BE950C TBNZ X8, 0x0, 0x1BE9530
+	0x01BE9510 ADRP X0, 0x1FF3000
+	0x01BE9514 LDR X0, [X0 + 0x7A0]
+	0x01BE9518 BL 0x19C5C00
+	0x01BE951C ADRP X0, 0x1FF1000
+	0x01BE9520 LDR X0, [X0 + 0x288]
+	0x01BE9524 BL 0x19C5C00
+	0x01BE9528 MOVZ W8, 0x1
+	0x01BE952C STRB W8, [X21 + 0x4A7]
+	0x01BE9530 LDR X8, [X20]
+	0x01BE9534 LDR X0, [X19]
+	0x01BE9538 LDR X8, [X8 + 0xB8]
+	0x01BE953C STR W31, [X8 + 0x8]
+	0x01BE9540 BL 0x19C5E68
+	0x01BE9544 MOV X1, X31
+	0x01BE9548 MOV X19, X0
+	0x01BE954C BL 0x2E2B20C
+	0x01BE9550 LDR X8, [X20]
+	0x01BE9554 MOV X1, X19
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X8, [X2+8]
+	007 Move X21, X2
+	008 Move X20, X1
+	009 Move X19, X0
+	010 Move [X0+40], X2
+	011 Move [X0+16], X8
+	012 Move [X0+32], X1
+	013 Call 0x19C9BAC
+	014 Move W22, [X21+82]
+	015 Move X0, X21
+	016 Move [X19+64], X19
+	017 Call 0x19C9CD4
+	018 Move TEMP, X0
+	019 And TEMP, TEMP, 1
+	020 Compare TEMP, 1
+	021 JumpIfNotEqual {24}
+	022 NotImplemented "Instruction CMP not yet implemented."
+	023 Add X8, X8, 492
+	024 Compare W22, 0
+	025 Invalid "Jump target not found in method."
+	026 Compare X20, 0
+	027 Invalid "Jump target not found in method."
+	028 Move X8, [X19+16]
+	029 Move X9, [X19+32]
+	030 Move [X19+24], X8
+	031 Move [X19+64], X9
+	032 Add X8, X8, 464
+	033 Move [X19+24], X8
+	034 Add X8, X8, 392
+	035 Move [X19+56], X8
+	036 Move X20, [X31+32]
+	037 Move X19, [X31+40]
+	038 Move X22, [X31+16]
+	039 Move X21, [X31+24]
+	040 Move X30, [X31+48]
+	041 Return 
+	042 Add X1, X1, 805
+	043 Move X0, X31
+	044 Call 0x19C9E94
+	045 Move X1, X31
+	046 Call 0x19C9D3C
+
+Method: System.Void Invoke(System.String verificationId)
+
+Disassembly:
+	0x01BE9558 LDR X0, [X8 + 0xB8]
+	0x01BE955C STR X19, [X0 + 0x10]!
+	0x01BE9560 LDP X20, X19, [X31 + 0x10]
+	0x01BE9564 LDP X30, X21, [X31], #0x20
+	0x01BE9568 B 0x19C5BAC
+
+ISIL:
+	001 Move X8, [X0+64]
+	002 Move X2, [X0+40]
+	003 Move X3, [X0+24]
+	004 Move X0, X8
+	005 CallNoReturn X3
+
+Method: System.IAsyncResult BeginInvoke(System.String verificationId, System.AsyncCallback callback, System.Object object)
+
+Disassembly:
+	0x01BE956C LDR X8, [X0 + 0x40]
+	0x01BE9570 LDR X1, [X0 + 0x28]
+	0x01BE9574 LDR X2, [X0 + 0x18]
+	0x01BE9578 MOV X0, X8
+	0x01BE957C BR X2
+	0x01BE9580 STP X30, X31, [X31 - 0x10]!
+	0x01BE9584 MOV X3, X2
+	0x01BE9588 MOV X2, X1
+
+ISIL:
+	001 Subtract X31, X31, 32
+	002 Move [X31+8], X31
+	003 Move [X31+16], X30
+	004 Move [X31], X1
+	005 Add X1, X31, 0
+	006 Call 0x19C9BBC
+	007 Move X30, [X31+16]
+	008 Add X31, X31, 32
+	009 Return X0
+
+Method: System.Void EndInvoke(System.IAsyncResult result)
+
+Disassembly:
+	0x01BE958C ADD X1, X31, 0x8
+	0x01BE9590 BL 0x19C5BBC
+	0x01BE9594 LDR X30, [X31], #0x10
+
+ISIL:
+	001 Move X0, X1
+	002 Move X1, X31
+	003 Call 0x19C9BC0
+	004 Return 
+

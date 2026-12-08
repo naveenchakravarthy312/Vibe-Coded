@@ -172,25 +172,6 @@ data class Rational private constructor(
          */
         fun simplifySquareRoot(n: BigInteger): Pair<BigInteger, BigInteger> {
             if (n <= BigInteger.ZERO) return BigInteger.ZERO to BigInteger.ZERO
-            var remaining = n
-            var outside = BigInteger.ONE
-            var d = BigInteger.TWO
-            while (d * d <= remaining && d <= BigInteger.valueOf(100_000L)) {
-                var count = 0
-                while (remaining.mod(d) == BigInteger.ZERO) {
-                    remaining = remaining.divide(d)
-                    count++
-                }
-                if (count >= 2) {
-                    outside = outside.multiply(d.pow(count / 2))
-                }
-                if (count % 2 == 1) {
-                    remaining = remaining.multiply(d)
-                    break
-                }
-                d = if (d == BigInteger.TWO) BigInteger.valueOf(3) else d.add(BigInteger.TWO)
-            }
-            // Re-run clean factorization for exact extraction
             return exactSquareFactor(n)
         }
 

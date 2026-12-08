@@ -1,0 +1,45 @@
+Type: System.Runtime.Serialization.TypeLoadExceptionHolder
+
+Method: System.Void .ctor(System.String typeName)
+
+Disassembly:
+	0x02D02C44 RET
+	0x02D02C48 BL 0x19C5E78
+	0x02D02C4C BL 0x19C5E80
+	0x02D02C50 STR X30, [X31 - 0x40]!
+	0x02D02C54 STP X24, X23, [X31 + 0x10]
+	0x02D02C58 STP X22, X21, [X31 + 0x20]
+	0x02D02C5C STP X20, X19, [X31 + 0x30]
+	0x02D02C60 ADRP X22, 0x118B000
+	0x02D02C64 MOV X20, X2
+	0x02D02C68 MOV X21, X1
+	0x02D02C6C LDRB W8, [X22 + 0x991]
+	0x02D02C70 MOV X19, X0
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Object..ctor, X0
+	008 Move [X20+16], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 Move X20, [X31+16]
+	012 Move X19, [X31+24]
+	013 Move X30, [X31+32]
+	014 Call 0x19C9BAC
+	015 Return 
+
+Method: System.String get_TypeName()
+
+Disassembly:
+	0x02D02C74 TBNZ X8, 0x0, 0x2D02C8C
+	0x02D02C78 ADRP X0, 0xEE7000
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+

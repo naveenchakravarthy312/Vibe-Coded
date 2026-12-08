@@ -1,0 +1,928 @@
+Type: UnityEngine.UIElements.Experimental.Easing
+
+Method: System.Single Linear(System.Single t)
+
+Disassembly:
+	0x038ADB28 LDP X30, X21, [X31], #0x20
+
+ISIL:
+	001 Return V0
+
+Method: System.Single InSine(System.Single t)
+
+Disassembly:
+	0x038ADB2C RET
+	0x038ADB30 BL 0x19C5E78
+	0x038ADB34 STP X30, X21, [X31 - 0x20]!
+	0x038ADB38 STP X20, X19, [X31 + 0x10]
+	0x038ADB3C LDRB W8, [X0 + 0x2D]
+	0x038ADB40 CBZ W8, 0x38ADB50
+	0x038ADB44 LDRB W8, [X0 + 0x2E]
+	0x038ADB48 MOV X19, X0
+	0x038ADB4C CBZ W8, 0x38ADB5C
+	0x038ADB50 LDP X20, X19, [X31 + 0x10]
+	0x038ADB54 LDP X30, X21, [X31], #0x20
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move S1, -1
+	003 Add S0, S0, S1
+	004 Move S1, [48268920]
+	005 Multiply S0, S0, S1
+	006 Call 0x39BEF90
+	007 Move S1, 1
+	008 Add S0, S0, S1
+	009 Move X30, [X31+16]
+	010 Return V0
+
+Method: System.Single OutSine(System.Single t)
+
+Disassembly:
+	0x038ADB58 RET
+	0x038ADB5C AND W8, W1, 0x1
+	0x038ADB60 STRB W8, [X19 + 0x2E]
+	0x038ADB64 TBNZ X1, 0x0, 0x38ADBF4
+
+ISIL:
+	001 Move S1, [48268920]
+	002 Multiply S0, S0, S1
+	003 Call 0x39BEF90
+	004 Return V0
+
+Method: System.Single InOutSine(System.Single t)
+
+Disassembly:
+	0x038ADB68 LDR X0, [X19 + 0x58]
+	0x038ADB6C CBZ X0, 0x38ADC80
+	0x038ADB70 MOV X1, X31
+	0x038ADB74 BL 0x38DF5DC
+	0x038ADB78 LDR X8, [X19 + 0x48]
+	0x038ADB7C CBZ X8, 0x38ADC80
+	0x038ADB80 LDRB W9, [X19 + 0x60]
+	0x038ADB84 MOV X1, X31
+	0x038ADB88 EOR W9, W9, 0x1
+	0x038ADB8C ADD W20, W0, W9
+	0x038ADB90 MOV X0, X8
+	0x038ADB94 BL 0x38DF5DC
+	0x038ADB98 MOV W8, W0
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move S1, -0.5
+	003 Add S0, S0, S1
+	004 Move S1, [48268608]
+	005 Multiply S0, S0, S1
+	006 Call 0x39BEF90
+	007 Move S1, 1
+	008 Add S0, S0, S1
+	009 Move S1, 0.5
+	010 Multiply S0, S0, S1
+	011 Move X30, [X31+16]
+	012 Return V0
+
+Method: System.Single InQuad(System.Single t)
+
+Disassembly:
+	0x038ADB9C LDR X0, [X19 + 0x48]
+	0x038ADBA0 CMP W8, W20
+
+ISIL:
+	001 Multiply S0, S0, S0
+	002 Return V0
+
+Method: System.Single OutQuad(System.Single t)
+
+Disassembly:
+	0x038ADBA4 CSET W8, LT
+	0x038ADBA8 CBZ X0, 0x38ADC80
+	0x038ADBAC MOV X1, X31
+	0x038ADBB0 SUB W20, W20, W8
+
+ISIL:
+	001 Move S1, 2
+	002 Subtract S1, S1, S0
+	003 Multiply S0, S1, S0
+	004 Return V0
+
+Method: System.Single InOutQuad(System.Single t)
+
+Disassembly:
+	0x038ADBB4 BL 0x38DF5DC
+	0x038ADBB8 CMP W0, W20
+	0x038ADBBC B.EQ 0x38ADBF4
+	0x038ADBC0 LDR X8, [X19 + 0x68]
+	0x038ADBC4 CBZ X8, 0x38ADC80
+	0x038ADBC8 LDR X0, [X19 + 0x48]
+	0x038ADBCC CBZ X0, 0x38ADC80
+	0x038ADBD0 LDR X21, [X8 + 0x30]
+	0x038ADBD4 MOV X1, X31
+	0x038ADBD8 BL 0x38DF5DC
+	0x038ADBDC CBZ X21, 0x38ADC80
+	0x038ADBE0 MOV W1, W0
+	0x038ADBE4 MOV X0, X21
+	0x038ADBE8 MOV W2, W20
+	0x038ADBEC MOV X3, X31
+	0x038ADBF0 BL 0x38E7208
+
+ISIL:
+	001 Add S0, S0, S0
+	002 Move S1, -1
+	003 Move S2, -3
+	004 Move S4, 0.5
+	005 Move S5, 1
+	006 Add S3, S0, S1
+	007 Add S2, S0, S2
+	008 NotImplemented "Instruction FCMP not yet implemented."
+	009 Multiply S2, S3, S2
+	010 Move S3, -0.5
+	011 Add S1, S2, S1
+	012 Multiply S2, S0, S0
+	013 Multiply S1, S1, S3
+	014 Multiply S2, S2, S4
+	015 NotImplemented "Instruction FCSEL not yet implemented."
+	016 Return V0
+
+Method: System.Single InCubic(System.Single t)
+
+Disassembly:
+	0x038ADBF4 MOV X20, X19
+	0x038ADBF8 LDR X0, [X20 + 0x38]!
+
+ISIL:
+	001 Move S1, 3
+	002 Call 0x39BEC90
+	003 Return V0
+
+Method: System.Single OutCubic(System.Single t)
+
+Disassembly:
+	0x038ADC04 BL 0x380A7C0
+	0x038ADC08 MOV X0, X20
+	0x038ADC0C MOV X1, X31
+	0x038ADC10 STR X31, [X19 + 0x38]
+	0x038ADC14 BL 0x19C5BAC
+	0x038ADC18 MOV X20, X19
+	0x038ADC1C LDR X0, [X20 + 0x40]!
+	0x038ADC20 CBZ X0, 0x38ADC2C
+	0x038ADC24 MOV X1, X31
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move S1, -1
+	003 Add S0, S0, S1
+	004 Move S1, 3
+	005 Call 0x39BEC90
+	006 Move S1, 1
+	007 Add S0, S0, S1
+	008 Move X30, [X31+16]
+	009 Return V0
+
+Method: System.Single InOutCubic(System.Single t)
+
+Disassembly:
+	0x038ADC60 CBZ X8, 0x38ADB50
+	0x038ADC64 MOV X1, X19
+	0x038ADC68 LDP X20, X19, [X31 + 0x10]
+	0x038ADC6C LDR X0, [X8 + 0x40]
+	0x038ADC70 LDR X2, [X8 + 0x28]
+	0x038ADC74 LDR X3, [X8 + 0x18]
+	0x038ADC78 LDP X30, X21, [X31], #0x20
+	0x038ADC7C BR X3
+	0x038ADC80 BL 0x19C5E78
+	0x038ADC84 STP X30, X21, [X31 - 0x20]!
+	0x038ADC88 STP X20, X19, [X31 + 0x10]
+	0x038ADC8C ADRP X21, 0x5E9000
+	0x038ADC90 MOV X20, X1
+	0x038ADC94 MOV X19, X0
+	0x038ADC98 LDRB W8, [X21 + 0x605]
+	0x038ADC9C TBNZ X8, 0x0, 0x38ADCB4
+	0x038ADCA0 ADRP X0, 0x334000
+	0x038ADCA4 LDR X0, [X0 + 0xC68]
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Add S0, S0, S0
+	003 Move S1, 1
+	004 NotImplemented "Instruction FCMP not yet implemented."
+	005 Move S1, 3
+	006 Call 0x39BEC90
+	007 Move S1, -2
+	008 Add S0, S0, S1
+	009 Move S1, 3
+	010 Call 0x39BEC90
+	011 Move S1, 2
+	012 Add S0, S0, S1
+	013 Move S1, 0.5
+	014 Multiply S0, S0, S1
+	015 Move X30, [X31+16]
+	016 Return V0
+
+Method: System.Single InPower(System.Single t, System.Int32 power)
+
+Disassembly:
+	0x038ADBFC CBZ X0, 0x38ADC08
+	0x038ADC00 MOV X1, X31
+
+ISIL:
+	001 NotImplemented "Instruction SCVTF not yet implemented."
+	002 Call 0x39BEC90
+	003 Return V0
+
+Method: System.Single OutPower(System.Single t, System.Int32 power)
+
+Disassembly:
+	0x038ADC28 BL 0x380A7C0
+	0x038ADC2C MOV X0, X20
+	0x038ADC30 MOV X1, X31
+	0x038ADC34 STR X31, [X19 + 0x40]
+	0x038ADC38 BL 0x19C5BAC
+	0x038ADC3C MOV X20, X19
+	0x038ADC40 MOV X1, X31
+	0x038ADC44 STR X31, [X20 + 0x48]!
+	0x038ADC48 MOV X0, X20
+	0x038ADC4C BL 0x19C5BAC
+	0x038ADC50 LDURB W8, [X20 - 0x1B]
+	0x038ADC54 CBZ W8, 0x38ADB50
+	0x038ADC58 LDR X8, [X19 + 0x78]
+	0x038ADC5C STRB W31, [X19 + 0x2D]
+
+ISIL:
+	001 Move [X31-16], D8
+	002 Move [X31+8], X30
+	003 Move S1, 1
+	004 Move S2, -1
+	005 And W31, W0, 1
+	006 NotImplemented "Instruction FCSEL not yet implemented."
+	007 Add S0, S0, S2
+	008 NotImplemented "Instruction SCVTF not yet implemented."
+	009 Call 0x39BEC90
+	010 Add S0, S0, S8
+	011 Move X30, [X31+8]
+	012 Multiply S0, S8, S0
+	013 Move V8, [X31+16]
+	014 Return V0
+
+Method: System.Single InOutPower(System.Single t, System.Int32 power)
+
+Disassembly:
+	0x038ADCA8 BL 0x19C5C00
+	0x038ADCAC MOVZ W8, 0x1
+	0x038ADCB0 STRB W8, [X21 + 0x605]
+	0x038ADCB4 CBZ X20, 0x38ADCEC
+	0x038ADCB8 LDR W8, [X20 + 0x6C]
+	0x038ADCBC CMP W8, 0x1B
+	0x038ADCC0 B.NE 0x38ADCE0
+	0x038ADCC4 LDRB W8, [X19 + 0x2D]
+	0x038ADCC8 CBZ W8, 0x38ADCE0
+	0x038ADCCC MOV X0, X19
+	0x038ADCD0 LDP X20, X19, [X31 + 0x10]
+	0x038ADCD4 MOVZ W1, 0x1
+	0x038ADCD8 LDP X30, X21, [X31], #0x20
+	0x038ADCDC B 0x38ADB34
+	0x038ADCE0 LDP X20, X19, [X31 + 0x10]
+	0x038ADCE4 LDP X30, X21, [X31], #0x20
+	0x038ADCE8 RET
+	0x038ADCEC BL 0x19C5E78
+	0x038ADCF0 SUB X31, X31, 0x60
+	0x038ADCF4 STP D9, D8, [X31 + 0x20]
+	0x038ADCF8 STR X30, [X31 + 0x30]
+	0x038ADCFC STP X22, X21, [X31 + 0x40]
+	0x038ADD00 STP X20, X19, [X31 + 0x50]
+	0x038ADD04 FMOV S8, S0
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Add S0, S0, S0
+	004 Move S1, 1
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 NotImplemented "Instruction SCVTF not yet implemented."
+	007 Call 0x39BEC90
+	008 Move S1, 0.5
+	009 Multiply S0, S0, S1
+	010 Move S1, -2
+	011 And W31, W0, 1
+	012 Move TEMP, 0
+	013 Not TEMP
+	014 Move W8, TEMP
+	015 NotImplemented "Instruction CSNEG not yet implemented."
+	016 Add S0, S0, S1
+	017 NotImplemented "Instruction SCVTF not yet implemented."
+	018 Call 0x39BEC90
+	019 Move W8, W19
+	020 ShiftRight W8, 31
+	021 And W8, W8, 0x3FFFFFFF
+	022 NotImplemented "Instruction SCVTF not yet implemented."
+	023 NotImplemented "Instruction SCVTF not yet implemented."
+	024 Add S0, S0, S1
+	025 Multiply S0, S2, S0
+	026 Move X30, [X31+16]
+	027 Move X19, [X31+24]
+	028 Return V0
+
+Method: System.Single InBounce(System.Single t)
+
+Disassembly:
+	0x038ADD08 ADRP X20, 0x5E9000
+	0x038ADD0C MOV X19, X0
+	0x038ADD10 LDRB W8, [X20 + 0x609]
+	0x038ADD14 TBNZ X8, 0x0, 0x38ADD74
+	0x038ADD18 ADRP X0, 0x327000
+	0x038ADD1C LDR X0, [X0 + 0xD60]
+	0x038ADD20 BL 0x19C5C00
+	0x038ADD24 ADRP X0, 0x334000
+	0x038ADD28 LDR X0, [X0 + 0x10]
+
+ISIL:
+	001 Move [X31-16], D8
+	002 Move [X31+8], X30
+	003 Move S8, 1
+	004 Subtract S0, S8, S0
+	005 Call Easing.OutBounce, V0
+	006 Move X30, [X31+8]
+	007 Subtract S0, S8, S0
+	008 Move V8, [X31+16]
+	009 Return V0
+
+Method: System.Single OutBounce(System.Single t)
+
+Disassembly:
+	0x038ADD2C BL 0x19C5C00
+	0x038ADD30 ADRP X0, 0x334000
+	0x038ADD34 LDR X0, [X0 + 0x18]
+	0x038ADD38 BL 0x19C5C00
+	0x038ADD3C ADRP X0, 0x328000
+	0x038ADD40 LDR X0, [X0 + 0x588]
+	0x038ADD44 BL 0x19C5C00
+	0x038ADD48 ADRP X0, 0x381000
+	0x038ADD4C LDR X0, [X0 + 0x5E0]
+	0x038ADD50 BL 0x19C5C00
+	0x038ADD54 ADRP X0, 0x381000
+	0x038ADD58 LDR X0, [X0 + 0x5C8]
+	0x038ADD5C BL 0x19C5C00
+	0x038ADD60 ADRP X0, 0x381000
+	0x038ADD64 LDR X0, [X0 + 0x648]
+	0x038ADD68 BL 0x19C5C00
+	0x038ADD6C MOVZ W8, 0x1
+	0x038ADD70 STRB W8, [X20 + 0x609]
+	0x038ADD74 LDR X8, [X19 + 0x68]
+	0x038ADD78 STR X31, [X31 + 0x38]
+	0x038ADD7C STR X31, [X31 + 0x18]
+	0x038ADD80 CBZ X8, 0x38AE0F0
+	0x038ADD84 LDR X0, [X8 + 0x30]
+	0x038ADD88 CBZ X0, 0x38AE0F0
+	0x038ADD8C MOV X1, X31
+	0x038ADD90 BL 0x38DF754
+	0x038ADD94 CBZ X0, 0x38AE0F0
+	0x038ADD98 ADRP X10, 0x334000
+	0x038ADD9C LDR X8, [X0]
+	0x038ADDA0 MOV X20, X0
+	0x038ADDA4 LDR X10, [X10 + 0x10]
+	0x038ADDA8 LDRH W9, [X8 + 0x12E]
+	0x038ADDAC LDR X1, [X10]
+	0x038ADDB0 CBZ X9, 0x38ADDD4
+	0x038ADDB4 LDR X10, [X8 + 0xB0]
+	0x038ADDB8 ADD X10, X10, 0x8
+	0x038ADDBC LDUR X11, [X10 - 0x8]
+	0x038ADDC0 CMP X11, X1
+	0x038ADDC4 B.EQ 0x38ADDE4
+	0x038ADDC8 SUBS X9, X9, 0x1
+	0x038ADDCC ADD X10, X10, 0x10
+	0x038ADDD0 B.NE 0x38ADDBC
+	0x038ADDD4 MOV X0, X20
+	0x038ADDD8 MOV W2, W31
+	0x038ADDDC BL 0x19FF14C
+	0x038ADDE0 B 0x38ADDF0
+
+ISIL:
+	001 Move S1, [48269136]
+	002 NotImplemented "Instruction FCMP not yet implemented."
+	003 Move W8, 0x40F20000
+	004 Move S1, W8
+	005 Multiply S1, S0, S1
+	006 Multiply S0, S1, S0
+	007 Return V0
+	008 Move S1, [48269180]
+	009 NotImplemented "Instruction FCMP not yet implemented."
+	010 Move S1, [48268656]
+	011 Move W8, 0x40F20000
+	012 Add S0, S0, S1
+	013 Move S1, W8
+	014 Multiply S1, S0, S1
+	015 Multiply S0, S0, S1
+	016 Move S1, 0.75
+	017 Move S1, [48269284]
+	018 NotImplemented "Instruction FCMP not yet implemented."
+	019 Move S1, [48269020]
+	020 Move W8, 0x40F20000
+	021 Add S0, S0, S1
+	022 Move S1, W8
+	023 Multiply S1, S0, S1
+	024 Multiply S0, S0, S1
+	025 Move S1, 0.9375
+	026 Move S1, [48268552]
+	027 Move W8, 0x40F20000
+	028 Add S0, S0, S1
+	029 Move S1, W8
+	030 Move W8, 0x3F7C0000
+	031 Multiply S1, S0, S1
+	032 Multiply S0, S0, S1
+	033 Move S1, W8
+	034 Add S0, S0, S1
+	035 Return V0
+
+Method: System.Single InOutBounce(System.Single t)
+
+Disassembly:
+	0x038ADDE4 LDRSW X9, [X10]
+	0x038ADDE8 ADD X8, X8, X9, 0x4, LSL
+	0x038ADDEC ADD X0, X8, 0x138
+	0x038ADDF0 LDP X8, X1, [X0]
+	0x038ADDF4 MOV X0, X20
+	0x038ADDF8 BLR X8
+	0x038ADDFC ADD X8, X31, 0x38
+	0x038ADE00 STR X0, [X31 + 0x38]
+	0x038ADE04 STP X31, X8, [X31 + 0x8]
+	0x038ADE08 CBZ X0, 0x38ADF24
+	0x038ADE0C MOVI D9, 0x0
+	0x038ADE10 ADRP X21, 0x328000
+	0x038ADE14 ADRP X22, 0x334000
+	0x038ADE18 LDR X21, [X21 + 0x588]
+	0x038ADE1C LDR X22, [X22 + 0x18]
+	0x038ADE20 MOV X20, X0
+	0x038ADE24 LDR X8, [X20]
+	0x038ADE28 LDR X1, [X21]
+	0x038ADE2C LDRH W9, [X8 + 0x12E]
+	0x038ADE30 CBZ X9, 0x38ADE54
+	0x038ADE34 LDR X10, [X8 + 0xB0]
+
+ISIL:
+	001 Move [X31-32], D9
+	002 Move [X31-24], D8
+	003 Move [X31+16], X30
+	004 Move S8, 0.5
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 Add S0, S0, S0
+	007 Move S9, 1
+	008 Subtract S0, S9, S0
+	009 Call Easing.OutBounce, V0
+	010 Subtract S0, S9, S0
+	011 Multiply S0, S0, S8
+	012 Move S1, -0.5
+	013 Add S0, S0, S1
+	014 Add S0, S0, S0
+	015 Call Easing.OutBounce, V0
+	016 Multiply S0, S0, S8
+	017 Add S0, S0, S8
+	018 Move X30, [X31+16]
+	019 Move D9, [X31+32]
+	020 Move D8, [X31+40]
+	021 Return V0
+
+Method: System.Single InElastic(System.Single t)
+
+Disassembly:
+	0x038ADE38 ADD X10, X10, 0x8
+	0x038ADE3C LDUR X11, [X10 - 0x8]
+	0x038ADE40 CMP X11, X1
+	0x038ADE44 B.EQ 0x38ADE64
+	0x038ADE48 SUBS X9, X9, 0x1
+	0x038ADE4C ADD X10, X10, 0x10
+	0x038ADE50 B.NE 0x38ADE3C
+	0x038ADE54 MOV X0, X20
+	0x038ADE58 MOV W2, W31
+	0x038ADE5C BL 0x19FF14C
+	0x038ADE60 B 0x38ADE70
+	0x038ADE64 LDRSW X9, [X10]
+	0x038ADE68 ADD X8, X8, X9, 0x4, LSL
+	0x038ADE6C ADD X0, X8, 0x138
+	0x038ADE70 LDP X8, X1, [X0]
+	0x038ADE74 MOV X0, X20
+	0x038ADE78 BLR X8
+	0x038ADE7C TBZ X0, 0x0, 0x38ADF28
+	0x038ADE80 LDR X20, [X31 + 0x38]
+	0x038ADE84 CBZ X20, 0x38AE0EC
+	0x038ADE88 LDR X8, [X20]
+	0x038ADE8C LDR X1, [X22]
+	0x038ADE90 LDRH W9, [X8 + 0x12E]
+	0x038ADE94 CBZ X9, 0x38ADEB8
+	0x038ADE98 LDR X10, [X8 + 0xB0]
+	0x038ADE9C ADD X10, X10, 0x8
+	0x038ADEA0 LDUR X11, [X10 - 0x8]
+	0x038ADEA4 CMP X11, X1
+	0x038ADEA8 B.EQ 0x38ADEC8
+	0x038ADEAC SUBS X9, X9, 0x1
+
+ISIL:
+	001 NotImplemented "Instruction MOVI not yet implemented."
+	002 NotImplemented "Instruction FCMP not yet implemented."
+	003 Move S1, 1
+	004 NotImplemented "Instruction FCMP not yet implemented."
+	005 Move [X31-16], D8
+	006 Move [X31+8], X30
+	007 Move S1, -1
+	008 Add S8, S0, S1
+	009 Move S0, 10
+	010 Multiply S0, S8, S0
+	011 Call 0x39BEFA0
+	012 Move S1, [48269132]
+	013 Move S2, [48268688]
+	014 Add S1, S8, S1
+	015 Move S8, S0
+	016 Multiply S1, S1, S2
+	017 Move S2, [48268652]
+	018 NotImplemented "Instruction FDIV not yet implemented."
+	019 Move S0, S1
+	020 Call 0x39BEF90
+	021 Multiply S1, S0, S8
+	022 Move X30, [X31+8]
+	023 Move V8, [X31+16]
+	024 Move S0, S1
+	025 Return V0
+
+Method: System.Single OutElastic(System.Single t)
+
+Disassembly:
+	0x038ADEB0 ADD X10, X10, 0x10
+	0x038ADEB4 B.NE 0x38ADEA0
+	0x038ADEB8 MOV X0, X20
+	0x038ADEBC MOV W2, W31
+	0x038ADEC0 BL 0x19FF14C
+	0x038ADEC4 B 0x38ADED4
+	0x038ADEC8 LDRSW X9, [X10]
+	0x038ADECC ADD X8, X8, X9, 0x4, LSL
+	0x038ADED0 ADD X0, X8, 0x138
+	0x038ADED4 LDP X8, X1, [X0]
+	0x038ADED8 MOV X0, X20
+	0x038ADEDC BLR X8
+	0x038ADEE0 MOV X20, X0
+	0x038ADEE4 LDR X0, [X19 + 0x68]
+	0x038ADEE8 CBZ X0, 0x38AE0E8
+	0x038ADEEC MOV X1, X20
+	0x038ADEF0 MOV X2, X31
+	0x038ADEF4 BL 0x38E330C
+	0x038ADEF8 FADD S9, S9, S0
+	0x038ADEFC LDUR X8, [X19 + 0x48]
+	0x038ADF00 FCMP S9, S8
+	0x038ADF04 CCMP X8, 0x0, 0x0, GT
+	0x038ADF08 B.NE 0x38ADF1C
+	0x038ADF0C STUR X20, [X19 + 0x48]
+	0x038ADF10 ADD X0, X19, 0x48
+	0x038ADF14 MOV X1, X20
+	0x038ADF18 BL 0x19C5BAC
+	0x038ADF1C LDR X20, [X31 + 0x38]
+	0x038ADF20 CBNZ X20, 0x38ADE24
+	0x038ADF24 BL 0x19C5E78
+
+ISIL:
+	001 Move [X31-16], D8
+	002 Move [X31+8], X30
+	003 Move S8, S0
+	004 NotImplemented "Instruction MOVI not yet implemented."
+	005 NotImplemented "Instruction FCMP not yet implemented."
+	006 Move S0, 1
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Move S0, -10
+	009 Multiply S0, S8, S0
+	010 Call 0x39BEFA0
+	011 Move S1, [48269132]
+	012 Move S2, [48269308]
+	013 Add S1, S8, S1
+	014 Move S8, S0
+	015 Multiply S1, S1, S2
+	016 Move S2, [48268652]
+	017 NotImplemented "Instruction FDIV not yet implemented."
+	018 Move S0, S1
+	019 Call 0x39BEF90
+	020 Multiply S0, S8, S0
+	021 Move S1, 1
+	022 Add S0, S0, S1
+	023 Move X30, [X31+8]
+	024 Move V8, [X31+16]
+	025 Return V0
+
+Method: System.Single InOutElastic(System.Single t)
+
+Disassembly:
+	0x038ADF28 MOV X20, X31
+	0x038ADF2C MOVZ W22, 0x6
+	0x038ADF30 ADD X8, X31, 0x38
+	0x038ADF34 LDR X21, [X8]
+	0x038ADF38 CBZ X21, 0x38ADF9C
+	0x038ADF3C ADRP X10, 0x327000
+	0x038ADF40 LDR X8, [X21]
+	0x038ADF44 LDR X10, [X10 + 0xD60]
+	0x038ADF48 LDRH W9, [X8 + 0x12E]
+	0x038ADF4C LDR X1, [X10]
+	0x038ADF50 CBZ X9, 0x38ADF74
+	0x038ADF54 LDR X10, [X8 + 0xB0]
+	0x038ADF58 ADD X10, X10, 0x8
+	0x038ADF5C LDUR X11, [X10 - 0x8]
+	0x038ADF60 CMP X11, X1
+	0x038ADF64 B.EQ 0x38ADF84
+	0x038ADF68 SUBS X9, X9, 0x1
+	0x038ADF6C ADD X10, X10, 0x10
+	0x038ADF70 B.NE 0x38ADF5C
+	0x038ADF74 MOV X0, X21
+	0x038ADF78 MOV W2, W31
+	0x038ADF7C BL 0x19FF14C
+	0x038ADF80 B 0x38ADF90
+	0x038ADF84 LDRSW X9, [X10]
+	0x038ADF88 ADD X8, X8, X9, 0x4, LSL
+	0x038ADF8C ADD X0, X8, 0x138
+	0x038ADF90 LDP X8, X1, [X0]
+	0x038ADF94 MOV X0, X21
+	0x038ADF98 BLR X8
+	0x038ADF9C CBNZ X20, 0x38AE0F4
+	0x038ADFA0 CMP W22, 0x6
+	0x038ADFA4 B.EQ 0x38ADFAC
+	0x038ADFA8 CBNZ W22, 0x38AE0D0
+	0x038ADFAC ADRP X20, 0x381000
+	0x038ADFB0 ADRP X21, 0x381000
+	0x038ADFB4 LDR X20, [X20 + 0x5C8]
+	0x038ADFB8 LDRB W8, [X19 + 0x2D]
+	0x038ADFBC LDR X21, [X21 + 0x5E0]
+	0x038ADFC0 CBNZ W8, 0x38ADFE8
+	0x038ADFC4 LDR X8, [X19 + 0x78]
+	0x038ADFC8 MOVZ W9, 0x1
+	0x038ADFCC STRB W9, [X19 + 0x2D]
+	0x038ADFD0 CBZ X8, 0x38ADFE8
+	0x038ADFD4 LDR X9, [X8 + 0x18]
+	0x038ADFD8 LDR X0, [X8 + 0x40]
+	0x038ADFDC MOV X1, X19
+	0x038ADFE0 LDR X2, [X8 + 0x28]
+	0x038ADFE4 BLR X9
+	0x038ADFE8 LDR X0, [X20]
+	0x038ADFEC STR S8, [X19 + 0x28]
+	0x038ADFF0 BL 0x19C5E68
+	0x038ADFF4 MOV X20, X0
+	0x038ADFF8 BL 0x38AC5FC
+	0x038ADFFC MOV X0, X19
+	0x038AE000 MOV X1, X20
+	0x038AE004 STR X20, [X0 + 0x38]!
+	0x038AE008 BL 0x19C5BAC
+	0x038AE00C LDR X0, [X21]
+	0x038AE010 BL 0x19C5E68
+	0x038AE014 MOV X20, X0
+	0x038AE018 BL 0x38AC744
+	0x038AE01C MOV X21, X19
+	0x038AE020 MOV X1, X20
+	0x038AE024 STR X20, [X21 + 0x40]!
+	0x038AE028 MOV X0, X21
+	0x038AE02C BL 0x19C5BAC
+	0x038AE030 LDUR X8, [X21 - 0x10]
+
+ISIL:
+	001 Move [X31-16], D8
+	002 Move [X31+8], X30
+	003 Move S1, 0.5
+	004 NotImplemented "Instruction FCMP not yet implemented."
+	005 Add S0, S0, S0
+	006 NotImplemented "Instruction MOVI not yet implemented."
+	007 NotImplemented "Instruction FCMP not yet implemented."
+	008 Move S1, 1
+	009 NotImplemented "Instruction FCMP not yet implemented."
+	010 Move S1, 0.5
+	011 Move S1, -1
+	012 Add S8, S0, S1
+	013 Move S0, 10
+	014 Multiply S0, S8, S0
+	015 Call 0x39BEFA0
+	016 Move S1, [48269132]
+	017 Move S2, [48269308]
+	018 Add S1, S8, S1
+	019 Move S8, S0
+	020 Multiply S1, S1, S2
+	021 Move S2, [48268652]
+	022 NotImplemented "Instruction FDIV not yet implemented."
+	023 Move S0, S1
+	024 Call 0x39BEF90
+	025 Multiply S0, S0, S8
+	026 Move S1, -0.5
+	027 Multiply S1, S0, S1
+	028 Move S2, -0.5
+	029 Add S0, S0, S2
+	030 Add S8, S0, S0
+	031 NotImplemented "Instruction FCMP not yet implemented."
+	032 Move S1, 1
+	033 NotImplemented "Instruction FCMP not yet implemented."
+	034 Move S0, -10
+	035 Multiply S0, S8, S0
+	036 Call 0x39BEFA0
+	037 Move S1, [48269132]
+	038 Move S2, [48269308]
+	039 Add S1, S8, S1
+	040 Move S8, S0
+	041 Multiply S1, S1, S2
+	042 Move S2, [48268652]
+	043 NotImplemented "Instruction FDIV not yet implemented."
+	044 Move S0, S1
+	045 Call 0x39BEF90
+	046 Multiply S0, S8, S0
+	047 Move S1, 1
+	048 Add S0, S0, S1
+	049 Move S1, 0.5
+	050 Multiply S0, S0, S1
+	051 Add S1, S0, S1
+	052 Move X30, [X31+8]
+	053 Move S0, S1
+	054 Move V8, [X31+16]
+	055 Return V0
+
+Method: System.Single InBack(System.Single t)
+
+Disassembly:
+	0x038AE034 CBZ X8, 0x38AE0F0
+	0x038AE038 LDR X8, [X8 + 0x440]
+	0x038AE03C LDR X1, [X19 + 0x38]
+	0x038AE040 ADD X0, X31, 0x18
+	0x038AE044 MOV X2, X31
+	0x038AE048 STR X8, [X31 + 0x18]
+	0x038AE04C BL 0x380DA3C
+	0x038AE050 LDR X0, [X19 + 0x30]
+	0x038AE054 CBZ X0, 0x38AE0F0
+
+ISIL:
+	001 Move S1, [48272564]
+	002 Move S2, [48273344]
+	003 Multiply S1, S0, S1
+	004 Multiply S0, S0, S0
+	005 Add S1, S1, S2
+	006 Multiply S0, S0, S1
+	007 Return V0
+
+Method: System.Single OutBack(System.Single t)
+
+Disassembly:
+	0x038AE058 ADRP X8, 0x380000
+	0x038AE05C LDR X8, [X8 + 0x648]
+	0x038AE060 LDR X1, [X8]
+	0x038AE064 BL 0x1FF458C
+	0x038AE068 CBZ X0, 0x38AE078
+	0x038AE06C MOV X1, X31
+	0x038AE070 BL 0x37FE6CC
+	0x038AE074 CBNZ X0, 0x38AE080
+	0x038AE078 LDR X0, [X19 + 0x30]
+	0x038AE07C CBZ X0, 0x38AE0F0
+	0x038AE080 LDR X8, [X0 + 0x440]
+	0x038AE084 LDR X1, [X19 + 0x40]
+
+ISIL:
+	001 Move S1, 1
+	002 Move S2, [48272564]
+	003 Move S3, [48273344]
+	004 Subtract S0, S1, S0
+	005 Multiply S2, S0, S2
+	006 Multiply S0, S0, S0
+	007 Add S2, S2, S3
+	008 Multiply S0, S0, S2
+	009 Subtract S0, S1, S0
+	010 Return V0
+
+Method: System.Single InOutBack(System.Single t)
+
+Disassembly:
+	0x038AE088 ADD X0, X31, 0x18
+	0x038AE08C MOV X2, X31
+	0x038AE090 STR X8, [X31 + 0x18]
+	0x038AE094 BL 0x380DA3C
+	0x038AE098 LDR X0, [X19 + 0x68]
+	0x038AE09C CBZ X0, 0x38AE0F0
+	0x038AE0A0 LDR X1, [X19 + 0x48]
+	0x038AE0A4 MOV X2, X31
+	0x038AE0A8 BL 0x38E4978
+	0x038AE0AC LDR X0, [X19 + 0x68]
+	0x038AE0B0 STR S0, [X19 + 0x50]
+	0x038AE0B4 CBZ X0, 0x38AE0F0
+	0x038AE0B8 LDR X1, [X19 + 0x48]
+	0x038AE0BC MOV X2, X31
+	0x038AE0C0 BL 0x38E330C
+	0x038AE0C4 MOV X0, X19
+	0x038AE0C8 STR S0, [X19 + 0x54]
+	0x038AE0CC BL 0x38AE160
+	0x038AE0D0 LDP X20, X19, [X31 + 0x50]
+	0x038AE0D4 LDR X30, [X31 + 0x30]
+	0x038AE0D8 LDP X22, X21, [X31 + 0x40]
+	0x038AE0DC LDP D9, D8, [X31 + 0x20]
+	0x038AE0E0 ADD X31, X31, 0x60
+	0x038AE0E4 RET
+	0x038AE0E8 BL 0x19C5E78
+	0x038AE0EC BL 0x19C5E78
+	0x038AE0F0 BL 0x19C5E78
+	0x038AE0F4 MOV X0, X20
+	0x038AE0F8 BL 0x19C5E70
+	0x038AE0FC B 0x38AE114
+	0x038AE100 B 0x38AE114
+
+ISIL:
+	001 Move S1, 0.5
+	002 NotImplemented "Instruction FCMP not yet implemented."
+	003 Add S0, S0, S0
+	004 Move S2, [48272564]
+	005 Move S3, [48273344]
+	006 Multiply S2, S0, S2
+	007 Multiply S0, S0, S0
+	008 Add S2, S2, S3
+	009 Multiply S0, S0, S2
+	010 Multiply S0, S0, S1
+	011 Return V0
+	012 Move S2, -0.5
+	013 Move S3, [48272564]
+	014 Move S4, [48273344]
+	015 Add S0, S0, S2
+	016 Move S2, 1
+	017 Add S0, S0, S0
+	018 Subtract S0, S2, S0
+	019 Multiply S3, S0, S3
+	020 Multiply S0, S0, S0
+	021 Add S3, S3, S4
+	022 Multiply S0, S0, S3
+	023 Subtract S0, S2, S0
+	024 Multiply S0, S0, S1
+	025 Add S0, S0, S1
+	026 Return V0
+
+Method: System.Single InCirc(System.Single t)
+
+Disassembly:
+	0x038AE104 B 0x38AE114
+	0x038AE108 B 0x38AE114
+	0x038AE10C B 0x38AE114
+	0x038AE110 B 0x38AE114
+	0x038AE114 MOV X20, X0
+	0x038AE118 CMP W1, 0x1
+	0x038AE11C B.NE 0x38AE144
+	0x038AE120 MOV X0, X20
+
+ISIL:
+	001 Multiply S0, S0, S0
+	002 Move S1, 1
+	003 Subtract S0, S1, S0
+	004 Move S1, -1
+	005 NotImplemented "Instruction FSQRT not yet implemented."
+	006 Add S0, S0, S1
+	007 NotImplemented "Instruction FNEG not yet implemented."
+	008 Return V0
+
+Method: System.Single OutCirc(System.Single t)
+
+Disassembly:
+	0x038AE124 BL 0x39BAC10
+	0x038AE128 LDR X20, [X0]
+	0x038AE12C STR X20, [X31 + 0x8]
+	0x038AE130 BL 0x39BAC20
+	0x038AE134 LDR X8, [X31 + 0x10]
+	0x038AE138 MOV W22, W31
+	0x038AE13C B 0x38ADF34
+
+ISIL:
+	001 Move S1, -1
+	002 Add S0, S0, S1
+	003 Move S1, 1
+	004 Multiply S0, S0, S0
+	005 Subtract S0, S1, S0
+	006 NotImplemented "Instruction FSQRT not yet implemented."
+	007 Return V0
+
+Method: System.Single InOutCirc(System.Single t)
+
+Disassembly:
+	0x038AE140 MOV X20, X0
+	0x038AE144 ADD X0, X31, 0x8
+	0x038AE148 BL 0x177D1D4
+	0x038AE14C MOV X0, X20
+	0x038AE150 BL 0x1AB470C
+	0x038AE154 BL 0x177D140
+	0x038AE158 STR S0, [X0 + 0x28]
+	0x038AE15C B 0x38AE160
+	0x038AE160 SUB X31, X31, 0x60
+	0x038AE164 STR D8, [X31 + 0x20]
+	0x038AE168 STR X30, [X31 + 0x28]
+	0x038AE16C STP X24, X23, [X31 + 0x30]
+	0x038AE170 STP X22, X21, [X31 + 0x40]
+	0x038AE174 STP X20, X19, [X31 + 0x50]
+	0x038AE178 ADRP X20, 0x5E8000
+	0x038AE17C MOV X19, X0
+	0x038AE180 LDRB W8, [X20 + 0x60B]
+	0x038AE184 TBNZ X8, 0x0, 0x38AE1C0
+
+ISIL:
+	001 Add S0, S0, S0
+	002 Move S1, -2
+	003 Move S2, 1
+	004 Add S1, S0, S1
+	005 Multiply S3, S0, S0
+	006 NotImplemented "Instruction FCMP not yet implemented."
+	007 Multiply S1, S1, S1
+	008 NotImplemented "Instruction FCSEL not yet implemented."
+	009 Move S1, -1
+	010 Move S3, -0.5
+	011 NotImplemented "Instruction FCSEL not yet implemented."
+	012 Subtract S0, S2, S0
+	013 Move S2, 0.5
+	014 NotImplemented "Instruction FCSEL not yet implemented."
+	015 NotImplemented "Instruction FSQRT not yet implemented."
+	016 Add S0, S0, S1
+	017 Multiply S0, S0, S2
+	018 Return V0
+

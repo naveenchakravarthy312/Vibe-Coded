@@ -1,0 +1,24 @@
+Type: System.Xml.LineInfo
+
+Method: System.Void .ctor(System.Int32 lineNo, System.Int32 linePos)
+
+Disassembly:
+	0x0332E428 BL 0x39BAC10
+	0x0332E42C MOV X20, X0
+
+ISIL:
+	001 Move [X0], W1
+	002 Move [X0+4], W2
+	003 Return 
+
+Method: System.Void Set(System.Int32 lineNo, System.Int32 linePos)
+
+Disassembly:
+	0x0332E430 ADRP X0, 0x8D9000
+	0x0332E434 LDR X0, [X0 + 0x588]
+
+ISIL:
+	001 Move [X0], W1
+	002 Move [X0+4], W2
+	003 Return 
+

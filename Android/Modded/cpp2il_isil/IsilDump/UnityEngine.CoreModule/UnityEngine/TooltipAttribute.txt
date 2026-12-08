@@ -1,0 +1,37 @@
+Type: UnityEngine.TooltipAttribute
+
+Method: System.Void .ctor(System.String tooltip)
+
+Disassembly:
+	0x036DF5B0 BL 0x19C5E78
+	0x036DF5B4 STP X30, X21, [X31 - 0x20]!
+	0x036DF5B8 STP X20, X19, [X31 + 0x10]
+	0x036DF5BC ADRP X21, 0x7B4000
+	0x036DF5C0 MOV W19, W1
+	0x036DF5C4 MOV X20, X0
+	0x036DF5C8 LDR X2, [X21 + 0xD18]
+	0x036DF5CC CBNZ X2, 0x36DF5E4
+	0x036DF5D0 ADRP X0, 0xFFFFFFFFFD3E2000
+	0x036DF5D4 ADD X0, X0, 0x146
+	0x036DF5D8 BL 0x19C5BC4
+	0x036DF5DC MOV X2, X0
+	0x036DF5E0 STR X0, [X21 + 0xD18]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X1
+	005 Move X1, X31
+	006 Move X20, X0
+	007 Call Attribute..ctor, X0
+	008 Move [X20+24], X19
+	009 Move X0, X20
+	010 Move X1, X19
+	011 NotImplemented "Instruction STURB not yet implemented."
+	012 Move X20, [X31+16]
+	013 Move X19, [X31+24]
+	014 Move X30, [X31+32]
+	015 Call 0x19C9BAC
+	016 Return 
+

@@ -1,0 +1,198 @@
+Type: UnityEngine.Purchasing.AppleTransactionSubscriptionInfo
+
+Method: UnityEngine.Purchasing.OfferType get_OfferType()
+
+Disassembly:
+	0x036112B8 LDR X10, [X8 + 0xB0]
+	0x036112BC ADD X10, X10, 0x8
+
+ISIL:
+	001 Move W0, [X0+16]
+	002 Return X0
+
+Method: System.String get_OfferId()
+
+Disassembly:
+	0x036112C0 LDUR X11, [X10 - 0x8]
+	0x036112C4 CMP X11, X1
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Nullable`1<System.Boolean> get_IsFree()
+
+Disassembly:
+	0x036112C8 B.EQ 0x36112E8
+	0x036112CC SUBS X9, X9, 0x1
+
+ISIL:
+	001 NotImplemented "Instruction LDRH not yet implemented."
+	002 Return X0
+
+Method: System.Nullable`1<System.DateTime> get_ExpirationDate()
+
+Disassembly:
+	0x036112D0 ADD X10, X10, 0x10
+	0x036112D4 B.NE 0x36112C0
+	0x036112D8 MOV X0, X20
+
+ISIL:
+	001 Move X8, [X0+40]
+	002 Move X1, [X0+48]
+	003 Move X0, X8
+	004 Return X0
+
+Method: System.Nullable`1<System.DateTime> get_RevocationDate()
+
+Disassembly:
+	0x036112DC MOVZ W2, 0x8
+	0x036112E0 BL 0x19FF14C
+	0x036112E4 B 0x36112F8
+
+ISIL:
+	001 Move X8, [X0+56]
+	002 Move X1, [X0+64]
+	003 Move X0, X8
+	004 Return X0
+
+Method: System.Nullable`1<System.DateTime> get_PurchaseDate()
+
+Disassembly:
+	0x036112E8 LDR W9, [X10]
+	0x036112EC ADD W9, W9, 0x8
+	0x036112F0 ADD X8, X8, W9, 0x4, SXTW
+
+ISIL:
+	001 Move X8, [X0+72]
+	002 Move X1, [X0+80]
+	003 Move X0, X8
+	004 Return X0
+
+Method: UnityEngine.Purchasing.AppleStoreProductType get_ProductType()
+
+Disassembly:
+	0x036112F4 ADD X0, X8, 0x138
+	0x036112F8 LDP X3, X2, [X0]
+
+ISIL:
+	001 Move W0, [X0+88]
+	002 Return X0
+
+Method: System.String get_RenewalProductId()
+
+Disassembly:
+	0x036112FC MOV X0, X20
+	0x03611300 MOV X1, X19
+
+ISIL:
+	001 Move X0, [X0+96]
+	002 Return X0
+
+Method: System.Void .ctor(UnityEngine.Purchasing.OfferType offerType, System.String offerId, System.Nullable`1<System.Boolean> isFree, System.Nullable`1<System.DateTime> expirationDate, System.Nullable`1<System.DateTime> revocationDate, System.Nullable`1<System.DateTime> purchaseDate, UnityEngine.Purchasing.AppleStoreProductType productType, System.String renewalProductId)
+
+Disassembly:
+	0x03611304 LDP X20, X19, [X31 + 0x10]
+	0x03611308 LDP X30, X21, [X31], #0x20
+	0x0361130C BR X3
+	0x03611310 BL 0x19C5E78
+	0x03611314 STR X30, [X31 - 0x20]!
+	0x03611318 STP X20, X19, [X31 + 0x10]
+	0x0361131C ADRP X20, 0x880000
+	0x03611320 MOV X19, X0
+	0x03611324 LDRB W8, [X20 + 0xF50]
+	0x03611328 TBNZ X8, 0x0, 0x3611340
+	0x0361132C ADRP X0, 0x60A000
+	0x03611330 LDR X0, [X0 + 0x790]
+	0x03611334 BL 0x19C5C00
+	0x03611338 MOVZ W8, 0x1
+	0x0361133C STRB W8, [X20 + 0xF50]
+	0x03611340 LDR X19, [X19 + 0x10]
+	0x03611344 CBZ X19, 0x36113B4
+	0x03611348 ADRP X10, 0x60A000
+	0x0361134C LDR X8, [X19]
+	0x03611350 LDR X10, [X10 + 0x790]
+	0x03611354 LDRH W9, [X8 + 0x12E]
+	0x03611358 LDR X1, [X10]
+	0x0361135C CBZ X9, 0x3611380
+	0x03611360 LDR X10, [X8 + 0xB0]
+	0x03611364 ADD X10, X10, 0x8
+	0x03611368 LDUR X11, [X10 - 0x8]
+	0x0361136C CMP X11, X1
+	0x03611370 B.EQ 0x3611390
+	0x03611374 SUBS X9, X9, 0x1
+	0x03611378 ADD X10, X10, 0x10
+	0x0361137C B.NE 0x3611368
+	0x03611380 MOV X0, X19
+	0x03611384 MOVZ W2, 0x2
+	0x03611388 BL 0x19FF14C
+	0x0361138C B 0x36113A0
+	0x03611390 LDR W9, [X10]
+	0x03611394 ADD W9, W9, 0x2
+	0x03611398 ADD X8, X8, W9, 0x4, SXTW
+	0x0361139C ADD X0, X8, 0x138
+	0x036113A0 LDP X2, X1, [X0]
+	0x036113A4 MOV X0, X19
+	0x036113A8 LDP X20, X19, [X31 + 0x10]
+
+ISIL:
+	001 Subtract X31, X31, 112
+	002 Move [X31+16], X29
+	003 Move [X31+24], X30
+	004 Move [X31+32], X28
+	005 Move [X31+40], X27
+	006 Move [X31+48], X26
+	007 Move [X31+56], X25
+	008 Move [X31+64], X24
+	009 Move [X31+72], X23
+	010 Move [X31+80], X22
+	011 Move [X31+88], X21
+	012 Move [X31+96], X20
+	013 Move [X31+104], X19
+	014 Move X19, [X31+112]
+	015 Move X29, [X31+120]
+	016 Move W25, W1
+	017 Move W28, [X31+128]
+	018 Move X26, [X31+136]
+	019 Move X1, X31
+	020 Move [X31+8], X7
+	021 Move X20, X6
+	022 Move X21, X5
+	023 Move X22, X4
+	024 Move X23, X3
+	025 Move X24, X2
+	026 Move X27, X0
+	027 Call Object..ctor, X0
+	028 Move X0, X27
+	029 Move X1, X24
+	030 Move [X27+16], W25
+	031 Move [X0+24], X24
+	032 Call 0x19C9BAC
+	033 Move X8, [X31+8]
+	034 Move [X27+96], X26
+	035 Move X0, X27
+	036 NotImplemented "Instruction STURH not yet implemented."
+	037 Move X1, X26
+	038 Move [X27-56], X22
+	039 Move [X27-48], X21
+	040 Move X22, [X31+80]
+	041 Move X21, [X31+88]
+	042 Move [X27-40], X20
+	043 Move [X27-32], X8
+	044 Move X24, [X31+64]
+	045 Move X23, [X31+72]
+	046 Move [X27-24], X19
+	047 Move [X27-16], X29
+	048 Move X20, [X31+96]
+	049 Move X19, [X31+104]
+	050 Move [X27-8], W28
+	051 Move X26, [X31+48]
+	052 Move X25, [X31+56]
+	053 Move X28, [X31+32]
+	054 Move X27, [X31+40]
+	055 Move X29, [X31+16]
+	056 Move X30, [X31+24]
+	057 Add X31, X31, 112
+	058 Call 0x19C9BAC
+	059 Return 
+

@@ -1,0 +1,90 @@
+Type: Unity.Collections.LowLevel.Unsafe.UnsafeTextExtensions
+
+Method: Unity.Collections.LowLevel.Unsafe.UnsafeList`1<System.Byte> AsUnsafeListOfBytes(ref Unity.Collections.LowLevel.Unsafe.UnsafeText text)
+
+Disassembly:
+	0x0351EE20 MOVZ W13, 0x100
+	0x0351EE24 LDRB W10, [X31 + 0x8]
+	0x0351EE28 LDRB W14, [X31 + 0x28]
+	0x0351EE2C LDRB W16, [X31 + 0x30]
+	0x0351EE30 ANDS W31, W8, 0x1
+	0x0351EE34 MOVZ W8, 0x1000000
+	0x0351EE38 CSEL X11, X8, X31, NE
+	0x0351EE3C ANDS W31, W9, 0x1
+	0x0351EE40 MOVZ W9, 0x10000
+	0x0351EE44 CSEL X12, X9, X31, NE
+	0x0351EE48 ANDS W31, W4, 0x1
+	0x0351EE4C CSEL X15, X13, X31, NE
+	0x0351EE50 ANDS W31, W5, 0x1
+	0x0351EE54 CSEL W17, W13, W31, NE
+	0x0351EE58 ANDS W31, W10, 0x1
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move W8, [0x977B3C]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0x6C6D50]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X20+2876], W8
+	014 Move X0, X19
+	015 Move X20, [X31+16]
+	016 Move X19, [X31+24]
+	017 Move X30, [X31+32]
+	018 Return X0
+
+Method: Unity.Collections.LowLevel.Unsafe.UnsafeList`1<System.Byte> AsUnsafeListOfBytesRO(Unity.Collections.LowLevel.Unsafe.UnsafeText text)
+
+Disassembly:
+	0x0351EE5C LDRB W10, [X31 + 0x10]
+	0x0351EE60 CSEL W4, W9, W31, NE
+	0x0351EE64 ANDS W31, W14, 0x1
+	0x0351EE68 BFM X15, X0, 0x0, 0x0
+	0x0351EE6C CSEL W5, W8, W31, NE
+	0x0351EE70 ANDS W31, W16, 0x1
+	0x0351EE74 LDRB W14, [X31 + 0x38]
+	0x0351EE78 CSEL X16, X8, X31, NE
+	0x0351EE7C ANDS W31, W10, 0x1
+	0x0351EE80 LDRB W10, [X31 + 0x18]
+	0x0351EE84 CSEL X0, X9, X31, NE
+	0x0351EE88 ANDS W31, W6, 0x1
+	0x0351EE8C ORR X12, X15, X12, 0x0
+	0x0351EE90 CSEL X15, X13, X31, NE
+	0x0351EE94 ANDS W31, W7, 0x1
+	0x0351EE98 ORR X11, X12, X11, 0x0
+	0x0351EE9C CSEL W12, W13, W31, NE
+	0x0351EEA0 BFM W17, W1, 0x0, 0x0
+	0x0351EEA4 BFM X15, X2, 0x0, 0x0
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move X20, X8
+	007 Move W9, [0x977B3D]
+	008 Move TEMP, X9
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0x6C6D50]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+2877], W8
+	016 Move V0, [X19]
+	017 Move X8, [X19+16]
+	018 Move [X20], V0
+	019 Move [X20+16], X8
+	020 Move X20, [X31+16]
+	021 Move X19, [X31+24]
+	022 Move X30, [X31+32]
+	023 Move X21, [X31+40]
+	024 Return X0
+

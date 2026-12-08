@@ -1,0 +1,241 @@
+Type: System.Xml.XmlEventCache+XmlEvent
+
+Method: System.Void InitEvent(System.Xml.XmlEventCache+XmlEventType eventType)
+
+Disassembly:
+	0x032F6C88 CBNZ W8, 0x32F6D30
+	0x032F6C8C B 0x32F6D40
+
+ISIL:
+	001 Move [X0], W1
+	002 Return 
+
+Method: System.Void InitEvent(System.Xml.XmlEventCache+XmlEventType eventType, System.String s1)
+
+Disassembly:
+	0x032F6B7C TBNZ X8, 0x1F, 0x32F6BC4
+	0x032F6B80 CMP W25, W21
+	0x032F6B84 B.EQ 0x32F6BCC
+	0x032F6B88 LDRB W8, [X20 + 0x18]
+
+ISIL:
+	001 Move [X0], W1
+	002 Move X1, X2
+	003 Move [X0+8], X2
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: System.Void InitEvent(System.Xml.XmlEventCache+XmlEventType eventType, System.String s1, System.String s2)
+
+Disassembly:
+	0x032F6B8C CBZ W8, 0x32F6BA4
+	0x032F6B90 AND W8, W23, 0xFFFF
+	0x032F6B94 CMP W8, 0x9
+	0x032F6B98 B.NE 0x32F6C00
+	0x032F6B9C MOVZ W23, 0x9
+	0x032F6BA0 B 0x32F6BC4
+	0x032F6BA4 AND W8, W23, 0xFFFF
+	0x032F6BA8 CMP W8, 0x27
+	0x032F6BAC B.HI 0x32F6C00
+	0x032F6BB0 MOV W8, W23
+	0x032F6BB4 AND X8, X8, 0xFFFF
+	0x032F6BB8 LSLV X8, X22, X8
+	0x032F6BBC ANDS X31, X8, X24, 0x0
+	0x032F6BC0 B.EQ 0x32F6C00
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move [X0], W1
+	005 Move X1, X2
+	006 Move X19, X3
+	007 Move X20, X0
+	008 Move [X0+8], X2
+	009 Call 0x19C9BAC
+	010 Move [X20+16], X19
+	011 Move X0, X20
+	012 Move X1, X19
+	013 Move X20, [X31+16]
+	014 Move X19, [X31+24]
+	015 Move X30, [X31+32]
+	016 Call 0x19C9BAC
+	017 Return 
+
+Method: System.Void InitEvent(System.Xml.XmlEventCache+XmlEventType eventType, System.String s1, System.String s2, System.String s3)
+
+Disassembly:
+	0x032F6BC4 ADD W21, W21, 0x1
+	0x032F6BC8 B 0x32F6B44
+	0x032F6BCC LDR X0, [X20 + 0x10]
+	0x032F6BD0 CBZ X0, 0x32F6E4C
+	0x032F6BD4 LDR X8, [X0]
+	0x032F6BD8 MOV X1, X19
+	0x032F6BDC LDP X20, X19, [X31 + 0x50]
+	0x032F6BE0 LDP X22, X21, [X31 + 0x40]
+	0x032F6BE4 LDR X2, [X8 + 0x240]
+	0x032F6BE8 LDP X24, X23, [X31 + 0x30]
+	0x032F6BEC LDR X3, [X8 + 0x238]
+	0x032F6BF0 LDP X26, X25, [X31 + 0x20]
+	0x032F6BF4 LDP X28, X27, [X31 + 0x10]
+	0x032F6BF8 LDP X29, X30, [X31], #0x60
+	0x032F6BFC BR X3
+	0x032F6C00 ADRP X8, 0x8E0000
+	0x032F6C04 MOVZ W1, 0x100
+	0x032F6C08 LDR X8, [X8 + 0xA70]
+	0x032F6C0C LDR X0, [X8]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move [X0], W1
+	006 Move X1, X2
+	007 Move X19, X4
+	008 Move X20, X3
+	009 Move X21, X0
+	010 Move [X0+8], X2
+	011 Call 0x19C9BAC
+	012 Move X0, X21
+	013 Move X1, X20
+	014 Move [X0+16], X20
+	015 Call 0x19C9BAC
+	016 Move [X21+24], X19
+	017 Move X1, X19
+	018 Move X20, [X31+16]
+	019 Move X19, [X31+24]
+	020 Move X0, X21
+	021 Move X30, [X31+32]
+	022 Move X21, [X31+40]
+	023 Call 0x19C9BAC
+	024 Return 
+
+Method: System.Void InitEvent(System.Xml.XmlEventCache+XmlEventType eventType, System.String s1, System.String s2, System.String s3, System.Object o)
+
+Disassembly:
+	0x032F6C10 BL 0x19C5CBC
+	0x032F6C14 ADRP X28, 0x8F0000
+	0x032F6C18 ADRP X29, 0x8F0000
+	0x032F6C1C ADRP X26, 0x8F0000
+	0x032F6C20 LDR X28, [X28 + 0x300]
+	0x032F6C24 LDR X29, [X29 + 0x2F8]
+	0x032F6C28 LDR X26, [X26 + 0x2F0]
+	0x032F6C2C MOV X22, X0
+	0x032F6C30 MOV W24, W31
+	0x032F6C34 MOV W0, W23
+	0x032F6C38 AND W23, W0, 0xFFFF
+	0x032F6C3C SUB W27, W23, 0xB
+	0x032F6C40 SUBS W3, W21, W24
+	0x032F6C44 B.LE 0x32F6C5C
+	0x032F6C48 MOV X0, X20
+	0x032F6C4C MOV X1, X19
+	0x032F6C50 MOV W2, W24
+	0x032F6C54 MOV X4, X22
+	0x032F6C58 BL 0x32F6EC8
+	0x032F6C5C CMP W21, W25
+	0x032F6C60 B.EQ 0x32F6E30
+	0x032F6C64 CMP W23, 0x26
+	0x032F6C68 B.HI 0x32F6C90
+	0x032F6C6C CMP W23, 0xA
+	0x032F6C70 B.LE 0x32F6CB0
+	0x032F6C74 CMP W27, 0x2
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move [X0], W1
+	007 Move X1, X2
+	008 Move X19, X5
+	009 Move X20, X4
+	010 Move X21, X3
+	011 Move X22, X0
+	012 Move [X0+8], X2
+	013 Call 0x19C9BAC
+	014 Move X0, X22
+	015 Move X1, X21
+	016 Move [X0+16], X21
+	017 Call 0x19C9BAC
+	018 Move X0, X22
+	019 Move X1, X20
+	020 Move [X0+24], X20
+	021 Call 0x19C9BAC
+	022 Move [X22+32], X19
+	023 Move X0, X22
+	024 Move X1, X19
+	025 Move X20, [X31+32]
+	026 Move X19, [X31+40]
+	027 Move X22, [X31+16]
+	028 Move X21, [X31+24]
+	029 Move X30, [X31+48]
+	030 Call 0x19C9BAC
+	031 Return 
+
+Method: System.Void InitEvent(System.Xml.XmlEventCache+XmlEventType eventType, System.Object o)
+
+Disassembly:
+	0x032F6C78 B.CC 0x32F6CDC
+	0x032F6C7C CMP W23, 0xD
+	0x032F6C80 B.NE 0x32F6CC0
+	0x032F6C84 LDRB W8, [X20 + 0x18]
+
+ISIL:
+	001 Move [X0], W1
+	002 Move X1, X2
+	003 Move [X0+32], X2
+	004 Call 0x19C9BAC
+	005 Return 
+
+Method: System.Xml.XmlEventCache+XmlEventType get_EventType()
+
+Disassembly:
+	0x032F6C90 CMP W23, 0x27
+	0x032F6C94 B.EQ 0x32F6D5C
+
+ISIL:
+	001 Move W0, [X0]
+	002 Return X0
+
+Method: System.String get_String1()
+
+Disassembly:
+	0x032F6C98 CMP W23, 0x3C
+	0x032F6C9C B.EQ 0x32F6D54
+
+ISIL:
+	001 Move X0, [X0+8]
+	002 Return X0
+
+Method: System.String get_String2()
+
+Disassembly:
+	0x032F6CA0 CMP W23, 0x3E
+	0x032F6CA4 B.NE 0x32F6CDC
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.String get_String3()
+
+Disassembly:
+	0x032F6CA8 LDR X1, [X26]
+	0x032F6CAC B 0x32F6DB8
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Object get_Object()
+
+Disassembly:
+	0x032F6CB0 CMP W23, 0x9
+	0x032F6CB4 B.EQ 0x32F6D40
+
+ISIL:
+	001 Move X0, [X0+32]
+	002 Return X0
+

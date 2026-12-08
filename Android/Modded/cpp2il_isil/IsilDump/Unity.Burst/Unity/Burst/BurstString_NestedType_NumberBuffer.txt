@@ -1,0 +1,29 @@
+Type: Unity.Burst.BurstString+NumberBuffer
+
+Method: System.Void .ctor(Unity.Burst.BurstString+NumberBufferKind kind, System.Byte* buffer, System.Int32 digitsCount, System.Int32 scale, System.Boolean isNegative)
+
+Disassembly:
+	0x034C2D64 LDR X0, [X0 + 0xAA0]
+	0x034C2D68 BL 0x19C5C14
+	0x034C2D6C BL 0x19C5E68
+	0x034C2D70 MOV X1, X31
+	0x034C2D74 MOV X19, X0
+
+ISIL:
+	001 Move [X0], X2
+	002 Move [X0+8], W1
+	003 Move [X0+12], W3
+	004 Move [X0+16], W4
+	005 Move [X0+20], W5
+	006 Return 
+
+Method: System.Byte* GetDigitsPointer()
+
+Disassembly:
+	0x034C4E14 MOV X0, X19
+	0x034C4E18 BL 0x19C5D3C
+
+ISIL:
+	001 Move X0, [X0]
+	002 Return X0
+

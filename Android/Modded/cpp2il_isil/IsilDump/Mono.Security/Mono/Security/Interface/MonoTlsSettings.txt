@@ -1,0 +1,723 @@
+Type: Mono.Security.Interface.MonoTlsSettings
+
+Method: Mono.Security.Interface.MonoRemoteCertificateValidationCallback get_RemoteCertificateValidationCallback()
+
+Disassembly:
+	0x02C571E4 BL 0x19C5D4C
+	0x02C571E8 MOV W0, W21
+
+ISIL:
+	001 Move X0, [X0+16]
+	002 Return X0
+
+Method: System.Void set_RemoteCertificateValidationCallback(Mono.Security.Interface.MonoRemoteCertificateValidationCallback value)
+
+Disassembly:
+	0x02C571EC BL 0x2C57420
+	0x02C571F0 MOV X1, X0
+
+ISIL:
+	001 Move [X0+16], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: Mono.Security.Interface.MonoLocalCertificateSelectionCallback get_ClientCertificateSelectionCallback()
+
+Disassembly:
+	0x02C571F4 STUR X0, [X19 + 0x38]
+	0x02C571F8 ADD X0, X19, 0x38
+
+ISIL:
+	001 Move X0, [X0+24]
+	002 Return X0
+
+Method: System.Void set_ClientCertificateSelectionCallback(Mono.Security.Interface.MonoLocalCertificateSelectionCallback value)
+
+Disassembly:
+	0x02C571FC BL 0x19C5BAC
+	0x02C57200 LDUR X0, [X19 + 0x38]
+
+ISIL:
+	001 Move [X0+24], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Nullable`1<System.Boolean> get_UseServicePointManagerCallback()
+
+Disassembly:
+	0x02C57204 ORR W1, W31, 0x10001
+	0x02C57208 BL 0x2C5BF38
+
+ISIL:
+	001 NotImplemented "Instruction LDURH not yet implemented."
+	002 Return X0
+
+Method: System.Void set_UseServicePointManagerCallback(System.Nullable`1<System.Boolean> value)
+
+Disassembly:
+	0x02C5720C CMP W0, 0x1
+	0x02C57210 B.EQ 0x2C571D8
+
+ISIL:
+	001 NotImplemented "Instruction STURH not yet implemented."
+	002 Return 
+
+Method: System.Boolean get_CallbackNeedsCertificateChain()
+
+Disassembly:
+	0x02C57214 LDR X0, [X25]
+	0x02C57218 LDR X23, [X22]
+
+ISIL:
+	001 Move W0, [X0+118]
+	002 Return X0
+
+Method: System.Nullable`1<System.DateTime> get_CertificateValidationTime()
+
+Disassembly:
+	0x02C5721C LDUR X24, [X19 + 0x38]
+	0x02C57220 LDR W8, [X0 + 0xE4]
+	0x02C57224 CBNZ W8, 0x2C5722C
+
+ISIL:
+	001 Move X8, [X0+32]
+	002 Move X1, [X0+40]
+	003 Move X0, X8
+	004 Return X0
+
+Method: System.Void set_CertificateValidationTime(System.Nullable`1<System.DateTime> value)
+
+Disassembly:
+	0x02C57228 BL 0x19C5D4C
+	0x02C5722C MOV X0, X23
+
+ISIL:
+	001 Move [X0+32], X1
+	002 Move [X0+40], X2
+	003 Return 
+
+Method: System.Security.Cryptography.X509Certificates.X509CertificateCollection get_TrustAnchors()
+
+Disassembly:
+	0x02C57230 MOV X1, X24
+	0x02C57234 BL 0x2C57490
+
+ISIL:
+	001 Move X0, [X0+48]
+	002 Return X0
+
+Method: System.Void set_TrustAnchors(System.Security.Cryptography.X509Certificates.X509CertificateCollection value)
+
+Disassembly:
+	0x02C57238 TBZ X0, 0x0, 0x2C571D8
+	0x02C5723C LDR X0, [X25]
+
+ISIL:
+	001 Move [X0+48], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Object get_UserSettings()
+
+Disassembly:
+	0x02C57240 LDR X23, [X22]
+	0x02C57244 LDUR X24, [X19 + 0x38]
+
+ISIL:
+	001 Move X0, [X0+56]
+	002 Return X0
+
+Method: System.Void set_UserSettings(System.Object value)
+
+Disassembly:
+	0x02C57248 LDR W8, [X0 + 0xE4]
+	0x02C5724C CBNZ W8, 0x2C57254
+
+ISIL:
+	001 Move [X0+56], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.String[] get_CertificateSearchPaths()
+
+Disassembly:
+	0x02C57250 BL 0x19C5D4C
+	0x02C57254 MOV X0, X23
+
+ISIL:
+	001 Move X0, [X0+64]
+	002 Return X0
+
+Method: System.Void set_CertificateSearchPaths(System.String[] value)
+
+Disassembly:
+	0x02C57258 MOV X1, X24
+	0x02C5725C BL 0x2C57540
+
+ISIL:
+	001 Move [X0+64], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Boolean get_SendCloseNotify()
+
+Disassembly:
+	0x02C57260 MOV X1, X0
+	0x02C57264 STUR X0, [X19 + 0x58]
+
+ISIL:
+	001 Move W0, [X0+72]
+	002 Return X0
+
+Method: System.Void set_SendCloseNotify(System.Boolean value)
+
+Disassembly:
+	0x02C57268 ADD X0, X19, 0x58
+	0x02C5726C BL 0x19C5BAC
+
+ISIL:
+	001 Move [X0+72], W1
+	002 Return 
+
+Method: System.String[] get_ClientCertificateIssuers()
+
+Disassembly:
+	0x02C57270 LDUR X0, [X19 + 0x58]
+	0x02C57274 CBZ X0, 0x2C573C4
+
+ISIL:
+	001 Move X0, [X0+80]
+	002 Return X0
+
+Method: System.Void set_ClientCertificateIssuers(System.String[] value)
+
+Disassembly:
+	0x02C57278 BL 0x2C576E8
+	0x02C5727C LDR X8, [X19]
+
+ISIL:
+	001 Move [X0+80], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Boolean get_DisallowUnauthenticatedCertificateRequest()
+
+Disassembly:
+	0x02C57280 MOV W24, W0
+	0x02C57284 MOV X0, X19
+
+ISIL:
+	001 Move W0, [X0+88]
+	002 Return X0
+
+Method: System.Void set_DisallowUnauthenticatedCertificateRequest(System.Boolean value)
+
+Disassembly:
+	0x02C57288 LDP X9, X1, [X8 + 0x198]
+	0x02C5728C BLR X9
+
+ISIL:
+	001 Move [X0+88], W1
+	002 Return 
+
+Method: System.Nullable`1<Mono.Security.Interface.TlsProtocols> get_EnabledProtocols()
+
+Disassembly:
+	0x02C57290 LDR X23, [X19 + 0x30]
+	0x02C57294 CMP W24, W0
+
+ISIL:
+	001 NotImplemented "Instruction LDUR not yet implemented."
+	002 Return X0
+
+Method: System.Void set_EnabledProtocols(System.Nullable`1<Mono.Security.Interface.TlsProtocols> value)
+
+Disassembly:
+	0x02C57298 B.NE 0x2C571A4
+	0x02C5729C LDR X0, [X25]
+
+ISIL:
+	001 Move [X0+92], X1
+	002 Return 
+
+Method: Mono.Security.Interface.CipherSuiteCode[] get_EnabledCiphers()
+
+Disassembly:
+	0x02C572A0 LDR W8, [X0 + 0xE4]
+	0x02C572A4 CBNZ W8, 0x2C572AC
+
+ISIL:
+	001 Move X0, [X0+104]
+	002 Return X0
+
+Method: System.Void set_EnabledCiphers(Mono.Security.Interface.CipherSuiteCode[] value)
+
+Disassembly:
+	0x02C572A8 BL 0x19C5D4C
+	0x02C572AC MOVZ W0, 0x1
+
+ISIL:
+	001 Move [X0+104], X1
+	002 Call 0x19C9BAC
+	003 Return 
+
+Method: System.Void .ctor()
+
+Disassembly:
+	0x02C572B0 BL 0x2C57768
+	0x02C572B4 MOV X1, X0
+	0x02C572B8 MOV X0, X23
+	0x02C572BC BL 0x2C5780C
+	0x02C572C0 LDUR X21, [X19 + 0x38]
+
+ISIL:
+	001 Move X1, X31
+	002 Move W8, 1
+	003 Move [X0+113], W8
+	004 Move [X0+118], W8
+	005 Call Object..ctor, X0
+	006 Return 
+
+Method: Mono.Security.Interface.MonoTlsSettings get_DefaultSettings()
+
+Disassembly:
+	0x02C572C4 MOV X22, X0
+	0x02C572C8 MOVZ W0, 0x1
+	0x02C572CC BL 0x2C57768
+	0x02C572D0 MOV X1, X0
+	0x02C572D4 MOV X0, X21
+	0x02C572D8 BL 0x2C5780C
+	0x02C572DC MOV X21, X0
+	0x02C572E0 MOV X0, X22
+	0x02C572E4 MOV X1, X21
+	0x02C572E8 BL 0x2C57540
+	0x02C572EC LDR X8, [X20]
+	0x02C572F0 CBZ X8, 0x2C573C4
+	0x02C572F4 MOV X1, X0
+	0x02C572F8 MOV X0, X8
+	0x02C572FC BL 0x2C5D1D4
+	0x02C57300 MOV X20, X19
+	0x02C57304 MOV X1, X0
+	0x02C57308 STR X0, [X20 + 0x28]!
+	0x02C5730C MOV X0, X20
+	0x02C57310 BL 0x19C5BAC
+	0x02C57314 LDR X0, [X20]
+	0x02C57318 MOV X1, X22
+	0x02C5731C BL 0x2C57978
+	0x02C57320 MOV X1, X0
+	0x02C57324 MOV X0, X19
+	0x02C57328 STR X1, [X0 + 0x40]!
+	0x02C5732C BL 0x19C5BAC
+	0x02C57330 LDR X0, [X20]
+	0x02C57334 MOV X1, X21
+	0x02C57338 BL 0x2C57978
+	0x02C5733C MOV X20, X19
+	0x02C57340 MOV X1, X0
+	0x02C57344 STR X0, [X20 + 0x48]!
+	0x02C57348 MOV X0, X20
+	0x02C5734C BL 0x19C5BAC
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31+16], X20
+	003 Move [X31+24], X19
+	004 Move W8, [0x123A3A5]
+	005 Move X20, [0xF92DC0]
+	006 Move TEMP, X8
+	007 And TEMP, TEMP, 1
+	008 Compare TEMP, 1
+	009 JumpIfEqual {14}
+	010 Move X0, [0xF92DC0]
+	011 Call 0x19C9C00
+	012 Move W8, 1
+	013 Move [X19+933], W8
+	014 Move X0, [X20]
+	015 Move X8, [X0+184]
+	016 Move X8, [X8]
+	017 Compare X8, 0
+	018 JumpIfNotEqual {34}
+	019 Call 0x19C9E68
+	020 Move W8, 1
+	021 Move X1, X31
+	022 Move X19, X0
+	023 Move [X0+113], W8
+	024 Move [X0+118], W8
+	025 Call Object..ctor, X0
+	026 Move X8, [X20]
+	027 Move X1, X19
+	028 Move X2, X31
+	029 Move X0, [X8+184]
+	030 Call 0x1A02978
+	031 Move X8, [X20]
+	032 Move X8, [X8+184]
+	033 Move X8, [X8]
+	034 Move X20, [X31+16]
+	035 Move X19, [X31+24]
+	036 Move X0, X8
+	037 Move X30, [X31+32]
+	038 Return X0
+
+Method: Mono.Security.Interface.MonoTlsSettings CopyDefaultSettings()
+
+Disassembly:
+	0x02C57350 LDUR X0, [X20 - 0x10]
+	0x02C57354 CBZ X0, 0x2C573C4
+	0x02C57358 LDR X1, [X19 + 0x30]
+	0x02C5735C BL 0x2C5D1D4
+	0x02C57360 MOV X20, X19
+	0x02C57364 MOV X1, X0
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Call MonoTlsSettings.get_DefaultSettings
+	003 Compare X0, 0
+	004 JumpIfEqual {6}
+	005 Move X30, [X31+16]
+	006 Call 0x19C9E78
+
+Method: Mono.Security.Interface.ICertificateValidator get_CertificateValidator()
+
+Disassembly:
+	0x02C573C0 RET
+	0x02C573C4 BL 0x19C5E78
+
+ISIL:
+	001 Move X0, [X0+120]
+	002 Return X0
+
+Method: Mono.Security.Interface.MonoTlsSettings CloneWithValidator(Mono.Security.Interface.ICertificateValidator validator)
+
+Disassembly:
+	0x02C573C8 STP X30, X21, [X31 - 0x20]!
+	0x02C573CC STP X20, X19, [X31 + 0x10]
+	0x02C573D0 ADRP X20, 0x1236000
+	0x02C573D4 ADRP X21, 0xF89000
+	0x02C573D8 MOV W19, W0
+	0x02C573DC LDRB W8, [X20 + 0x3E2]
+	0x02C573E0 LDR X21, [X21 + 0x600]
+	0x02C573E4 TBNZ X8, 0x0, 0x2C573FC
+	0x02C573E8 ADRP X0, 0xF89000
+	0x02C573EC LDR X0, [X0 + 0x600]
+	0x02C573F0 BL 0x19C5C00
+	0x02C573F4 MOVZ W8, 0x1
+	0x02C573F8 STRB W8, [X20 + 0x3E2]
+	0x02C573FC LDR X0, [X21]
+	0x02C57400 BL 0x19C5E68
+	0x02C57404 MOV W1, W19
+	0x02C57408 MOV X20, X0
+	0x02C5740C BL 0x2C5BB4C
+	0x02C57410 MOV X0, X20
+	0x02C57414 LDP X20, X19, [X31 + 0x10]
+	0x02C57418 LDP X30, X21, [X31], #0x20
+	0x02C5741C RET
+	0x02C57420 STP X30, X21, [X31 - 0x20]!
+	0x02C57424 STP X20, X19, [X31 + 0x10]
+	0x02C57428 ADRP X20, 0x1236000
+	0x02C5742C ADRP X21, 0xF8E000
+	0x02C57430 MOV W19, W0
+	0x02C57434 LDRB W8, [X20 + 0x3F1]
+	0x02C57438 LDR X21, [X21 + 0xF00]
+	0x02C5743C TBNZ X8, 0x0, 0x2C57454
+	0x02C57440 ADRP X0, 0xF8E000
+	0x02C57444 LDR X0, [X0 + 0xF00]
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X1
+	006 Move X20, X0
+	007 Move W8, [0x123A3A6]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0xF92DC0]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X21+934], W8
+	016 Move W8, [X20+112]
+	017 Compare W8, 0
+	018 JumpIfNotEqual {28}
+	019 Move X8, [0xF92DC0]
+	020 Move X0, [X8]
+	021 Call 0x19C9E68
+	022 Move X1, X20
+	023 Move X21, X0
+	024 Call MonoTlsSettings..ctor, X0, X1
+	025 Move X20, X21
+	026 Compare X21, 0
+	027 JumpIfEqual {38}
+	028 Move X0, X20
+	029 Move X1, X19
+	030 Move [X0+120], X19
+	031 Call 0x19C9BAC
+	032 Move X0, X20
+	033 Move X20, [X31+16]
+	034 Move X19, [X31+24]
+	035 Move X30, [X31+32]
+	036 Move X21, [X31+40]
+	037 Return X0
+	038 Call 0x19C9E78
+
+Method: Mono.Security.Interface.MonoTlsSettings Clone()
+
+Disassembly:
+	0x02C57368 STR X0, [X20 + 0x50]!
+	0x02C5736C MOV X0, X20
+	0x02C57370 BL 0x19C5BAC
+	0x02C57374 LDR X8, [X20 + 0x18]
+	0x02C57378 MOVZ W9, 0x1
+	0x02C5737C STURB W9, [X20 - 0x2E]
+	0x02C57380 STURB W9, [X20 - 0x30]
+	0x02C57384 CBZ X8, 0x2C573B0
+	0x02C57388 MOV X1, X19
+	0x02C5738C LDP X20, X19, [X31 + 0x30]
+	0x02C57390 LDP X22, X21, [X31 + 0x20]
+	0x02C57394 MOV X2, X31
+	0x02C57398 LDP X24, X23, [X31 + 0x10]
+	0x02C5739C LDR X0, [X8 + 0x40]
+	0x02C573A0 LDR X3, [X8 + 0x28]
+	0x02C573A4 LDR X4, [X8 + 0x18]
+	0x02C573A8 LDP X30, X25, [X31], #0x40
+	0x02C573AC BR X4
+	0x02C573B0 LDP X20, X19, [X31 + 0x30]
+	0x02C573B4 LDP X22, X21, [X31 + 0x20]
+	0x02C573B8 LDP X24, X23, [X31 + 0x10]
+	0x02C573BC LDP X30, X25, [X31], #0x40
+
+ISIL:
+	001 Move [X31-32], X30
+	002 Move [X31-24], X21
+	003 Move [X31+16], X20
+	004 Move [X31+24], X19
+	005 Move X19, X0
+	006 Move W8, [0x123A3A7]
+	007 Move X21, [0xF92DC0]
+	008 Move TEMP, X8
+	009 And TEMP, TEMP, 1
+	010 Compare TEMP, 1
+	011 JumpIfEqual {16}
+	012 Move X0, [0xF92DC0]
+	013 Call 0x19C9C00
+	014 Move W8, 1
+	015 Move [X20+935], W8
+	016 Move X0, [X21]
+	017 Call 0x19C9E68
+	018 Move X1, X19
+	019 Move X20, X0
+	020 Call MonoTlsSettings..ctor, X0, X1
+	021 Move X0, X20
+	022 Move X20, [X31+16]
+	023 Move X19, [X31+24]
+	024 Move X30, [X31+32]
+	025 Move X21, [X31+40]
+	026 Return X0
+
+Method: System.Void .ctor(Mono.Security.Interface.MonoTlsSettings other)
+
+Disassembly:
+	0x02C57448 BL 0x19C5C00
+	0x02C5744C MOVZ W8, 0x1
+	0x02C57450 STRB W8, [X20 + 0x3F1]
+	0x02C57454 LDR X0, [X21]
+	0x02C57458 BL 0x19C5E68
+	0x02C5745C MOV X1, X31
+	0x02C57460 MOV X20, X0
+	0x02C57464 BL 0x2E2B20C
+	0x02C57468 CBZ X20, 0x2C57488
+	0x02C5746C LDR X8, [X20]
+	0x02C57470 MOV X0, X20
+	0x02C57474 MOV W1, W19
+	0x02C57478 LDP X20, X19, [X31 + 0x10]
+	0x02C5747C LDP X3, X2, [X8 + 0x1A8]
+	0x02C57480 LDP X30, X21, [X31], #0x20
+	0x02C57484 BR X3
+	0x02C57488 BL 0x19C5E78
+	0x02C5748C B 0x2C5BF38
+	0x02C57490 STP X30, X21, [X31 - 0x20]!
+	0x02C57494 STP X20, X19, [X31 + 0x10]
+	0x02C57498 ADRP X21, 0x1236000
+	0x02C5749C MOV X19, X1
+	0x02C574A0 MOV X20, X0
+	0x02C574A4 LDRB W8, [X21 + 0x3EC]
+	0x02C574A8 TBNZ X8, 0x0, 0x2C574C0
+	0x02C574AC ADRP X0, 0xF89000
+	0x02C574B0 LDR X0, [X0 + 0x600]
+	0x02C574B4 BL 0x19C5C00
+	0x02C574B8 MOVZ W8, 0x1
+	0x02C574BC STRB W8, [X21 + 0x3EC]
+	0x02C574C0 CMP X20, X19
+	0x02C574C4 B.EQ 0x2C57518
+	0x02C574C8 ADRP X21, 0xF89000
+	0x02C574CC LDR X21, [X21 + 0x600]
+	0x02C574D0 LDR X0, [X21]
+	0x02C574D4 LDR W8, [X0 + 0xE4]
+	0x02C574D8 CBNZ W8, 0x2C574E0
+	0x02C574DC BL 0x19C5D4C
+	0x02C574E0 MOV X0, X31
+	0x02C574E4 MOV X1, X20
+	0x02C574E8 BL 0x2C57AE0
+	0x02C574EC TBNZ X0, 0x0, 0x2C57510
+	0x02C574F0 LDR X0, [X21]
+	0x02C574F4 LDR W8, [X0 + 0xE4]
+	0x02C574F8 CBNZ W8, 0x2C57500
+	0x02C574FC BL 0x19C5D4C
+	0x02C57500 MOV X0, X31
+	0x02C57504 MOV X1, X19
+	0x02C57508 BL 0x2C57AE0
+	0x02C5750C TBZ X0, 0x0, 0x2C57520
+	0x02C57510 MOVZ W0, 0x1
+	0x02C57514 B 0x2C57534
+	0x02C57518 MOV W0, W31
+	0x02C5751C B 0x2C57534
+	0x02C57520 MOV X0, X20
+	0x02C57524 MOV X1, X19
+	0x02C57528 BL 0x2C5BC48
+	0x02C5752C CMP W0, 0x0
+	0x02C57530 CSET W0, NE
+	0x02C57534 LDP X20, X19, [X31 + 0x10]
+	0x02C57538 LDP X30, X21, [X31], #0x20
+	0x02C5753C RET
+	0x02C57540 SUB X31, X31, 0x40
+	0x02C57544 STP X30, X23, [X31 + 0x10]
+	0x02C57548 STP X22, X21, [X31 + 0x20]
+	0x02C5754C STP X20, X19, [X31 + 0x30]
+	0x02C57550 ADRP X22, 0x1236000
+	0x02C57554 ADRP X21, 0xF89000
+	0x02C57558 MOV X19, X1
+	0x02C5755C LDRB W8, [X22 + 0x3E5]
+	0x02C57560 LDR X21, [X21 + 0x600]
+	0x02C57564 MOV X20, X0
+	0x02C57568 TBNZ X8, 0x0, 0x2C57580
+	0x02C5756C ADRP X0, 0xF89000
+	0x02C57570 LDR X0, [X0 + 0x600]
+	0x02C57574 BL 0x19C5C00
+	0x02C57578 MOVZ W8, 0x1
+	0x02C5757C STRB W8, [X22 + 0x3E5]
+	0x02C57580 LDR X0, [X21]
+	0x02C57584 LDR W8, [X0 + 0xE4]
+	0x02C57588 CBNZ W8, 0x2C57590
+	0x02C5758C BL 0x19C5D4C
+	0x02C57590 MOV X0, X20
+	0x02C57594 MOV W1, W31
+	0x02C57598 BL 0x2C5BBDC
+	0x02C5759C TBNZ X0, 0x0, 0x2C575C0
+	0x02C575A0 LDR X0, [X21]
+	0x02C575A4 LDR W8, [X0 + 0xE4]
+	0x02C575A8 CBNZ W8, 0x2C575B0
+	0x02C575AC BL 0x19C5D4C
+	0x02C575B0 MOV X0, X19
+	0x02C575B4 MOV W1, W31
+	0x02C575B8 BL 0x2C5BBDC
+	0x02C575BC TBZ X0, 0x0, 0x2C575E8
+	0x02C575C0 LDR X0, [X21]
+	0x02C575C4 LDR W8, [X0 + 0xE4]
+	0x02C575C8 CBNZ W8, 0x2C575D0
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X20, X1
+	007 Move X19, X0
+	008 Move W8, [0x123A3A8]
+	009 Move TEMP, X8
+	010 And TEMP, TEMP, 1
+	011 Compare TEMP, 1
+	012 JumpIfEqual {19}
+	013 Move X0, [0xF81D68]
+	014 Call 0x19C9C00
+	015 Move X0, [0xF92DC8]
+	016 Call 0x19C9C00
+	017 Move W8, 1
+	018 Move [X21+936], W8
+	019 Move W8, 1
+	020 Move X0, X19
+	021 Move X1, X31
+	022 Move [X19+113], W8
+	023 Move [X19+118], W8
+	024 Call Object..ctor, X0
+	025 Compare X20, 0
+	026 JumpIfEqual {103}
+	027 Move X1, [X20+16]
+	028 Move X0, X19
+	029 Move [X0+16], X1
+	030 Call 0x19C9BAC
+	031 Move X1, [X20+24]
+	032 Move X0, X19
+	033 Move [X0+24], X1
+	034 Call 0x19C9BAC
+	035 NotImplemented "Instruction LDURH not yet implemented."
+	036 Move X0, X19
+	037 NotImplemented "Instruction STURH not yet implemented."
+	038 NotImplemented "Instruction LDURH not yet implemented."
+	039 NotImplemented "Instruction STURH not yet implemented."
+	040 NotImplemented "Instruction LDURH not yet implemented."
+	041 NotImplemented "Instruction STURH not yet implemented."
+	042 Move X1, [X20+56]
+	043 Move [X0+56], X1
+	044 Call 0x19C9BAC
+	045 NotImplemented "Instruction LDUR not yet implemented."
+	046 Move X0, X19
+	047 Move [X19+92], X8
+	048 Move X1, [X20+104]
+	049 Move [X0+104], X1
+	050 Call 0x19C9BAC
+	051 Move V0, [X20+2]
+	052 Move X22, X19
+	053 Move [X19+2], V0
+	054 Move X1, [X20+80]
+	055 Move W8, [X20+72]
+	056 Move [X22+80], X1
+	057 Move X0, X22
+	058 NotImplemented "Instruction STURB not yet implemented."
+	059 Call 0x19C9BAC
+	060 Move W8, [X20+88]
+	061 Move X21, [X20+48]
+	062 Move [X22+8], W8
+	063 Compare X21, 0
+	064 JumpIfEqual {76}
+	065 Move X8, [0xF92DC8]
+	066 Move X0, [X8]
+	067 Call 0x19C9E68
+	068 Move X1, X21
+	069 Move X2, X31
+	070 Move X22, X0
+	071 Call X509CertificateCollection..ctor, X0, X1
+	072 Move X0, X19
+	073 Move X1, X22
+	074 Move [X0+48], X22
+	075 Call 0x19C9BAC
+	076 Move X8, [X20+64]
+	077 Compare X8, 0
+	078 JumpIfEqual {95}
+	079 Move X9, [0xF81D68]
+	080 Move W1, [X8+24]
+	081 Move X0, [X9]
+	082 Call 0x19C9CBC
+	083 Move X21, X19
+	084 Move X1, X0
+	085 Move [X21+64], X0
+	086 Move X0, X21
+	087 Call 0x19C9BAC
+	088 Move X0, [X20+64]
+	089 Compare X0, 0
+	090 JumpIfEqual {103}
+	091 Move X1, [X21]
+	092 Move W2, W31
+	093 Move X3, X31
+	094 Call Array.CopyTo, X0, X1, X2
+	095 Move W8, 1
+	096 Move X22, [X31+16]
+	097 Move X21, [X31+24]
+	098 Move [X19+112], W8
+	099 Move X20, [X31+32]
+	100 Move X19, [X31+40]
+	101 Move X30, [X31+48]
+	102 Return 
+	103 Call 0x19C9E78
+

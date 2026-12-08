@@ -1,0 +1,125 @@
+Type: Mono.SafeStringMarshal
+
+Method: System.IntPtr StringToUtf8_icall(ref System.String str)
+
+Disassembly:
+	0x02C65264 MOV X21, X3
+
+ISIL:
+	001 Call 0x19CF740
+	002 Return X0
+
+Method: System.IntPtr StringToUtf8(System.String str)
+
+Disassembly:
+	0x02C65268 MOV X22, X2
+	0x02C6526C MOV X23, X1
+	0x02C65270 MOV X24, X0
+	0x02C65274 TBNZ X8, 0x0, 0x2C6528C
+	0x02C65278 ADRP X0, 0xF81000
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X0
+	003 Add X0, X31, 8
+	004 Call 0x19CF740
+	005 Move X30, [X31+16]
+	006 Return X0
+
+Method: System.Void GFree(System.IntPtr ptr)
+
+Disassembly:
+	0x02C6527C LDR X0, [X0 + 0x3B8]
+
+ISIL:
+	001 Call 0x19CF7BC
+	002 Return 
+
+Method: System.Void .ctor(System.String str)
+
+Disassembly:
+	0x02C6508C LDRB W14, [X19, W14, SXTW]
+	0x02C65090 LDRB W10, [X19, W10, SXTW]
+	0x02C65094 ORR W9, W12, W9, 0x8
+	0x02C65098 ADD W12, W24, 0x7
+	0x02C6509C ORR W27, W8, W11, 0x18
+	0x02C650A0 ADD W8, W24, 0x9
+	0x02C650A4 ORR W13, W13, W14, 0x8
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move [X0], X1
+	005 Call 0x19C9BAC
+	006 Move [X19+8], X31
+	007 Move X30, [X31+16]
+	008 Move X19, [X31+24]
+	009 Return 
+
+Method: System.IntPtr get_Value()
+
+Disassembly:
+	0x02C65280 BL 0x19C5C00
+	0x02C65284 MOVZ W8, 0x1
+	0x02C65288 STRB W8, [X26 + 0x447]
+	0x02C6528C LDR X0, [X25]
+	0x02C65290 STR X31, [X31 + 0x28]
+	0x02C65294 STRB W31, [X31 + 0x1C]
+	0x02C65298 LDR W8, [X0 + 0xE4]
+	0x02C6529C CBNZ W8, 0x2C652A8
+	0x02C652A0 BL 0x19C5D4C
+	0x02C652A4 LDR X0, [X25]
+	0x02C652A8 LDR X8, [X0 + 0xB8]
+	0x02C652AC ADD X9, X31, 0x1C
+	0x02C652B0 STRB W31, [X31 + 0x1C]
+	0x02C652B4 STP X31, X9, [X31]
+	0x02C652B8 LDR X0, [X8 + 0x88]
+	0x02C652BC ADD X8, X31, 0x28
+
+ISIL:
+	001 Subtract X31, X31, 32
+	002 Move [X31+16], X30
+	003 Move [X31+24], X19
+	004 Move X19, X0
+	005 Move X0, [X0+8]
+	006 Compare X0, 0
+	007 JumpIfNotEqual {16}
+	008 Move X8, [X19]
+	009 Compare X8, 0
+	010 JumpIfEqual {15}
+	011 Add X0, X31, 8
+	012 Move [X31+8], X8
+	013 Call 0x19CF740
+	014 Move [X19+8], X0
+	015 Move X0, X31
+	016 Move X30, [X31+16]
+	017 Move X19, [X31+24]
+	018 Add X31, X31, 32
+	019 Return X0
+
+Method: System.Void Dispose()
+
+Disassembly:
+	0x02C652C0 STR X8, [X31 + 0x10]
+	0x02C652C4 STR X0, [X31 + 0x28]
+	0x02C652C8 ADD X1, X31, 0x1C
+	0x02C652CC MOV X2, X31
+	0x02C652D0 BL 0x2E4C1B8
+	0x02C652D4 LDR X0, [X25]
+	0x02C652D8 LDR W8, [X0 + 0xE4]
+	0x02C652DC CBNZ W8, 0x2C652E4
+
+ISIL:
+	001 Move [X31-16], X30
+	002 Move [X31-8], X19
+	003 Move X19, X0
+	004 Move X0, [X0+8]
+	005 Compare X0, 0
+	006 JumpIfEqual {9}
+	007 Call 0x19CF7BC
+	008 Move [X19+8], X31
+	009 Move X30, [X31+16]
+	010 Move X19, [X31+24]
+	011 Return 
+

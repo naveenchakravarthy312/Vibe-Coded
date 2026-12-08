@@ -47,7 +47,9 @@ fun TerminalScreen(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding(),
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .imePadding(),
         topBar = {
             TerminalTopBar(
                 activeHost = uiState.activeHost,
@@ -75,16 +77,13 @@ fun TerminalScreen(
                 isAmoled = uiState.settings.themeMode == AppThemeMode.AMOLED,
                 onToggleAmoled = { viewModel.toggleAmoled() },
                 activeProgress = activeProgress,
-                modifier = Modifier
-                    .imePadding()
-                    .navigationBarsPadding()
-                    .testTag("terminal_accessory_bar")
+                modifier = Modifier.testTag("terminal_accessory_bar")
             )
         },
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
         TerminalCanvas(
-            rawTextFlow = viewModel.terminalBuffer.rawTextFlow,
+            linesFlow = viewModel.terminalBuffer.linesFlow,
             fontSizeSp = uiState.settings.fontSizeSp,
             autoScrollEnabled = uiState.settings.autoScroll,
             onTerminalSizeChanged = { cols, rows, widthPx, heightPx ->

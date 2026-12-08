@@ -1,0 +1,223 @@
+Type: System.Net.HttpValidationHelpers
+
+Method: System.Boolean IsInvalidMethodOrHeaderString(System.String stringValue)
+
+Disassembly:
+	0x03461A98 BL 0x19C5E70
+	0x03461A9C MOV X0, X19
+	0x03461AA0 BL 0x19C5E70
+	0x03461AA4 CMP W1, 0x1
+	0x03461AA8 MOV X19, X0
+	0x03461AAC B.NE 0x3461AD0
+	0x03461AB0 MOV X0, X19
+	0x03461AB4 BL 0x39BAC10
+	0x03461AB8 LDR X19, [X0]
+	0x03461ABC STR X19, [X31 + 0x8]
+	0x03461AC0 BL 0x39BAC20
+	0x03461AC4 LDP X20, X21, [X31 + 0x10]
+	0x03461AC8 B 0x3461A74
+	0x03461ACC MOV X19, X0
+	0x03461AD0 ADD X0, X31, 0x8
+	0x03461AD4 BL 0x1974E94
+	0x03461AD8 B 0x3461B14
+	0x03461ADC CMP W1, 0x1
+	0x03461AE0 MOV X19, X0
+	0x03461AE4 B.NE 0x3461B0C
+	0x03461AE8 MOV X0, X19
+	0x03461AEC BL 0x39BAC10
+	0x03461AF0 LDR X20, [X0]
+	0x03461AF4 STR X20, [X31 + 0x8]
+	0x03461AF8 BL 0x39BAC20
+	0x03461AFC LDR X8, [X31 + 0x10]
+	0x03461B00 MOV W19, W31
+	0x03461B04 B 0x3461A2C
+	0x03461B08 MOV X19, X0
+	0x03461B0C ADD X0, X31, 0x8
+	0x03461B10 BL 0x177EF70
+	0x03461B14 MOV X0, X19
+	0x03461B18 BL 0x1AB470C
+	0x03461B1C BL 0x177D140
+	0x03461B20 STP X30, X19, [X31 - 0x10]!
+	0x03461B24 MOV X19, X0
+	0x03461B28 LDR X0, [X0 + 0x30]
+	0x03461B2C CBZ X0, 0x3461B4C
+	0x03461B30 MOV X2, X31
+	0x03461B34 BL 0x33B8638
+	0x03461B38 LDR X0, [X19 + 0x28]
+	0x03461B3C CBZ X0, 0x3461B4C
+	0x03461B40 MOV X1, X31
+	0x03461B44 LDP X30, X19, [X31], #0x10
+	0x03461B48 B 0x33C9838
+	0x03461B4C BL 0x19C5E78
+	0x03461B50 STP X30, X21, [X31 - 0x20]!
+	0x03461B54 STP X20, X19, [X31 + 0x10]
+	0x03461B58 ADRP X21, 0xA30000
+	0x03461B5C ADRP X20, 0x7AC000
+	0x03461B60 MOV X19, X0
+	0x03461B64 LDRB W8, [X21 + 0x5DC]
+	0x03461B68 LDR X20, [X20 + 0x830]
+	0x03461B6C TBNZ X8, 0x0, 0x3461B90
+	0x03461B70 ADRP X0, 0x7AC000
+	0x03461B74 LDR X0, [X0 + 0x830]
+	0x03461B78 BL 0x19C5C00
+	0x03461B7C ADRP X0, 0x7B1000
+	0x03461B80 LDR X0, [X0 + 0x6C0]
+	0x03461B84 BL 0x19C5C00
+	0x03461B88 MOVZ W8, 0x1
+	0x03461B8C STRB W8, [X21 + 0x5DC]
+	0x03461B90 LDR X0, [X20]
+	0x03461B94 LDR W8, [X0 + 0xE4]
+	0x03461B98 CBNZ W8, 0x3461BA0
+	0x03461B9C BL 0x19C5D4C
+	0x03461BA0 BL 0x345CCB0
+	0x03461BA4 TBZ X0, 0x0, 0x3461BD0
+	0x03461BA8 LDR X0, [X20]
+
+ISIL:
+	001 Move [X31-64], X30
+	002 Move [X31-56], X25
+	003 Move [X31+16], X24
+	004 Move [X31+24], X23
+	005 Move [X31+32], X22
+	006 Move [X31+40], X21
+	007 Move [X31+48], X20
+	008 Move [X31+56], X19
+	009 Compare X0, 0
+	010 JumpIfEqual {59}
+	011 Move W8, [X0+16]
+	012 Move X19, X0
+	013 NotImplemented "Instruction CMP not yet implemented."
+	014 NotImplemented "Instruction CSET not yet implemented."
+	015 NotImplemented "Instruction CMP not yet implemented."
+	016 Move X25, 127
+	017 Move W20, W31
+	018 Move W22, 1
+	019 Move W23, 0x2600
+	020 Move X24, 0x9380
+	021 NotImplemented "Instruction MOVK not yet implemented."
+	022 Move X0, X19
+	023 Move W1, W20
+	024 Move X2, X31
+	025 Call String.get_Chars, X0, X1
+	026 And W8, W0, 0xFFFF
+	027 NotImplemented "Instruction CMP not yet implemented."
+	028 NotImplemented "Instruction CMP not yet implemented."
+	029 NotImplemented "Instruction CMP not yet implemented."
+	030 NotImplemented "Instruction LSLV not yet implemented."
+	031 And W31, W9, 0x1800
+	032 And W31, W9, W23
+	033 NotImplemented "Instruction CMP not yet implemented."
+	034 NotImplemented "Instruction CMP not yet implemented."
+	035 Subtract W8, W8, 58
+	036 NotImplemented "Instruction CMP not yet implemented."
+	037 NotImplemented "Instruction LSLV not yet implemented."
+	038 And X31, X8, X25
+	039 NotImplemented "Instruction CMP not yet implemented."
+	040 NotImplemented "Instruction CMP not yet implemented."
+	041 NotImplemented "Instruction LSLV not yet implemented."
+	042 And X31, X8, X24
+	043 NotImplemented "Instruction CMP not yet implemented."
+	044 NotImplemented "Instruction CMP not yet implemented."
+	045 Move W8, [X19+16]
+	046 Add W20, W20, 1
+	047 NotImplemented "Instruction CMP not yet implemented."
+	048 NotImplemented "Instruction CSET not yet implemented."
+	049 And W0, W21, 1
+	050 Move X20, [X31+48]
+	051 Move X19, [X31+56]
+	052 Move X22, [X31+32]
+	053 Move X21, [X31+40]
+	054 Move X24, [X31+16]
+	055 Move X23, [X31+24]
+	056 Move X30, [X31+64]
+	057 Move X25, [X31+72]
+	058 Return X0
+	059 Call 0x19C9E78
+
+Method: System.Void .cctor()
+
+Disassembly:
+	0x03461BAC ADRP X20, 0x7B1000
+	0x03461BB0 LDR W8, [X0 + 0xE4]
+	0x03461BB4 LDR X20, [X20 + 0x6C0]
+	0x03461BB8 CBNZ W8, 0x3461BC0
+	0x03461BBC BL 0x19C5D4C
+	0x03461BC0 LDR X2, [X20]
+	0x03461BC4 MOV X0, X19
+	0x03461BC8 MOV X1, X31
+	0x03461BCC BL 0x345CD14
+	0x03461BD0 MOV X0, X19
+	0x03461BD4 LDP X20, X19, [X31 + 0x10]
+	0x03461BD8 MOV X1, X31
+	0x03461BDC LDP X30, X21, [X31], #0x20
+	0x03461BE0 B 0x3461BE4
+	0x03461BE4 STP X30, X21, [X31 - 0x20]!
+	0x03461BE8 STP X20, X19, [X31 + 0x10]
+	0x03461BEC ADRP X21, 0xA30000
+	0x03461BF0 MOV X19, X1
+	0x03461BF4 MOV X20, X0
+	0x03461BF8 LDRB W8, [X21 + 0x5DD]
+	0x03461BFC TBNZ X8, 0x0, 0x3461C14
+	0x03461C00 ADRP X0, 0x7B1000
+	0x03461C04 LDR X0, [X0 + 0x6C8]
+	0x03461C08 BL 0x19C5C00
+	0x03461C0C MOVZ W8, 0x1
+	0x03461C10 STRB W8, [X21 + 0x5DD]
+	0x03461C14 LDR X0, [X20 + 0x40]
+	0x03461C18 CBZ X0, 0x3461C44
+	0x03461C1C ADRP X8, 0x7B1000
+	0x03461C20 LDR X8, [X8 + 0x6C8]
+	0x03461C24 LDR X1, [X8]
+	0x03461C28 LDR X8, [X0]
+	0x03461C2C CMP X8, X1
+	0x03461C30 B.NE 0x3461C50
+	0x03461C34 MOV X1, X19
+	0x03461C38 LDP X20, X19, [X31 + 0x10]
+	0x03461C3C LDP X30, X21, [X31], #0x20
+	0x03461C40 B 0x3461C54
+	0x03461C44 LDP X20, X19, [X31 + 0x10]
+	0x03461C48 LDP X30, X21, [X31], #0x20
+
+ISIL:
+	001 Move [X31-48], X30
+	002 Move [X31+16], X22
+	003 Move [X31+24], X21
+	004 Move [X31+32], X20
+	005 Move [X31+40], X19
+	006 Move X22, [0x779A70]
+	007 Move W8, [0xA345AB]
+	008 Move X19, [0x7B5590]
+	009 Move X20, [0x7B5598]
+	010 Move TEMP, X8
+	011 And TEMP, TEMP, 1
+	012 Compare TEMP, 1
+	013 JumpIfEqual {22}
+	014 Move X0, [0x779A70]
+	015 Call 0x19C9C00
+	016 Move X0, [0x7B5598]
+	017 Call 0x19C9C00
+	018 Move X0, [0x7B5590]
+	019 Call 0x19C9C00
+	020 Move W8, 1
+	021 Move [X21+1451], W8
+	022 Move X0, [X22]
+	023 Move W1, 6
+	024 Call 0x19C9CBC
+	025 Move X1, [X19]
+	026 Move X2, X31
+	027 Move X19, X0
+	028 Call RuntimeHelpers.InitializeArray, X0, X1
+	029 Move X8, [X20]
+	030 Move X1, X19
+	031 Move X22, [X31+16]
+	032 Move X21, [X31+24]
+	033 Move X8, [X8+184]
+	034 Move [X8], X19
+	035 Move X8, [X20]
+	036 Move X20, [X31+32]
+	037 Move X19, [X31+40]
+	038 Move X0, [X8+184]
+	039 Move X30, [X31+48]
+	040 Call 0x19C9BAC
+	041 Return 
+
