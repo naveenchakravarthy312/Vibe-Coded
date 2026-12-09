@@ -598,7 +598,12 @@ def build_macos_zip(entry: dict[str, Any], out_dir: Path) -> Path:
         bundle_dir = stage / bundle_name
         existing_bundle = src_dir / bundle_name
         if existing_bundle.is_dir():
-            shutil.copytree(existing_bundle, bundle_dir, symlinks=True)
+            shutil.copytree(
+                existing_bundle,
+                bundle_dir,
+                symlinks=True,
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"),
+            )
         else:
             (bundle_dir / "Contents" / "MacOS").mkdir(parents=True)
             (bundle_dir / "Contents" / "Resources").mkdir(parents=True)
@@ -647,13 +652,17 @@ def build_macos_zip(entry: dict[str, Any], out_dir: Path) -> Path:
             for size in (16, 32, 64, 128, 256, 512):
                 subprocess.run(
                     ["sips", "-z", str(size), str(size), str(icon_png), "--out", str(iconset / f"icon_{size}x{size}.png")],
+                    stdin=subprocess.DEVNULL,
                     capture_output=True,
+                    timeout=30,
                     check=False,
                 )
             icns_out = res_dir / "icon.icns"
             icns_res = subprocess.run(
                 ["iconutil", "-c", "icns", str(iconset), "-o", str(icns_out)],
+                stdin=subprocess.DEVNULL,
                 capture_output=True,
+                timeout=30,
                 check=False,
             )
             if icns_res.returncode == 0 and icns_out.is_file():
@@ -691,7 +700,9 @@ def build_macos_zip(entry: dict[str, Any], out_dir: Path) -> Path:
         if sys.platform == "darwin" and shutil.which("codesign"):
             subprocess.run(
                 ["codesign", "--force", "--deep", "--sign", "-", str(bundle_dir)],
+                stdin=subprocess.DEVNULL,
                 capture_output=True,
+                timeout=60,
                 check=False,
             )
 
@@ -699,6 +710,8 @@ def build_macos_zip(entry: dict[str, Any], out_dir: Path) -> Path:
         if sys.platform == "darwin" and shutil.which("ditto"):
             subprocess.run(
                 ["ditto", "-c", "-k", "--sequesterRsrc", "--keepParent", str(bundle_dir), str(dest)],
+                stdin=subprocess.DEVNULL,
+                timeout=60,
                 check=True,
             )
         else:
