@@ -200,7 +200,12 @@ def _try_fast_daemon_dispatch() -> int | None:
             popen_kwargs["start_new_session"] = True
 
         try:
-            subprocess.Popen([py_bin, script_path, "--daemon"], **popen_kwargs)  # type: ignore[arg-type]
+            daemon_cmd = (
+                [sys.executable, "--daemon"]
+                if getattr(sys, "frozen", False)
+                else [py_bin, script_path, "--daemon"]
+            )
+            subprocess.Popen(daemon_cmd, **popen_kwargs)  # type: ignore[arg-type]
         except OSError:
             return None
 

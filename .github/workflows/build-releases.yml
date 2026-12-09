@@ -1,0 +1,340 @@
+name: Build & Publish Vibe-Coded Releases
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "Android/**"
+      - "Linux/**"
+      - "MacOS/**"
+      - "Windows/**"
+      - "Extensions/**"
+      - "Cross-Platform/VibeStore/**"
+    paths-ignore:
+      - "Android/Modded/**"
+      - "catalog.json"
+      - "**.md"
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: "Comma-separated app paths or IDs (or 'all')"
+        required: true
+        default: "all"
+      bump:
+        description: "Semantic version bump"
+        type: choice
+        options:
+          - none
+          - patch
+          - minor
+          - major
+        default: none
+      create_version_tags:
+        description: "Also publish per-app versioned release tags (<id>-v<version>)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vibe-releases-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  detect-changes:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    outputs:
+      android: ${{ steps.matrix.outputs.android }}
+      linux: ${{ steps.matrix.outputs.linux }}
+      macos: ${{ steps.matrix.outputs.macos }}
+      windows: ${{ steps.matrix.outputs.windows }}
+      vscode: ${{ steps.matrix.outputs.vscode }}
+      has_android: ${{ steps.matrix.outputs.has_android }}
+      has_linux: ${{ steps.matrix.outputs.has_linux }}
+      has_macos: ${{ steps.matrix.outputs.has_macos }}
+      has_windows: ${{ steps.matrix.outputs.has_windows }}
+      has_vscode: ${{ steps.matrix.outputs.has_vscode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compute changed app build matrices
+        id: matrix
+        run: |
+          python3 scripts/release.py --verify-catalog
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MATRIX_JSON=$(python3 scripts/release.py --ci-matrix \
+              --targets-input "${{ inputs.targets }}" \
+              --bump "${{ inputs.bump }}")
+          else
+            BEFORE="${{ github.event.before }}"
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              git diff --name-only HEAD~1 HEAD > changed_files.txt || true
+            else
+              git diff --name-only "$BEFORE" "${{ github.sha }}" > changed_files.txt || true
+            fi
+            MATRIX_JSON=$(python3 scripts/release.py --ci-matrix --changed-files changed_files.txt)
+          fi
+          python3 -c '
+          import json, os, sys
+          m = json.loads(sys.argv[1])
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              for plat in ("android", "linux", "macos", "windows", "vscode"):
+                  items = m.get(plat, [])
+                  out.write(f"{plat}={json.dumps(items)}\n")
+                  out.write(f"has_{plat}={str(len(items) > 0).lower()}\n")
+          ' "$MATRIX_JSON"
+
+  build-android:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.has_android == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJson(needs.detect-changes.outputs.android) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure consistent Android signing keystore
+        shell: bash
+        run: |
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > "${{ runner.temp }}/release.jks"
+            echo "KEYSTORE_PATH=${{ runner.temp }}/release.jks" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build Android APK (${{ matrix.app.id }})
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'upload' }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          python3 scripts/release.py "${{ matrix.app.id }}" \
+            --set-version "${{ matrix.app.version }}" \
+            --build-only \
+            --out-dir dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-android-${{ matrix.app.id }}
+          path: dist/
+
+  build-linux:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.has_linux == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJson(needs.detect-changes.outputs.linux) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build Linux .deb (${{ matrix.app.id }})
+        run: |
+          python3 scripts/release.py "${{ matrix.app.id }}" \
+            --set-version "${{ matrix.app.version }}" \
+            --build-only \
+            --out-dir dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-linux-${{ matrix.app.id }}
+          path: dist/
+
+  build-vscode:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.has_vscode == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJson(needs.detect-changes.outputs.vscode) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build VS Code .vsix (${{ matrix.app.id }})
+        run: |
+          python3 scripts/release.py "${{ matrix.app.id }}" \
+            --set-version "${{ matrix.app.version }}" \
+            --build-only \
+            --out-dir dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-vscode-${{ matrix.app.id }}
+          path: dist/
+
+  build-macos:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.has_macos == 'true'
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJson(needs.detect-changes.outputs.macos) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build macOS .app bundle zip (${{ matrix.app.id }})
+        run: |
+          python3 scripts/release.py "${{ matrix.app.id }}" \
+            --set-version "${{ matrix.app.version }}" \
+            --build-only \
+            --out-dir dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-macos-${{ matrix.app.id }}
+          path: dist/
+
+  build-windows:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.has_windows == 'true'
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJson(needs.detect-changes.outputs.windows) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller & app dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller
+          $req = "${{ matrix.app.source_path }}/requirements.txt"
+          if (Test-Path $req) {
+            python -m pip install -r $req
+          }
+
+      - name: Build Windows .exe (${{ matrix.app.id }})
+        shell: pwsh
+        run: |
+          python scripts/release.py "${{ matrix.app.id }}" `
+            --set-version "${{ matrix.app.version }}" `
+            --build-only `
+            --out-dir dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-windows-${{ matrix.app.id }}
+          path: dist/
+
+  publish-release:
+    needs: [detect-changes, build-android, build-linux, build-vscode, build-macos, build-windows]
+    if: |
+      always() &&
+      !contains(needs.*.result, 'failure') &&
+      !contains(needs.*.result, 'cancelled') &&
+      (
+        needs.detect-changes.outputs.has_android == 'true' ||
+        needs.detect-changes.outputs.has_linux == 'true' ||
+        needs.detect-changes.outputs.has_vscode == 'true' ||
+        needs.detect-changes.outputs.has_macos == 'true' ||
+        needs.detect-changes.outputs.has_windows == 'true'
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: built-artifacts
+          merge-multiple: true
+
+      - name: Upload assets to rolling 'latest' GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view latest -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release create latest -R "${{ github.repository }}" \
+              --title "Vibe-Coded Latest Builds" \
+              --notes "Rolling latest binaries indexed by catalog.json."
+          fi
+          ASSETS=()
+          for f in built-artifacts/*; do
+            case "$f" in
+              *.meta.json) ;;
+              *) [ -f "$f" ] && ASSETS+=("$f") ;;
+            esac
+          done
+          if [ "${#ASSETS[@]}" -gt 0 ]; then
+            gh release upload latest "${ASSETS[@]}" -R "${{ github.repository }}" --clobber
+          fi
+
+      - name: Publish versioned release tags
+        if: github.event_name != 'workflow_dispatch' || inputs.create_version_tags == true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for meta in built-artifacts/*.meta.json; do
+            [ -f "$meta" ] || continue
+            ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$meta")
+            VER=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$meta")
+            ASSET=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["asset_name"])' "$meta")
+            VTAG="${ID}-v${VER}"
+            if ! gh release view "$VTAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
+              gh release create "$VTAG" -R "${{ github.repository }}" \
+                --title "${ID} v${VER}" \
+                --notes "Automated release of ${ID} v${VER}."
+            fi
+            gh release upload "$VTAG" "built-artifacts/${ASSET}" -R "${{ github.repository }}" --clobber
+          done
+
+      - name: Update catalog.json and commit back to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          python3 scripts/release.py --apply-meta built-artifacts
+          python3 scripts/release.py --verify-catalog
+          git add catalog.json
+          git add -u Android/ Extensions/ MacOS/ Cross-Platform/ || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): update catalog.json checksums [skip ci]"
+            git push origin HEAD:main
+          else
+            echo "No catalog changes to commit."
+          fi
