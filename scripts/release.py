@@ -753,13 +753,13 @@ def build_windows_exe(entry: dict[str, Any], out_dir: Path) -> Path:
 
         cmd.append(str(src_dir / recipe.entrypoint))
         for _i, _arg in enumerate(cmd[:-1]):
-        if _arg == "--add-data":
-            _sep = ";" if ";" in cmd[_i + 1] else os.pathsep
-            if _sep in cmd[_i + 1]:
-                _src, _dst = cmd[_i + 1].split(_sep, 1)
-                if not Path(_src).is_absolute():
-                    cmd[_i + 1] = f"{(src_dir / _src).resolve()}{_sep}{_dst}"
-    subprocess.run(cmd, cwd=str(src_dir), check=True)
+            if _arg == "--add-data":
+                _sep = ";" if ";" in cmd[_i + 1] else ":"
+                if _sep in cmd[_i + 1]:
+                    _src, _dst = cmd[_i + 1].split(_sep, 1)
+                    if not Path(_src).is_absolute():
+                        cmd[_i + 1] = f"{(src_dir / _src).resolve()}{_sep}{_dst}"
+        subprocess.run(cmd, cwd=str(src_dir), check=True)
         built_exe = dist_dir / f"{exe_stem}.exe"
         dest = out_dir / entry["asset_name"]
         shutil.copy2(built_exe, dest)
