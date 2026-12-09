@@ -317,11 +317,13 @@ jobs:
             VTAG="${ID}-v${VER}"
             if ! gh release view "$VTAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
               gh release create "$VTAG" -R "${{ github.repository }}" \
+                --latest=false \
                 --title "${ID} v${VER}" \
                 --notes "Automated release of ${ID} v${VER}."
             fi
             gh release upload "$VTAG" "built-artifacts/${ASSET}" -R "${{ github.repository }}" --clobber
           done
+          gh release edit latest -R "${{ github.repository }}" --latest
 
       - name: Update catalog.json and commit back to main
         run: |

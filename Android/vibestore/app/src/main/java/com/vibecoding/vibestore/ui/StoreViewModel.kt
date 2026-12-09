@@ -116,6 +116,11 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
                         taskStates[event.packageId] = AppTaskState.Succeeded("Installed")
                         refreshInstalledPackages()
                     }
+                    PackageInstaller.STATUS_FAILURE_CONFLICT -> {
+                        val msg = "Signature mismatch with existing install. Uninstall the local build first or use a shared keystore."
+                        taskStates[event.packageId] = AppTaskState.Failed(msg)
+                        rebuildItems()
+                    }
                     else -> {
                         val msg = event.message.ifBlank { "Install failed (status ${event.status})" }
                         taskStates[event.packageId] = AppTaskState.Failed(msg)

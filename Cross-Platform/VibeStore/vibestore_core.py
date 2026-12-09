@@ -805,6 +805,12 @@ def download_and_verify(
                 owner_repo, tag, asset_name, token
             )
             _stream_url(api_asset_url, req_token=token, accept="application/octet-stream")
+        elif exc.code == 404 and "/releases/latest/download/" in app.download_url:
+            fallback_url = app.download_url.replace(
+                "/releases/latest/download/",
+                "/releases/download/latest/",
+            )
+            _stream_url(fallback_url, req_token=token, accept="application/octet-stream")
         else:
             raise VibeStoreError(
                 f"Download failed for {app.asset_name} (HTTP {exc.code}): {exc.reason}"

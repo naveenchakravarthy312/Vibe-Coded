@@ -129,8 +129,16 @@ class CatalogRepository(private val context: Context) {
         }
 
         val digest = MessageDigest.getInstance("SHA-256")
-        val conn = openFollowingRedirects(resolvedUrl, token.trim())
+        var conn = openFollowingRedirects(resolvedUrl, token.trim())
         try {
+            if (conn.responseCode == 404 && resolvedUrl.contains("/releases/latest/download/")) {
+                conn.disconnect()
+                val taggedLatestUrl = resolvedUrl.replace(
+                    "/releases/latest/download/",
+                    "/releases/download/latest/"
+                )
+                conn = openFollowingRedirects(taggedLatestUrl, token.trim())
+            }
             val code = conn.responseCode
             if (code !in 200..299) {
                 throw IllegalStateException("Download failed: HTTP $code ${conn.responseMessage}")

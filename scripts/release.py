@@ -833,7 +833,13 @@ def build_artifact(entry: dict[str, Any], out_dir: Path) -> Path:
 # ---------------------------------------------------------------------------
 # GitHub Release & Git Commit Helpers
 # ---------------------------------------------------------------------------
-def ensure_gh_release_exists(repo: str, tag: str, title: str, dry_run: bool) -> None:
+def ensure_gh_release_exists(
+    repo: str,
+    tag: str,
+    title: str,
+    dry_run: bool,
+    is_latest: Optional[bool] = None,
+) -> None:
     if dry_run:
         print(f"[dry-run] gh release view {tag} -R {repo} || gh release create {tag} -R {repo}")
         return
@@ -844,31 +850,41 @@ def ensure_gh_release_exists(repo: str, tag: str, title: str, dry_run: bool) -> 
         check=False,
     )
     if view.returncode != 0:
-        subprocess.run(
-            [
-                "gh",
-                "release",
-                "create",
-                tag,
-                "-R",
-                repo,
-                "--title",
-                title,
-                "--notes",
-                f"Automated VibeStore release ({tag})",
-            ],
-            check=True,
-        )
+        cmd = [
+            "gh",
+            "release",
+            "create",
+            tag,
+            "-R",
+            repo,
+            "--title",
+            title,
+            "--notes",
+            f"Automated VibeStore release ({tag})",
+        ]
+        if is_latest is True:
+            cmd.append("--latest")
+        elif is_latest is False:
+            cmd.append("--latest=false")
+        subprocess.run(cmd, check=True)
+    elif is_latest is True:
+        subprocess.run(["gh", "release", "edit", tag, "-R", repo, "--latest"], check=True)
 
 
-def upload_release_assets(repo: str, tag: str, assets: list[Path], dry_run: bool) -> None:
+def upload_release_assets(
+    repo: str,
+    tag: str,
+    assets: list[Path],
+    dry_run: bool,
+    is_latest: Optional[bool] = None,
+) -> None:
     if not assets:
         return
     cmd = ["gh", "release", "upload", tag, *[str(a) for a in assets], "-R", repo, "--clobber"]
     if dry_run:
         print(f"[dry-run] {' '.join(cmd)}")
         return
-    ensure_gh_release_exists(repo, tag, f"Vibe-Coded ({tag})", dry_run=False)
+    ensure_gh_release_exists(repo, tag, f"Vibe-Coded ({tag})", dry_run=False, is_latest=is_latest)
     subprocess.run(cmd, check=True)
 
 
@@ -1112,12 +1128,16 @@ def main() -> int:
     if not shutil.which("gh"):
         raise SystemExit("GitHub CLI (`gh`) not found on PATH.")
 
-    upload_release_assets(repo, args.tag, built_assets, dry_run=False)
+    upload_release_assets(repo, args.tag, built_assets, dry_run=False, is_latest=(args.tag == "latest"))
     if args.version_tag:
         for entry, artifact in zip(selected, built_assets):
             vtag = f"{entry['id']}-v{entry['version']}"
-            ensure_gh_release_exists(repo, vtag, f"{entry['name']} v{entry['version']}", dry_run=False)
-            upload_release_assets(repo, vtag, [artifact], dry_run=False)
+            ensure_gh_release_exists(
+                repo, vtag, f"{entry['name']} v{entry['version']}", dry_run=False, is_latest=False
+            )
+            upload_release_assets(repo, vtag, [artifact], dry_run=False, is_latest=False)
+        if args.tag == "latest":
+            ensure_gh_release_exists(repo, "latest", "Vibe-Coded (latest)", dry_run=False, is_latest=True)
 
     if not args.no_commit:
         summary = f"release: publish {', '.join(e['id'] + '@' + e['version'] for e in selected)}"
