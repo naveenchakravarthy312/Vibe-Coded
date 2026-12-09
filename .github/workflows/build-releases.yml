@@ -114,17 +114,25 @@ jobs:
         run: |
           if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
             echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > "${{ runner.temp }}/release.jks"
-            echo "KEYSTORE_PATH=${{ runner.temp }}/release.jks" >> "$GITHUB_ENV"
+            {
+              echo "KEYSTORE_PATH=${{ runner.temp }}/release.jks"
+              echo "STORE_PASSWORD=${{ secrets.ANDROID_STORE_PASSWORD }}"
+              echo "KEY_ALIAS=${{ secrets.ANDROID_KEY_ALIAS || 'upload' }}"
+              echo "KEY_PASSWORD=${{ secrets.ANDROID_KEY_PASSWORD }}"
+            } >> "$GITHUB_ENV"
           elif [ -n "${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}" ]; then
-            mkdir -p "$HOME/.android"
-            echo "${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}" | base64 --decode > "$HOME/.android/debug.keystore"
+            echo "${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}" | base64 --decode > "${{ runner.temp }}/release.jks"
+            keytool -changealias -alias androiddebugkey -destalias upload \
+              -keystore "${{ runner.temp }}/release.jks" -storepass android -keypass android
+            {
+              echo "KEYSTORE_PATH=${{ runner.temp }}/release.jks"
+              echo "STORE_PASSWORD=android"
+              echo "KEY_ALIAS=upload"
+              echo "KEY_PASSWORD=android"
+            } >> "$GITHUB_ENV"
           fi
 
       - name: Build Android APK (${{ matrix.app.id }})
-        env:
-          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'upload' }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           python3 scripts/release.py "${{ matrix.app.id }}" \
             --set-version "${{ matrix.app.version }}" \
