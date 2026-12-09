@@ -79,20 +79,29 @@ object ApkInstaller {
         return pending.intentSender
     }
 
-    private fun installViaStandardPackageInstaller(
-        context: Context,
-        apkFile: File,
-        packageId: String
-    ) {
-        val installer = context.packageManager.packageInstaller
+    private fun buildSessionParams(packageId: String): PackageInstaller.SessionParams {
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         params.setAppPackageName(packageId)
+        params.setInstallReason(PackageManager.INSTALL_REASON_USER)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             params.setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE)
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            params.setRequestUpdateOwnership(true)
+        }
+        return params
+    }
+
+    private fun installViaStandardPackageInstaller(
+        context: Context,
+        apkFile: File,
+        packageId: String
+    ) {
+        val installer = context.packageManager.packageInstaller
+        val params = buildSessionParams(packageId)
 
         val sessionId = installer.createSession(params)
         val session = installer.openSession(sessionId)
@@ -138,18 +147,32 @@ object ApkInstaller {
 
         val installerPackage = if (Shizuku.getUid() == 2000) "com.android.shell" else context.packageName
         val userId = android.os.Process.myUserHandle().hashCode()
-        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
-        params.setAppPackageName(packageId)
+        val params = buildSessionParams(packageId)
 
-        val createSessionMethod = privilegedPi.javaClass.methods.firstOrNull {
+        // Android 12+ (API 31+) uses 4-arg createSession(params, installerPkg, attributionTag, userId);
+        // older Android uses 3-arg createSession(params, installerPkg, userId).
+        val createSession4 = privilegedPi.javaClass.methods.firstOrNull {
+            it.name == "createSession" && it.parameterCount == 4
+        }
+        val createSession3 = privilegedPi.javaClass.methods.firstOrNull {
             it.name == "createSession" && it.parameterCount == 3
-        } ?: return false
-        val sessionId = createSessionMethod.invoke(
-            privilegedPi,
-            params,
-            installerPackage,
-            userId
-        ) as Int
+        }
+        val sessionId = when {
+            createSession4 != null -> createSession4.invoke(
+                privilegedPi,
+                params,
+                installerPackage,
+                null,
+                userId
+            ) as Int
+            createSession3 != null -> createSession3.invoke(
+                privilegedPi,
+                params,
+                installerPackage,
+                userId
+            ) as Int
+            else -> return false
+        }
 
         val openSessionMethod = privilegedPi.javaClass.getMethod("openSession", Int::class.javaPrimitiveType)
         val rawSession = openSessionMethod.invoke(privilegedPi, sessionId) as IInterface

@@ -103,8 +103,8 @@ val LightColorScheme = lightColorScheme(
 
 @Composable
 fun VibeStoreTheme(
-    themeMode: AppThemeMode = AppThemeMode.DARK,
-    dynamicColor: Boolean = false,
+    themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -122,25 +122,14 @@ fun VibeStoreTheme(
                 background = CanvasAmoled,
                 surface = SurfaceAmoled,
                 surfaceVariant = SurfaceVariantAmoled,
+                surfaceContainerLowest = CanvasAmoled,
+                surfaceContainerLow = SurfaceAmoled,
+                surfaceContainer = SurfaceVariantAmoled,
                 outline = BorderSubtleAmoled
             )
         }
-        supportsDynamic && isDark -> {
-            dynamicDarkColorScheme(context).copy(
-                background = CanvasDark,
-                surface = SurfaceDark,
-                surfaceVariant = SurfaceVariantDark,
-                outline = BorderSubtleDark
-            )
-        }
-        supportsDynamic && !isDark -> {
-            dynamicLightColorScheme(context).copy(
-                background = CanvasLight,
-                surface = SurfaceLight,
-                surfaceVariant = SurfaceVariantLight,
-                outline = BorderSubtleLight
-            )
-        }
+        supportsDynamic && isDark -> dynamicDarkColorScheme(context)
+        supportsDynamic && !isDark -> dynamicLightColorScheme(context)
         themeMode == AppThemeMode.AMOLED -> AmoledColorScheme
         isDark -> MatteDarkColorScheme
         else -> LightColorScheme

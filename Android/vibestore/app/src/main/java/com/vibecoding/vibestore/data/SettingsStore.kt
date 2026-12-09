@@ -22,8 +22,8 @@ private val Context.dataStore by preferencesDataStore(name = "vibestore_prefs")
 data class StoreSettings(
     val catalogUrl: String = DEFAULT_CATALOG_URL,
     val githubToken: String = "",
-    val themeMode: AppThemeMode = AppThemeMode.DARK,
-    val dynamicColor: Boolean = false,
+    val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val dynamicColor: Boolean = true,
     val preferShizuku: Boolean = true
 )
 
@@ -38,13 +38,13 @@ class SettingsStore(private val context: Context) {
 
     val settingsFlow: Flow<StoreSettings> = context.dataStore.data.map { prefs ->
         val rawPat = prefs[Keys.ENCRYPTED_PAT].orEmpty()
-        val themeStr = prefs[Keys.THEME_MODE] ?: AppThemeMode.DARK.name
-        val themeMode = runCatching { AppThemeMode.valueOf(themeStr) }.getOrDefault(AppThemeMode.DARK)
+        val themeStr = prefs[Keys.THEME_MODE] ?: AppThemeMode.SYSTEM.name
+        val themeMode = runCatching { AppThemeMode.valueOf(themeStr) }.getOrDefault(AppThemeMode.SYSTEM)
         StoreSettings(
             catalogUrl = prefs[Keys.CATALOG_URL]?.takeIf { it.isNotBlank() } ?: DEFAULT_CATALOG_URL,
             githubToken = decryptSecret(rawPat),
             themeMode = themeMode,
-            dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: false,
+            dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: true,
             preferShizuku = prefs[Keys.PREFER_SHIZUKU] ?: true
         )
     }
