@@ -106,6 +106,15 @@ RECIPES: dict[str, BuildRecipe] = {
         depends=("python3", "python3-pyqt6"),
         bundle_fonts=True,
     ),
+    "vibemail-linux": BuildRecipe(
+        entry_id="vibemail-linux",
+        entrypoint="main.py",
+        bin_name="vibe-mail",
+        desktop_wm_class="VibeMail",
+        desktop_categories="Network;Email;Qt;",
+        icon_rel="icon.svg",
+        depends=("python3", "python3-pyqt6", "python3-keyring", "python3-html2text"),
+    ),
     "viberoutines-linux": BuildRecipe(
         entry_id="viberoutines-linux",
         entrypoint="ui.py",

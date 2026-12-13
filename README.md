@@ -28,6 +28,7 @@ All Android apps are Jetpack Compose projects with Gradle wrapper files and buil
 | [`Music-Player`](Linux/Music-Player) | Minimal local music player with desktop launcher support. |
 | [`Notepad`](Linux/Notepad) | Keyboard-driven ephemeral scratchpad with find/replace, themes, timestamps, and copy-all controls. |
 | [`OmniCalc`](Linux/OmniCalc) | Lightweight desktop calculator and utility. |
+| [`VibeMail`](Linux/VibeMail) | Zero-chrome Linux desktop email client with IMAP/SMTP, SQLite FTS5 search, KDE KWallet integration, and inline compose/reader views. |
 | [`VibeWatch`](Linux/VibeWatch) | Activity monitoring and dashboard with a background daemon, core tracking library, setup utility, import support, and tests. |
 | [`YT-Downloader`](Linux/YT-Downloader) | YouTube download utility with desktop launcher and dependency instructions. |
 
