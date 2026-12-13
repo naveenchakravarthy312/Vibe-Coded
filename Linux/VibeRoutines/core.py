@@ -197,6 +197,27 @@ def install_system_integration(
     dry_run: bool = False,
     skip_venv: bool = False,
 ) -> None:
+    packaged = str(app_dir.resolve()).startswith("/opt/vibestore/")
+    if packaged:
+        # Packaged .deb installs system unit under /usr/lib/systemd/user and desktop entry
+        # under /usr/share/applications; remove stale user overrides and enable the system unit.
+        if dry_run:
+            print("[dry-run] Enable packaged system unit viberoutines.service and keep ~/.config clean.")
+            return
+        for stale in (SERVICE_FILE, DESKTOP_FILE):
+            if stale.exists():
+                stale.unlink()
+        RoutineStore().load()
+        if shutil.which("systemctl"):
+            subprocess.run(["systemctl", "--user", "daemon-reload"], check=False)
+            res = subprocess.run(
+                ["systemctl", "--user", "enable", "--now", "viberoutines.service"],
+                check=False,
+            )
+            if res.returncode == 0:
+                subprocess.run(["systemctl", "--user", "restart", "viberoutines.service"], check=False)
+        return
+
     venv_python = app_dir / ".venv" / "bin" / "python"
     if not skip_venv:
         venv_python = ensure_virtualenv(app_dir=app_dir, dry_run=dry_run)
@@ -265,11 +286,14 @@ def uninstall_system_integration() -> None:
 # Starter Templates & Schema Normalization
 # ---------------------------------------------------------------------------
 def _default_autoclicker_command() -> Tuple[str, str]:
+    deb_bin = shutil.which("vibe-autoclicker")
+    if deb_bin:
+        return deb_bin, str(Path.home())
     sibling_dir = APP_DIR.parent / "Auto-Clicker"
     script = sibling_dir / "autoclicker.py"
     if script.exists():
         return f"python3 {shlex.quote(str(script))}", str(sibling_dir)
-    return "python3 ../Auto-Clicker/autoclicker.py", str(APP_DIR)
+    return "vibe-autoclicker", str(Path.home())
 
 
 def default_starter_routines() -> List[Dict[str, Any]]:

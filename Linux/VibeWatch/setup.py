@@ -100,6 +100,23 @@ def ensure_virtualenv(app_dir: Path = APP_DIR, dry_run: bool = False) -> Path:
 
 
 def install_all(app_dir: Path = APP_DIR, dry_run: bool = False, skip_venv: bool = False) -> None:
+    if str(app_dir.resolve()).startswith("/opt/vibestore/"):
+        if dry_run:
+            print("[dry-run] Enable packaged system unit vibewatch.service and keep ~/.config clean.")
+            return
+        for stale in (SERVICE_FILE, DESKTOP_FILE):
+            if stale.exists():
+                stale.unlink()
+        if shutil.which("systemctl"):
+            subprocess.run(["systemctl", "--user", "daemon-reload"], check=False)
+            res = subprocess.run(
+                ["systemctl", "--user", "enable", "--now", "vibewatch.service"],
+                check=False,
+            )
+            if res.returncode == 0:
+                subprocess.run(["systemctl", "--user", "restart", "vibewatch.service"], check=False)
+        return
+
     venv_python = (app_dir / ".venv" / "bin" / "python")
     if not skip_venv:
         venv_python = ensure_virtualenv(app_dir=app_dir, dry_run=dry_run)

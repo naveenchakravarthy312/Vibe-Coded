@@ -75,6 +75,36 @@ class ReleaseAutomationTests(unittest.TestCase):
             self.assertIn("/usr/bin/vibestore", dpkg_contents.stdout)
             self.assertIn("/usr/share/applications/vibe-store.desktop", dpkg_contents.stdout)
 
+            # Auto Clicker uses Tkinter + evdev (never PyQt6)
+            ac_deb = rel.build_linux_deb(by_id["autoclicker-linux"], out_dir)
+            ac_info = subprocess.run(
+                ["dpkg-deb", "-I", str(ac_deb)],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout
+            self.assertIn("python3-tk", ac_info)
+            self.assertIn("python3-evdev", ac_info)
+            self.assertNotIn("python3-pyqt6", ac_info)
+
+            # Scratchpad .deb rewrites scratchpad-editor to target /opt/vibestore/vibe-notepad/ephemeral_pad.py
+            np_deb = rel.build_linux_deb(by_id["notepad-linux"], out_dir)
+            np_stage = out_dir / "np_extracted"
+            subprocess.run(["dpkg-deb", "-x", str(np_deb), str(np_stage)], check=True)
+            ed_text = (np_stage / "usr/bin/scratchpad-editor").read_text(encoding="utf-8")
+            self.assertIn('APP="/opt/vibestore/vibe-notepad/ephemeral_pad.py"', ed_text)
+            self.assertIn('PY_BIN="/usr/bin/python3"', ed_text)
+            self.assertTrue((np_stage / "opt/vibestore/vibe-notepad/fonts/jetbrains_mono_regular.ttf").is_file())
+            self.assertIn("MimeType=text/plain;text/markdown;", (np_stage / "usr/share/applications/vibe-notepad.desktop").read_text(encoding="utf-8"))
+
+            # VibeWatch systemd unit keeps Nice=10 and MemoryMax=128M
+            vw_deb = rel.build_linux_deb(by_id["vibewatch-linux"], out_dir)
+            vw_stage = out_dir / "vw_extracted"
+            subprocess.run(["dpkg-deb", "-x", str(vw_deb), str(vw_stage)], check=True)
+            vw_unit = (vw_stage / "usr/lib/systemd/user/vibewatch.service").read_text(encoding="utf-8")
+            self.assertIn("Nice=10", vw_unit)
+            self.assertIn("MemoryMax=128M", vw_unit)
+
             zip_path = rel.build_macos_zip(by_id["notepad-macos"], out_dir)
             self.assertTrue(zip_path.is_file())
             with zipfile.ZipFile(zip_path, "r") as zf:

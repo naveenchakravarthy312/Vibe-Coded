@@ -46,11 +46,13 @@ class BuildRecipe:
     extra_bins: tuple[str, ...] = ()
     desktop_wm_class: str = ""
     desktop_categories: str = "Utility;"
+    mime_types: str = ""
     icon_rel: str = ""
     depends: tuple[str, ...] = ("python3", "python3-pyqt6")
     bundle_fonts: bool = False
     systemd_daemon: str = ""
     systemd_unit_name: str = ""
+    systemd_extras: tuple[str, ...] = ()
     mac_bundle_name: str = ""
     mac_exec_name: str = ""
     win_add_data: tuple[str, ...] = ()
@@ -65,7 +67,7 @@ RECIPES: dict[str, BuildRecipe] = {
         desktop_wm_class="Auto Clicker",
         desktop_categories="Utility;",
         icon_rel="icon.png",
-        depends=("python3", "python3-pyqt6"),
+        depends=("python3", "python3-tk", "python3-evdev"),
     ),
     "megapad-linux": BuildRecipe(
         entry_id="megapad-linux",
@@ -73,6 +75,7 @@ RECIPES: dict[str, BuildRecipe] = {
         bin_name="vibe-megapad",
         desktop_wm_class="megapad",
         desktop_categories="Utility;TextEditor;",
+        mime_types="text/plain;text/markdown;",
         icon_rel="icon.png",
         depends=("python3", "python3-pyqt6"),
     ),
@@ -82,8 +85,15 @@ RECIPES: dict[str, BuildRecipe] = {
         bin_name="vibe-music-player",
         desktop_wm_class="Minimal Music Player",
         desktop_categories="AudioVideo;Audio;Player;",
+        mime_types="audio/mpeg;audio/flac;audio/ogg;audio/opus;audio/mp4;audio/x-wav;audio/x-mpegurl;application/vnd.apple.mpegurl;inode/directory;",
         icon_rel="icon.svg",
-        depends=("python3", "python3-pyqt6", "python3-pyqt6.qtmultimedia", "python3-mutagen"),
+        depends=(
+            "python3",
+            "python3-pyqt6",
+            "python3-pyqt6.qtmultimedia",
+            "python3-pyqt6.qtsvg",
+            "python3-mutagen",
+        ),
     ),
     "notepad-linux": BuildRecipe(
         entry_id="notepad-linux",
@@ -92,6 +102,7 @@ RECIPES: dict[str, BuildRecipe] = {
         extra_bins=("scratchpad-editor",),
         desktop_wm_class="ephemeral_pad",
         desktop_categories="Utility;TextEditor;",
+        mime_types="text/plain;text/markdown;",
         icon_rel="icon.png",
         depends=("python3", "python3-pyqt6"),
         bundle_fonts=True,
@@ -113,7 +124,13 @@ RECIPES: dict[str, BuildRecipe] = {
         desktop_wm_class="VibeMail",
         desktop_categories="Network;Email;Qt;",
         icon_rel="icon.svg",
-        depends=("python3", "python3-pyqt6", "python3-keyring", "python3-html2text"),
+        depends=(
+            "python3",
+            "python3-pyqt6",
+            "python3-pyqt6.qtsvg",
+            "python3-keyring",
+            "python3-html2text",
+        ),
     ),
     "viberoutines-linux": BuildRecipe(
         entry_id="viberoutines-linux",
@@ -122,9 +139,16 @@ RECIPES: dict[str, BuildRecipe] = {
         desktop_wm_class="VibeRoutines",
         desktop_categories="Utility;Settings;Qt;",
         icon_rel="icon.svg",
-        depends=("python3", "python3-pyqt6", "python3-psutil", "python3-pyudev"),
+        depends=(
+            "python3",
+            "python3-pyqt6",
+            "python3-pyqt6.qtsvg",
+            "python3-psutil",
+            "python3-pyudev",
+        ),
         systemd_daemon="daemon.py",
         systemd_unit_name="viberoutines.service",
+        systemd_extras=("Nice=5",),
     ),
     "vibewatch-linux": BuildRecipe(
         entry_id="vibewatch-linux",
@@ -136,6 +160,7 @@ RECIPES: dict[str, BuildRecipe] = {
         depends=("python3", "python3-pyqt6", "python3-dbus-next", "python3-psutil"),
         systemd_daemon="daemon.py",
         systemd_unit_name="vibewatch.service",
+        systemd_extras=("Nice=10", "MemoryMax=128M"),
     ),
     "yt-downloader-linux": BuildRecipe(
         entry_id="yt-downloader-linux",
@@ -153,7 +178,7 @@ RECIPES: dict[str, BuildRecipe] = {
         desktop_wm_class="vibe-store",
         desktop_categories="System;PackageManager;Qt;",
         icon_rel="icon.png",
-        depends=("python3", "python3-pyqt6"),
+        depends=("python3", "python3-pyqt6", "python3-pyqt6.qtsvg"),
         bundle_fonts=True,
     ),
     # macOS
@@ -453,6 +478,7 @@ def build_android_apk(entry: dict[str, Any], out_dir: Path) -> Path:
 def build_linux_deb(entry: dict[str, Any], out_dir: Path) -> Path:
     if not shutil.which("dpkg-deb"):
         raise RuntimeError("dpkg-deb not found on PATH; cannot build .deb package on this host.")
+    out_dir.mkdir(parents=True, exist_ok=True)
     recipe = RECIPES[entry["id"]]
     src_dir = REPO_ROOT / entry["source_path"]
     pkg_id = entry["package_id"]
@@ -469,9 +495,22 @@ def build_linux_deb(entry: dict[str, Any], out_dir: Path) -> Path:
         usr_bin.mkdir(parents=True)
         usr_apps.mkdir(parents=True)
 
-        # Copy runtime Python scripts, icons, and requirements (excluding .venv, __pycache__, .git)
+        # Copy runtime Python scripts, icons, and requirements (excluding dev/build artifacts)
         for item in src_dir.iterdir():
-            if item.name in (".venv", "venv", "__pycache__", ".git", ".aistudio", "build", "dist"):
+            if item.name in (
+                ".venv",
+                "venv",
+                "__pycache__",
+                ".git",
+                ".aistudio",
+                "build",
+                "dist",
+                ".gitignore",
+                ".env.example",
+                "install.sh",
+            ):
+                continue
+            if item.name.startswith("test_") or item.name in recipe.extra_bins:
                 continue
             if item.suffix in (".deb", ".zip", ".exe", ".pyc", ".desktop"):
                 continue
@@ -497,14 +536,22 @@ def build_linux_deb(entry: dict[str, Any], out_dir: Path) -> Path:
             if (src_dir / extra).is_file():
                 extra_text = (src_dir / extra).read_text(encoding="utf-8")
                 extra_text = re.sub(
-                    r'PYTHON_BIN="[^"]+"',
-                    'PYTHON_BIN="/usr/bin/python3"',
+                    r'^APP="[^"]+"',
+                    f'APP="/opt/vibestore/{pkg_id}/{recipe.entrypoint}"',
                     extra_text,
+                    flags=re.MULTILINE,
                 )
                 extra_text = re.sub(
-                    r'EPHEMERAL_PAD="[^"]+"',
-                    f'EPHEMERAL_PAD="/opt/vibestore/{pkg_id}/{recipe.entrypoint}"',
+                    r'^VENV_PY="[^"]+"',
+                    'VENV_PY=""',
                     extra_text,
+                    flags=re.MULTILINE,
+                )
+                extra_text = re.sub(
+                    r'^PY_BIN="[^"]+"',
+                    'PY_BIN="/usr/bin/python3"',
+                    extra_text,
+                    flags=re.MULTILINE,
                 )
                 extra_path.write_text(extra_text, encoding="utf-8")
             else:
@@ -519,20 +566,26 @@ def build_linux_deb(entry: dict[str, Any], out_dir: Path) -> Path:
         if recipe.systemd_daemon and recipe.systemd_unit_name:
             unit_dir = root / "usr" / "lib" / "systemd" / "user"
             unit_dir.mkdir(parents=True)
+            service_lines = [
+                "[Unit]",
+                f"Description={entry['name']} Background Service",
+                "PartOf=graphical-session.target",
+                "After=graphical-session.target plasma-kwin_wayland.service",
+                "",
+                "[Service]",
+                "Type=simple",
+                f"WorkingDirectory=/opt/vibestore/{pkg_id}",
+                f"ExecStart=/usr/bin/python3 /opt/vibestore/{pkg_id}/{recipe.systemd_daemon}",
+                "Restart=on-failure",
+                "RestartSec=3",
+                "Environment=PYTHONUNBUFFERED=1",
+                *recipe.systemd_extras,
+                "",
+                "[Install]",
+                "WantedBy=graphical-session.target",
+            ]
             (unit_dir / recipe.systemd_unit_name).write_text(
-                "[Unit]\n"
-                f"Description={entry['name']} Background Service\n"
-                "PartOf=graphical-session.target\n"
-                "After=graphical-session.target plasma-kwin_wayland.service\n\n"
-                "[Service]\n"
-                "Type=simple\n"
-                f"WorkingDirectory=/opt/vibestore/{pkg_id}\n"
-                f"ExecStart=/usr/bin/python3 /opt/vibestore/{pkg_id}/{recipe.systemd_daemon}\n"
-                "Restart=on-failure\n"
-                "RestartSec=3\n"
-                "Environment=PYTHONUNBUFFERED=1\n\n"
-                "[Install]\n"
-                "WantedBy=graphical-session.target\n",
+                "\n".join(service_lines) + "\n",
                 encoding="utf-8",
             )
 
@@ -542,20 +595,35 @@ def build_linux_deb(entry: dict[str, Any], out_dir: Path) -> Path:
             if recipe.icon_rel
             else "utilities-system-monitor"
         )
+        desktop_lines = [
+            "[Desktop Entry]",
+            "Type=Application",
+            "Version=1.0",
+            f"Name={entry['name']}",
+            f"Comment={entry['summary']}",
+            f"Exec=/usr/bin/{recipe.bin_name} %F",
+            f"Icon={icon_value}",
+            "Terminal=false",
+            f"Categories={recipe.desktop_categories}",
+        ]
+        if recipe.mime_types:
+            desktop_lines.append(f"MimeType={recipe.mime_types}")
+        desktop_lines.append(f"StartupWMClass={recipe.desktop_wm_class}")
         desktop_file = usr_apps / f"{pkg_id}.desktop"
-        desktop_file.write_text(
-            "[Desktop Entry]\n"
-            "Type=Application\n"
-            "Version=1.0\n"
-            f"Name={entry['name']}\n"
-            f"Comment={entry['summary']}\n"
-            f"Exec=/usr/bin/{recipe.bin_name} %F\n"
-            f"Icon={icon_value}\n"
-            "Terminal=false\n"
-            f"Categories={recipe.desktop_categories}\n"
-            f"StartupWMClass={recipe.desktop_wm_class}\n",
-            encoding="utf-8",
+        desktop_file.write_text("\n".join(desktop_lines) + "\n", encoding="utf-8")
+
+        # Refresh desktop database cleanly on install/remove
+        hook_script = (
+            "#!/usr/bin/env sh\n"
+            "set -e\n"
+            "if command -v update-desktop-database >/dev/null 2>&1; then\n"
+            "    update-desktop-database -q /usr/share/applications || true\n"
+            "fi\n"
         )
+        for hook_name in ("postinst", "postrm"):
+            hook_path = debian_dir / hook_name
+            hook_path.write_text(hook_script, encoding="utf-8")
+            hook_path.chmod(0o755)
 
         # DEBIAN/control
         depends_str = ", ".join(recipe.depends)
@@ -880,18 +948,49 @@ def ensure_gh_release_exists(
         subprocess.run(["gh", "release", "edit", tag, "-R", repo, "--latest"], check=True)
 
 
+def list_existing_release_assets(repo: str, tag: str) -> set[str]:
+    view = subprocess.run(
+        ["gh", "release", "view", tag, "-R", repo, "--json", "assets"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if view.returncode != 0:
+        return set()
+    try:
+        payload = json.loads(view.stdout)
+        return {
+            str(a.get("name", "")).strip()
+            for a in payload.get("assets", [])
+            if a.get("name")
+        }
+    except (ValueError, TypeError):
+        return set()
+
+
 def upload_release_assets(
     repo: str,
     tag: str,
     assets: list[Path],
     dry_run: bool,
     is_latest: Optional[bool] = None,
+    skip_existing: bool = False,
 ) -> None:
     if not assets:
         return
-    cmd = ["gh", "release", "upload", tag, *[str(a) for a in assets], "-R", repo, "--clobber"]
+    to_upload = list(assets)
+    if skip_existing and not dry_run:
+        existing = list_existing_release_assets(repo, tag)
+        skipped = [a.name for a in to_upload if a.name in existing]
+        to_upload = [a for a in to_upload if a.name not in existing]
+        for name in skipped:
+            print(f"    [skip-existing] {name} already exists in release '{tag}'")
+        if not to_upload:
+            return
+    cmd = ["gh", "release", "upload", tag, *[str(a) for a in to_upload], "-R", repo, "--clobber"]
     if dry_run:
-        print(f"[dry-run] {' '.join(cmd)}")
+        suffix = " (skipping already uploaded assets)" if skip_existing else ""
+        print(f"[dry-run] {' '.join(cmd)}{suffix}")
         return
     ensure_gh_release_exists(repo, tag, f"Vibe-Coded ({tag})", dry_run=False, is_latest=is_latest)
     subprocess.run(cmd, check=True)
@@ -1012,6 +1111,8 @@ def main() -> int:
     parser.add_argument("--tag", default="latest", help="GitHub Release tag for rolling download URLs (default: latest).")
     parser.add_argument("--version-tag", action="store_true", help="Also create/upload per-app versioned tag (<id>-v<version>).")
     parser.add_argument("--build-only", action="store_true", help="Build artifacts and update catalog.json without gh upload or git commit.")
+    parser.add_argument("--no-catalog", action="store_true", help="Do not modify catalog.json (useful for local-only builds).")
+    parser.add_argument("--skip-existing", action="store_true", help="Skip uploading assets that already exist in the target GitHub Release.")
     parser.add_argument("--no-commit", action="store_true", help="Skip git commit/push after release upload.")
     parser.add_argument("--no-push", action="store_true", help="Commit updated catalog.json locally without git push.")
     parser.add_argument("--dry-run", action="store_true", help="Preview version bumps, builds, uploads, and git actions without changes.")
@@ -1081,7 +1182,8 @@ def main() -> int:
                 touched = update_app_version_files(entry, new_ver, dry_run=True)
                 print(f"    [dry-run] would bump version files: {[p.name for p in touched]}")
             print(f"    [dry-run] would build {entry['asset_name']} into {out_dir}")
-            print(f"    [dry-run] would compute sha256 and update catalog.json")
+            if not args.no_catalog:
+                print(f"    [dry-run] would compute sha256 and update catalog.json")
             continue
 
         if new_ver != old_ver:
@@ -1116,6 +1218,7 @@ def main() -> int:
                 args.tag,
                 [out_dir / e["asset_name"] for e in selected],
                 dry_run=True,
+                skip_existing=args.skip_existing,
             )
             if not args.no_commit:
                 commit_and_push_catalog(
@@ -1127,8 +1230,9 @@ def main() -> int:
         print(f"[dry-run] Verified {len(selected)} target(s).")
         return 0
 
-    catalog["updated_at"] = now_iso
-    save_catalog(catalog)
+    if not args.no_catalog:
+        catalog["updated_at"] = now_iso
+        save_catalog(catalog)
 
     if args.build_only:
         print(f"Build-only complete ({len(built_assets)} artifact(s) in {out_dir}).")
@@ -1137,18 +1241,32 @@ def main() -> int:
     if not shutil.which("gh"):
         raise SystemExit("GitHub CLI (`gh`) not found on PATH.")
 
-    upload_release_assets(repo, args.tag, built_assets, dry_run=False, is_latest=(args.tag == "latest"))
+    upload_release_assets(
+        repo,
+        args.tag,
+        built_assets,
+        dry_run=False,
+        is_latest=(args.tag == "latest"),
+        skip_existing=args.skip_existing,
+    )
     if args.version_tag:
         for entry, artifact in zip(selected, built_assets):
             vtag = f"{entry['id']}-v{entry['version']}"
             ensure_gh_release_exists(
                 repo, vtag, f"{entry['name']} v{entry['version']}", dry_run=False, is_latest=False
             )
-            upload_release_assets(repo, vtag, [artifact], dry_run=False, is_latest=False)
+            upload_release_assets(
+                repo,
+                vtag,
+                [artifact],
+                dry_run=False,
+                is_latest=False,
+                skip_existing=args.skip_existing,
+            )
         if args.tag == "latest":
             ensure_gh_release_exists(repo, "latest", "Vibe-Coded (latest)", dry_run=False, is_latest=True)
 
-    if not args.no_commit:
+    if not args.no_commit and not args.no_catalog:
         summary = f"release: publish {', '.join(e['id'] + '@' + e['version'] for e in selected)}"
         commit_and_push_catalog(staged_files, summary, push=not args.no_push, dry_run=False)
 

@@ -31,6 +31,7 @@ if _local_python.exists() and Path(sys.prefix).resolve() != _local_venv.resolve(
     os.execv(str(_local_python), [str(_local_python), *sys.argv])
 
 import datetime
+import importlib.util
 import json
 import re
 import shutil
@@ -40,6 +41,7 @@ from typing import Any
 import urllib.parse
 import unicodedata
 import uuid
+import zipfile
 
 from PyQt6.QtCore import (  # type: ignore[import-not-found,reportMissingImports]
     QEvent,
@@ -80,12 +82,130 @@ from PyQt6.QtWidgets import (  # type: ignore[import-not-found,reportMissingImpo
     QWidget,
 )
 
+_YT_DLP_LOCK = threading.Lock()
+
+
+def _parse_version_tuple(version_str: str) -> tuple[int, ...]:
+    """Parse dotted numeric version strings such as '2026.08.19' into comparable tuples."""
+    return tuple(int(p) for p in re.findall(r"\d+", version_str))
+
+
+def _read_installed_ytdlp_version() -> tuple[int, ...] | None:
+    """Read version of already-importable yt_dlp package without importing it."""
+    try:
+        spec = importlib.util.find_spec("yt_dlp")
+        if spec and spec.origin:
+            ver_file = Path(spec.origin).parent / "version.py"
+            if ver_file.is_file():
+                m = re.search(r"__version__\s*=\s*['\"]([^'\"]+)['\"]", ver_file.read_text(encoding="utf-8", errors="ignore"))
+                if m:
+                    return _parse_version_tuple(m.group(1))
+    except Exception:
+        pass
+    return None
+
+
+def _read_zipapp_ytdlp_version(candidate: Path) -> tuple[int, ...] | None:
+    """Read yt_dlp/__version__ from a standalone yt-dlp zipapp binary if valid."""
+    try:
+        if not candidate.is_file() or not zipfile.is_zipfile(candidate):
+            return None
+        with zipfile.ZipFile(candidate, "r") as zf:
+            if "yt_dlp/version.py" not in zf.namelist():
+                return None
+            text = zf.read("yt_dlp/version.py").decode("utf-8", errors="ignore")
+        m = re.search(r"__version__\s*=\s*['\"]([^'\"]+)['\"]", text)
+        if m:
+            return _parse_version_tuple(m.group(1))
+    except Exception:
+        pass
+    return None
+
+
+def _prefer_newest_yt_dlp_on_sys_path() -> None:
+    """
+    If the system Python (.deb) ships an outdated yt_dlp (e.g. 2026.03.17) while a newer
+    standalone yt-dlp zipapp (e.g. /usr/local/bin/yt-dlp 2026.08.19) is installed,
+    prepend that zipapp to sys.path so Python loads the up-to-date module natively.
+    """
+    pkg_ver = _read_installed_ytdlp_version() or (0,)
+    best_ver = pkg_ver
+    best_zip: Path | None = None
+
+    candidates: list[Path] = []
+    which_bin = shutil.which("yt-dlp")
+    if which_bin:
+        candidates.append(Path(which_bin))
+    candidates.extend([
+        Path("/usr/local/bin/yt-dlp"),
+        Path.home() / ".local" / "bin" / "yt-dlp",
+        Path("/usr/bin/yt-dlp"),
+    ])
+
+    seen: set[Path] = set()
+    for cand in candidates:
+        try:
+            resolved = cand.resolve()
+        except Exception:
+            resolved = cand
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        zver = _read_zipapp_ytdlp_version(resolved)
+        if zver and zver > best_ver:
+            best_ver = zver
+            best_zip = resolved
+
+    if best_zip is not None:
+        zip_str = str(best_zip)
+        if zip_str not in sys.path:
+            sys.path.insert(0, zip_str)
+
 
 def _get_yt_dlp() -> tuple[Any, type[BaseException]]:
-    """Lazy-import yt_dlp on demand so the GUI window opens immediately."""
-    import yt_dlp  # type: ignore[import-not-found,reportMissingImports]
-    from yt_dlp.utils import DownloadCancelled  # type: ignore[import-not-found,reportMissingImports]
-    return yt_dlp, DownloadCancelled
+    """Lazy-import the newest available yt_dlp so GUI startup stays instantaneous."""
+    with _YT_DLP_LOCK:
+        if "yt_dlp" not in sys.modules:
+            _prefer_newest_yt_dlp_on_sys_path()
+        import yt_dlp  # type: ignore[import-not-found,reportMissingImports]
+        from yt_dlp.utils import DownloadCancelled  # type: ignore[import-not-found,reportMissingImports]
+        return yt_dlp, DownloadCancelled
+
+
+def detect_js_runtimes() -> dict[str, dict[str, str]]:
+    """
+    Discover installed JavaScript runtimes (deno, node, bun, quickjs) even when launched
+    from a desktop session whose PATH omits ~/.deno/bin or ~/.bun/bin.
+    """
+    runtimes: dict[str, dict[str, str]] = {}
+    search_table: list[tuple[str, list[Path | None]]] = [
+        ("deno", [
+            Path(p) if (p := shutil.which("deno")) else None,
+            Path.home() / ".deno" / "bin" / "deno",
+            Path.home() / ".local" / "bin" / "deno",
+            Path("/usr/local/bin/deno"),
+        ]),
+        ("node", [
+            Path(p) if (p := shutil.which("node")) else None,
+            Path("/usr/bin/node"),
+            Path("/usr/local/bin/node"),
+        ]),
+        ("bun", [
+            Path(p) if (p := shutil.which("bun")) else None,
+            Path.home() / ".bun" / "bin" / "bun",
+            Path.home() / ".local" / "bin" / "bun",
+        ]),
+        ("quickjs", [
+            Path(p) if (p := shutil.which("qjs")) else None,
+            Path(p) if (p := shutil.which("quickjs")) else None,
+        ]),
+    ]
+    for name, paths in search_table:
+        for cand in paths:
+            if cand is not None and cand.is_file() and os.access(cand, os.X_OK):
+                runtimes[name] = {"path": str(cand)}
+                break
+    return runtimes
 
 
 # ---------------------------------------------------------------------------
@@ -557,7 +677,12 @@ class DownloadWorker(QThread):
             "windowsfilenames": False,
             "restrictfilenames": False,
             "overwrites": False,
+            "remote_components": ["ejs:github"],
         }
+
+        js_runtimes = detect_js_runtimes()
+        if js_runtimes:
+            ydl_opts["js_runtimes"] = js_runtimes
 
         if self.format_choice in FFMPEG_TRANSCODE_FORMATS and not has_ffmpeg:
             raise RuntimeError(
@@ -1008,6 +1133,10 @@ class DownloadWorker(QThread):
 
         logger = YtDlpQtLogger(self.logEmitted)
         yt_dlp, DownloadCancelled = _get_yt_dlp()
+
+        ytdlp_ver = getattr(getattr(yt_dlp, "version", None), "__version__", "unknown")
+        js_names = ", ".join(detect_js_runtimes().keys()) or "none"
+        self.logEmitted.emit("info", f"[engine] yt-dlp {ytdlp_ver} · js-runtimes: {js_names}")
 
         try:
             if self.sync_mode:
