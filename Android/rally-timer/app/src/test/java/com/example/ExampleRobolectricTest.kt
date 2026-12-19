@@ -195,6 +195,138 @@ class ExampleRobolectricTest {
         )
         assertEquals(false, sssConfig.isEpicStage)
         assertEquals(true, sssConfig.isSuperSpecialStage)
+        assertEquals(true, sssConfig.pcSyncEnabled)
+    }
+
+    @Test
+    fun `stage preset matcher resolves diacritic stripped OCR stage names and car classes`() {
+        val finMatch = com.example.data.sync.StagePresetMatcher.matchStage(
+            rallyId = null,
+            rallyName = null,
+            stageName = "Paijala"
+        )
+        assertEquals("finland", finMatch?.first?.id)
+        assertEquals("Päijälä", finMatch?.second?.name)
+
+        val sweMatch = com.example.data.sync.StagePresetMatcher.matchStage(
+            rallyId = null,
+            rallyName = "Rally Sweden",
+            stageName = "Vargasen"
+        )
+        assertEquals("sweden", sweMatch?.first?.id)
+        assertEquals("Vargåsen", sweMatch?.second?.name)
+
+        val mcMatch = com.example.data.sync.StagePresetMatcher.matchStage(
+            rallyId = null,
+            rallyName = null,
+            stageName = "Agnieres en Devoluy - Le Motty"
+        )
+        assertEquals("monte_carlo", mcMatch?.first?.id)
+        assertEquals("Agnières en Devoluy - Le Motty", mcMatch?.second?.name)
+
+        assertEquals(
+            "WRC (Premier)",
+            com.example.data.sync.StagePresetMatcher.resolveCarClass("Toyota Yaris WRC", null)
+        )
+        assertEquals(
+            "WRC 2 (R5)",
+            com.example.data.sync.StagePresetMatcher.resolveCarClass("Skoda Fabia R5", null)
+        )
+    }
+
+    @Test
+    fun `lan sync server handles health check and stage time POST requests`() {
+        val scope = kotlinx.coroutines.CoroutineScope(
+            kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
+        )
+        val received = mutableListOf<com.example.data.sync.StageTimePayload>()
+        val server = com.example.data.sync.LanSyncServer(
+            requestedHttpPort = 0,
+            discoveryPort = -1,
+            appVersion = "1.1.0",
+            deviceNameProvider = { "TestPhone" },
+            healthInfoProvider = { org.json.JSONObject().put("recordCount", received.size) },
+            recordsJsonProvider = { "[]" },
+            onStageTimeReceived = { payload ->
+                if (received.any { it.dedupeKey != null && it.dedupeKey == payload.dedupeKey }) {
+                    com.example.data.sync.SyncHandleResult(
+                        status = "duplicate",
+                        stageName = payload.stageName ?: "",
+                        formattedTime = TimeFormatter.formatMillis(payload.timeMillis),
+                        message = "Duplicate"
+                    )
+                } else {
+                    received.add(payload)
+                    com.example.data.sync.SyncHandleResult(
+                        status = "saved",
+                        recordId = received.size.toLong(),
+                        rallyName = "Neste Rally Finland",
+                        stageName = payload.stageName ?: "Ouninpohja",
+                        formattedTime = TimeFormatter.formatMillis(payload.timeMillis),
+                        isPersonalBest = true,
+                        message = "Saved"
+                    )
+                }
+            }
+        )
+
+        try {
+            server.start(scope)
+            val port = server.boundPort
+            org.junit.Assert.assertTrue("Server should bind to an ephemeral port", port > 0)
+
+            // 1. GET /health
+            val healthConn = java.net.URL("http://127.0.0.1:$port/health").openConnection() as java.net.HttpURLConnection
+            healthConn.requestMethod = "GET"
+            healthConn.connectTimeout = 2000
+            healthConn.readTimeout = 2000
+            assertEquals(200, healthConn.responseCode)
+            val healthBody = healthConn.inputStream.bufferedReader().readText()
+            val healthJson = org.json.JSONObject(healthBody)
+            assertEquals("ok", healthJson.getString("status"))
+            assertEquals("rally-timer", healthJson.getString("service"))
+            healthConn.disconnect()
+
+            // 2. POST /api/v1/stage-time
+            val payloadJson = org.json.JSONObject().apply {
+                put("stageName", "Ouninpohja")
+                put("formattedTime", "06:12.450")
+                put("carName", "Toyota Yaris WRC")
+                put("dedupeKey", "fin__Ouninpohja__372450")
+            }.toString()
+
+            fun postStage(body: String): Pair<Int, String> {
+                val conn = java.net.URL("http://127.0.0.1:$port/api/v1/stage-time").openConnection() as java.net.HttpURLConnection
+                conn.requestMethod = "POST"
+                conn.doOutput = true
+                conn.setRequestProperty("Content-Type", "application/json")
+                conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                val code = conn.responseCode
+                val stream = if (code >= 400) conn.errorStream else conn.inputStream
+                val resp = stream.bufferedReader().readText()
+                conn.disconnect()
+                return code to resp
+            }
+
+            val (code1, resp1) = postStage(payloadJson)
+            assertEquals(201, code1)
+            assertEquals("saved", org.json.JSONObject(resp1).getString("status"))
+            assertEquals("06:12.450", org.json.JSONObject(resp1).getString("formattedTime"))
+            assertEquals(1, received.size)
+            assertEquals(372450L, received.first().timeMillis)
+
+            // 3. Duplicate POST returns 200 duplicate
+            val (code2, resp2) = postStage(payloadJson)
+            assertEquals(200, code2)
+            assertEquals("duplicate", org.json.JSONObject(resp2).getString("status"))
+            assertEquals(1, received.size)
+
+            // 4. Invalid payload returns 400
+            val (code3, _) = postStage("""{"stageName":"Ouninpohja"}""")
+            assertEquals(400, code3)
+        } finally {
+            server.stop()
+        }
     }
 }
 

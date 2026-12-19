@@ -181,6 +181,16 @@ RECIPES: dict[str, BuildRecipe] = {
         depends=("python3", "python3-pyqt6", "python3-pyqt6.qtsvg"),
         bundle_fonts=True,
     ),
+    "rally-sync-linux": BuildRecipe(
+        entry_id="rally-sync-linux",
+        entrypoint="rally_sync.py",
+        bin_name="vibe-rally-sync",
+        desktop_wm_class="vibe-rally-sync",
+        desktop_categories="Utility;Game;Qt;",
+        icon_rel="icon.png",
+        depends=("python3", "python3-pyqt6", "python3-psutil", "tesseract-ocr", "tesseract-ocr-eng"),
+        bundle_fonts=True,
+    ),
     # macOS
     "music-player-macos": BuildRecipe(
         entry_id="music-player-macos",
@@ -229,6 +239,12 @@ RECIPES: dict[str, BuildRecipe] = {
     "vibestore-windows": BuildRecipe(
         entry_id="vibestore-windows",
         entrypoint="vibestore.py",
+        icon_rel="icon.ico",
+        bundle_fonts=True,
+    ),
+    "rally-sync-windows": BuildRecipe(
+        entry_id="rally-sync-windows",
+        entrypoint="rally_sync.py",
         icon_rel="icon.ico",
         bundle_fonts=True,
     ),
@@ -411,6 +427,14 @@ def update_app_version_files(entry: dict[str, Any], new_version: str, dry_run: b
             if not dry_run:
                 core_py.write_text(new_text, encoding="utf-8")
             touched.append(core_py)
+    elif entry["source_path"] == "Cross-Platform/Rally-Sync":
+        sync_py = src_dir / "rally_sync.py"
+        text = sync_py.read_text(encoding="utf-8")
+        new_text = re.sub(r'APP_VERSION\s*=\s*"[^"]+"', f'APP_VERSION = "{new_version}"', text, count=1)
+        if new_text != text:
+            if not dry_run:
+                sync_py.write_text(new_text, encoding="utf-8")
+            touched.append(sync_py)
 
     return touched
 

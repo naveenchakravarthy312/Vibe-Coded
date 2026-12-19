@@ -27,7 +27,8 @@ data class StageSessionConfig(
     val carClass: String = "Class 1 (Premier)",
     val transmission: String = "Sequential",
     val notes: String = "",
-    val stickyEnabled: Boolean = true
+    val stickyEnabled: Boolean = true,
+    val pcSyncEnabled: Boolean = true
 ) {
     val rally: Rally
         get() = RallyPresets.RALLIES.firstOrNull { it.id == rallyId } ?: RallyPresets.RALLIES.first()
@@ -53,6 +54,7 @@ class SessionPreferences(private val context: Context) {
         private val TRANSMISSION = stringPreferencesKey("session_transmission")
         private val NOTES = stringPreferencesKey("session_notes")
         private val STICKY_ENABLED = booleanPreferencesKey("session_sticky_enabled")
+        private val PC_SYNC_ENABLED = booleanPreferencesKey("session_pc_sync_enabled")
     }
 
     val sessionFlow: Flow<StageSessionConfig> = context.sessionDataStore.data.map { prefs ->
@@ -65,11 +67,12 @@ class SessionPreferences(private val context: Context) {
         val sDist = prefs[STAGE_DISTANCE] ?: defaultStage.distanceKm
         val weather = prefs[WEATHER] ?: "Clear / Sunny"
         val camera = prefs[CAMERA] ?: "Cockpit / Dash"
-        val car = prefs[CAR_NAME] ?: "Rally Spec 4WD"
-        val carClass = prefs[CAR_CLASS] ?: "Class 1 (Premier)"
+        val car = prefs[CAR_NAME] ?: "Ford Fiesta WRC"
+        val carClass = prefs[CAR_CLASS] ?: "WRC (Premier)"
         val trans = prefs[TRANSMISSION] ?: "Sequential"
         val notes = prefs[NOTES] ?: ""
         val sticky = prefs[STICKY_ENABLED] ?: true
+        val pcSync = prefs[PC_SYNC_ENABLED] ?: true
 
         StageSessionConfig(
             rallyId = rId,
@@ -82,7 +85,8 @@ class SessionPreferences(private val context: Context) {
             carClass = carClass,
             transmission = trans,
             notes = notes,
-            stickyEnabled = sticky
+            stickyEnabled = sticky,
+            pcSyncEnabled = pcSync
         )
     }
 
@@ -99,12 +103,19 @@ class SessionPreferences(private val context: Context) {
             prefs[TRANSMISSION] = config.transmission
             prefs[NOTES] = config.notes
             prefs[STICKY_ENABLED] = config.stickyEnabled
+            prefs[PC_SYNC_ENABLED] = config.pcSyncEnabled
         }
     }
 
     suspend fun setStickyEnabled(enabled: Boolean) {
         context.sessionDataStore.edit { prefs ->
             prefs[STICKY_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setPcSyncEnabled(enabled: Boolean) {
+        context.sessionDataStore.edit { prefs ->
+            prefs[PC_SYNC_ENABLED] = enabled
         }
     }
 }

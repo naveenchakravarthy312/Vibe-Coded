@@ -13,7 +13,7 @@ The repository emphasizes minimalist interfaces, keyboard-first workflows, local
 | [`deskterm`](Android/deskterm) | SSH terminal client with host and snippet management, an ANSI terminal parser, Room storage, themes, and a keyboard accessory bar. |
 | [`fx-991de-x`](Android/fx-991de-x) | Casio ClassWiz-inspired scientific calculator with natural math rendering, specialized modes, statistics, and symbolic evaluation. |
 | [`omnicalc`](Android/omnicalc) | Calculator and unit converter with calculation history, Room persistence, and customizable themes. |
-| [`rally-timer`](Android/rally-timer) | Rally and race timing app for stage records, quick timing, leaderboards, session preferences, and JSON export/import. |
+| [`rally-timer`](Android/rally-timer) | WRC 7 stage timing app with sticky sessions, leaderboards, JSON/CSV export, and zero-touch LAN PC Auto-Sync receiver (pairs with [`Cross-Platform/Rally-Sync`](Cross-Platform/Rally-Sync)). |
 | [`scratchpad`](Android/scratchpad) | Distraction-free text editor with find/replace, saved notes, keyboard checklists, themes, Room storage, and file import/export. |
 | [`vibehabits`](Android/vibehabits) | Habit tracker with streaks, completion history, habit details, themes, Room storage, and JSON export/import. |
 
@@ -49,6 +49,13 @@ The macOS projects include both source scripts and prebuilt `.app` bundles where
 | [`WinFix`](Windows/WinFix) | Windows maintenance and repair utility with quick fixes, system tweaks, app installation, administrator shortcuts, live logs, and a portable build workflow. |
 
 WinFix combines a Python/PySide-style backend with a React and TypeScript interface and includes portable packaging scripts.
+
+### Cross-Platform
+
+| Project | Description |
+| --- | --- |
+| [`VibeStore`](Cross-Platform/VibeStore) | Unified zero-chrome personal app store GUI & CLI for Vibe-Coded applications across Linux, macOS, and Windows. |
+| [`Rally-Sync`](Cross-Platform/Rally-Sync) | Zero-touch 1080p WRC 7 stage OCR auto-logger & Wi-Fi sync companion for Android [`rally-timer`](Android/rally-timer) on Linux and Windows. |
 
 ### Developer Tooling
 

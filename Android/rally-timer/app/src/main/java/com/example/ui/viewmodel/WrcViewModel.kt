@@ -3,6 +3,7 @@ package com.example.ui.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.BuildConfig
 import com.example.data.local.StageTimeRecord
 import com.example.data.local.WrcDatabase
 import com.example.data.model.Rally
@@ -14,6 +15,11 @@ import com.example.data.preferences.StageSessionConfig
 import com.example.data.preferences.ThemeConfig
 import com.example.data.preferences.ThemePreferences
 import com.example.data.repository.WrcRepository
+import com.example.data.sync.LanSyncServer
+import com.example.data.sync.NetworkAddressHelper
+import com.example.data.sync.StagePresetMatcher
+import com.example.data.sync.StageTimePayload
+import com.example.data.sync.SyncHandleResult
 import com.example.ui.theme.AppThemeMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,11 +27,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -41,6 +50,18 @@ data class RallyFilterState(
     val searchQuery: String = "",
     val personalBestsOnly: Boolean = false,
     val favoritesOnly: Boolean = false
+)
+
+data class PcSyncState(
+    val isEnabled: Boolean = true,
+    val isRunning: Boolean = false,
+    val port: Int = LanSyncServer.DEFAULT_HTTP_PORT,
+    val discoveryPort: Int = LanSyncServer.DEFAULT_DISCOVERY_PORT,
+    val localIps: List<String> = emptyList(),
+    val receivedCount: Int = 0,
+    val lastSyncedSummary: String? = null,
+    val lastSyncedAt: Long? = null,
+    val lastError: String? = null
 )
 
 class WrcViewModel(application: Application) : AndroidViewModel(application) {
@@ -89,11 +110,78 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
     private val _isExportImportSheetOpen = MutableStateFlow(false)
     val isExportImportSheetOpen: StateFlow<Boolean> = _isExportImportSheetOpen.asStateFlow()
 
+    private val _isPcSyncSheetOpen = MutableStateFlow(false)
+    val isPcSyncSheetOpen: StateFlow<Boolean> = _isPcSyncSheetOpen.asStateFlow()
+
     private val _leaderboardTarget = MutableStateFlow<Pair<Rally, StagePreset>?>(null)
     val leaderboardTarget: StateFlow<Pair<Rally, StagePreset>?> = _leaderboardTarget.asStateFlow()
 
     private val _toastMessage = MutableStateFlow<String?>(null)
     val toastMessage: StateFlow<String?> = _toastMessage.asStateFlow()
+
+    private val _pcSyncState = MutableStateFlow(
+        PcSyncState(localIps = NetworkAddressHelper.getLocalIpv4Addresses())
+    )
+    val pcSyncState: StateFlow<PcSyncState> = _pcSyncState.asStateFlow()
+
+    private val syncDedupeMutex = Mutex()
+    private val recentSyncKeys = LinkedHashMap<String, Long>()
+
+    private val lanSyncServer = LanSyncServer(
+        appVersion = BuildConfig.VERSION_NAME,
+        healthInfoProvider = {
+            val session = activeSession.value
+            JSONObject().apply {
+                put("recordCount", allRecords.value.size)
+                put(
+                    "activeSession",
+                    JSONObject().apply {
+                        put("rallyId", session.rallyId)
+                        put("rallyName", session.rallyName)
+                        put("stageName", session.stageName)
+                        put("carName", session.carName)
+                        put("carClass", session.carClass)
+                        put("weather", session.weather)
+                        put("camera", session.camera)
+                        put("transmission", session.transmission)
+                    }
+                )
+            }
+        },
+        recordsJsonProvider = { exportRecordsToJson() },
+        onStageTimeReceived = { payload -> handleIncomingPcStageTime(payload) },
+        onServerStateChanged = { running, boundPort, error ->
+            _pcSyncState.update {
+                it.copy(
+                    isRunning = running,
+                    port = boundPort,
+                    localIps = NetworkAddressHelper.getLocalIpv4Addresses(),
+                    lastError = error
+                )
+            }
+        }
+    )
+
+    init {
+        viewModelScope.launch {
+            sessionPreferences.sessionFlow
+                .map { it.pcSyncEnabled }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    _pcSyncState.update {
+                        it.copy(
+                            isEnabled = enabled,
+                            localIps = NetworkAddressHelper.getLocalIpv4Addresses()
+                        )
+                    }
+                    if (enabled) {
+                        lanSyncServer.start(viewModelScope)
+                    } else {
+                        lanSyncServer.stop()
+                    }
+                }
+        }
+    }
 
     // Derived filtered records flow
     val filteredRecords: StateFlow<List<StageTimeRecord>> = combine(
@@ -552,7 +640,147 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // PC Auto-Sync controls
+    fun openPcSyncSheet() {
+        refreshSyncAddresses()
+        _isPcSyncSheetOpen.value = true
+    }
+
+    fun closePcSyncSheet() {
+        _isPcSyncSheetOpen.value = false
+    }
+
+    fun refreshSyncAddresses() {
+        _pcSyncState.update {
+            it.copy(localIps = NetworkAddressHelper.getLocalIpv4Addresses())
+        }
+    }
+
+    fun togglePcSync(enabled: Boolean) {
+        viewModelScope.launch {
+            sessionPreferences.setPcSyncEnabled(enabled)
+            showToast(if (enabled) "PC Auto-Sync listening on LAN" else "PC Auto-Sync paused")
+        }
+    }
+
+    suspend fun handleIncomingPcStageTime(payload: StageTimePayload): SyncHandleResult {
+        if (payload.timeMillis <= 0L) {
+            return SyncHandleResult(status = "error", message = "Invalid stage time")
+        }
+
+        val session = activeSession.value
+        val matched = StagePresetMatcher.matchStage(
+            rallyId = payload.rallyId,
+            rallyName = payload.rallyName,
+            stageName = payload.stageName
+        )
+
+        val resolvedRallyId = matched?.first?.id ?: payload.rallyId ?: session.rallyId
+        val resolvedRallyName = matched?.first?.name ?: payload.rallyName ?: session.rallyName
+        val resolvedStageName = matched?.second?.name ?: payload.stageName ?: session.stageName
+        val resolvedDistanceKm = matched?.second?.distanceKm
+            ?: payload.stageDistanceKm
+            ?: session.stageDistanceKm
+        val resolvedWeather = payload.weather ?: session.weather
+        val resolvedCamera = payload.camera ?: session.camera
+        val resolvedCarName = payload.carName ?: session.carName
+        val resolvedCarClass = StagePresetMatcher.resolveCarClass(resolvedCarName, payload.carClass)
+            ?: session.carClass
+        val resolvedTransmission = payload.transmission ?: session.transmission
+        val resolvedNotes = payload.notes ?: "Auto-synced from PC"
+
+        val formattedTime = TimeFormatter.formatMillis(payload.timeMillis)
+        val dedupeKey = payload.dedupeKey ?: "${resolvedRallyId}__${resolvedStageName}__${payload.timeMillis}"
+        val now = System.currentTimeMillis()
+
+        val isDuplicate = syncDedupeMutex.withLock {
+            val cutoff = now - SYNC_DEDUPE_WINDOW_MS
+            recentSyncKeys.entries.removeAll { it.value < cutoff }
+            val previous = recentSyncKeys[dedupeKey]
+            if (previous != null && (now - previous) < SYNC_DEDUPE_WINDOW_MS) {
+                true
+            } else {
+                recentSyncKeys[dedupeKey] = now
+                false
+            }
+        }
+
+        if (isDuplicate) {
+            return SyncHandleResult(
+                status = "duplicate",
+                rallyName = resolvedRallyName,
+                stageName = resolvedStageName,
+                formattedTime = formattedTime,
+                message = "Duplicate run ignored"
+            )
+        }
+
+        val stageKey = "${resolvedRallyId}__${resolvedStageName}"
+        val existingBest = bestTimesMap.value[stageKey]
+        val isPb = existingBest == null || payload.timeMillis < existingBest
+
+        val record = StageTimeRecord(
+            rallyId = resolvedRallyId,
+            rallyName = resolvedRallyName,
+            stageName = resolvedStageName,
+            stageDistanceKm = resolvedDistanceKm,
+            timeMillis = payload.timeMillis,
+            weather = resolvedWeather,
+            camera = resolvedCamera,
+            carName = resolvedCarName,
+            carClass = resolvedCarClass,
+            transmission = resolvedTransmission,
+            notes = resolvedNotes,
+            recordedAt = now
+        )
+        val insertedId = repository.insertRecord(record)
+
+        if (session.stickyEnabled) {
+            sessionPreferences.saveSession(
+                session.copy(
+                    rallyId = resolvedRallyId,
+                    rallyName = resolvedRallyName,
+                    stageName = resolvedStageName,
+                    stageDistanceKm = resolvedDistanceKm,
+                    weather = resolvedWeather,
+                    camera = resolvedCamera,
+                    carName = resolvedCarName,
+                    carClass = resolvedCarClass,
+                    transmission = resolvedTransmission
+                )
+            )
+        }
+
+        val summary = "$resolvedStageName • $formattedTime"
+        _pcSyncState.update {
+            it.copy(
+                receivedCount = it.receivedCount + 1,
+                lastSyncedSummary = summary,
+                lastSyncedAt = now,
+                lastError = null
+            )
+        }
+        showToast(if (isPb) "PC Sync • PB! $summary" else "PC Sync: $summary")
+
+        return SyncHandleResult(
+            status = "saved",
+            recordId = insertedId,
+            rallyName = resolvedRallyName,
+            stageName = resolvedStageName,
+            formattedTime = formattedTime,
+            isPersonalBest = isPb,
+            message = "Logged $summary"
+        )
+    }
+
+    override fun onCleared() {
+        lanSyncServer.stop()
+        super.onCleared()
+    }
+
     companion object {
+        private const val SYNC_DEDUPE_WINDOW_MS = 90_000L
+
         fun csvEscape(value: String): String {
             val normalized = value.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
             return "\"${normalized.replace("\"", "\"\"")}\""

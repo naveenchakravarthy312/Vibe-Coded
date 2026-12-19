@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -32,6 +33,7 @@ import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +61,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.model.RallyPresets
 import com.example.ui.components.ExportImportSheet
 import com.example.ui.components.LeaderboardSheet
+import com.example.ui.components.PcSyncSheet
 import com.example.ui.components.QuickRecordCard
 import com.example.ui.components.RecordTimeSheet
 import com.example.ui.components.StageRecordCard
@@ -85,6 +88,8 @@ fun WrcApp(
     val prefillTimeMillis by viewModel.prefillTimeMillis.collectAsStateWithLifecycle()
     val isThemeSheetOpen by viewModel.isThemeSheetOpen.collectAsStateWithLifecycle()
     val isExportImportSheetOpen by viewModel.isExportImportSheetOpen.collectAsStateWithLifecycle()
+    val isPcSyncSheetOpen by viewModel.isPcSyncSheetOpen.collectAsStateWithLifecycle()
+    val pcSyncState by viewModel.pcSyncState.collectAsStateWithLifecycle()
     val leaderboardTarget by viewModel.leaderboardTarget.collectAsStateWithLifecycle()
     val toastMessage by viewModel.toastMessage.collectAsStateWithLifecycle()
 
@@ -147,8 +152,30 @@ fun WrcApp(
                         )
                     }
 
-                    // Top Bar Action Strip: Search, Data Export, Theme Switcher
+                    // Top Bar Action Strip: PC Sync, Search, Data Export, Theme Switcher
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = { viewModel.openPcSyncSheet() },
+                            modifier = Modifier
+                                .size(36.dp)
+                                .testTag("pc_sync_button")
+                        ) {
+                            Box(contentAlignment = Alignment.TopEnd) {
+                                Icon(
+                                    Icons.Default.Wifi,
+                                    contentDescription = "PC Auto-Sync",
+                                    tint = if (pcSyncState.isRunning) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                if (pcSyncState.isRunning) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .background(Color(0xFF4CAF50), CircleShape)
+                                    )
+                                }
+                            }
+                        }
                         IconButton(
                             onClick = { isSearchExpanded = !isSearchExpanded },
                             modifier = Modifier.size(36.dp)
@@ -617,6 +644,16 @@ fun WrcApp(
             onImportJson = { json, onComplete -> viewModel.importRecordsFromJson(json, onComplete) },
             onShowToast = { viewModel.showToast(it) },
             onDismiss = { viewModel.closeExportImportSheet() }
+        )
+    }
+
+    if (isPcSyncSheetOpen) {
+        PcSyncSheet(
+            syncState = pcSyncState,
+            onToggleEnabled = { viewModel.togglePcSync(it) },
+            onRefreshIps = { viewModel.refreshSyncAddresses() },
+            onShowToast = { viewModel.showToast(it) },
+            onDismiss = { viewModel.closePcSyncSheet() }
         )
     }
 
