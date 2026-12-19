@@ -82,7 +82,9 @@ class RallyDataTests(unittest.TestCase):
         self.assertEqual(cls2, "WRC 2 (R5)")
 
         self.assertEqual(match_weather("Heavy Rain · Dusk"), "Heavy Rain")
-        self.assertEqual(match_weather("Clear / Morning"), "Clear / Sunny")
+        self.assertEqual(match_weather("Sunny · Morning"), "Clear / Sunny")
+        # Short OCR noise must not false-trigger Snow / Ice
+        self.assertIsNone(match_weather("QUICK GAME RESULTS SERVICE ICE-FREE"))
 
 
 class Wrc7ParserAndWatcherTests(unittest.TestCase):
@@ -90,11 +92,16 @@ class Wrc7ParserAndWatcherTests(unittest.TestCase):
         times = extract_stage_times_from_line("STAGE TIME  03:45.123  +00:02.410")
         self.assertEqual(times, [(225_123, False), (2_410, True)])
 
+        # WRC 7 native prime / double-prime format and Tesseract degree-symbol reads
+        self.assertEqual(extract_stage_times_from_line("03'53\"784"), [(233_784, False)])
+        self.assertEqual(extract_stage_times_from_line("03°53°784"), [(233_784, False)])
+
         noisy = extract_stage_times_from_line("O4:l2,85O")
         self.assertEqual(noisy, [(252_850, False)])
 
-        # Ignore 00:00.000 start timer
+        # Ignore 00:00.000 start timer and 2-digit clocks like 12:11.10
         self.assertEqual(extract_stage_times_from_line("00:00.000"), [])
+        self.assertEqual(extract_stage_times_from_line("12:11.10"), [])
 
     def test_player_name_row_selection(self) -> None:
         table = (
@@ -146,7 +153,6 @@ class Wrc7ParserAndWatcherTests(unittest.TestCase):
         if detect_ocr_backend() != "tesseract":
             self.skipTest("tesseract not installed in test environment")
 
-        from PyQt6.QtCore import Qt
         from PyQt6.QtGui import QColor, QFont, QGuiApplication, QImage, QPainter
 
         app = QGuiApplication.instance() or QGuiApplication(["test_ocr", "-platform", "offscreen"])
@@ -193,6 +199,63 @@ class Wrc7ParserAndWatcherTests(unittest.TestCase):
             self.assertEqual(run.stage_name, "Ouninpohja")
             self.assertEqual(run.time_millis, 342_854)
             self.assertEqual(run.car_name, "Toyota Yaris WRC")
+
+    def test_wrc7_quick_game_green_row_prime_notation_1080p(self) -> None:
+        if detect_ocr_backend() != "tesseract":
+            self.skipTest("tesseract not installed in test environment")
+
+        from PyQt6.QtGui import QColor, QFont, QGuiApplication, QImage, QPainter
+
+        app = QGuiApplication.instance() or QGuiApplication(["test_green_ocr", "-platform", "offscreen"])
+        self.assertIsNotNone(app)
+
+        img = QImage(1920, 1080, QImage.Format.Format_RGB32)
+        img.fill(QColor("#1a1a1a"))
+        painter = QPainter(img)
+
+        # WRC 7 Quick Game Results banners (matching real 1080p screenshot geometry)
+        painter.setPen(QColor("#ffffff"))
+        painter.setFont(QFont("DejaVu Sans", 28, QFont.Weight.Bold))
+        painter.drawText(140, 165, "QUICK GAME RESULTS")
+
+        painter.fillRect(140, 225, 1640, 56, QColor("#5a544d"))
+        painter.fillRect(140, 288, 1640, 56, QColor("#5a544d"))
+        painter.setPen(QColor("#f0f0f0"))
+        painter.setFont(QFont("DejaVu Sans", 26))
+        painter.drawText(700, 263, "ORLEN 74th Rally Poland")
+        painter.drawText(760, 326, "Baranowo")
+
+        # Classification table rows
+        painter.fillRect(480, 360, 1300, 580, QColor("#181818"))
+        painter.setFont(QFont("DejaVu Sans", 26))
+        painter.setPen(QColor("#e8e8e8"))
+        painter.drawText(650, 420, "Dani Sordo")
+        painter.drawText(1290, 420, "03'36\"500")
+
+        # Lime-green highlighted player row (row 6: y=654..708 -> ~5% of 1080p)
+        painter.fillRect(480, 654, 1300, 54, QColor(118, 159, 19))
+        painter.setPen(QColor(242, 242, 242))
+        painter.drawText(650, 691, "Sébastien Ogier")
+        painter.drawText(1290, 691, "03'53\"784")
+        # Red gap right beside player time (must be ignored via Blue channel)
+        painter.setPen(QColor(220, 45, 20))
+        painter.setFont(QFont("DejaVu Sans", 20))
+        painter.drawText(1510, 691, "00'17\"284")
+        painter.end()
+
+        with tempfile.TemporaryDirectory(prefix="wrc7_green_test_") as tmp:
+            shot = Path(tmp) / "wrc7_quick_game_1080p.png"
+            self.assertTrue(img.save(str(shot), "PNG"))
+
+            ocr_text = ocr_image_file(shot)
+            run, _ = parse_wrc7_screen_text(ocr_text)
+            self.assertIsNotNone(run, f"Green-row OCR failed:\n{ocr_text}")
+            self.assertEqual(run.rally_id, "poland")
+            self.assertEqual(run.stage_name, "Baranowo")
+            self.assertEqual(run.time_millis, 233_784)
+            self.assertEqual(run.formatted_time, "03:53.784")
+            self.assertEqual(run.car_name, "Ford Fiesta WRC")
+            self.assertIsNone(run.weather)
 
 
 class LanSyncClientTests(unittest.TestCase):

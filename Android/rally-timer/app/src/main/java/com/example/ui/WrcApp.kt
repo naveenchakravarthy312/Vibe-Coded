@@ -59,14 +59,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.model.RallyPresets
+import com.example.ui.components.CombinedStageCard
 import com.example.ui.components.ExportImportSheet
 import com.example.ui.components.LeaderboardSheet
 import com.example.ui.components.PcSyncSheet
 import com.example.ui.components.QuickRecordCard
 import com.example.ui.components.RecordTimeSheet
-import com.example.ui.components.StageRecordCard
 import com.example.ui.components.ThemeSheet
-import com.example.ui.theme.AppThemeMode
 import com.example.ui.theme.ScratchpadMonoFontFamily
 import com.example.ui.theme.ScratchpadSansFontFamily
 import com.example.ui.viewmodel.WrcViewModel
@@ -77,7 +76,7 @@ fun WrcApp(
     modifier: Modifier = Modifier
 ) {
     val themeConfig by viewModel.themeConfig.collectAsStateWithLifecycle()
-    val filteredRecords by viewModel.filteredRecords.collectAsStateWithLifecycle()
+    val groupedStageRuns by viewModel.groupedStageRuns.collectAsStateWithLifecycle()
     val allRecords by viewModel.allRecords.collectAsStateWithLifecycle()
     val filterState by viewModel.filterState.collectAsStateWithLifecycle()
     val bestTimesMap by viewModel.bestTimesMap.collectAsStateWithLifecycle()
@@ -163,11 +162,11 @@ fun WrcApp(
                             Box(contentAlignment = Alignment.TopEnd) {
                                 Icon(
                                     Icons.Default.Wifi,
-                                    contentDescription = "PC Auto-Sync",
-                                    tint = if (pcSyncState.isRunning) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    contentDescription = if (pcSyncState.isPcConnected) "PC Connected" else "PC Not Connected",
+                                    tint = if (pcSyncState.isPcConnected) Color(0xFF4CAF50) else Color(0xFFEF5350),
                                     modifier = Modifier.size(18.dp)
                                 )
-                                if (pcSyncState.isRunning) {
+                                if (pcSyncState.isPcConnected) {
                                     Box(
                                         modifier = Modifier
                                             .size(6.dp)
@@ -221,7 +220,7 @@ fun WrcApp(
             }
         },
         bottomBar = {
-            // Accessory Bar: Action Chips, Counters & Metrics (ANDROID-STYLE.md Section 5)
+            // Accessory Bar: Clean Action Chips (ANDROID-STYLE.md Section 5)
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -248,7 +247,7 @@ fun WrcApp(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
                         ) {
                             Icon(
                                 Icons.Default.Add,
@@ -262,22 +261,16 @@ fun WrcApp(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontFamily = ScratchpadMonoFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimary
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
 
-                    // Metrics Counter
-                    Text(
-                        text = "${filteredRecords.size} / ${allRecords.size} RUNS",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontFamily = ScratchpadMonoFontFamily,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    // Quick Toggle Chips: PB Only & Favorites
+                    // Quick Toggle Chips: PB Only, Favorites, Sticky Session
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
@@ -295,7 +288,9 @@ fun WrcApp(
                                 fontFamily = ScratchpadMonoFontFamily,
                                 fontWeight = FontWeight.Bold,
                                 color = if (filterState.personalBestsOnly) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
                             )
                         }
 
@@ -314,27 +309,9 @@ fun WrcApp(
                                 fontFamily = ScratchpadMonoFontFamily,
                                 fontWeight = FontWeight.Bold,
                                 color = if (filterState.favoritesOnly) Color(0xFFE5C07B) else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
-                            )
-                        }
-
-                        val isAmoled = themeConfig.themeMode == AppThemeMode.AMOLED
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = if (isAmoled) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant,
-                            border = BorderStroke(
-                                1.dp,
-                                if (isAmoled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                            ),
-                            modifier = Modifier.clickable { viewModel.toggleAmoled() }
-                        ) {
-                            Text(
-                                text = "OLED",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontFamily = ScratchpadMonoFontFamily,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isAmoled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
                             )
                         }
 
@@ -354,7 +331,9 @@ fun WrcApp(
                                 fontFamily = ScratchpadMonoFontFamily,
                                 fontWeight = FontWeight.Bold,
                                 color = if (activeSession.stickyEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
                             )
                         }
                     }
@@ -504,7 +483,7 @@ fun WrcApp(
                 }
             }
 
-            // Section Header: Logged Stage Times
+            // Section Header: Combined Stage Runs
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -512,14 +491,14 @@ fun WrcApp(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "RECORDED STAGE RUNS",
+                        text = "STAGES",
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = ScratchpadMonoFontFamily,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Sorted by Date (Newest)",
+                        text = "Combined by Stage · Latest First",
                         style = MaterialTheme.typography.labelSmall,
                         fontFamily = ScratchpadMonoFontFamily,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -527,8 +506,8 @@ fun WrcApp(
                 }
             }
 
-            // Records List or Empty State
-            if (filteredRecords.isEmpty()) {
+            // Combined Stage Cards List or Empty State
+            if (groupedStageRuns.isEmpty()) {
                 item {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
@@ -567,30 +546,29 @@ fun WrcApp(
                 }
             } else {
                 items(
-                    items = filteredRecords,
-                    key = { it.id }
-                ) { record ->
-                    val stageKey = "${record.rallyId}__${record.stageName}"
-                    val bestTime = bestTimesMap[stageKey]
+                    items = groupedStageRuns,
+                    key = { it.stageKey }
+                ) { group ->
+                    val bestTime = bestTimesMap[group.stageKey]
 
-                    val rallyObj = RallyPresets.RALLIES.firstOrNull { it.id == record.rallyId }
+                    val rallyObj = RallyPresets.RALLIES.firstOrNull { it.id == group.rallyId }
                         ?: RallyPresets.RALLIES.first()
-                    val stagePreset = rallyObj.stages.firstOrNull { it.name == record.stageName }
+                    val stagePreset = rallyObj.stages.firstOrNull { it.name == group.stageName }
                         ?: com.example.data.model.StagePreset(
-                            id = record.stageName,
-                            name = record.stageName,
-                            distanceKm = record.stageDistanceKm,
+                            id = group.stageName,
+                            name = group.stageName,
+                            distanceKm = group.stageDistanceKm,
                             surfaceDetail = rallyObj.surface
                         )
 
-                    StageRecordCard(
-                        record = record,
-                        bestTimeForStage = bestTime,
-                        onToggleFavorite = { viewModel.toggleFavorite(record) },
-                        onEdit = { viewModel.openEditRecordSheet(record) },
-                        onDelete = { viewModel.deleteRecord(record) },
+                    CombinedStageCard(
+                        group = group,
+                        overallBestForStage = bestTime,
+                        onToggleFavorite = { viewModel.toggleFavorite(it) },
+                        onEdit = { viewModel.openEditRecordSheet(it) },
+                        onDelete = { viewModel.deleteRecord(it) },
                         onViewLeaderboard = { viewModel.openLeaderboard(rallyObj, stagePreset) },
-                        onRepeatRun = { viewModel.repeatStageRun(record) }
+                        onRepeatRun = { viewModel.repeatStageRun(it) }
                     )
                 }
             }

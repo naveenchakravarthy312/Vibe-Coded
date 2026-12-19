@@ -328,5 +328,66 @@ class ExampleRobolectricTest {
             server.stop()
         }
     }
+
+    @Test
+    fun `stage run group combines multiple runs from the same stage and orders by fastest time`() {
+        val runs = listOf(
+            com.example.data.local.StageTimeRecord(
+                id = 1L,
+                rallyId = "poland",
+                rallyName = "ORLEN 74th Rally Poland",
+                stageName = "Baranowo",
+                stageDistanceKm = 12.4,
+                timeMillis = 241_287L,
+                weather = "Clear / Sunny",
+                camera = "Cockpit / Dash",
+                recordedAt = 1000L
+            ),
+            com.example.data.local.StageTimeRecord(
+                id = 2L,
+                rallyId = "poland",
+                rallyName = "ORLEN 74th Rally Poland",
+                stageName = "Baranowo",
+                stageDistanceKm = 12.4,
+                timeMillis = 215_904L,
+                weather = "Clear / Sunny",
+                camera = "Cockpit / Dash",
+                recordedAt = 2000L
+            ),
+            com.example.data.local.StageTimeRecord(
+                id = 3L,
+                rallyId = "poland",
+                rallyName = "ORLEN 74th Rally Poland",
+                stageName = "Baranowo",
+                stageDistanceKm = 12.4,
+                timeMillis = 233_784L,
+                weather = "Clear / Sunny",
+                camera = "Cockpit / Dash",
+                recordedAt = 3000L
+            ),
+            com.example.data.local.StageTimeRecord(
+                id = 4L,
+                rallyId = "finland",
+                rallyName = "Neste Rally Finland",
+                stageName = "Ouninpohja",
+                stageDistanceKm = 15.3,
+                timeMillis = 342_854L,
+                weather = "Overcast / Cloudy",
+                camera = "Cockpit / Dash",
+                recordedAt = 1500L
+            )
+        )
+
+        val groups = com.example.ui.viewmodel.StageRunGroup.groupRecords(runs)
+        assertEquals(2, groups.size)
+        // Baranowo has newest run (3000L) so it appears first
+        assertEquals("Baranowo", groups[0].stageName)
+        assertEquals(3, groups[0].runs.size)
+        assertEquals(215_904L, groups[0].bestRecord.timeMillis)
+        assertEquals(listOf(215_904L, 233_784L, 241_287L), groups[0].runs.map { it.timeMillis })
+
+        assertEquals("Ouninpohja", groups[1].stageName)
+        assertEquals(1, groups[1].runs.size)
+    }
 }
 

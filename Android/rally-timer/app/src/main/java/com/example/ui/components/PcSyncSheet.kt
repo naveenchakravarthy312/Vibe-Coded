@@ -61,9 +61,14 @@ fun PcSyncSheet(
     val endpointUrl = primaryIp?.let { "http://$it:${syncState.port}" } ?: "Connect to Wi-Fi"
 
     val statusColor = when {
-        syncState.isRunning -> Color(0xFF4CAF50)
-        syncState.lastError != null -> MaterialTheme.colorScheme.error
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+        syncState.isPcConnected -> Color(0xFF4CAF50)
+        else -> Color(0xFFEF5350)
+    }
+
+    val statusTitle = when {
+        syncState.isPcConnected -> "PC CONNECTED (${syncState.connectedPeerIp ?: "LAN"})"
+        syncState.isRunning -> "NOT CONNECTED · WAITING FOR PC"
+        else -> "SYNC PAUSED"
     }
 
     ModalBottomSheet(
@@ -136,11 +141,11 @@ fun PcSyncSheet(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (syncState.isRunning) "LISTENING ON WI-FI" else "SYNC PAUSED",
+                                text = statusTitle,
                                 style = MaterialTheme.typography.labelMedium,
                                 fontFamily = ScratchpadMonoFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = statusColor
                             )
                         }
                         Spacer(modifier = Modifier.height(4.dp))

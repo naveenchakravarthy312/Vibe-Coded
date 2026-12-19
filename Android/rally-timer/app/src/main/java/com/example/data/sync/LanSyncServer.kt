@@ -220,12 +220,13 @@ object NetworkAddressHelper {
 class LanSyncServer(
     private val requestedHttpPort: Int = DEFAULT_HTTP_PORT,
     private val discoveryPort: Int = DEFAULT_DISCOVERY_PORT,
-    private val appVersion: String = "1.1.0",
+    private val appVersion: String = "1.2.0",
     private val deviceNameProvider: () -> String = { "${Build.MANUFACTURER} ${Build.MODEL}".trim() },
     private val healthInfoProvider: () -> JSONObject,
     private val recordsJsonProvider: () -> String,
     private val onStageTimeReceived: suspend (StageTimePayload) -> SyncHandleResult,
-    private val onServerStateChanged: (running: Boolean, boundPort: Int, error: String?) -> Unit = { _, _, _ -> }
+    private val onServerStateChanged: (running: Boolean, boundPort: Int, error: String?) -> Unit = { _, _, _ -> },
+    private val onPeerActivity: (peerIp: String) -> Unit = {}
 ) {
     companion object {
         const val DEFAULT_HTTP_PORT = 18765
@@ -306,6 +307,7 @@ class LanSyncServer(
                         udp.receive(packet)
                         val msg = String(packet.data, packet.offset, packet.length, Charsets.UTF_8).trim()
                         if (msg.startsWith(DISCOVERY_MAGIC)) {
+                            onPeerActivity(packet.address?.hostAddress ?: "PC")
                             val info = healthInfoProvider()
                             val reply = JSONObject().apply {
                                 put("service", "rally-timer")
@@ -367,6 +369,7 @@ class LanSyncServer(
     private suspend fun handleClient(socket: Socket) {
         socket.use { client ->
             client.soTimeout = SOCKET_TIMEOUT_MS
+            val peerIp = client.inetAddress?.hostAddress ?: "PC"
             val input = BufferedInputStream(client.getInputStream())
             val output = client.getOutputStream()
 
@@ -398,6 +401,7 @@ class LanSyncServer(
 
             when {
                 method == "GET" && (rawPath == "/health" || rawPath == "/api/v1/health") -> {
+                    onPeerActivity(peerIp)
                     val info = healthInfoProvider().apply {
                         put("status", "ok")
                         put("service", "rally-timer")
@@ -409,11 +413,13 @@ class LanSyncServer(
                 }
 
                 method == "GET" && rawPath == "/api/v1/records" -> {
+                    onPeerActivity(peerIp)
                     val body = recordsJsonProvider().toByteArray(Charsets.UTF_8)
                     writeRawResponse(output, 200, "OK", "application/json; charset=utf-8", body)
                 }
 
                 method == "POST" && rawPath == "/api/v1/stage-time" -> {
+                    onPeerActivity(peerIp)
                     val contentLength = headers["content-length"]?.toIntOrNull() ?: 0
                     if (contentLength <= 0 || contentLength > MAX_BODY_BYTES) {
                         writeJsonResponse(

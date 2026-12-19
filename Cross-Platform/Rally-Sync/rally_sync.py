@@ -38,7 +38,7 @@ from wrc7_ocr import (  # noqa: E402
     ocr_image_file,
 )
 
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 
 PALETTE_DARK = {
     "canvas": "#141414",

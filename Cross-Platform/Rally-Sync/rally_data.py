@@ -248,15 +248,60 @@ CAR_SYNONYMS: dict[str, tuple[str, str]] = {
     "junior wrc": ("Ford Fiesta R2", "Junior WRC"),
 }
 
+# Official 2017 WRC 7 driver roster -> (car_name, car_class)
+DRIVER_TO_CAR: dict[str, tuple[str, str]] = {
+    # M-Sport World Rally Team (Ford Fiesta WRC)
+    "sebastien ogier": ("Ford Fiesta WRC", "WRC (Premier)"),
+    "ogier": ("Ford Fiesta WRC", "WRC (Premier)"),
+    "ott tanak": ("Ford Fiesta WRC", "WRC (Premier)"),
+    "tanak": ("Ford Fiesta WRC", "WRC (Premier)"),
+    "elfyn evans": ("Ford Fiesta WRC", "WRC (Premier)"),
+    "evans": ("Ford Fiesta WRC", "WRC (Premier)"),
+    "mads ostberg": ("Ford Fiesta WRC", "WRC (Premier)"),
+    "ostberg": ("Ford Fiesta WRC", "WRC (Premier)"),
+    "lorenzo bertelli": ("Ford Fiesta WRC", "WRC (Premier)"),
+    # Hyundai Motorsport (Hyundai i20 Coupe WRC)
+    "thierry neuville": ("Hyundai i20 Coupe WRC", "WRC (Premier)"),
+    "neuville": ("Hyundai i20 Coupe WRC", "WRC (Premier)"),
+    "dani sordo": ("Hyundai i20 Coupe WRC", "WRC (Premier)"),
+    "sordo": ("Hyundai i20 Coupe WRC", "WRC (Premier)"),
+    "hayden paddon": ("Hyundai i20 Coupe WRC", "WRC (Premier)"),
+    "paddon": ("Hyundai i20 Coupe WRC", "WRC (Premier)"),
+    "andreas mikkelsen": ("Hyundai i20 Coupe WRC", "WRC (Premier)"),
+    # Toyota Gazoo Racing WRT (Toyota Yaris WRC)
+    "jari matti latvala": ("Toyota Yaris WRC", "WRC (Premier)"),
+    "latvala": ("Toyota Yaris WRC", "WRC (Premier)"),
+    "juho hanninen": ("Toyota Yaris WRC", "WRC (Premier)"),
+    "hanninen": ("Toyota Yaris WRC", "WRC (Premier)"),
+    "esapekka lappi": ("Toyota Yaris WRC", "WRC (Premier)"),
+    "lappi": ("Toyota Yaris WRC", "WRC (Premier)"),
+    # Citroën Total Abu Dhabi WRT (Citroën C3 WRC)
+    "kris meeke": ("Citroën C3 WRC", "WRC (Premier)"),
+    "meeke": ("Citroën C3 WRC", "WRC (Premier)"),
+    "craig breen": ("Citroën C3 WRC", "WRC (Premier)"),
+    "breen": ("Citroën C3 WRC", "WRC (Premier)"),
+    "stephane lefebvre": ("Citroën C3 WRC", "WRC (Premier)"),
+    "lefebvre": ("Citroën C3 WRC", "WRC (Premier)"),
+    "khalid al qassimi": ("Citroën C3 WRC", "WRC (Premier)"),
+    # WRC 2 (R5)
+    "pontus tidemand": ("Škoda Fabia R5", "WRC 2 (R5)"),
+    "jan kopecky": ("Škoda Fabia R5", "WRC 2 (R5)"),
+    "ole christian veiby": ("Škoda Fabia R5", "WRC 2 (R5)"),
+    "eric camilli": ("Ford Fiesta R5", "WRC 2 (R5)"),
+    "teemu suninen": ("Ford Fiesta R5", "WRC 2 (R5)"),
+    "gus greensmith": ("Ford Fiesta R5", "WRC 2 (R5)"),
+}
+
+# Only unambiguous weather words (no 3-letter words like 'ice'/'wet'/'dry' that collide with OCR noise)
 WEATHER_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Heavy Rain", ("heavy rain", "storm", "downpour", "thunderstorm")),
-    ("Rain", ("rain", "wet", "showers")),
-    ("Snow / Ice", ("snow", "ice", "icy", "blizzard")),
-    ("Fog / Mist", ("fog", "mist", "foggy")),
-    ("Night", ("night", "midnight")),
-    ("Dusk / Sunset", ("dusk", "sunset", "evening", "twilight", "dawn")),
-    ("Overcast / Cloudy", ("overcast", "cloudy", "clouds")),
-    ("Clear / Sunny", ("sunny", "clear", "dry", "morning", "midday", "afternoon")),
+    ("Heavy Rain", ("heavy rain", "thunderstorm", "downpour")),
+    ("Rain", ("rainy", "rainfall", "showers", "light rain")),
+    ("Snow / Ice", ("snowy", "snowfall", "blizzard", "snowstorm")),
+    ("Fog / Mist", ("foggy", "misty", "dense fog")),
+    ("Night", ("night stage", "midnight")),
+    ("Dusk / Sunset", ("sunset", "dusk", "twilight", "evening")),
+    ("Overcast / Cloudy", ("overcast", "cloudy")),
+    ("Clear / Sunny", ("sunny", "clear sky", "midday", "morning")),
 )
 
 _NON_ALNUM_RE = re.compile(r"[^a-z0-9]+")
@@ -411,6 +456,22 @@ def match_car(text: str) -> tuple[Optional[str], Optional[str]]:
     # Check team/short synonyms
     for key, (car, car_class) in sorted(CAR_SYNONYMS.items(), key=lambda kv: len(kv[0]), reverse=True):
         if f" {key} " in padded:
+            return car, car_class
+    return None, None
+
+
+def match_driver_car(text: str) -> tuple[Optional[str], Optional[str]]:
+    """Resolve an official 2017 WRC 7 driver name (e.g. from the green player row) to their car."""
+    norm = normalize_text(text)
+    if not norm:
+        return None, None
+    padded = f" {norm} "
+    for driver_key, (car, car_class) in sorted(DRIVER_TO_CAR.items(), key=lambda kv: len(kv[0]), reverse=True):
+        if f" {driver_key} " in padded:
+            return car, car_class
+    # Fuzzy match for accented names like "Sebastien Ogier" / "Ott Tanak"
+    for driver_key, (car, car_class) in sorted(DRIVER_TO_CAR.items(), key=lambda kv: len(kv[0]), reverse=True):
+        if " " in driver_key and difflib.SequenceMatcher(None, norm, driver_key).ratio() >= 0.78:
             return car, car_class
     return None, None
 

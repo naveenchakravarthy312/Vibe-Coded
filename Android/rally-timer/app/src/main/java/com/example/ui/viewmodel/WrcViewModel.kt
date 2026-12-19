@@ -22,6 +22,7 @@ import com.example.data.sync.StageTimePayload
 import com.example.data.sync.SyncHandleResult
 import com.example.ui.theme.AppThemeMode
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -55,6 +57,9 @@ data class RallyFilterState(
 data class PcSyncState(
     val isEnabled: Boolean = true,
     val isRunning: Boolean = false,
+    val isPcConnected: Boolean = false,
+    val connectedPeerIp: String? = null,
+    val lastPeerSeenAt: Long? = null,
     val port: Int = LanSyncServer.DEFAULT_HTTP_PORT,
     val discoveryPort: Int = LanSyncServer.DEFAULT_DISCOVERY_PORT,
     val localIps: List<String> = emptyList(),
@@ -63,6 +68,43 @@ data class PcSyncState(
     val lastSyncedAt: Long? = null,
     val lastError: String? = null
 )
+
+data class StageRunGroup(
+    val stageKey: String,
+    val rallyId: String,
+    val rallyName: String,
+    val stageName: String,
+    val stageDistanceKm: Double,
+    val bestRecord: StageTimeRecord,
+    val latestRecordedAt: Long,
+    val runs: List<StageTimeRecord>
+) {
+    companion object {
+        fun groupRecords(records: List<StageTimeRecord>): List<StageRunGroup> {
+            return records
+                .groupBy { "${it.rallyId}__${it.stageName}" }
+                .map { (key, stageRuns) ->
+                    val sortedFastest = stageRuns.sortedWith(
+                        compareBy<StageTimeRecord> { it.timeMillis }
+                            .thenByDescending { it.recordedAt }
+                    )
+                    val best = sortedFastest.first()
+                    val latestAt = stageRuns.maxOf { it.recordedAt }
+                    StageRunGroup(
+                        stageKey = key,
+                        rallyId = best.rallyId,
+                        rallyName = best.rallyName,
+                        stageName = best.stageName,
+                        stageDistanceKm = best.stageDistanceKm,
+                        bestRecord = best,
+                        latestRecordedAt = latestAt,
+                        runs = sortedFastest
+                    )
+                }
+                .sortedByDescending { it.latestRecordedAt }
+        }
+    }
+}
 
 class WrcViewModel(application: Application) : AndroidViewModel(application) {
     private val database = WrcDatabase.getDatabase(application)
@@ -154,9 +196,22 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
             _pcSyncState.update {
                 it.copy(
                     isRunning = running,
+                    isPcConnected = if (running) it.isPcConnected else false,
+                    connectedPeerIp = if (running) it.connectedPeerIp else null,
                     port = boundPort,
                     localIps = NetworkAddressHelper.getLocalIpv4Addresses(),
                     lastError = error
+                )
+            }
+        },
+        onPeerActivity = { peerIp ->
+            val now = System.currentTimeMillis()
+            _pcSyncState.update {
+                it.copy(
+                    isPcConnected = true,
+                    connectedPeerIp = peerIp,
+                    lastPeerSeenAt = now,
+                    lastError = null
                 )
             }
         }
@@ -180,6 +235,20 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
                         lanSyncServer.stop()
                     }
                 }
+        }
+
+        // Automatically mark PC disconnected if no heartbeat arrives within 25 seconds
+        viewModelScope.launch(Dispatchers.Default) {
+            while (isActive) {
+                delay(5_000L)
+                val state = _pcSyncState.value
+                val lastSeen = state.lastPeerSeenAt
+                if (state.isPcConnected && (lastSeen == null || System.currentTimeMillis() - lastSeen > PC_PEER_TIMEOUT_MS)) {
+                    _pcSyncState.update {
+                        it.copy(isPcConnected = false, connectedPeerIp = null)
+                    }
+                }
+            }
         }
     }
 
@@ -224,6 +293,16 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList()
     )
+
+    // Always combine all runs belonging to the same stage into one card
+    val groupedStageRuns: StateFlow<List<StageRunGroup>> = filteredRecords
+        .map { records -> StageRunGroup.groupRecords(records) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
 
     // Best times by stage across all records
     val bestTimesMap: StateFlow<Map<String, Long>> = allRecords.map { records ->
@@ -780,6 +859,7 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val SYNC_DEDUPE_WINDOW_MS = 90_000L
+        private const val PC_PEER_TIMEOUT_MS = 25_000L
 
         fun csvEscape(value: String): String {
             val normalized = value.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")

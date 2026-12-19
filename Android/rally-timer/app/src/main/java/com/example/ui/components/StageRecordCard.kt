@@ -327,7 +327,7 @@ fun StageRecordCard(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "+ RUN",
+                                text = "RUN",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontFamily = ScratchpadMonoFontFamily,
                                 fontWeight = FontWeight.Bold,
@@ -397,6 +397,477 @@ fun StageRecordCard(
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun CombinedStageCard(
+    group: com.example.ui.viewmodel.StageRunGroup,
+    overallBestForStage: Long?,
+    onToggleFavorite: (StageTimeRecord) -> Unit,
+    onEdit: (StageTimeRecord) -> Unit,
+    onDelete: (StageTimeRecord) -> Unit,
+    onViewLeaderboard: () -> Unit,
+    onRepeatRun: (StageTimeRecord) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val best = group.bestRecord
+    val bestReference = overallBestForStage ?: best.timeMillis
+    val rally = RallyPresets.RALLIES.firstOrNull { it.id == group.rallyId }
+    val flag = rally?.flag ?: "🏁"
+    val weatherIcon = RallyPresets.WEATHER_OPTIONS.firstOrNull { it.first == best.weather }?.second ?: "🌤️"
+    val cameraIcon = RallyPresets.CAMERA_OPTIONS.firstOrNull { it.first == best.camera }?.second ?: "📹"
+
+    var isExpanded by remember(group.stageKey) { mutableStateOf(false) }
+    var recordPendingDelete by remember { mutableStateOf<StageTimeRecord?>(null) }
+
+    val dateFormatter = remember { SimpleDateFormat("dd MMM, HH:mm", Locale.getDefault()) }
+    val latestDateFormatted = remember(group.latestRecordedAt) {
+        dateFormatter.format(Date(group.latestRecordedAt))
+    }
+
+    val visibleRuns = if (isExpanded || group.runs.size <= 3) group.runs else group.runs.take(3)
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .border(
+                BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)),
+                shape = RoundedCornerShape(12.dp)
+            )
+            .testTag("stage_group_card_${group.stageKey}"),
+        color = MaterialTheme.colorScheme.surfaceVariant
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp)
+        ) {
+            // Header Row: Flag, Stage Name (prominent), Rally Name subtitle, Run Count / Star
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(text = flag, fontSize = 20.sp)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = group.stageName,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                        val distPart = if (group.stageDistanceKm > 0.0) {
+                            " · %.1f km".format(group.stageDistanceKm)
+                        } else {
+                            ""
+                        }
+                        Text(
+                            text = "${group.rallyName}$distPart · $latestDateFormatted",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = ScratchpadMonoFontFamily,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                if (group.runs.size > 1) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
+                    ) {
+                        Text(
+                            text = "${group.runs.size} RUNS",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = ScratchpadMonoFontFamily,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                } else {
+                    IconButton(
+                        onClick = { onToggleFavorite(best) },
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (best.isFavorite) Icons.Default.Star else Icons.Outlined.StarBorder,
+                            contentDescription = "Favorite Record",
+                            tint = if (best.isFavorite) Color(0xFFE5C07B) else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // PB Hero Time Row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = TimeFormatter.formatMillis(best.timeMillis),
+                    fontFamily = ScratchpadMonoFontFamily,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+                ) {
+                    Text(
+                        text = "⚡ PERSONAL BEST",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontFamily = ScratchpadMonoFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Best Run Telemetry Chips
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(text = weatherIcon, fontSize = 12.sp)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = best.weather,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = ScratchpadMonoFontFamily,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(text = cameraIcon, fontSize = 12.sp)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = best.camera,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = ScratchpadMonoFontFamily,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                ) {
+                    Text(
+                        text = "🏎️ ${best.carName} · ${best.transmission}",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontFamily = ScratchpadMonoFontFamily,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            // Combined Runs List when multiple runs exist for this stage
+            if (group.runs.size > 1) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        visibleRuns.forEachIndexed { idx, run ->
+                            val isRunBest = run.timeMillis <= bestReference
+                            val deltaMs = (run.timeMillis - bestReference).coerceAtLeast(0L)
+                            val runDate = remember(run.recordedAt) {
+                                dateFormatter.format(Date(run.recordedAt))
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Text(
+                                            text = "#${idx + 1}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontFamily = ScratchpadMonoFontFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (idx == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Text(
+                                            text = TimeFormatter.formatMillis(run.timeMillis),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontFamily = ScratchpadMonoFontFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isRunBest) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = if (isRunBest) "PB" else TimeFormatter.formatDelta(deltaMs),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontFamily = ScratchpadMonoFontFamily,
+                                            fontWeight = FontWeight.Medium,
+                                            color = if (isRunBest) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                                        )
+                                    }
+                                    Text(
+                                        text = "$runDate · ${run.carName} · ${run.weather}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontFamily = ScratchpadMonoFontFamily,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                    )
+                                }
+
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    IconButton(
+                                        onClick = { onToggleFavorite(run) },
+                                        modifier = Modifier.size(28.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = if (run.isFavorite) Icons.Default.Star else Icons.Outlined.StarBorder,
+                                            contentDescription = "Favorite Run",
+                                            tint = if (run.isFavorite) Color(0xFFE5C07B) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = { onEdit(run) },
+                                        modifier = Modifier.size(28.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Edit,
+                                            contentDescription = "Edit Run",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = { recordPendingDelete = run },
+                                        modifier = Modifier.size(28.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.DeleteOutline,
+                                            contentDescription = "Delete Run",
+                                            tint = MaterialTheme.colorScheme.error,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        if (group.runs.size > 3) {
+                            Text(
+                                text = if (isExpanded) "SHOW LESS ▴" else "SHOW ALL ${group.runs.size} RUNS ▾",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontFamily = ScratchpadMonoFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { isExpanded = !isExpanded }
+                                    .padding(top = 2.dp, bottom = 2.dp)
+                            )
+                        }
+                    }
+                }
+            } else if (best.notes.isNotBlank()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "📝 ${best.notes}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Footer Actions
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clickable { onViewLeaderboard() }
+                            .padding(vertical = 4.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.Leaderboard,
+                            contentDescription = "Stage Leaderboard",
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Leaderboard",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontFamily = ScratchpadMonoFontFamily,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                        modifier = Modifier.clickable { onRepeatRun(best) }
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Add,
+                                contentDescription = "Log Run on this Stage",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "RUN",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontFamily = ScratchpadMonoFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+
+                if (group.runs.size == 1) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = { onEdit(best) },
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Edit,
+                                contentDescription = "Edit Record",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                        IconButton(
+                            onClick = { recordPendingDelete = best },
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.DeleteOutline,
+                                contentDescription = "Delete Record",
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    recordPendingDelete?.let { target ->
+        AlertDialog(
+            onDismissRequest = { recordPendingDelete = null },
+            title = {
+                Text(
+                    text = "Delete Stage Run?",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = "Delete your ${TimeFormatter.formatMillis(target.timeMillis)} run on ${target.stageName}? This cannot be undone.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        recordPendingDelete = null
+                        onDelete(target)
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    )
+                ) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { recordPendingDelete = null }) {
                     Text("Cancel")
                 }
             }

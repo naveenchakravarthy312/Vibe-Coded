@@ -23,24 +23,29 @@ from rally_data import (
     StageInfo,
     format_millis,
     match_car,
+    match_driver_car,
     match_stage_and_rally,
     match_weather,
     normalize_text,
 )
 
 # Normalized 1080p (1920x1080) Regions of Interest: (x, y, width, height)
-ROI_1080P_HEADER = (0.00, 0.00, 1.00, 0.25)       # Rally / stage title / weather / SS badge
-ROI_1080P_RESULTS = (0.04, 0.14, 0.92, 0.72)      # Stage classification table / time card
-ROI_1080P_FOOTER = (0.00, 0.80, 1.00, 0.20)       # Action prompts (CONTINUE / RETRY / REPLAY)
+ROI_1080P_HEADER = (0.00, 0.00, 1.00, 0.34)       # Title + Rally + Stage banner bars
+ROI_1080P_RESULTS = (0.04, 0.14, 0.92, 0.74)      # Stage classification table / time card
+ROI_1080P_FOOTER = (0.00, 0.86, 1.00, 0.14)       # Action prompts (CONTINUE / START AGAIN / REPLAY MODE)
 
 MIN_STAGE_TIME_MS = 15_000     # Shortest SSS (Coffs 1.8km) is > 1 min; 15s safely filters noise
 MAX_STAGE_TIME_MS = 2_400_000  # 40 min upper bound (longest epic stage Kruklanki ~13-18 min)
 
 FINISH_SCREEN_MARKERS: tuple[str, ...] = (
+    "quick game results",
     "stage classification",
     "stage results",
     "stage result",
+    "special stage results",
     "stage time",
+    "stage info",
+    "number of entries",
     "total time",
     "overall classification",
     "overall standings",
@@ -60,6 +65,9 @@ FINISH_SCREEN_MARKERS: tuple[str, ...] = (
 
 FOOTER_ACTION_MARKERS: tuple[str, ...] = (
     "continue",
+    "start again",
+    "select a player",
+    "replay mode",
     "retry",
     "restart",
     "replay",
@@ -68,9 +76,12 @@ FOOTER_ACTION_MARKERS: tuple[str, ...] = (
     "quit",
 )
 
-# Match stage times like 03:45.123, 3:45.123, 03:45,123, 03:45:123 (with optional leading +/- sign)
+# Match WRC 7 prime/double-prime times (03'53"784, 03°53°784, 03'36"500) as well as standard 03:53.784.
+# Requires 3 millisecond digits so clocks (12:11) or distances (6.73 Km) never false-match.
+_SEP_MIN_SEC = r"(?:[:;'’`°\"”]{1,2})"
+_SEP_SEC_MS = r"(?:[.,:;'’`°\"”]{1,2})"
 _TIME_TOKEN_RE = re.compile(
-    r"(?P<sign>[+\-])?\s*(?P<min>[0-9OolI]{1,2})\s*[:;]\s*(?P<sec>[0-9OolIS]{2})\s*[.,:;']\s*(?P<ms>[0-9OolIS]{2,3})(?!\d)"
+    rf"(?P<sign>[+\-])?\s*(?P<min>[0-9OolI]{{1,2}})\s*{_SEP_MIN_SEC}\s*(?P<sec>[0-9OolIS]{{2}})\s*{_SEP_SEC_MS}\s*(?P<ms>[0-9OolIS]{{3}})(?!\d)"
 )
 
 _PRIORITY_TIME_LABELS: tuple[str, ...] = (
@@ -330,15 +341,23 @@ def parse_wrc7_screen_text(
 
         hint_rally = next((r for r in RALLIES if r.rally_id == context.rally_id), None)
 
+    is_finish, marker_score = is_finish_screen_text(text)
+
     rally, stage, stage_conf = match_stage_and_rally(text, hint_rally=hint_rally)
     car_name, car_class = match_car(text)
-    weather = match_weather(text)
+    if car_name is None:
+        # Check explicit green-highlighted PLAYER ROW driver name first (avoids matching AI drivers)
+        for line in text.splitlines():
+            if line.upper().startswith("PLAYER ROW:"):
+                car_name, car_class = match_driver_car(line.split(":", 1)[1])
+                break
+    # WRC 7 results screens do not show weather — only learn weather from loading/pre-stage screens
+    weather = None if is_finish else match_weather(text)
 
     ctx_updated = False
     if context is not None:
         ctx_updated = context.apply_detected(rally, stage, car_name, car_class, weather)
 
-    is_finish, marker_score = is_finish_screen_text(text)
     if not is_finish and not allow_without_markers:
         return None, ctx_updated
 
@@ -694,14 +713,196 @@ def _run_windows_native_ocr(image_path: Path) -> str:
         return ""
 
 
+def _run_ocr_backend(image_path: Path, backend: str, psm: int = 6) -> str:
+    if backend == "tesseract":
+        return _run_tesseract(image_path, psm=psm)
+    if backend == "windows-ocr":
+        return _run_windows_native_ocr(image_path)
+    return ""
+
+
+def _detect_wrc7_green_row_band(img) -> Optional[tuple[int, int]]:
+    """Locate WRC 7's bright lime-green highlighted player row (y0, y1) inside the results table.
+
+    WRC 7 highlights the player's classification row in solid lime green (~rgb(118,159,19))
+    spanning x=25%..93% with height ~5% of the frame.
+    """
+    w, h = img.width(), img.height()
+    if w < 320 or h < 180:
+        return None
+
+    x_start = int(w * 0.26)
+    x_end = int(w * 0.92)
+    step_x = max(4, (x_end - x_start) // 90)
+    y_start = int(h * 0.30)
+    y_end = int(h * 0.90)
+
+    green_ys: list[int] = []
+    for y in range(y_start, y_end):
+        hits = 0
+        total = 0
+        for x in range(x_start, x_end, step_x):
+            c = img.pixelColor(x, y)
+            r, g, b = c.red(), c.green(), c.blue()
+            total += 1
+            if g > 110 and g > r + 15 and g > b + 55:
+                hits += 1
+        if total > 0 and (hits / total) >= 0.45:
+            green_ys.append(y)
+
+    if not green_ys:
+        return None
+
+    # Find the longest contiguous vertical green band
+    best_band: tuple[int, int] = (green_ys[0], green_ys[0])
+    cur_start = green_ys[0]
+    prev_y = green_ys[0]
+    for y in green_ys[1:]:
+        if y <= prev_y + 2:
+            prev_y = y
+        else:
+            if (prev_y - cur_start) > (best_band[1] - best_band[0]):
+                best_band = (cur_start, prev_y)
+            cur_start = y
+            prev_y = y
+    if (prev_y - cur_start) > (best_band[1] - best_band[0]):
+        best_band = (cur_start, prev_y)
+
+    band_h = best_band[1] - best_band[0] + 1
+    ratio = band_h / float(h)
+    # Real WRC 7 highlighted row is ~4.5%..6.5% of frame height; reject full-screen grass/menus
+    if 0.025 <= ratio <= 0.10:
+        return best_band
+    return None
+
+
+def _isolate_white_on_green(crop, scale: float = 3.5):
+    """Extract white player text on WRC 7's lime-green highlight using the Blue channel.
+
+    Both the lime-green highlight (~rgb(118,159,19)) and red gap text (~rgb(220,45,20))
+    have tiny Blue values (~15-30), while white text has Blue > 160. Thresholding on Blue
+    makes both the green bar and red delta vanish cleanly into pure white.
+    """
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtGui import QColor, QImage
+
+    out = QImage(crop.width(), crop.height(), QImage.Format.Format_Grayscale8)
+    for yy in range(crop.height()):
+        for xx in range(crop.width()):
+            b = crop.pixelColor(xx, yy).blue()
+            v = 0 if b >= 115 else 255
+            out.setPixelColor(xx, yy, QColor(v, v, v))
+    return out.scaled(
+        max(1, int(out.width() * scale)),
+        max(1, int(out.height() * scale)),
+        Qt.AspectRatioMode.IgnoreAspectRatio,
+        Qt.TransformationMode.SmoothTransformation,
+    )
+
+
+def _threshold_bright_text(crop, luma_threshold: int = 160, scale: float = 3.0):
+    """Isolate bright white text on translucent dark/brown WRC 7 banner bars."""
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtGui import QColor, QImage
+
+    out = QImage(crop.width(), crop.height(), QImage.Format.Format_Grayscale8)
+    for yy in range(crop.height()):
+        for xx in range(crop.width()):
+            c = crop.pixelColor(xx, yy)
+            luma = (c.red() * 299 + c.green() * 587 + c.blue() * 114) // 1000
+            v = 0 if luma >= luma_threshold else 255
+            out.setPixelColor(xx, yy, QColor(v, v, v))
+    return out.scaled(
+        max(1, int(out.width() * scale)),
+        max(1, int(out.height() * scale)),
+        Qt.AspectRatioMode.IgnoreAspectRatio,
+        Qt.TransformationMode.SmoothTransformation,
+    )
+
+
+def _extract_wrc7_green_results_ocr(image_path: Path, backend: str, tmp_dir: Path) -> Optional[str]:
+    """Fast, pixel-exact OCR for WRC 7 results screens with a lime-green highlighted player row."""
+    try:
+        from PyQt6.QtGui import QImage
+
+        img = QImage(str(image_path))
+        if img.isNull():
+            return None
+        band = _detect_wrc7_green_row_band(img)
+        if band is None:
+            return None
+
+        w, h = img.width(), img.height()
+        y0, y1 = band
+        pad = max(2, int((y1 - y0) * 0.15))
+        ry = max(0, y0 - pad)
+        rh = min(h - ry, (y1 - y0) + 2 * pad)
+
+        # 1. Exact player time column (before red delta column)
+        time_crop = img.copy(int(w * 0.63), ry, int(w * 0.155), rh)
+        time_png = tmp_dir / "wrc7_green_time.png"
+        _isolate_white_on_green(time_crop, scale=4.0).save(str(time_png), "PNG")
+        time_text = _run_ocr_backend(time_png, backend, psm=7).strip()
+
+        # Backup: full green row in case resolution/aspect shifts columns slightly
+        row_crop = img.copy(int(w * 0.25), ry, int(w * 0.68), rh)
+        row_png = tmp_dir / "wrc7_green_row.png"
+        _isolate_white_on_green(row_crop, scale=3.0).save(str(row_png), "PNG")
+        row_text = _run_ocr_backend(row_png, backend, psm=7).strip()
+
+        # Verify at least one valid WRC 7 stage time was read from the green row
+        time_candidates = [ms for ms, is_d in extract_stage_times_from_line(time_text) if not is_d]
+        if not time_candidates:
+            time_candidates = [ms for ms, is_d in extract_stage_times_from_line(row_text) if not is_d]
+        if not time_candidates:
+            return None
+
+        # 2. Exact driver name column on the green row
+        driver_crop = img.copy(int(w * 0.31), ry, int(w * 0.33), rh)
+        driver_png = tmp_dir / "wrc7_green_driver.png"
+        _isolate_white_on_green(driver_crop, scale=3.0).save(str(driver_png), "PNG")
+        driver_text = _run_ocr_backend(driver_png, backend, psm=7).strip() or row_text
+
+        # 3. Rally & Stage title banners (y=12%..33.5%, x=22%..76%)
+        banner_crop = img.copy(int(w * 0.22), int(h * 0.12), int(w * 0.54), int(h * 0.22))
+        banner_png = tmp_dir / "wrc7_banner.png"
+        _threshold_bright_text(banner_crop, luma_threshold=160, scale=3.0).save(str(banner_png), "PNG")
+        banner_text = _run_ocr_backend(banner_png, backend, psm=6).strip()
+
+        # 4. Top header title (e.g. QUICK GAME RESULTS / STAGE CLASSIFICATION)
+        top_crop = img.copy(int(w * 0.04), int(h * 0.02), int(w * 0.50), int(h * 0.15))
+        top_png = tmp_dir / "wrc7_top.png"
+        _threshold_bright_text(top_crop, luma_threshold=165, scale=2.0).save(str(top_png), "PNG")
+        top_text = _run_ocr_backend(top_png, backend, psm=6).strip()
+
+        parts = [
+            "STAGE CLASSIFICATION",
+            f"PLAYER ROW: {driver_text}",
+            f"STAGE TIME: {format_millis(time_candidates[0])}",
+        ]
+        if top_text:
+            parts.append(top_text)
+        if banner_text:
+            parts.append(banner_text)
+        return "\n".join(parts)
+    except Exception:
+        return None
+
+
 def ocr_image_file(image_path: Path, multi_roi: bool = True) -> str:
-    """Run OCR on a 1080p WRC 7 frame or screenshot file, combining header + results regions."""
+    """Run OCR on a 1080p WRC 7 frame or screenshot file, combining green-row + header + results."""
     backend = detect_ocr_backend()
     if backend == "unavailable" or not image_path.is_file():
         return ""
 
     with tempfile.TemporaryDirectory(prefix="rally_ocr_") as tmp:
         tmp_dir = Path(tmp)
+
+        # Fast path: pixel-exact WRC 7 lime-green highlighted results row extractor
+        green_text = _extract_wrc7_green_results_ocr(image_path, backend, tmp_dir)
+        if green_text:
+            return green_text
+
         chunks: list[str] = []
 
         if multi_roi:
@@ -713,13 +914,13 @@ def ocr_image_file(image_path: Path, multi_roi: bool = True) -> str:
             for name, roi, psm in regions:
                 out_png = tmp_dir / f"{name}.png"
                 if preprocess_roi_image(image_path, out_png, roi=roi, invert_dark_ui=True, scale=1.5):
-                    text = _run_tesseract(out_png, psm=psm) if backend == "tesseract" else _run_windows_native_ocr(out_png)
+                    text = _run_ocr_backend(out_png, backend, psm=psm)
                     if text.strip():
                         chunks.append(text.strip())
         else:
             out_png = tmp_dir / "full.png"
             if preprocess_roi_image(image_path, out_png, roi=None, invert_dark_ui=True, scale=1.5):
-                text = _run_tesseract(out_png, psm=6) if backend == "tesseract" else _run_windows_native_ocr(out_png)
+                text = _run_ocr_backend(out_png, backend, psm=6)
                 if text.strip():
                     chunks.append(text.strip())
 
@@ -728,11 +929,7 @@ def ocr_image_file(image_path: Path, multi_roi: bool = True) -> str:
         if not any(extract_stage_times_from_line(ln) for ln in combined.splitlines()):
             full_png = tmp_dir / "fallback.png"
             if preprocess_roi_image(image_path, full_png, roi=None, invert_dark_ui=True, scale=1.5):
-                fallback_text = (
-                    _run_tesseract(full_png, psm=11)
-                    if backend == "tesseract"
-                    else _run_windows_native_ocr(full_png)
-                )
+                fallback_text = _run_ocr_backend(full_png, backend, psm=11)
                 if fallback_text.strip():
                     combined = f"{combined}\n{fallback_text.strip()}".strip()
         return combined
