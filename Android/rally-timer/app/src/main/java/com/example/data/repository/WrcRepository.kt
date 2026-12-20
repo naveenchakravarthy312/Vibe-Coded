@@ -13,6 +13,9 @@ class WrcRepository(private val dao: StageTimeDao) {
     fun getRecordsForStage(rallyId: String, stageName: String): Flow<List<StageTimeRecord>> =
         dao.getRecordsForStage(rallyId, stageName)
 
+    suspend fun getBestTimeForStage(rallyId: String, stageName: String): Long? =
+        dao.getBestTimeForStage(rallyId, stageName)
+
     suspend fun insertRecord(record: StageTimeRecord): Long = dao.insertRecord(record)
 
     suspend fun insertAll(records: List<StageTimeRecord>) = dao.insertAll(records)

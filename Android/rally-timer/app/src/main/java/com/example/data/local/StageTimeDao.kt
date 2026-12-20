@@ -19,6 +19,9 @@ interface StageTimeDao {
     @Query("SELECT * FROM stage_time_records WHERE rallyId = :rallyId AND stageName = :stageName ORDER BY timeMillis ASC")
     fun getRecordsForStage(rallyId: String, stageName: String): Flow<List<StageTimeRecord>>
 
+    @Query("SELECT MIN(timeMillis) FROM stage_time_records WHERE rallyId = :rallyId AND stageName = :stageName")
+    suspend fun getBestTimeForStage(rallyId: String, stageName: String): Long?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertRecord(record: StageTimeRecord): Long
 

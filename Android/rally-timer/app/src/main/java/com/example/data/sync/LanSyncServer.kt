@@ -112,6 +112,11 @@ object StagePresetMatcher {
         return nonAlnum.replace(stripped.lowercase(Locale.US), " ").trim()
     }
 
+    private fun containsWholePhrase(haystack: String, needle: String): Boolean {
+        if (needle.isEmpty()) return false
+        return " $haystack ".contains(" $needle ")
+    }
+
     fun matchStage(
         rallyId: String?,
         rallyName: String?,
@@ -122,23 +127,35 @@ object StagePresetMatcher {
 
         if (!stageName.isNullOrBlank()) {
             val normStage = normalize(stageName)
-            val searchPool = if (targetRally != null) listOf(targetRally) else rallies
+            if (normStage.isNotEmpty()) {
+                val searchPool = if (targetRally != null) listOf(targetRally) else rallies
 
-            // 1. Exact normalized match
-            for (rally in searchPool) {
-                for (stage in rally.stages) {
-                    if (normalize(stage.name) == normStage) {
-                        return rally to stage
+                // 1. Exact normalized match (handles legitimate short stage names like "Bot" or "Knon")
+                for (rally in searchPool) {
+                    for (stage in rally.stages) {
+                        if (normalize(stage.name) == normStage) {
+                            return rally to stage
+                        }
                     }
                 }
-            }
-            // 2. Substring / prefix containment match across pool, then all rallies
-            for (pool in listOf(searchPool, rallies)) {
-                for (rally in pool) {
-                    for (stage in rally.stages) {
-                        val candidate = normalize(stage.name)
-                        if (candidate.contains(normStage) || normStage.contains(candidate)) {
-                            return rally to stage
+                // 2. Guarded containment match: reject short OCR fragments (< 4 chars) that cause false hits
+                for (pool in listOf(searchPool, rallies)) {
+                    for (rally in pool) {
+                        for (stage in rally.stages) {
+                            val candidate = normalize(stage.name)
+                            val stageInCandidate = normStage.length >= 4 && (
+                                containsWholePhrase(candidate, normStage) ||
+                                    candidate.startsWith(normStage) ||
+                                    normStage.length >= 5 && candidate.contains(normStage)
+                            )
+                            val candidateInStage = if (candidate.length >= 4) {
+                                containsWholePhrase(normStage, candidate) || normStage.contains(candidate)
+                            } else {
+                                candidate.length >= 3 && containsWholePhrase(normStage, candidate)
+                            }
+                            if (stageInCandidate || candidateInStage) {
+                                return rally to stage
+                            }
                         }
                     }
                 }

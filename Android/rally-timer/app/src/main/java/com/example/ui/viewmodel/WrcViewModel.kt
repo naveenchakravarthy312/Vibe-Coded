@@ -304,13 +304,13 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
             initialValue = emptyList()
         )
 
-    // Best times by stage across all records
+    // Best times by stage across all records (kept active eagerly so background PC sync never sees emptyMap)
     val bestTimesMap: StateFlow<Map<String, Long>> = allRecords.map { records ->
         records.groupBy { "${it.rallyId}__${it.stageName}" }
             .mapValues { entry -> entry.value.minOfOrNull { it.timeMillis } ?: 0L }
     }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
+        started = SharingStarted.Eagerly,
         initialValue = emptyMap()
     )
 
@@ -794,8 +794,7 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
 
-        val stageKey = "${resolvedRallyId}__${resolvedStageName}"
-        val existingBest = bestTimesMap.value[stageKey]
+        val existingBest = repository.getBestTimeForStage(resolvedRallyId, resolvedStageName)
         val isPb = existingBest == null || payload.timeMillis < existingBest
 
         val record = StageTimeRecord(
