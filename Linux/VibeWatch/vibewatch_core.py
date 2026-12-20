@@ -815,3 +815,91 @@ def read_daemon_status(status_path: Path = DEFAULT_STATUS_PATH) -> Dict[str, Any
         }
     except (OSError, json.JSONDecodeError, ValueError):
         return {"running": False, "active_app": "idle", "backend": "none", "is_afk": False}
+
+
+def export_activity_json(
+    output_path: Path,
+    db_path: Path = DEFAULT_DB_PATH,
+    categories_path: Path = DEFAULT_CATEGORIES_PATH,
+    start_ts: float = 0.0,
+    end_ts: Optional[float] = None,
+) -> Dict[str, Any]:
+    """Export tracked VibeWatch events and category rules to a JSON file."""
+    db = ActivityDatabase(db_path=db_path)
+    categorizer = CategoryEngine(path=categories_path)
+    categorizer.reload_if_changed(force=True)
+
+    upper_ts = float(end_ts) if end_ts is not None else time.time() + 86400.0
+    events = db.query_events(float(start_ts), upper_ts)
+
+    active_seconds = 0.0
+    afk_seconds = 0.0
+    serialized_events: List[Dict[str, Any]] = []
+
+    for ev in events:
+        dur = ev.duration
+        if ev.is_afk:
+            afk_seconds += dur
+            category = "AFK"
+        else:
+            active_seconds += dur
+            category, _ = categorizer.categorize(ev.app_binary, ev.wm_class, ev.window_title)
+
+        serialized_events.append(
+            {
+                "id": ev.id,
+                "start_ts": ev.start_ts,
+                "end_ts": ev.end_ts,
+                "start_iso": datetime.fromtimestamp(ev.start_ts).astimezone().isoformat(),
+                "end_iso": datetime.fromtimestamp(ev.end_ts).astimezone().isoformat(),
+                "duration_seconds": round(dur, 3),
+                "app_binary": ev.app_binary,
+                "wm_class": ev.wm_class,
+                "window_title": ev.window_title,
+                "category": category,
+                "is_afk": ev.is_afk,
+            }
+        )
+
+    categories_payload = [
+        {"name": rule.name, "color": rule.color, "pattern": rule.pattern}
+        for rule in categorizer.rules
+    ]
+
+    range_start = serialized_events[0]["start_iso"] if serialized_events else None
+    range_end = serialized_events[-1]["end_iso"] if serialized_events else None
+
+    payload: Dict[str, Any] = {
+        "schema_version": 1,
+        "source": "vibewatch",
+        "exported_at": datetime.now().astimezone().isoformat(),
+        "database_path": str(db.db_path),
+        "summary": {
+            "total_events": len(serialized_events),
+            "range_start": range_start,
+            "range_end": range_end,
+            "active_seconds": round(active_seconds, 3),
+            "afk_seconds": round(afk_seconds, 3),
+            "active_human": format_duration(active_seconds),
+            "afk_human": format_duration(afk_seconds),
+        },
+        "categories": categories_payload,
+        "events": serialized_events,
+    }
+
+    dest = Path(output_path)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(dest.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(dest)
+
+    return {
+        "output_path": str(dest),
+        "total_events": len(serialized_events),
+        "categories_count": len(categories_payload),
+        "range_start": range_start,
+        "range_end": range_end,
+        "active_human": format_duration(active_seconds),
+        "afk_human": format_duration(afk_seconds),
+    }
+

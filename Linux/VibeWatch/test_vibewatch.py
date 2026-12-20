@@ -262,6 +262,29 @@ class VibeWatchCoreTests(unittest.TestCase):
         win.close()
         app.processEvents()
 
+    def test_export_activity_json(self) -> None:
+        from vibewatch_core import export_activity_json
+
+        t0 = 1700000000.0
+        self.db.record_heartbeat(t0, "zen-bin", "zen", "Docs — Zen Browser", False)
+        self.db.record_heartbeat(t0 + 4.0, "zen-bin", "zen", "Docs — Zen Browser", False)
+        self.db.record_heartbeat(t0 + 10.0, "afk", "org.freedesktop.ScreenSaver", "Locked", True)
+        self.db.record_heartbeat(t0 + 14.0, "afk", "org.freedesktop.ScreenSaver", "Locked", True)
+
+        out_path = self.root / "export.json"
+        summary = export_activity_json(
+            output_path=out_path,
+            db_path=self.root / "activity.db",
+            categories_path=self.root / "categories.json",
+        )
+        self.assertEqual(summary["total_events"], 2)
+        payload = json.loads(out_path.read_text(encoding="utf-8"))
+        self.assertEqual(payload["source"], "vibewatch")
+        self.assertEqual(payload["summary"]["total_events"], 2)
+        self.assertEqual(payload["events"][0]["category"], "Browsing")
+        self.assertEqual(payload["events"][1]["category"], "AFK")
+        self.assertGreaterEqual(len(payload["categories"]), 1)
+
     def test_duration_formatting_and_setup_renderers(self) -> None:
         self.assertEqual(format_duration(0), "0m")
         self.assertEqual(format_duration(35), "< 1m")
