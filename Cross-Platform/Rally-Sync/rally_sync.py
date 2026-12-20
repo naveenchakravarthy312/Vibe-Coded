@@ -38,7 +38,7 @@ from wrc7_ocr import (  # noqa: E402
     ocr_image_file,
 )
 
-APP_VERSION = "1.0.1"
+APP_VERSION = "1.0.2"
 
 PALETTE_DARK = {
     "canvas": "#141414",
@@ -78,6 +78,34 @@ PREFERRED_MONO_FONTS = [
     "DejaVu Sans Mono",
     "monospace",
 ]
+
+
+def resolve_log_level_color(level: str, dark_mode: bool = True) -> str:
+    """Resolve the palette hex color for a log severity level."""
+    palette = PALETTE_DARK if dark_mode else PALETTE_LIGHT
+    key = (level or "fg").strip().lower()
+    if key in ("accent", "warn", "error", "meta", "fg"):
+        return palette[key]
+    return palette["fg"]
+
+
+def format_test_run_log(
+    stage_name: str,
+    formatted_time: str,
+    outcome: str,
+    resp: Optional[dict] = None,
+) -> str:
+    """Format a test-push status line without empty trailing parentheses."""
+    data = resp or {}
+    detail = str(data.get("message") or "").strip()
+    if not detail:
+        if outcome == "queued":
+            qlen = data.get("queueLength")
+            detail = f"queued offline ({qlen} pending)" if qlen is not None else "queued offline"
+        elif data.get("error"):
+            detail = str(data["error"]).strip()
+    suffix = f" ({detail})" if detail else ""
+    return f"[TEST] {stage_name} · {formatted_time} -> {outcome.upper()}{suffix}"
 
 
 def _reexec_venv_if_needed() -> None:
@@ -204,7 +232,17 @@ def _run_discover_cli() -> int:
 
 def _launch_gui(cfg: SyncConfig) -> int:
     from PyQt6.QtCore import QObject, QPoint, Qt, QTimer, pyqtSignal
-    from PyQt6.QtGui import QAction, QFont, QFontDatabase, QIcon, QKeySequence, QShortcut
+    from PyQt6.QtGui import (
+        QAction,
+        QColor,
+        QFont,
+        QFontDatabase,
+        QIcon,
+        QKeySequence,
+        QShortcut,
+        QTextCharFormat,
+        QTextCursor,
+    )
     from PyQt6.QtWidgets import (
         QApplication,
         QFileDialog,
@@ -246,8 +284,11 @@ def _launch_gui(cfg: SyncConfig) -> int:
             self._thread = threading.Thread(target=self._loop, daemon=True)
             self._thread.start()
 
-        def stop(self) -> None:
+        def stop(self, wait: bool = False, timeout: float = 3.0) -> None:
             self._stop.set()
+            thread = self._thread
+            if wait and thread is not None and thread.is_alive() and thread is not threading.current_thread():
+                thread.join(timeout=timeout)
 
         def trigger_scan_now(self) -> None:
             self._force_scan.set()
@@ -299,7 +340,7 @@ def _launch_gui(cfg: SyncConfig) -> int:
                 self.signals.queue_changed.emit(len(self.client.load_queue()))
                 level = "accent" if outcome == "saved" else ("warn" if outcome in ("queued", "duplicate") else "error")
                 self.signals.log_line.emit(
-                    f"[TEST] Ouninpohja · {run.formatted_time} -> {outcome.upper()} ({resp.get('message', '')})",
+                    format_test_run_log("Ouninpohja", run.formatted_time, outcome, resp),
                     level,
                 )
                 self.signals.run_synced.emit("Ouninpohja", run.formatted_time, outcome)
@@ -677,7 +718,7 @@ def _launch_gui(cfg: SyncConfig) -> int:
             self._quit_app()
 
         def _quit_app(self) -> None:
-            self.worker.stop()
+            self.worker.stop(wait=True, timeout=3.0)
             if getattr(self, "tray", None) is not None:
                 self.tray.hide()
             QApplication.quit()
@@ -719,7 +760,17 @@ def _launch_gui(cfg: SyncConfig) -> int:
 
         def _append_log(self, msg: str, level: str = "fg") -> None:
             ts = time.strftime("%H:%M:%S")
-            self.log_view.appendPlainText(f"{ts}  {msg}")
+            color = resolve_log_level_color(level, self.dark_mode)
+            cursor = self.log_view.textCursor()
+            cursor.movePosition(QTextCursor.MoveOperation.End)
+            if self.log_view.document().characterCount() > 1:
+                cursor.insertBlock()
+            fmt = QTextCharFormat()
+            fmt.setForeground(QColor(color))
+            cursor.setCharFormat(fmt)
+            cursor.insertText(f"{ts}  {msg}")
+            self.log_view.setTextCursor(cursor)
+            self.log_view.ensureCursorVisible()
 
         def _apply_theme(self) -> None:
             p = PALETTE_DARK if self.dark_mode else PALETTE_LIGHT
@@ -797,7 +848,9 @@ def _launch_gui(cfg: SyncConfig) -> int:
             super().mouseReleaseEvent(event)
 
         def closeEvent(self, event) -> None:
-            self.worker.stop()
+            self.worker.stop(wait=True, timeout=3.0)
+            if getattr(self, "tray", None) is not None:
+                self.tray.hide()
             super().closeEvent(event)
 
     app = QApplication(sys.argv)

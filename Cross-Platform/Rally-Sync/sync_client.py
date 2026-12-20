@@ -7,6 +7,8 @@ import json
 import os
 import socket
 import sys
+import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -17,6 +19,32 @@ from typing import Any, Optional
 DEFAULT_HTTP_PORT = 18765
 DEFAULT_DISCOVERY_PORT = 18766
 DISCOVERY_MAGIC = b"RALLY_TIMER_DISCOVER_V1"
+
+
+def _atomic_write_json(target: Path, payload: Any) -> None:
+    """Atomically serialize JSON via a unique temporary file in the target directory."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path: Optional[Path] = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=str(target.parent),
+            prefix=f".{target.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as fh:
+            tmp_path = Path(fh.name)
+            fh.write(json.dumps(payload, indent=2) + "\n")
+            fh.flush()
+        os.replace(tmp_path, target)
+    except Exception:
+        if tmp_path is not None:
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+        raise
 
 
 def get_config_dir() -> Path:
@@ -70,10 +98,7 @@ class SyncConfig:
 
     def save(self, path: Optional[Path] = None) -> None:
         cfg_path = path or (get_config_dir() / "config.json")
-        cfg_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = cfg_path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(asdict(self), indent=2) + "\n", encoding="utf-8")
-        os.replace(tmp, cfg_path)
+        _atomic_write_json(cfg_path, asdict(self))
 
 
 def _broadcast_targets() -> list[str]:
@@ -172,6 +197,7 @@ class RallySyncClient:
         self.history_path = self.config_dir / "history.json"
         self.timeout_sec = timeout_sec
         self.connected_phone: Optional[DiscoveredPhone] = None
+        self._io_lock = threading.RLock()
 
     def check_health(self, host: str, port: int = DEFAULT_HTTP_PORT) -> Optional[DiscoveredPhone]:
         if not host:
@@ -264,27 +290,28 @@ class RallySyncClient:
     # Offline Queue & Local History Persistence
     # ------------------------------------------------------------------
     def load_queue(self) -> list[dict[str, Any]]:
-        if not self.queue_path.is_file():
-            return []
-        try:
-            data = json.loads(self.queue_path.read_text(encoding="utf-8"))
-            return data if isinstance(data, list) else []
-        except Exception:
-            return []
+        with self._io_lock:
+            if not self.queue_path.is_file():
+                return []
+            try:
+                data = json.loads(self.queue_path.read_text(encoding="utf-8"))
+                return data if isinstance(data, list) else []
+            except Exception:
+                return []
 
     def _save_queue(self, items: list[dict[str, Any]]) -> None:
-        tmp = self.queue_path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(items, indent=2) + "\n", encoding="utf-8")
-        os.replace(tmp, self.queue_path)
+        with self._io_lock:
+            _atomic_write_json(self.queue_path, items)
 
     def enqueue(self, payload: dict[str, Any]) -> int:
-        items = self.load_queue()
-        key = payload.get("dedupeKey")
-        if key and any(item.get("dedupeKey") == key for item in items):
+        with self._io_lock:
+            items = self.load_queue()
+            key = payload.get("dedupeKey")
+            if key and any(item.get("dedupeKey") == key for item in items):
+                return len(items)
+            items.append(payload)
+            self._save_queue(items)
             return len(items)
-        items.append(payload)
-        self._save_queue(items)
-        return len(items)
 
     def flush_queue(self, phone: Optional[DiscoveredPhone] = None) -> tuple[int, int]:
         """Attempt to send all queued offline runs. Returns `(sent_count, remaining_count)`."""
@@ -296,21 +323,38 @@ class RallySyncClient:
             return 0, len(items)
 
         sent = 0
-        remaining: list[dict[str, Any]] = []
-        for idx, payload in enumerate(items):
+        processed_keys: set[str] = set()
+        processed_without_key: list[dict[str, Any]] = []
+        for payload in items:
             ok, status, resp = self.post_payload(payload, phone=target)
             if ok:
                 sent += 1
                 self.append_history(payload, status=status, response=resp)
             elif status == "offline":
-                remaining.extend(items[idx:])
                 break
             else:
                 # Permanent payload error — drop from queue and log
                 self.append_history(payload, status=status, response=resp)
 
-        self._save_queue(remaining)
-        return sent, len(remaining)
+            key = payload.get("dedupeKey")
+            if key:
+                processed_keys.add(str(key))
+            else:
+                processed_without_key.append(payload)
+
+        with self._io_lock:
+            current = self.load_queue()
+            remaining: list[dict[str, Any]] = []
+            for item in current:
+                key = item.get("dedupeKey")
+                if key and str(key) in processed_keys:
+                    continue
+                if not key and item in processed_without_key:
+                    processed_without_key.remove(item)
+                    continue
+                remaining.append(item)
+            self._save_queue(remaining)
+            return sent, len(remaining)
 
     def send_or_queue(
         self,
@@ -349,29 +393,29 @@ class RallySyncClient:
         status: str,
         response: Optional[dict[str, Any]] = None,
     ) -> None:
-        entries = self.load_history()
-        entries.insert(
-            0,
-            {
-                "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-                "stageName": payload.get("stageName", "Active Session Stage"),
-                "rallyName": payload.get("rallyName", ""),
-                "formattedTime": payload.get("formattedTime", ""),
-                "carName": payload.get("carName", ""),
-                "status": status,
-                "isPersonalBest": bool((response or {}).get("isPersonalBest", False)),
-            },
-        )
-        entries = entries[:100]
-        tmp = self.history_path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
-        os.replace(tmp, self.history_path)
+        with self._io_lock:
+            entries = self.load_history()
+            entries.insert(
+                0,
+                {
+                    "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+                    "stageName": payload.get("stageName", "Active Session Stage"),
+                    "rallyName": payload.get("rallyName", ""),
+                    "formattedTime": payload.get("formattedTime", ""),
+                    "carName": payload.get("carName", ""),
+                    "status": status,
+                    "isPersonalBest": bool((response or {}).get("isPersonalBest", False)),
+                },
+            )
+            entries = entries[:100]
+            _atomic_write_json(self.history_path, entries)
 
     def load_history(self) -> list[dict[str, Any]]:
-        if not self.history_path.is_file():
-            return []
-        try:
-            data = json.loads(self.history_path.read_text(encoding="utf-8"))
-            return data if isinstance(data, list) else []
-        except Exception:
-            return []
+        with self._io_lock:
+            if not self.history_path.is_file():
+                return []
+            try:
+                data = json.loads(self.history_path.read_text(encoding="utf-8"))
+                return data if isinstance(data, list) else []
+            except Exception:
+                return []

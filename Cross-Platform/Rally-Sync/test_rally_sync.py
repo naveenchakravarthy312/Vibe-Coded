@@ -417,5 +417,110 @@ class LanSyncClientTests(unittest.TestCase):
             http_server.server_close()
 
 
+class TestRallySyncConcurrencyAndFormatting(unittest.TestCase):
+    def test_concurrent_queue_and_history_writes_are_thread_safe(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="rally_sync_conc_") as tmp:
+            cfg_dir = Path(tmp)
+            client = RallySyncClient(config_dir=cfg_dir, timeout_sec=1.0)
+            errors: list[BaseException] = []
+            barrier = threading.Barrier(6)
+
+            def _worker(tid: int) -> None:
+                try:
+                    barrier.wait(timeout=5.0)
+                    for i in range(15):
+                        payload = {
+                            "rallyId": "finland",
+                            "stageName": f"Stage-{tid}-{i}",
+                            "formattedTime": "05:00.000",
+                            "dedupeKey": f"key__{tid}__{i}",
+                        }
+                        client.enqueue(payload)
+                        client.append_history(payload, status="queued", response={"queueLength": i + 1})
+                        client.load_queue()
+                        client.load_history()
+                except BaseException as exc:  # pragma: no cover - asserted empty below
+                    errors.append(exc)
+
+            threads = [threading.Thread(target=_worker, args=(t,)) for t in range(6)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join(timeout=15.0)
+                self.assertFalse(t.is_alive())
+
+            self.assertEqual(errors, [])
+            queue = client.load_queue()
+            history = client.load_history()
+            self.assertEqual(len(queue), 90)
+            self.assertEqual(len(history), 90)
+            # No leftover .tmp files in config directory
+            self.assertEqual(list(cfg_dir.glob("*.tmp")), [])
+
+    def test_log_level_coloring_and_queued_test_run_formatting(self) -> None:
+        import rally_sync
+
+        self.assertEqual(rally_sync.resolve_log_level_color("accent", dark_mode=True), rally_sync.PALETTE_DARK["accent"])
+        self.assertEqual(rally_sync.resolve_log_level_color("warn", dark_mode=True), rally_sync.PALETTE_DARK["warn"])
+        self.assertEqual(rally_sync.resolve_log_level_color("error", dark_mode=True), rally_sync.PALETTE_DARK["error"])
+        self.assertEqual(rally_sync.resolve_log_level_color("meta", dark_mode=False), rally_sync.PALETTE_LIGHT["meta"])
+        self.assertEqual(rally_sync.resolve_log_level_color("unknown", dark_mode=True), rally_sync.PALETTE_DARK["fg"])
+
+        queued_msg = rally_sync.format_test_run_log("Ouninpohja", "05:42.854", "queued", {"queueLength": 2})
+        self.assertNotIn("()", queued_msg)
+        self.assertIn("QUEUED", queued_msg)
+        self.assertIn("2 pending", queued_msg)
+
+        saved_msg = rally_sync.format_test_run_log("Ouninpohja", "05:42.854", "saved", {"message": "Logged PB"})
+        self.assertEqual(saved_msg, "[TEST] Ouninpohja · 05:42.854 -> SAVED (Logged PB)")
+
+        err_msg = rally_sync.format_test_run_log("Ouninpohja", "05:42.854", "error", {"error": "HTTP 400"})
+        self.assertEqual(err_msg, "[TEST] Ouninpohja · 05:42.854 -> ERROR (HTTP 400)")
+
+        bare_msg = rally_sync.format_test_run_log("Ouninpohja", "05:42.854", "duplicate", {})
+        self.assertEqual(bare_msg, "[TEST] Ouninpohja · 05:42.854 -> DUPLICATE")
+
+    def test_append_log_applies_distinct_colors_in_qplaintextedit(self) -> None:
+        try:
+            import os
+            from PyQt6.QtGui import QColor, QTextCharFormat, QTextCursor
+            from PyQt6.QtWidgets import QApplication, QPlainTextEdit
+        except ImportError:
+            self.skipTest("PyQt6 unavailable")
+
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        import rally_sync
+
+        app = QApplication.instance() or QApplication([])
+        edit = QPlainTextEdit()
+        for level, text in (("accent", "synced"), ("warn", "queued"), ("error", "failed")):
+            cursor = edit.textCursor()
+            cursor.movePosition(QTextCursor.MoveOperation.End)
+            if edit.document().characterCount() > 1:
+                cursor.insertBlock()
+            fmt = QTextCharFormat()
+            fmt.setForeground(QColor(rally_sync.resolve_log_level_color(level, dark_mode=True)))
+            cursor.setCharFormat(fmt)
+            cursor.insertText(text)
+            edit.setTextCursor(cursor)
+
+        doc = edit.document()
+        colors = []
+        for idx in range(doc.blockCount()):
+            blk = doc.findBlockByNumber(idx)
+            it = blk.begin()
+            colors.append(it.fragment().charFormat().foreground().color().name().lower())
+        self.assertEqual(
+            colors,
+            [
+                rally_sync.PALETTE_DARK["accent"].lower(),
+                rally_sync.PALETTE_DARK["warn"].lower(),
+                rally_sync.PALETTE_DARK["error"].lower(),
+            ],
+        )
+        edit.close()
+        app.processEvents()
+
+
 if __name__ == "__main__":
     unittest.main()
