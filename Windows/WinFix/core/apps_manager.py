@@ -88,15 +88,28 @@ def _safe_extract_zip(zf: zipfile.ZipFile, target_dir: Path) -> None:
 def load_apps_catalog() -> tuple[list[dict[str, Any]], str, Path, bool]:
     """Load apps.json and return (apps, github_raw_url, active_path, is_external)."""
     path, is_external = resolve_apps_json_path()
-    if not path.is_file():
-        return [], "", path, is_external
+    bundled = get_bundled_apps_json_path()
+    candidates = [(path, is_external)]
+    if is_external and bundled.is_file() and bundled.resolve() != path.resolve():
+        candidates.append((bundled, False))
 
-    with open(path, "r", encoding="utf-8") as fh:
-        data = json.load(fh)
+    for candidate, ext_flag in candidates:
+        if not candidate.is_file():
+            continue
+        try:
+            with open(candidate, "r", encoding="utf-8") as fh:
+                data = json.load(fh)
+            if not isinstance(data, dict):
+                continue
+            apps = data.get("apps", [])
+            if not isinstance(apps, list):
+                continue
+            raw_url = _normalize_github_raw_url(str(data.get("github_raw_url", "")))
+            return apps, raw_url, candidate, ext_flag
+        except (OSError, json.JSONDecodeError, ValueError):
+            continue
 
-    apps = data.get("apps", [])
-    raw_url = _normalize_github_raw_url(data.get("github_raw_url", ""))
-    return apps, raw_url, path, is_external
+    return [], "", path, is_external
 
 
 def sync_json_from_github(url: str, log: LogFn) -> tuple[bool, str]:

@@ -284,4 +284,54 @@ QCheckBox::indicator:checked {{
     background-color: {PRIMARY_ACCENT};
     border-color: {PRIMARY_ACCENT};
 }}
+
+QProgressBar {{
+    background-color: #0E0E10;
+    border: 1px solid {BORDER_COLOR};
+    border-radius: 4px;
+    text-align: center;
+    color: {TEXT_PRIMARY};
+    font-size: 9.5pt;
+    font-weight: 600;
+    min-height: 16px;
+}}
+
+QProgressBar::chunk {{
+    background-color: {PRIMARY_ACCENT};
+    border-radius: 3px;
+}}
+
+QProgressBar#BusyBar {{
+    background-color: #1A1A1E;
+    border: none;
+    border-radius: 2px;
+    min-height: 4px;
+    max-height: 4px;
+}}
+
+QProgressBar#BusyBar::chunk {{
+    background-color: {PRIMARY_ACCENT};
+    border-radius: 2px;
+}}
+
+QTableWidget {{
+    background-color: {CANVAS_BG};
+    color: {TEXT_PRIMARY};
+    border: 1px solid {BORDER_COLOR};
+    border-radius: 6px;
+    gridline-color: #222226;
+    selection-background-color: #25343B;
+    selection-color: {TEXT_PRIMARY};
+    font-size: 10pt;
+}}
+
+QHeaderView::section {{
+    background-color: {CARD_BG};
+    color: {PRIMARY_ACCENT};
+    border: none;
+    border-bottom: 1px solid {BORDER_COLOR};
+    padding: 6px 8px;
+    font-weight: 700;
+    font-size: 10pt;
+}}
 """

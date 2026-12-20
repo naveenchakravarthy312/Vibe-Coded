@@ -83,6 +83,27 @@ class TweaksTab(QWidget):
         )
         ui_vbox.addWidget(self.row_hidden_files)
 
+        self.row_dark_mode, self.badge_dark_mode, self.btn_dark_mode = self._make_toggle_row(
+            "Windows Dark Mode",
+            "Switches Windows apps and system taskbar/menus to dark theme.",
+            self._on_toggle_dark_mode,
+        )
+        ui_vbox.addWidget(self.row_dark_mode)
+
+        self.row_sticky_keys, self.badge_sticky_keys, self.btn_sticky_keys = self._make_toggle_row(
+            "Disable Sticky Keys Prompt",
+            "Stops the 5x-Shift Sticky Keys popup dialog (StickyKeys Flags = 506).",
+            self._on_toggle_sticky_keys,
+        )
+        ui_vbox.addWidget(self.row_sticky_keys)
+
+        self.row_clock_secs, self.badge_clock_secs, self.btn_clock_secs = self._make_toggle_row(
+            "Taskbar Clock Seconds",
+            "Displays seconds in the Windows 11 system tray clock.",
+            self._on_toggle_clock_secs,
+        )
+        ui_vbox.addWidget(self.row_clock_secs)
+
         # Text Scaling Row
         scale_frame = QFrame()
         scale_frame.setObjectName("SubCard")
@@ -231,6 +252,18 @@ class TweaksTab(QWidget):
         self._style_badge(self.badge_hidden_files, hidden_files)
         self.btn_hidden_files.setText("Hide" if hidden_files else "Show")
 
+        dark_mode = bool(self._states.get("dark_mode"))
+        self._style_badge(self.badge_dark_mode, dark_mode)
+        self.btn_dark_mode.setText("Light" if dark_mode else "Enable Dark")
+
+        sticky_off = bool(self._states.get("disable_sticky_keys"))
+        self._style_badge(self.badge_sticky_keys, sticky_off)
+        self.btn_sticky_keys.setText("Restore" if sticky_off else "Disable")
+
+        clock_secs = bool(self._states.get("show_clock_seconds"))
+        self._style_badge(self.badge_clock_secs, clock_secs)
+        self.btn_clock_secs.setText("Hide" if clock_secs else "Show")
+
         ads_off = bool(self._states.get("ads_disabled"))
         self._style_badge(self.badge_ads, ads_off)
         self.btn_ads.setText("Restore" if ads_off else "Disable Ads")
@@ -280,6 +313,30 @@ class TweaksTab(QWidget):
         self._run_callable(
             "Show Hidden Files",
             lambda log: actions.task_toggle_hidden_files(target, log),
+            on_done=lambda _ok, _msg: self.refresh_states(),
+        )
+
+    def _on_toggle_dark_mode(self) -> None:
+        target = not bool(self._states.get("dark_mode"))
+        self._run_callable(
+            "Windows Dark Mode",
+            lambda log: actions.task_toggle_dark_mode(target, log),
+            on_done=lambda _ok, _msg: self.refresh_states(),
+        )
+
+    def _on_toggle_sticky_keys(self) -> None:
+        target = not bool(self._states.get("disable_sticky_keys"))
+        self._run_callable(
+            "Disable Sticky Keys Prompt",
+            lambda log: actions.task_toggle_disable_sticky_keys(target, log),
+            on_done=lambda _ok, _msg: self.refresh_states(),
+        )
+
+    def _on_toggle_clock_secs(self) -> None:
+        target = not bool(self._states.get("show_clock_seconds"))
+        self._run_callable(
+            "Taskbar Clock Seconds",
+            lambda log: actions.task_toggle_clock_seconds(target, log),
             on_done=lambda _ok, _msg: self.refresh_states(),
         )
 

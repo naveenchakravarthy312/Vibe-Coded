@@ -67,6 +67,7 @@ class AppsTab(QWidget):
         self._apps: list[dict[str, Any]] = []
         self._active_json_path: Path | None = None
         self._checkboxes: dict[str, QCheckBox] = {}
+        self._checked_ids: set[str] = set()
         self._status_badges: dict[str, QLabel] = {}
         self._last_results: dict[str, bool] = {}
         self._detect_worker: _DetectionWorker | None = None
@@ -101,6 +102,11 @@ class AppsTab(QWidget):
         self.btn_open_json.clicked.connect(self._on_open_json)
         btn_row.addWidget(self.btn_open_json)
 
+        self.btn_open_dl = QPushButton("Installers Folder")
+        self.btn_open_dl.setToolTip(r"Open %USERPROFILE%\Downloads\WinFix-Installers")
+        self.btn_open_dl.clicked.connect(self._on_open_installers_dir)
+        btn_row.addWidget(self.btn_open_dl)
+
         self.btn_rescan = QPushButton("Rescan Installed")
         self.btn_rescan.clicked.connect(self.run_detection)
         btn_row.addWidget(self.btn_rescan)
@@ -121,6 +127,12 @@ class AppsTab(QWidget):
         self.cmb_category.currentIndexChanged.connect(self._rebuild_cards)
         filter_row.addWidget(self.cmb_category)
 
+        self.cmb_status = QComboBox()
+        self.cmb_status.setStyleSheet("min-width: 120px;")
+        self.cmb_status.addItems(["All Status", "Installed", "Not Installed"])
+        self.cmb_status.currentIndexChanged.connect(self._rebuild_cards)
+        filter_row.addWidget(self.cmb_status)
+
         self.txt_search = QLineEdit()
         self.txt_search.setPlaceholderText("Search apps by name, category, or winget ID...")
         self.txt_search.textChanged.connect(self._rebuild_cards)
@@ -131,9 +143,9 @@ class AppsTab(QWidget):
         self.btn_select_visible.clicked.connect(lambda: self._set_visible_checked(True))
         filter_row.addWidget(self.btn_select_visible)
 
-        self.btn_clear_checked = QPushButton("Clear")
+        self.btn_clear_checked = QPushButton("Clear All")
         self.btn_clear_checked.setObjectName("SmallButton")
-        self.btn_clear_checked.clicked.connect(lambda: self._set_visible_checked(False))
+        self.btn_clear_checked.clicked.connect(self._clear_all_checked)
         filter_row.addWidget(self.btn_clear_checked)
 
         top_vbox.addLayout(filter_row)
@@ -181,11 +193,22 @@ class AppsTab(QWidget):
                 ordered.append(cat)
         return ordered
 
+    def _update_checked_button_label(self) -> None:
+        count = len(self._checked_ids)
+        if count > 0:
+            self.btn_install_checked.setText(f"Install All Checked ({count})")
+        else:
+            self.btn_install_checked.setText("Install All Checked")
+
     def reload_catalog(self) -> None:
         """Load apps.json (external override or bundled) and rebuild app cards."""
         apps, raw_url, active_path, is_external = apps_manager.load_apps_catalog()
         self._apps = apps
         self._active_json_path = active_path
+        valid_ids = {app.get("id", app.get("name", "")) for app in self._apps}
+        self._checked_ids.intersection_update(valid_ids)
+        self._update_checked_button_label()
+
         if raw_url:
             self.txt_github_url.setText(raw_url)
 
@@ -223,11 +246,17 @@ class AppsTab(QWidget):
 
     def _filtered_apps(self) -> list[dict[str, Any]]:
         selected_cat = self.cmb_category.currentText()
+        selected_status = self.cmb_status.currentText()
         query = self.txt_search.text().strip().lower()
         out = []
         for app in self._apps:
+            app_id = app.get("id", app.get("name", ""))
             cat = app.get("category", "Utilities")
             if selected_cat and selected_cat != "All Categories" and cat != selected_cat:
+                continue
+            if selected_status == "Installed" and not self._last_results.get(app_id, False):
+                continue
+            if selected_status == "Not Installed" and self._last_results.get(app_id, False):
                 continue
             if query:
                 hay = " ".join(
@@ -244,7 +273,6 @@ class AppsTab(QWidget):
         return out
 
     def _rebuild_cards(self) -> None:
-        prev_checked = {aid: chk.isChecked() for aid, chk in self._checkboxes.items()}
         self._clear_layout(self.cards_layout)
         self._checkboxes.clear()
         self._status_badges.clear()
@@ -277,7 +305,7 @@ class AppsTab(QWidget):
                 grid.setColumnStretch(col, 1)
             for idx, app in enumerate(items):
                 app_id = app.get("id", app.get("name", ""))
-                card = self._make_app_card(app, checked=prev_checked.get(app_id, False))
+                card = self._make_app_card(app, checked=(app_id in self._checked_ids))
                 grid.addWidget(card, idx // cols, idx % cols)
 
             sec_layout.addLayout(grid)
@@ -291,7 +319,14 @@ class AppsTab(QWidget):
 
         self.cards_layout.addStretch(1)
         if self._last_results:
-            self._apply_detection_results(self._last_results)
+            self._apply_detection_results(self._last_results, rebuild_if_filtered=False)
+
+    def _on_card_toggled(self, app_id: str, checked: bool) -> None:
+        if checked:
+            self._checked_ids.add(app_id)
+        else:
+            self._checked_ids.discard(app_id)
+        self._update_checked_button_label()
 
     def _make_app_card(self, app: dict[str, Any], checked: bool = False) -> QFrame:
         app_id = app.get("id", app.get("name", ""))
@@ -315,6 +350,7 @@ class AppsTab(QWidget):
         chk = QCheckBox(name.replace("&", "&&"))
         chk.setChecked(checked)
         chk.setStyleSheet("font-weight: 700; font-size: 11pt;")
+        chk.toggled.connect(lambda state, aid=app_id: self._on_card_toggled(aid, state))
         self._checkboxes[app_id] = chk
         top.addWidget(chk, 1)
 
@@ -378,8 +414,19 @@ class AppsTab(QWidget):
         return card
 
     def _set_visible_checked(self, state: bool) -> None:
-        for chk in self._checkboxes.values():
+        for app_id, chk in self._checkboxes.items():
             chk.setChecked(state)
+            if state:
+                self._checked_ids.add(app_id)
+            else:
+                self._checked_ids.discard(app_id)
+        self._update_checked_button_label()
+
+    def _clear_all_checked(self) -> None:
+        self._checked_ids.clear()
+        for chk in self._checkboxes.values():
+            chk.setChecked(False)
+        self._update_checked_button_label()
 
     def run_detection(self) -> None:
         """Launch async detection for all apps in the catalog."""
@@ -394,8 +441,12 @@ class AppsTab(QWidget):
         if self._detect_worker and self._detect_worker.isRunning():
             self._detect_worker.wait(5000)
 
-    def _apply_detection_results(self, results: dict[str, bool]) -> None:
+    def _apply_detection_results(self, results: dict[str, bool], rebuild_if_filtered: bool = True) -> None:
         self._last_results = results
+        if rebuild_if_filtered and self.cmb_status.currentText() != "All Status":
+            self._rebuild_cards()
+            return
+
         for app_id, installed in results.items():
             badge = self._status_badges.get(app_id)
             if not badge:
@@ -442,8 +493,7 @@ class AppsTab(QWidget):
         selected = [
             app
             for app in self._apps
-            if self._checkboxes.get(app.get("id", app.get("name", "")))
-            and self._checkboxes[app.get("id", app.get("name", ""))].isChecked()
+            if app.get("id", app.get("name", "")) in self._checked_ids
         ]
         self._run_callable(
             f"Install {len(selected)} Checked Apps",
@@ -474,6 +524,14 @@ class AppsTab(QWidget):
             os.startfile(path_str)  # type: ignore[attr-defined]
         else:
             subprocess.Popen(["xdg-open", path_str])
+
+    def _on_open_installers_dir(self) -> None:
+        dl_dir = apps_manager.get_installers_download_dir()
+        dl_dir.mkdir(parents=True, exist_ok=True)
+        if IS_WINDOWS:
+            os.startfile(str(dl_dir))  # type: ignore[attr-defined]
+        else:
+            subprocess.Popen(["xdg-open", str(dl_dir)])
 
     def _open_url(self, url: str) -> None:
         if IS_WINDOWS:

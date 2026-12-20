@@ -19,10 +19,11 @@ from core import actions
 class QuickFixesTab(QWidget):
     """Button-driven control panel for Network, System Recovery, and Phone Sync diagnostics."""
 
-    def __init__(self, run_steps_cb, run_callable_cb, parent=None):
+    def __init__(self, run_steps_cb, run_callable_cb, refresh_telemetry_cb=None, parent=None):
         super().__init__(parent)
         self._run_steps = run_steps_cb
         self._run_callable = run_callable_cb
+        self._refresh_telemetry = refresh_telemetry_cb
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -38,12 +39,14 @@ class QuickFixesTab(QWidget):
         # 1. Network & Connectivity
         net_card = self._make_card(
             "Network & Connectivity",
-            "Immediate DNS, DHCP, latency, Wi-Fi signal, and Winsock/TCP-IP recovery tools.",
+            "Immediate DNS, DHCP, latency, Wi-Fi signal, Cloudflare DNS, and Winsock/TCP-IP recovery tools.",
             [
                 ("Flush DNS && Renew IP", "ipconfig /flushdns + /renew", True, self._on_flush_dns),
                 ("Test Internet && Ping", "DNS + ping 1.1.1.1 & google.com", False, self._on_test_ping),
                 ("Show IP && Wi-Fi Info", "ipconfig /all + netsh wlan interfaces", False, self._on_ip_wifi_info),
                 ("Reset Network Stack", "netsh winsock & int ip reset (Admin)", False, self._on_reset_network),
+                ("Set Cloudflare DNS (1.1.1.1)", "Switch active adapters to 1.1.1.1 / 1.0.0.1 (Admin)", False, self._on_cloudflare_dns),
+                ("Reset DNS to Auto (DHCP)", "Restore router/ISP automatic DNS (Admin)", False, self._on_dhcp_dns),
             ],
         )
         layout.addWidget(net_card)
@@ -51,15 +54,18 @@ class QuickFixesTab(QWidget):
         # 2. System & Shell Recovery
         sys_card = self._make_card(
             "System & Shell Recovery",
-            "Recover frozen taskbar, blank icons, stuck print queues, temp clutter, battery health, and system files.",
+            "Recover frozen taskbar, audio, icons, print queues, Windows Update, temp clutter, battery health, and system files.",
             [
                 ("Restart Explorer / Taskbar", "Kills and restarts explorer.exe", True, self._on_restart_explorer),
                 ("Flush Icon && Thumb Cache", "Clears IconCache & thumbcache + Explorer", False, self._on_flush_icons),
+                ("Restart Audio Service", "Restarts Audiosrv & AudioEndpointBuilder (Admin)", False, self._on_restart_audio),
                 ("Fix Stuck Printer", "Clears Spooler queue (Admin)", False, self._on_fix_printer),
                 ("Clean Temp && Update Cache", "Wipes %TEMP% safely", False, self._on_clean_temp),
+                ("Reset Windows Update", "Restarts wuauserv/bits/cryptsvc & clears cache (Admin)", False, self._on_reset_wu),
                 ("Repair System Files (SFC)", "Runs sfc /scannow (Admin)", False, self._on_sfc),
                 ("Repair Image (DISM)", "DISM /RestoreHealth (Admin)", False, self._on_dism),
                 ("Battery && Power Report", "Generates powercfg battery/sleep report", False, self._on_battery_report),
+                ("Create Restore Point", "Creates 'WinFix Pre-Troubleshooting' checkpoint (Admin)", False, self._on_restore_point),
             ],
         )
         layout.addWidget(sys_card)
@@ -128,10 +134,14 @@ class QuickFixesTab(QWidget):
         vbox.addLayout(grid)
         return card
 
+    def _notify_telemetry(self, _ok: bool, _msg: str) -> None:
+        if self._refresh_telemetry:
+            self._refresh_telemetry()
+
     # --- Action handlers ---
 
     def _on_flush_dns(self) -> None:
-        self._run_steps("Flush DNS & Renew IP", actions.steps_flush_dns_renew())
+        self._run_steps("Flush DNS & Renew IP", actions.steps_flush_dns_renew(), on_done=self._notify_telemetry)
 
     def _on_test_ping(self) -> None:
         self._run_callable("Test Internet & Ping", actions.task_test_internet_ping)
@@ -139,8 +149,15 @@ class QuickFixesTab(QWidget):
     def _on_ip_wifi_info(self) -> None:
         self._run_steps("Show IP & Wi-Fi Info", actions.steps_show_ip_wifi_info())
 
+    def _on_cloudflare_dns(self) -> None:
+        self._run_steps("Set Cloudflare DNS", actions.steps_set_cloudflare_dns(), on_done=self._notify_telemetry)
+
+    def _on_dhcp_dns(self) -> None:
+        self._run_steps("Reset DNS to DHCP", actions.steps_reset_dhcp_dns(), on_done=self._notify_telemetry)
+
     def _on_reset_network(self) -> None:
         def _after(ok: bool, _msg: str) -> None:
+            self._notify_telemetry(ok, _msg)
             if ok:
                 QMessageBox.information(
                     self,
@@ -156,11 +173,17 @@ class QuickFixesTab(QWidget):
     def _on_flush_icons(self) -> None:
         self._run_steps("Flush Icon & Thumbnail Cache", actions.steps_flush_icon_cache())
 
+    def _on_restart_audio(self) -> None:
+        self._run_steps("Restart Audio Service", actions.steps_restart_audio_service())
+
     def _on_fix_printer(self) -> None:
         self._run_steps("Fix Stuck Printer", actions.steps_fix_stuck_printer())
 
     def _on_clean_temp(self) -> None:
         self._run_callable("Clean Temp & Update Cache", actions.task_clean_temp_cache)
+
+    def _on_reset_wu(self) -> None:
+        self._run_steps("Reset Windows Update Components", actions.steps_reset_windows_update())
 
     def _on_sfc(self) -> None:
         self._run_steps("Repair System Files (SFC)", actions.steps_repair_sfc())
@@ -170,6 +193,9 @@ class QuickFixesTab(QWidget):
 
     def _on_battery_report(self) -> None:
         self._run_callable("Battery & Power Report", actions.task_battery_power_report)
+
+    def _on_restore_point(self) -> None:
+        self._run_steps("Create System Restore Point", actions.steps_create_restore_point())
 
     def _on_check_phone(self) -> None:
         self._run_callable("Check Phone Sync Services", actions.task_check_phone_sync_services)

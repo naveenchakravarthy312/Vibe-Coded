@@ -227,6 +227,124 @@ def steps_show_ip_wifi_info() -> list[ShellStep]:
     ]
 
 
+def steps_set_cloudflare_dns() -> list[ShellStep]:
+    """Set DNS servers to Cloudflare (1.1.1.1 / 1.0.0.1) on active network adapters."""
+    ps_cmd = (
+        "$adapters = Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and $_.InterfaceDescription -notmatch 'Loopback|Virtual|WSL|Hyper-V' }; "
+        "if (-not $adapters) { throw 'No active physical network adapters found.' } "
+        "foreach ($a in $adapters) { "
+        "  Set-DnsClientServerAddress -InterfaceIndex $a.ifIndex -ServerAddresses ('1.1.1.1','1.0.0.1') -ErrorAction Stop; "
+        "  Write-Output (\"Set Cloudflare DNS (1.1.1.1, 1.0.0.1) on {0}\" -f $a.Name) "
+        "} "
+        "Clear-DnsClientCache"
+    )
+    return [
+        ShellStep(
+            ps_cmd,
+            title="Set Cloudflare DNS (1.1.1.1 / 1.0.0.1)",
+            requires_admin=True,
+            is_powershell=True,
+        )
+    ]
+
+
+def steps_reset_dhcp_dns() -> list[ShellStep]:
+    """Reset DNS servers back to Automatic (DHCP) on active network adapters."""
+    ps_cmd = (
+        "$adapters = Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and $_.InterfaceDescription -notmatch 'Loopback|Virtual|WSL|Hyper-V' }; "
+        "if (-not $adapters) { throw 'No active physical network adapters found.' } "
+        "foreach ($a in $adapters) { "
+        "  Set-DnsClientServerAddress -InterfaceIndex $a.ifIndex -ResetServerAddresses -ErrorAction Stop; "
+        "  Write-Output (\"Reset DNS to Automatic (DHCP) on {0}\" -f $a.Name) "
+        "} "
+        "Clear-DnsClientCache"
+    )
+    return [
+        ShellStep(
+            ps_cmd,
+            title="Reset DNS to Automatic (DHCP)",
+            requires_admin=True,
+            is_powershell=True,
+        )
+    ]
+
+
+def steps_restart_audio_service() -> list[ShellStep]:
+    """Restart Windows Audio and Audio Endpoint Builder services to fix sound issues."""
+    ps_cmd = (
+        "Restart-Service -Name AudioEndpointBuilder -Force -ErrorAction SilentlyContinue; "
+        "Restart-Service -Name Audiosrv -Force -ErrorAction Stop; "
+        "Get-Service -Name Audiosrv, AudioEndpointBuilder | Format-Table Name, Status -AutoSize"
+    )
+    return [
+        ShellStep(
+            ps_cmd,
+            title="Restart Windows Audio Services",
+            requires_admin=True,
+            is_powershell=True,
+        )
+    ]
+
+
+def steps_reset_windows_update() -> list[ShellStep]:
+    """Stop Windows Update services, clear SoftwareDistribution download cache, and restart services."""
+    ps_cmd = (
+        "$svcs = @('wuauserv', 'bits', 'cryptsvc'); "
+        "$errors = New-Object System.Collections.Generic.List[string]; "
+        "try { "
+        "  foreach ($s in $svcs) { "
+        "    try { "
+        "      $svc = Get-Service -Name $s -ErrorAction Stop; "
+        "      if ($svc.Status -ne 'Stopped') { Stop-Service -Name $s -Force -ErrorAction Stop } "
+        "    } catch { $errors.Add(\"Stop $s failed: $($_.Exception.Message)\") } "
+        "  }; "
+        "  $dl = Join-Path $env:SystemRoot 'SoftwareDistribution\\Download'; "
+        "  if (Test-Path -LiteralPath $dl) { "
+        "    foreach ($item in @(Get-ChildItem -LiteralPath $dl -Force -ErrorAction Stop)) { "
+        "      try { Remove-Item -LiteralPath $item.FullName -Recurse -Force -ErrorAction Stop } "
+        "      catch { $errors.Add(\"Remove $($item.Name) failed: $($_.Exception.Message)\") } "
+        "    } "
+        "  } "
+        "} finally { "
+        "  foreach ($s in $svcs) { "
+        "    try { Start-Service -Name $s -ErrorAction Stop } "
+        "    catch { $errors.Add(\"Start $s failed: $($_.Exception.Message)\") } "
+        "  } "
+        "}; "
+        "$statusRows = Get-Service -Name $svcs -ErrorAction SilentlyContinue; "
+        "$statusRows | Format-Table Name, Status -AutoSize; "
+        "foreach ($row in $statusRows) { "
+        "  if ($row.Status -ne 'Running') { $errors.Add(\"Service $($row.Name) is $($row.Status)\") } "
+        "}; "
+        "if ($errors.Count -gt 0) { throw ('Windows Update reset failed: ' + ($errors -join '; ')) }"
+    )
+    return [
+        ShellStep(
+            ps_cmd,
+            title="Reset Windows Update Components",
+            requires_admin=True,
+            is_powershell=True,
+        )
+    ]
+
+
+def steps_create_restore_point() -> list[ShellStep]:
+    """Create a Windows System Restore Point before running invasive repairs."""
+    ps_cmd = (
+        "Enable-ComputerRestore -Drive \"$env:SystemDrive\\\" -ErrorAction SilentlyContinue; "
+        "Checkpoint-Computer -Description 'WinFix Pre-Troubleshooting' -RestorePointType 'MODIFY_SETTINGS'; "
+        "Write-Output 'System Restore Point created: WinFix Pre-Troubleshooting'"
+    )
+    return [
+        ShellStep(
+            ps_cmd,
+            title="Create System Restore Point",
+            requires_admin=True,
+            is_powershell=True,
+        )
+    ]
+
+
 def steps_dism_restore_health() -> list[ShellStep]:
     """Run DISM /Online /Cleanup-Image /RestoreHealth with elevation."""
     return [
@@ -413,6 +531,8 @@ _EXPLORER_ADV_KEY = r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advance
 _ACCESSIBILITY_KEY = r"Software\Microsoft\Accessibility"
 _ADVERTISING_KEY = r"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo"
 _CONTENT_DELIVERY_KEY = r"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager"
+_PERSONALIZE_KEY = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+_STICKY_KEYS_KEY = r"Control Panel\Accessibility\StickyKeys"
 
 
 def _reg_read_dword(subkey: str, name: str, default: int | None = None) -> int | None:
@@ -431,6 +551,24 @@ def _reg_write_dword(subkey: str, name: str, value: int) -> None:
         return
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, subkey) as k:
         winreg.SetValueEx(k, name, 0, winreg.REG_DWORD, int(value))
+
+
+def _reg_read_sz(subkey: str, name: str, default: str = "") -> str:
+    if not IS_WINDOWS:
+        return default
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, subkey, 0, winreg.KEY_READ) as k:
+            val, _ = winreg.QueryValueEx(k, name)
+            return str(val)
+    except OSError:
+        return default
+
+
+def _reg_write_sz(subkey: str, name: str, value: str) -> None:
+    if not IS_WINDOWS:
+        return
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, subkey) as k:
+        winreg.SetValueEx(k, name, 0, winreg.REG_SZ, str(value))
 
 
 def _reg_key_exists(subkey: str) -> bool:
@@ -454,6 +592,15 @@ def get_tweak_states() -> dict[str, object]:
     copilot_btn = _reg_read_dword(_EXPLORER_ADV_KEY, "ShowCopilotButton", default=1)
     hide_ext = _reg_read_dword(_EXPLORER_ADV_KEY, "HideFileExt", default=1)
     hidden_files = _reg_read_dword(_EXPLORER_ADV_KEY, "Hidden", default=2)
+    apps_light = _reg_read_dword(_PERSONALIZE_KEY, "AppsUseLightTheme", default=1)
+    sys_light = _reg_read_dword(_PERSONALIZE_KEY, "SystemUsesLightTheme", default=1)
+    sticky_flags = _reg_read_sz(_STICKY_KEYS_KEY, "Flags", default="510")
+    clock_secs = _reg_read_dword(_EXPLORER_ADV_KEY, "ShowSecondsInSystemClock", default=0)
+
+    try:
+        sticky_disabled = (int(sticky_flags) & 4) == 0
+    except ValueError:
+        sticky_disabled = False
 
     return {
         "classic_menu": classic_menu,
@@ -463,6 +610,9 @@ def get_tweak_states() -> dict[str, object]:
         "ads_disabled": (ad_info == 0 and copilot_btn == 0),
         "show_file_ext": hide_ext == 0,
         "show_hidden_files": hidden_files == 1,
+        "dark_mode": (apps_light == 0 and sys_light == 0),
+        "disable_sticky_keys": sticky_disabled,
+        "show_clock_seconds": clock_secs == 1,
     }
 
 
@@ -655,6 +805,40 @@ def task_toggle_hidden_files(show: bool, log: LogFn) -> tuple[bool, str]:
     _notify_shell_settings_changed()
     log("OK", f"Set HKCU\\...\\Explorer\\Advanced\\Hidden = {val}")
     return True, f"Show Hidden Files {'Enabled' if show else 'Disabled'}."
+
+
+def task_toggle_dark_mode(enable: bool, log: LogFn) -> tuple[bool, str]:
+    """Enable or disable Windows Dark Mode for apps and system UI."""
+    if not IS_WINDOWS:
+        return False, "Registry tweaks require Windows."
+    val = 0 if enable else 1
+    _reg_write_dword(_PERSONALIZE_KEY, "AppsUseLightTheme", val)
+    _reg_write_dword(_PERSONALIZE_KEY, "SystemUsesLightTheme", val)
+    _notify_shell_settings_changed()
+    log("OK", f"Set AppsUseLightTheme & SystemUsesLightTheme = {val}")
+    return True, f"Windows Dark Mode {'Enabled' if enable else 'Disabled'}."
+
+
+def task_toggle_disable_sticky_keys(disable: bool, log: LogFn) -> tuple[bool, str]:
+    """Disable or restore the 5x-Shift Sticky Keys popup prompt."""
+    if not IS_WINDOWS:
+        return False, "Registry tweaks require Windows."
+    flag_val = "506" if disable else "510"
+    _reg_write_sz(_STICKY_KEYS_KEY, "Flags", flag_val)
+    _notify_shell_settings_changed()
+    log("OK", f"Set StickyKeys Flags = {flag_val}")
+    return True, f"Disable Sticky Keys Prompt {'Enabled' if disable else 'Disabled'}."
+
+
+def task_toggle_clock_seconds(show: bool, log: LogFn) -> tuple[bool, str]:
+    """Show or hide seconds in the Windows 11 taskbar system clock."""
+    if not IS_WINDOWS:
+        return False, "Registry tweaks require Windows."
+    val = 1 if show else 0
+    _reg_write_dword(_EXPLORER_ADV_KEY, "ShowSecondsInSystemClock", val)
+    _notify_shell_settings_changed()
+    log("OK", f"Set ShowSecondsInSystemClock = {val}")
+    return True, f"Taskbar Clock Seconds {'Enabled' if show else 'Disabled'}."
 
 
 # ---------------------------------------------------------------------------
