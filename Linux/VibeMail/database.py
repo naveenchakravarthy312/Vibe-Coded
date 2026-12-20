@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -86,6 +87,7 @@ class MailDatabase:
     def __init__(self, db_path: Optional[Path] = None) -> None:
         self.db_path = db_path or (default_data_dir() / "cache.db")
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.RLock()
         self._conn = sqlite3.connect(
             str(self.db_path),
             check_same_thread=False,
@@ -97,221 +99,225 @@ class MailDatabase:
         self._seed_welcome_messages_if_empty()
 
     def _configure_pragmas(self) -> None:
-        cur = self._conn.cursor()
-        cur.execute("PRAGMA journal_mode=WAL;")
-        cur.execute("PRAGMA synchronous=NORMAL;")
-        cur.execute("PRAGMA temp_store=MEMORY;")
-        cur.execute("PRAGMA foreign_keys=ON;")
-        self._conn.commit()
+        with self._lock:
+            cur = self._conn.cursor()
+            cur.execute("PRAGMA journal_mode=WAL;")
+            cur.execute("PRAGMA synchronous=NORMAL;")
+            cur.execute("PRAGMA temp_store=MEMORY;")
+            cur.execute("PRAGMA foreign_keys=ON;")
+            self._conn.commit()
 
     def _init_schema(self) -> None:
-        cur = self._conn.cursor()
-        cur.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS settings (
-                key TEXT PRIMARY KEY,
-                value TEXT NOT NULL
-            );
+        with self._lock:
+            cur = self._conn.cursor()
+            cur.executescript(
+                """
+                CREATE TABLE IF NOT EXISTS settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL
+                );
 
-            CREATE TABLE IF NOT EXISTS messages (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                uid TEXT NOT NULL,
-                folder TEXT NOT NULL,
-                sender TEXT NOT NULL,
-                sender_email TEXT NOT NULL,
-                recipients TEXT NOT NULL DEFAULT '',
-                cc TEXT NOT NULL DEFAULT '',
-                subject TEXT NOT NULL,
-                body TEXT NOT NULL,
-                html_body TEXT NOT NULL DEFAULT '',
-                snippet TEXT NOT NULL,
-                timestamp INTEGER NOT NULL,
-                date_display TEXT NOT NULL,
-                is_read INTEGER NOT NULL DEFAULT 0,
-                is_starred INTEGER NOT NULL DEFAULT 0,
-                message_id TEXT NOT NULL DEFAULT '',
-                in_reply_to TEXT NOT NULL DEFAULT '',
-                attachments_json TEXT NOT NULL DEFAULT '[]',
-                UNIQUE(folder, uid)
-            );
+                CREATE TABLE IF NOT EXISTS messages (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    uid TEXT NOT NULL,
+                    folder TEXT NOT NULL,
+                    sender TEXT NOT NULL,
+                    sender_email TEXT NOT NULL,
+                    recipients TEXT NOT NULL DEFAULT '',
+                    cc TEXT NOT NULL DEFAULT '',
+                    subject TEXT NOT NULL,
+                    body TEXT NOT NULL,
+                    html_body TEXT NOT NULL DEFAULT '',
+                    snippet TEXT NOT NULL,
+                    timestamp INTEGER NOT NULL,
+                    date_display TEXT NOT NULL,
+                    is_read INTEGER NOT NULL DEFAULT 0,
+                    is_starred INTEGER NOT NULL DEFAULT 0,
+                    message_id TEXT NOT NULL DEFAULT '',
+                    in_reply_to TEXT NOT NULL DEFAULT '',
+                    attachments_json TEXT NOT NULL DEFAULT '[]',
+                    UNIQUE(folder, uid)
+                );
 
-            CREATE TABLE IF NOT EXISTS attachments (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                message_id INTEGER NOT NULL,
-                filename TEXT NOT NULL,
-                content_type TEXT NOT NULL DEFAULT 'application/octet-stream',
-                size_bytes INTEGER NOT NULL DEFAULT 0,
-                content_id TEXT NOT NULL DEFAULT '',
-                payload BLOB NOT NULL,
-                FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE
-            );
+                CREATE TABLE IF NOT EXISTS attachments (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    message_id INTEGER NOT NULL,
+                    filename TEXT NOT NULL,
+                    content_type TEXT NOT NULL DEFAULT 'application/octet-stream',
+                    size_bytes INTEGER NOT NULL DEFAULT 0,
+                    content_id TEXT NOT NULL DEFAULT '',
+                    payload BLOB NOT NULL,
+                    FOREIGN KEY (message_id) REFERENCES messages(id) ON DELETE CASCADE
+                );
 
-            CREATE INDEX IF NOT EXISTS idx_messages_folder_ts
-                ON messages(folder, timestamp DESC);
+                CREATE INDEX IF NOT EXISTS idx_messages_folder_ts
+                    ON messages(folder, timestamp DESC);
 
-            CREATE INDEX IF NOT EXISTS idx_messages_unread
-                ON messages(folder, is_read);
+                CREATE INDEX IF NOT EXISTS idx_messages_unread
+                    ON messages(folder, is_read);
 
-            CREATE INDEX IF NOT EXISTS idx_attachments_message_id
-                ON attachments(message_id);
+                CREATE INDEX IF NOT EXISTS idx_attachments_message_id
+                    ON attachments(message_id);
 
-            CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(
-                subject,
-                sender,
-                sender_email,
-                body,
-                content='messages',
-                content_rowid='id'
-            );
+                CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(
+                    subject,
+                    sender,
+                    sender_email,
+                    body,
+                    content='messages',
+                    content_rowid='id'
+                );
 
-            CREATE TRIGGER IF NOT EXISTS messages_ai AFTER INSERT ON messages BEGIN
-                INSERT INTO messages_fts(rowid, subject, sender, sender_email, body)
-                VALUES (new.id, new.subject, new.sender, new.sender_email, new.body);
-            END;
+                CREATE TRIGGER IF NOT EXISTS messages_ai AFTER INSERT ON messages BEGIN
+                    INSERT INTO messages_fts(rowid, subject, sender, sender_email, body)
+                    VALUES (new.id, new.subject, new.sender, new.sender_email, new.body);
+                END;
 
-            CREATE TRIGGER IF NOT EXISTS messages_ad AFTER DELETE ON messages BEGIN
-                INSERT INTO messages_fts(messages_fts, rowid, subject, sender, sender_email, body)
-                VALUES ('delete', old.id, old.subject, old.sender, old.sender_email, old.body);
-            END;
+                CREATE TRIGGER IF NOT EXISTS messages_ad AFTER DELETE ON messages BEGIN
+                    INSERT INTO messages_fts(messages_fts, rowid, subject, sender, sender_email, body)
+                    VALUES ('delete', old.id, old.subject, old.sender, old.sender_email, old.body);
+                END;
 
-            CREATE TRIGGER IF NOT EXISTS messages_au AFTER UPDATE ON messages BEGIN
-                INSERT INTO messages_fts(messages_fts, rowid, subject, sender, sender_email, body)
-                VALUES ('delete', old.id, old.subject, old.sender, old.sender_email, old.body);
-                INSERT INTO messages_fts(rowid, subject, sender, sender_email, body)
-                VALUES (new.id, new.subject, new.sender, new.sender_email, new.body);
-            END;
-            """
-        )
-
-        # Safe in-place schema migration for existing SQLite caches
-        migrated = False
-        msg_cols = {
-            str(row["name"])
-            for row in cur.execute("PRAGMA table_info(messages)").fetchall()
-        }
-        if "html_body" not in msg_cols:
-            cur.execute(
-                "ALTER TABLE messages ADD COLUMN html_body TEXT NOT NULL DEFAULT ''"
+                CREATE TRIGGER IF NOT EXISTS messages_au AFTER UPDATE ON messages BEGIN
+                    INSERT INTO messages_fts(messages_fts, rowid, subject, sender, sender_email, body)
+                    VALUES ('delete', old.id, old.subject, old.sender, old.sender_email, old.body);
+                    INSERT INTO messages_fts(rowid, subject, sender, sender_email, body)
+                    VALUES (new.id, new.subject, new.sender, new.sender_email, new.body);
+                END;
+                """
             )
-            migrated = True
 
-        att_cols = {
-            str(row["name"])
-            for row in cur.execute("PRAGMA table_info(attachments)").fetchall()
-        }
-        if "content_id" not in att_cols:
-            cur.execute(
-                "ALTER TABLE attachments ADD COLUMN content_id TEXT NOT NULL DEFAULT ''"
-            )
-            migrated = True
+            # Safe in-place schema migration for existing SQLite caches
+            migrated = False
+            msg_cols = {
+                str(row["name"])
+                for row in cur.execute("PRAGMA table_info(messages)").fetchall()
+            }
+            if "html_body" not in msg_cols:
+                cur.execute(
+                    "ALTER TABLE messages ADD COLUMN html_body TEXT NOT NULL DEFAULT ''"
+                )
+                migrated = True
 
-        if migrated:
-            cur.execute("INSERT INTO messages_fts(messages_fts) VALUES('rebuild')")
+            att_cols = {
+                str(row["name"])
+                for row in cur.execute("PRAGMA table_info(attachments)").fetchall()
+            }
+            if "content_id" not in att_cols:
+                cur.execute(
+                    "ALTER TABLE attachments ADD COLUMN content_id TEXT NOT NULL DEFAULT ''"
+                )
+                migrated = True
 
-        self._conn.commit()
+            if migrated:
+                cur.execute("INSERT INTO messages_fts(messages_fts) VALUES('rebuild')")
+
+            self._conn.commit()
 
     def _seed_welcome_messages_if_empty(self) -> None:
         """Populate initial local notes on a brand-new database so first launch is immediately usable."""
-        row = self._conn.execute("SELECT COUNT(*) AS cnt FROM messages").fetchone()
-        if row and row["cnt"] > 0:
-            return
-        if self.get_setting("initialized") == "1":
-            return
+        with self._lock:
+            row = self._conn.execute("SELECT COUNT(*) AS cnt FROM messages").fetchone()
+            if row and row["cnt"] > 0:
+                return
+            if self.get_setting("initialized") == "1":
+                return
 
-        now = int(time.time())
-        samples = [
-            (
-                "local-welcome-1",
-                "INBOX",
-                "VibeMail",
-                "system@vibemail.local",
-                "you@localhost",
-                "",
-                "Zero-chrome workspace ready",
+            now = int(time.time())
+            samples = [
                 (
-                    "Welcome to VibeMail on KDE Plasma.\n\n"
-                    "Every pixel of this window is pure matte charcoal (#141414). "
-                    "Navigate entirely from the keyboard:\n\n"
-                    "  F1                    Open keyboard & mouse command menu\n"
-                    "  j / k or Up / Down    Move message selection\n"
-                    "  c / r / f             Compose, Reply, Forward inline\n"
-                    "  Ctrl+Shift+H          Toggle HTML / Plain Text view\n"
-                    "  Ctrl+Shift+P          Load / block remote pictures\n"
-                    "  Ctrl+Shift+A          Save attachments to ~/Downloads\n"
-                    "  Ctrl+F / Ctrl+H       Inline search and replace\n"
-                    "  Ctrl+Shift+D          Toggle dark / light palette\n"
-                    "  Ctrl+M                Toggle Monospace / Sans font\n"
-                    "  Ctrl+= / - / 0        Zoom typography (8pt–48pt)\n"
-                    "  F11 / Ctrl+Shift+F    Toggle frameless window mode\n"
-                    "  Ctrl+,                Configure IMAP / SMTP account\n"
-                    "  Ctrl+Q                Wipe memory buffers and exit\n\n"
-                    "Press Ctrl+, whenever you are ready to connect your IMAP and SMTP servers. "
-                    "Passwords are stored exclusively in KDE KWallet / system keyring."
+                    "local-welcome-1",
+                    "INBOX",
+                    "VibeMail",
+                    "system@vibemail.local",
+                    "you@localhost",
+                    "",
+                    "Zero-chrome workspace ready",
+                    (
+                        "Welcome to VibeMail on KDE Plasma.\n\n"
+                        "Every pixel of this window is pure matte charcoal (#141414). "
+                        "Navigate entirely from the keyboard:\n\n"
+                        "  F1                    Open keyboard & mouse command menu\n"
+                        "  j / k or Up / Down    Move message selection\n"
+                        "  c / r / f             Compose, Reply, Forward inline\n"
+                        "  Ctrl+Shift+H          Toggle HTML / Plain Text view\n"
+                        "  Ctrl+Shift+P          Load / block remote pictures\n"
+                        "  Ctrl+Shift+A          Save attachments to ~/Downloads\n"
+                        "  Ctrl+F / Ctrl+H       Inline search and replace\n"
+                        "  Ctrl+Shift+D          Toggle dark / light palette\n"
+                        "  Ctrl+M                Toggle Monospace / Sans font\n"
+                        "  Ctrl+= / - / 0        Zoom typography (8pt–48pt)\n"
+                        "  F11 / Ctrl+Shift+F    Toggle frameless window mode\n"
+                        "  Ctrl+,                Configure IMAP / SMTP account\n"
+                        "  Ctrl+Q                Wipe memory buffers and exit\n\n"
+                        "Press Ctrl+, whenever you are ready to connect your IMAP and SMTP servers. "
+                        "Passwords are stored exclusively in KDE KWallet / system keyring."
+                    ),
+                    "",
+                    "Welcome to VibeMail on KDE Plasma. Navigate entirely from the keyboard...",
+                    now - 120,
+                    "09:00",
+                    0,
+                    1,
+                    "<welcome-1@vibemail.local>",
+                    "",
+                    "[]",
                 ),
-                "",
-                "Welcome to VibeMail on KDE Plasma. Navigate entirely from the keyboard...",
-                now - 120,
-                "09:00",
-                0,
-                1,
-                "<welcome-1@vibemail.local>",
-                "",
-                "[]",
-            ),
-            (
-                "local-welcome-2",
-                "INBOX",
-                "KDE Wayland Notes",
-                "wayland@vibemail.local",
-                "you@localhost",
-                "",
-                "Frameless window gestures and edge resizing",
                 (
-                    "VibeMail uses native QWindow.startSystemMove() and startSystemResize() "
-                    "for zero-jitter window control under KWin Wayland and X11.\n\n"
-                    "- Hold Alt + Left Click anywhere on the canvas to drag the window.\n"
-                    "- When frameless (F11), drag inside the 24px outer margin to move.\n"
-                    "- Hover any 8px outer edge or corner to resize diagonally or orthogonally.\n\n"
-                    "Press Escape to dismiss any active search bar, composer, or overlay."
+                    "local-welcome-2",
+                    "INBOX",
+                    "KDE Wayland Notes",
+                    "wayland@vibemail.local",
+                    "you@localhost",
+                    "",
+                    "Frameless window gestures and edge resizing",
+                    (
+                        "VibeMail uses native QWindow.startSystemMove() and startSystemResize() "
+                        "for zero-jitter window control under KWin Wayland and X11.\n\n"
+                        "- Hold Alt + Left Click anywhere on the canvas to drag the window.\n"
+                        "- When frameless (F11), drag inside the 24px outer margin to move.\n"
+                        "- Hover any 8px outer edge or corner to resize diagonally or orthogonally.\n\n"
+                        "Press Escape to dismiss any active search bar, composer, or overlay."
+                    ),
+                    "",
+                    "VibeMail uses native startSystemMove and startSystemResize under KWin...",
+                    now - 3600,
+                    "08:01",
+                    0,
+                    0,
+                    "<welcome-2@vibemail.local>",
+                    "",
+                    "[]",
                 ),
-                "",
-                "VibeMail uses native startSystemMove and startSystemResize under KWin...",
-                now - 3600,
-                "08:01",
-                0,
-                0,
-                "<welcome-2@vibemail.local>",
-                "",
-                "[]",
-            ),
-        ]
+            ]
 
-        self._conn.executemany(
-            """
-            INSERT OR IGNORE INTO messages (
-                uid, folder, sender, sender_email, recipients, cc, subject, body,
-                html_body, snippet, timestamp, date_display, is_read, is_starred,
-                message_id, in_reply_to, attachments_json
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            samples,
-        )
-        self.set_setting("initialized", "1")
-        self._conn.commit()
+            self._conn.executemany(
+                """
+                INSERT OR IGNORE INTO messages (
+                    uid, folder, sender, sender_email, recipients, cc, subject, body,
+                    html_body, snippet, timestamp, date_display, is_read, is_starred,
+                    message_id, in_reply_to, attachments_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                samples,
+            )
+            self.set_setting("initialized", "1")
+            self._conn.commit()
 
     def get_setting(self, key: str, default: str = "") -> str:
-        row = self._conn.execute(
-            "SELECT value FROM settings WHERE key = ?", (key,)
-        ).fetchone()
-        return str(row["value"]) if row else default
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT value FROM settings WHERE key = ?", (key,)
+            ).fetchone()
+            return str(row["value"]) if row else default
 
     def set_setting(self, key: str, value: str) -> None:
-        self._conn.execute(
-            "INSERT INTO settings(key, value) VALUES(?, ?) "
-            "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-            (key, value),
-        )
-        self._conn.commit()
+        with self._lock, self._conn:
+            self._conn.execute(
+                "INSERT INTO settings(key, value) VALUES(?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                (key, value),
+            )
 
     def load_account_config(self) -> AccountConfig:
         raw = self.get_setting("account_config", "")
@@ -351,10 +357,10 @@ class MailDatabase:
 
     def clear_cached_messages(self) -> int:
         """Delete cached messages and cascading attachments while preserving settings."""
-        with self._conn:
-            self._conn.execute("INSERT INTO messages_fts(messages_fts) VALUES('rebuild')")
+        with self._lock, self._conn:
             cur = self._conn.execute("DELETE FROM messages")
             self._conn.execute("DELETE FROM attachments")
+            self._conn.execute("INSERT INTO messages_fts(messages_fts) VALUES('rebuild')")
             return int(cur.rowcount or 0)
 
     def _row_to_message(self, row: sqlite3.Row) -> MailMessage:
@@ -399,62 +405,64 @@ class MailDatabase:
 
     def list_messages(self, folder: str, query: str = "", limit: int = 200) -> List[MailMessage]:
         cleaned = query.strip()
-        if not cleaned:
-            rows = self._conn.execute(
-                """
-                SELECT * FROM messages
-                WHERE folder = ?
-                ORDER BY timestamp DESC, id DESC
-                LIMIT ?
-                """,
-                (folder, limit),
-            ).fetchall()
+        with self._lock:
+            if not cleaned:
+                rows = self._conn.execute(
+                    """
+                    SELECT * FROM messages
+                    WHERE folder = ?
+                    ORDER BY timestamp DESC, id DESC
+                    LIMIT ?
+                    """,
+                    (folder, limit),
+                ).fetchall()
+                return [self._row_to_message(r) for r in rows]
+
+            fts_terms = " ".join(
+                f'"{token.replace(chr(34), "")}"*'
+                for token in cleaned.split()
+                if token.strip()
+            )
+            try:
+                rows = self._conn.execute(
+                    """
+                    SELECT m.* FROM messages m
+                    JOIN messages_fts fts ON m.id = fts.rowid
+                    WHERE m.folder = ? AND messages_fts MATCH ?
+                    ORDER BY m.timestamp DESC, m.id DESC
+                    LIMIT ?
+                    """,
+                    (folder, fts_terms, limit),
+                ).fetchall()
+            except sqlite3.OperationalError:
+                like = f"%{cleaned}%"
+                rows = self._conn.execute(
+                    """
+                    SELECT * FROM messages
+                    WHERE folder = ?
+                      AND (subject LIKE ? OR sender LIKE ? OR sender_email LIKE ? OR body LIKE ?)
+                    ORDER BY timestamp DESC, id DESC
+                    LIMIT ?
+                    """,
+                    (folder, like, like, like, like, limit),
+                ).fetchall()
+
             return [self._row_to_message(r) for r in rows]
-
-        fts_terms = " ".join(
-            f'"{token.replace(chr(34), "")}"*'
-            for token in cleaned.split()
-            if token.strip()
-        )
-        try:
-            rows = self._conn.execute(
-                """
-                SELECT m.* FROM messages m
-                JOIN messages_fts fts ON m.id = fts.rowid
-                WHERE m.folder = ? AND messages_fts MATCH ?
-                ORDER BY m.timestamp DESC, m.id DESC
-                LIMIT ?
-                """,
-                (folder, fts_terms, limit),
-            ).fetchall()
-        except sqlite3.OperationalError:
-            like = f"%{cleaned}%"
-            rows = self._conn.execute(
-                """
-                SELECT * FROM messages
-                WHERE folder = ?
-                  AND (subject LIKE ? OR sender LIKE ? OR sender_email LIKE ? OR body LIKE ?)
-                ORDER BY timestamp DESC, id DESC
-                LIMIT ?
-                """,
-                (folder, like, like, like, like, limit),
-            ).fetchall()
-
-        return [self._row_to_message(r) for r in rows]
 
     def get_folder_uids(self, folder: str) -> Set[str]:
         """Return all cached UIDs for a folder so sync can skip existing full-body fetches."""
-        rows = self._conn.execute(
-            "SELECT uid FROM messages WHERE folder = ?", (folder,)
-        ).fetchall()
-        return {str(r["uid"]) for r in rows}
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT uid FROM messages WHERE folder = ?", (folder,)
+            ).fetchall()
+            return {str(r["uid"]) for r in rows}
 
     def update_flags_by_uid(
         self, folder: str, flag_updates: Sequence[Tuple[str, bool, bool]]
     ) -> int:
         """Update is_read and is_starred for existing cached UIDs without re-downloading bodies."""
         updated = 0
-        with self._conn:
+        with self._lock, self._conn:
             for uid, is_read, is_starred in flag_updates:
                 cur = self._conn.execute(
                     """
@@ -477,46 +485,49 @@ class MailDatabase:
 
     def get_attachments(self, message_id: int) -> List[AttachmentRecord]:
         """Return all stored attachment records including content_id and binary payloads."""
-        rows = self._conn.execute(
-            """
-            SELECT filename, content_type, size_bytes, content_id, payload
-            FROM attachments
-            WHERE message_id = ?
-            ORDER BY id ASC
-            """,
-            (message_id,),
-        ).fetchall()
-        return [
-            AttachmentRecord(
-                filename=str(r["filename"]),
-                content_type=str(r["content_type"]),
-                size_bytes=int(r["size_bytes"]),
-                content_id=str(r["content_id"] or ""),
-                payload=bytes(r["payload"]) if r["payload"] is not None else b"",
-            )
-            for r in rows
-        ]
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT filename, content_type, size_bytes, content_id, payload
+                FROM attachments
+                WHERE message_id = ?
+                ORDER BY id ASC
+                """,
+                (message_id,),
+            ).fetchall()
+            return [
+                AttachmentRecord(
+                    filename=str(r["filename"]),
+                    content_type=str(r["content_type"]),
+                    size_bytes=int(r["size_bytes"]),
+                    content_id=str(r["content_id"] or ""),
+                    payload=bytes(r["payload"]) if r["payload"] is not None else b"",
+                )
+                for r in rows
+            ]
 
     def unread_count(self, folder: str) -> int:
-        row = self._conn.execute(
-            "SELECT COUNT(*) AS cnt FROM messages WHERE folder = ? AND is_read = 0",
-            (folder,),
-        ).fetchone()
-        return int(row["cnt"]) if row else 0
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT COUNT(*) AS cnt FROM messages WHERE folder = ? AND is_read = 0",
+                (folder,),
+            ).fetchone()
+            return int(row["cnt"]) if row else 0
 
     def folder_counts(self) -> Dict[str, Dict[str, int]]:
         result: Dict[str, Dict[str, int]] = {
             name: {"total": 0, "unread": 0} for name in DEFAULT_FOLDERS
         }
-        rows = self._conn.execute(
-            """
-            SELECT folder,
-                   COUNT(*) AS total,
-                   SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END) AS unread
-            FROM messages
-            GROUP BY folder
-            """
-        ).fetchall()
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT folder,
+                       COUNT(*) AS total,
+                       SUM(CASE WHEN is_read = 0 THEN 1 ELSE 0 END) AS unread
+                FROM messages
+                GROUP BY folder
+                """
+            ).fetchall()
         for r in rows:
             name = str(r["folder"])
             result[name] = {
@@ -527,7 +538,7 @@ class MailDatabase:
 
     def upsert_messages(self, messages: Sequence[Dict[str, Any]]) -> int:
         inserted = 0
-        with self._conn:
+        with self._lock, self._conn:
             for msg in messages:
                 raw_atts = msg.get("attachments", [])
                 att_meta = [
@@ -638,7 +649,7 @@ class MailDatabase:
         return inserted
 
     def set_read(self, message_id: int, is_read: bool) -> Optional[Tuple[str, str]]:
-        with self._conn:
+        with self._lock, self._conn:
             row = self._conn.execute(
                 "SELECT folder, uid FROM messages WHERE id = ?", (message_id,)
             ).fetchone()
@@ -649,7 +660,7 @@ class MailDatabase:
             return (str(row["folder"]), str(row["uid"])) if row else None
 
     def set_starred(self, message_id: int, is_starred: bool) -> Optional[Tuple[str, str]]:
-        with self._conn:
+        with self._lock, self._conn:
             row = self._conn.execute(
                 "SELECT folder, uid FROM messages WHERE id = ?", (message_id,)
             ).fetchone()
@@ -662,7 +673,7 @@ class MailDatabase:
     def move_to_folder(
         self, message_id: int, target_folder: str
     ) -> Optional[Tuple[str, str]]:
-        with self._conn:
+        with self._lock, self._conn:
             row = self._conn.execute(
                 "SELECT folder, uid FROM messages WHERE id = ?", (message_id,)
             ).fetchone()
@@ -678,7 +689,7 @@ class MailDatabase:
             return (source_folder, source_uid)
 
     def delete_permanently(self, message_id: int) -> Optional[Tuple[str, str]]:
-        with self._conn:
+        with self._lock, self._conn:
             row = self._conn.execute(
                 "SELECT folder, uid FROM messages WHERE id = ?", (message_id,)
             ).fetchone()
@@ -702,7 +713,7 @@ class MailDatabase:
         date_display = time.strftime("%H:%M", time.localtime(now))
         snippet = " ".join(body.split())[:120]
         uid = f"local-{now}-{os.urandom(4).hex()}"
-        with self._conn:
+        with self._lock, self._conn:
             cur = self._conn.execute(
                 """
                 INSERT INTO messages (
@@ -732,8 +743,9 @@ class MailDatabase:
             return int(cur.lastrowid)
 
     def close(self) -> None:
-        try:
-            self._conn.commit()
-            self._conn.close()
-        except sqlite3.Error:
-            pass
+        with self._lock:
+            try:
+                self._conn.commit()
+                self._conn.close()
+            except sqlite3.Error:
+                pass

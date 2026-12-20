@@ -114,7 +114,7 @@ def discover_remote_folder(
         except Exception:
             pass
 
-    fallback = discover_remote_folder(imap_conn, cfg, folder)
+    fallback = resolve_remote_folder(cfg, folder)
     _REMOTE_FOLDER_CACHE[cache_key] = fallback
     return fallback
 
