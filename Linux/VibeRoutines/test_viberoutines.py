@@ -392,5 +392,106 @@ class TestHeadlessPyQtUI(unittest.TestCase):
             win.close()
 
 
+class TestInotifyAndStateDeduplication(unittest.TestCase):
+    def test_writing_state_json_does_not_wake_inotify_loop(self):
+        import threading
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cfg_dir = root / "config"
+            data_dir = root / "data"
+            cfg_dir.mkdir()
+            data_dir.mkdir()
+
+            routines_path = cfg_dir / "routines.json"
+            cmd_queue_path = data_dir / "commands.jsonl"
+            state_path = data_dir / "state.json"
+            history_path = data_dir / "history.log"
+
+            wake_event = threading.Event()
+            stop_event = threading.Event()
+            watcher = daemon.InotifyWatcherThread(
+                [cfg_dir, data_dir],
+                wake_event,
+                stop_event,
+                watch_files=[routines_path, cmd_queue_path],
+            )
+            watcher.start()
+            try:
+                self.assertTrue(watcher.ready_event.wait(timeout=2.0))
+                wake_event.clear()
+
+                # Writing state.json (creates .state.json.*.tmp + atomic rename) and history.log must NOT wake loop
+                core.write_daemon_state(
+                    {"active_routines": {}, "active_count": 0, "routine_count": 3},
+                    path=state_path,
+                )
+                history_path.write_text("tick\n", encoding="utf-8")
+                self.assertFalse(
+                    wake_event.wait(timeout=0.35),
+                    "Writing state.json or history.log must not wake InotifyWatcherThread",
+                )
+
+                # Enqueuing an external daemon command MUST wake immediately
+                core.enqueue_daemon_command("reload", path=cmd_queue_path)
+                self.assertTrue(
+                    wake_event.wait(timeout=1.5),
+                    "Writing commands.jsonl must wake InotifyWatcherThread",
+                )
+
+                # Saving routines.json via atomic rename MUST wake immediately
+                wake_event.clear()
+                store = core.RoutineStore(routines_path)
+                store.save([])
+                self.assertTrue(
+                    wake_event.wait(timeout=1.5),
+                    "Updating routines.json must wake InotifyWatcherThread",
+                )
+            finally:
+                stop_event.set()
+                watcher.join(timeout=2.0)
+
+    def test_evaluate_once_skips_unchanged_state_json_rewrite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            routines_path = root / "routines.json"
+            history_path = root / "history.log"
+            state_path = root / "state.json"
+
+            store = core.RoutineStore(routines_path)
+            store.ensure_seeded()
+            logger = core.HistoryLogger(history_path)
+            probe = FakeProbe()
+            executor = FakeExecutor()
+            engine = core.RoutineEngine(
+                store=store,
+                logger=logger,
+                probe=probe,
+                executor=executor,
+                state_path=state_path,
+            )
+
+            # First tick writes state.json
+            t1 = _dt.datetime(2026, 12, 5, 11, 15)
+            engine.evaluate_once(now=t1, write_state=True)
+            self.assertTrue(state_path.exists())
+            st_first = state_path.stat()
+
+            # Immediate second tick with unchanged snapshot must NOT rewrite state.json
+            engine.evaluate_once(now=_dt.datetime(2026, 12, 5, 11, 16), write_state=True)
+            st_second = state_path.stat()
+            self.assertEqual(st_first.st_ino, st_second.st_ino)
+            self.assertEqual(st_first.st_mtime_ns, st_second.st_mtime_ns)
+
+            # State change (step transition) must rewrite state.json immediately
+            engine.evaluate_once(now=_dt.datetime(2026, 12, 5, 15, 35), write_state=True)
+            data = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertEqual(data["active_count"], 1)
+            self.assertEqual(
+                data["active_routines"]["winter-daylight-brightness"]["slot"],
+                "0:15:30-16:30=30",
+            )
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

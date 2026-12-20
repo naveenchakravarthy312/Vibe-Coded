@@ -1544,6 +1544,9 @@ class RoutineEngine:
         self.executor = executor or ActionExecutor()
         self.state_path = Path(state_path)
         self.runtimes: Dict[str, RoutineRuntime] = {}
+        self._last_written_snapshot: Optional[Dict[str, Any]] = None
+        self._last_state_write_mono: float = 0.0
+        self._state_heartbeat_interval: float = 8.0
         self.store.load()
 
     def _runtime(self, routine_id: str) -> RoutineRuntime:
@@ -1875,7 +1878,13 @@ class RoutineEngine:
             "routine_count": len(self.store.routines),
         }
         if write_state:
-            write_daemon_state(snapshot, path=self.state_path)
+            now_mono = time.monotonic()
+            state_changed = snapshot != self._last_written_snapshot
+            heartbeat_due = (now_mono - self._last_state_write_mono) >= self._state_heartbeat_interval
+            if state_changed or heartbeat_due or not self.state_path.exists():
+                write_daemon_state(snapshot, path=self.state_path)
+                self._last_written_snapshot = copy.deepcopy(snapshot)
+                self._last_state_write_mono = now_mono
         return snapshot
 
     def shutdown(self) -> None:

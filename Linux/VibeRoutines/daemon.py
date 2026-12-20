@@ -202,7 +202,8 @@ class DBusEventMonitorThread(threading.Thread):
 class InotifyWatcherThread(threading.Thread):
     """
     Zero-dependency Linux `inotify` watcher using ctypes (`libc.inotify_init1`) so saving
-    `routines.json` or enqueuing a UI command wakes the daemon instantaneously.
+    `routines.json` or enqueuing a UI command wakes the daemon instantaneously while
+    ignoring daemon-owned state/log/temp writes (`state.json`, `.state.json.*`).
     Falls back silently to the 2.0s mtime poll if inotify is unavailable.
     """
 
@@ -210,29 +211,98 @@ class InotifyWatcherThread(threading.Thread):
     IN_MOVED_TO = 0x00000080
     IN_CREATE = 0x00000100
     IN_NONBLOCK = 0x00000800
+    _EVENT_STRUCT = struct.Struct("=iIII")
+
+    @staticmethod
+    def _is_ignored_filename(name: str) -> bool:
+        if not name:
+            return True
+        if name == "state.json" or name.startswith(".state.json."):
+            return True
+        if name == "history.log" or name.endswith(".tmp") or name.endswith(".processing"):
+            return True
+        return False
+
+    @classmethod
+    def _parse_events(cls, data: bytes) -> List[tuple[int, int, str]]:
+        events: List[tuple[int, int, str]] = []
+        offset = 0
+        hdr_size = cls._EVENT_STRUCT.size
+        total = len(data)
+        while offset + hdr_size <= total:
+            wd, mask, _cookie, name_len = cls._EVENT_STRUCT.unpack_from(data, offset)
+            offset += hdr_size
+            end = offset + name_len
+            if end > total:
+                break
+            raw_name = data[offset:end].split(b"\x00", 1)[0]
+            name = os.fsdecode(raw_name) if raw_name else ""
+            events.append((wd, mask, name))
+            offset = end
+        return events
 
     def __init__(
         self,
         directories: List[Path],
         wake_event: threading.Event,
         stop_event: threading.Event,
+        watch_files: Optional[List[Path]] = None,
     ) -> None:
         super().__init__(name="viberoutines-inotify", daemon=True)
-        self.directories = directories
+        self.directories = [Path(d) for d in directories]
+        self.watch_files = [Path(f) for f in (watch_files or [])]
         self.wake_event = wake_event
         self.stop_event = stop_event
+        self.ready_event = threading.Event()
+
+    def _should_wake_for_event(
+        self,
+        wd: int,
+        name: str,
+        wd_targets: Dict[int, Optional[set[str]]],
+    ) -> bool:
+        if self._is_ignored_filename(name):
+            return False
+        targets = wd_targets.get(wd)
+        if targets is not None:
+            return name in targets
+        return True
 
     def run(self) -> None:
         fd = -1
         try:
             libc = ctypes.CDLL("libc.so.6", use_errno=True)
+            libc.inotify_init1.argtypes = [ctypes.c_int]
+            libc.inotify_init1.restype = ctypes.c_int
+            libc.inotify_add_watch.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_uint32]
+            libc.inotify_add_watch.restype = ctypes.c_int
+
             fd = libc.inotify_init1(self.IN_NONBLOCK)
             if fd < 0:
                 return
-            mask = self.IN_CLOSE_WRITE | self.IN_MOVED_TO | self.IN_CREATE
+
+            dir_targets: Dict[Path, Optional[set[str]]] = {}
+            for wf in self.watch_files:
+                parent = wf.parent.resolve()
+                existing = dir_targets.get(parent)
+                if existing is None:
+                    dir_targets[parent] = {wf.name}
+                else:
+                    existing.add(wf.name)
             for d in self.directories:
+                parent = d.resolve()
+                if parent not in dir_targets:
+                    dir_targets[parent] = None
+
+            mask = self.IN_CLOSE_WRITE | self.IN_MOVED_TO | self.IN_CREATE
+            wd_targets: Dict[int, Optional[set[str]]] = {}
+            for d, targets in dir_targets.items():
                 d.mkdir(parents=True, exist_ok=True)
-                libc.inotify_add_watch(fd, os.fsencode(str(d)), ctypes.c_uint32(mask))
+                wd = libc.inotify_add_watch(fd, os.fsencode(str(d)), ctypes.c_uint32(mask))
+                if wd >= 0:
+                    wd_targets[wd] = targets
+
+            self.ready_event.set()
 
             while not self.stop_event.is_set():
                 rlist, _, _ = select.select([fd], [], [], 1.0)
@@ -240,13 +310,18 @@ class InotifyWatcherThread(threading.Thread):
                     continue
                 try:
                     data = os.read(fd, 4096)
-                    if data:
-                        self.wake_event.set()
+                    if not data:
+                        continue
+                    for wd, _ev_mask, name in self._parse_events(data):
+                        if self._should_wake_for_event(wd, name, wd_targets):
+                            self.wake_event.set()
+                            break
                 except BlockingIOError:
                     continue
         except Exception:
             return
         finally:
+            self.ready_event.set()
             if fd >= 0:
                 try:
                     os.close(fd)
@@ -486,10 +561,16 @@ class VibeRoutinesDaemon:
         )
 
         # Start instant event listeners
-        watch_dirs = list({self.store.path.parent, self.cmd_queue_path.parent})
+        watch_files = [self.store.path, self.cmd_queue_path]
+        watch_dirs = list({p.parent for p in watch_files})
         udev_thread = UdevMonitorThread(self.wake_event, self.stop_event)
         dbus_thread = DBusEventMonitorThread(self.wake_event, self.stop_event, self._flag_wake)
-        inotify_thread = InotifyWatcherThread(watch_dirs, self.wake_event, self.stop_event)
+        inotify_thread = InotifyWatcherThread(
+            watch_dirs,
+            self.wake_event,
+            self.stop_event,
+            watch_files=watch_files,
+        )
         udev_thread.start()
         dbus_thread.start()
         inotify_thread.start()
