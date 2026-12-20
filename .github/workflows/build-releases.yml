@@ -72,7 +72,7 @@ jobs:
               --bump "${{ inputs.bump }}")
           else
             BEFORE="${{ github.event.before }}"
-            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
               git diff --name-only HEAD~1 HEAD > changed_files.txt || true
             else
               git diff --name-only "$BEFORE" "${{ github.sha }}" > changed_files.txt || true
