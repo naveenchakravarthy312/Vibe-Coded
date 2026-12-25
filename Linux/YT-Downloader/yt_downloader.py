@@ -75,7 +75,6 @@ from PyQt6.QtWidgets import (  # type: ignore[import-not-found,reportMissingImpo
     QLabel,
     QLineEdit,
     QMainWindow,
-    QMessageBox,
     QPlainTextEdit,
     QProgressBar,
     QVBoxLayout,
@@ -514,6 +513,7 @@ class YtDlpQtLogger:
 
     def __init__(self, log_signal: Any) -> None:
         self.log_signal = log_signal
+        self.errors: list[str] = []
 
     def debug(self, msg: str) -> None:
         clean = strip_ansi(msg).strip()
@@ -533,6 +533,7 @@ class YtDlpQtLogger:
     def error(self, msg: str) -> None:
         clean = strip_ansi(msg).strip()
         if clean:
+            self.errors.append(clean)
             self.log_signal.emit("error", clean)
 
 
@@ -680,6 +681,9 @@ class DownloadWorker(QThread):
             "remote_components": ["ejs:github"],
         }
 
+        if self.download_playlist or self.sync_mode:
+            ydl_opts["ignoreerrors"] = True
+
         js_runtimes = detect_js_runtimes()
         if js_runtimes:
             ydl_opts["js_runtimes"] = js_runtimes
@@ -821,6 +825,7 @@ class DownloadWorker(QThread):
             "extract_flat": True,
             "dump_single_json": True,
             "noplaylist": False,
+            "ignoreerrors": True,
             "quiet": True,
             "no_warnings": True,
             "logger": logger,
@@ -847,17 +852,17 @@ class DownloadWorker(QThread):
             self._run_standard_download(dest_path, logger, yt_dlp, DownloadCancelled)
             return
 
-        entries = [e for e in (entries_raw or []) if e]
-        if not entries:
+        indexed_entries = [(idx, e) for idx, e in enumerate(entries_raw or [], 1) if e]
+        if not indexed_entries:
             raise RuntimeError("Playlist is empty or contains no accessible entries.")
 
         playlist_title = info.get("title") or "Playlist"
         self._title = playlist_title
         self.metadataLoaded.emit(info)
-        self.logEmitted.emit("info", f"[sync:1] Loaded '{playlist_title}' with {len(entries)} track(s).")
+        self.logEmitted.emit("info", f"[sync:1] Loaded '{playlist_title}' with {len(indexed_entries)} track(s).")
 
         playlist_items: list[dict[str, Any]] = []
-        for idx, entry in enumerate(entries, 1):
+        for idx, entry in indexed_entries:
             vid = entry.get("id") or ""
             title = entry.get("title") or f"Track {idx}"
             alt_title = entry.get("alt_title") or ""
@@ -926,6 +931,7 @@ class DownloadWorker(QThread):
                     "extract_flat": True,
                     "dump_single_json": True,
                     "noplaylist": False,
+                    "ignoreerrors": True,
                     "quiet": True,
                     "no_warnings": True,
                 }
@@ -1070,10 +1076,23 @@ class DownloadWorker(QThread):
         ydl_sync_opts["playlist_items"] = missing_indices_str
         ydl_sync_opts["outtmpl"] = "%(playlist_index)02d - %(title)s [%(id)s].%(ext)s"
 
+        errors_before = len(logger.errors)
         with yt_dlp.YoutubeDL(ydl_sync_opts) as ydl:
             ret = ydl.download([sync_url])
-            if ret != 0:
-                raise RuntimeError(f"yt-dlp exited with non-zero code {ret} during sync download.")
+        if self._is_cancelled:
+            raise DownloadCancelled("Sync cancelled during download.")
+
+        skipped_count = len(logger.errors) - errors_before
+        if skipped_count > 0 or ret != 0:
+            warn_msg = (
+                f"Playlist synced with {skipped_count} unavailable/skipped error(s) "
+                f"out of {len(missing_items)} missing track(s)."
+                if skipped_count > 0
+                else f"Playlist synced (yt-dlp returned code {ret}; some track(s) may have been skipped)."
+            )
+            self.logEmitted.emit("warning", f"[sync] {warn_msg}")
+            self.downloadFinished.emit(True, warn_msg, str(dest_path))
+            return
 
         success_msg = f"Playlist synced! {len(missing_items)} missing track(s) downloaded."
         self.logEmitted.emit("info", f"[sync] {success_msg}")
@@ -1095,6 +1114,10 @@ class DownloadWorker(QThread):
         else:
             ydl_opts["outtmpl"] = "%(title)s.%(ext)s"
         ydl_opts["noplaylist"] = not self.download_playlist
+        if self.download_playlist:
+            ydl_opts["ignoreerrors"] = True
+        else:
+            ydl_opts.pop("ignoreerrors", None)
 
         self.logEmitted.emit("info", f"[init] Target: {target_url}")
         self.logEmitted.emit("info", f"[format] Profile: {self.format_choice}")
@@ -1115,8 +1138,24 @@ class DownloadWorker(QThread):
             if self._is_cancelled:
                 raise DownloadCancelled("Cancelled before payload download.")
 
+            errors_before = len(logger.errors)
             ret = ydl.download([target_url])
-            if ret != 0:
+            if self._is_cancelled:
+                raise DownloadCancelled("Cancelled during download.")
+
+            skipped_count = len(logger.errors) - errors_before
+            if self.download_playlist:
+                if skipped_count > 0 or ret != 0:
+                    warn_msg = (
+                        f"Playlist finished with {skipped_count} unavailable/skipped error(s)."
+                        if skipped_count > 0
+                        else f"Playlist finished (yt-dlp returned code {ret}; some track(s) may have been skipped)."
+                    )
+                    self.logEmitted.emit("warning", f"[done] {warn_msg}")
+                    final_file = self._last_filename or str(dest_path)
+                    self.downloadFinished.emit(True, warn_msg, final_file)
+                    return
+            elif ret != 0:
                 raise RuntimeError(f"yt-dlp exited with non-zero return code: {ret}")
 
         final_file = self._last_filename or str(dest_path)
@@ -1252,6 +1291,7 @@ class YtDownloaderWindow(QMainWindow):
 
         self.chk_playlist = QCheckBox("Playlist", root)
         self.chk_playlist.setToolTip("Download entire playlist (Ctrl+P)")
+        self.chk_playlist.setChecked(True)
         self.chk_playlist.toggled.connect(self._on_playlist_toggled)
 
         self.chk_numbering = QCheckBox("Number tracks", root)
@@ -1261,7 +1301,7 @@ class YtDownloaderWindow(QMainWindow):
 
         self.chk_sync = QCheckBox("Sync", root)
         self.chk_sync.setToolTip("Smart Playlist Sync: re-index existing tracks, delete unlisted songs, download missing (Ctrl+S)")
-        self.chk_sync.setChecked(False)
+        self.chk_sync.setChecked(True)
         self.chk_sync.toggled.connect(self._on_sync_toggled)
 
         options_row.addWidget(self.chk_playlist)
@@ -1686,36 +1726,6 @@ class YtDownloaderWindow(QMainWindow):
         dl_playlist = self.chk_playlist.isChecked()
         num_playlist = self.chk_numbering.isChecked()
         sync_mode = self.chk_sync.isChecked()
-
-        dest_path = Path(dest_dir).expanduser()
-        if sync_mode and dest_path.is_dir():
-            local_audio = [
-                p
-                for p in dest_path.iterdir()
-                if p.is_file() and p.suffix.lower() in SUPPORTED_EXTENSIONS and not p.name.startswith("__tmp_sync_")
-            ]
-            if local_audio:
-                is_root_music = dest_path.resolve() == Path(DEFAULT_DESTINATION).expanduser().resolve()
-                root_warn = (
-                    "\n\nWARNING: This is your root Music folder. Use a dedicated playlist subfolder unless you want Sync Mode to manage all tracks here."
-                    if is_root_music
-                    else ""
-                )
-                sample_names = "\n".join(f"• {p.name}" for p in sorted(local_audio)[:5])
-                if len(local_audio) > 5:
-                    sample_names += f"\n• ...and {len(local_audio) - 5} more"
-                reply = QMessageBox.warning(
-                    self,
-                    "Confirm Playlist Sync Pruning",
-                    f"Sync Mode is enabled for:\n{dest_path}\n\n"
-                    f"Any of the {len(local_audio)} local media file(s) not matching the target playlist will be moved to Trash (or removed if Trash is unavailable).{root_warn}\n\n"
-                    f"Examples in folder:\n{sample_names}\n\nContinue with Sync Mode?",
-                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
-                    QMessageBox.StandardButton.Cancel,
-                )
-                if reply != QMessageBox.StandardButton.Yes:
-                    self.show_transient_status("sync cancelled")
-                    return
 
         # UI state transitions
         self._transient_timer.stop()
