@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,22 +12,22 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.ui.text.style.TextOverflow
 import com.example.ssh.ConnectionMetrics
 import com.example.terminal.TerminalProgress
 import com.example.ui.theme.ScratchpadMonoFontFamily
@@ -37,6 +38,11 @@ fun TerminalAccessoryBar(
     onCommandInputChanged: (String) -> Unit,
     onSendCommand: () -> Unit,
     onSendKey: (String) -> Unit,
+    onSendDirectText: (String) -> Unit = {},
+    onToggleKeyboard: () -> Unit = {},
+    isKeyboardOpen: Boolean = false,
+    showLineInput: Boolean = false,
+    onToggleLineInput: () -> Unit = {},
     ctrlActive: Boolean,
     metrics: ConnectionMetrics,
     hapticEnabled: Boolean,
@@ -46,6 +52,7 @@ fun TerminalAccessoryBar(
     modifier: Modifier = Modifier
 ) {
     val haptic = LocalHapticFeedback.current
+    val clipboardManager = LocalClipboardManager.current
     val scrollState = rememberScrollState()
 
     fun triggerHaptic() {
@@ -141,10 +148,37 @@ fun TerminalAccessoryBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(scrollState)
-                .padding(horizontal = 8.dp, vertical = 4.dp),
+                .padding(horizontal = 8.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Soft Keyboard Toggle Pill
+            Box(
+                modifier = Modifier
+                    .height(30.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(if (isKeyboardOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+                    .border(
+                        1.dp,
+                        if (isKeyboardOpen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+                        RoundedCornerShape(6.dp)
+                    )
+                    .clickable {
+                        triggerHaptic()
+                        onToggleKeyboard()
+                    }
+                    .padding(horizontal = 8.dp)
+                    .testTag("key_keyboard_toggle"),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Keyboard,
+                    contentDescription = "Toggle Terminal Keyboard",
+                    tint = if (isKeyboardOpen) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+
             // AMOLED Quick Toggle Pill
             TerminalKeyChip(
                 label = "AMOLED",
@@ -201,13 +235,34 @@ fun TerminalAccessoryBar(
             TerminalKeyChip(label = "←", onClick = { triggerHaptic(); onSendKey("LEFT") }, testTag = "key_left")
             TerminalKeyChip(label = "→", onClick = { triggerHaptic(); onSendKey("RIGHT") }, testTag = "key_right")
 
-            // Shell syntax characters
+            // Direct Paste from clipboard
+            TerminalKeyChip(
+                label = "PASTE",
+                onClick = {
+                    triggerHaptic()
+                    val clipText = clipboardManager.getText()?.text
+                    if (!clipText.isNullOrEmpty()) {
+                        if (showLineInput) {
+                            onCommandInputChanged(commandInput + clipText)
+                        } else {
+                            onSendDirectText(clipText)
+                        }
+                    }
+                },
+                testTag = "key_paste"
+            )
+
+            // Shell syntax characters (injected directly into PTY in direct terminal mode)
             listOf("|", "~", "/", "-", "&", ";", "$", "sudo ").forEach { sym ->
                 TerminalKeyChip(
                     label = sym.trim(),
                     onClick = {
                         triggerHaptic()
-                        onCommandInputChanged(commandInput + sym)
+                        if (showLineInput) {
+                            onCommandInputChanged(commandInput + sym)
+                        } else {
+                            onSendDirectText(sym)
+                        }
                     },
                     testTag = "key_${sym.trim()}"
                 )
@@ -230,74 +285,87 @@ fun TerminalAccessoryBar(
                 },
                 testTag = "key_ctrl_l"
             )
-        }
 
-        // Command Input Field Row
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            OutlinedTextField(
-                value = commandInput,
-                onValueChange = onCommandInputChanged,
-                placeholder = {
-                    Text(
-                        text = "Enter terminal command...",
-                        fontFamily = ScratchpadMonoFontFamily,
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("terminal_command_input"),
-                textStyle = MaterialTheme.typography.bodyMedium.copy(
-                    fontFamily = ScratchpadMonoFontFamily,
-                    color = MaterialTheme.colorScheme.onSurface
-                ),
-                singleLine = true,
-                shape = RoundedCornerShape(8.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                ),
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    autoCorrectEnabled = false,
-                    imeAction = ImeAction.Send
-                ),
-                keyboardActions = KeyboardActions(
-                    onSend = {
-                        triggerHaptic()
-                        onSendCommand()
-                    }
-                )
-            )
-
-            FilledIconButton(
+            // Optional Line Composer toggle (collapsed by default)
+            TerminalKeyChip(
+                label = "CMD",
+                isActive = showLineInput,
                 onClick = {
                     triggerHaptic()
-                    onSendCommand()
+                    onToggleLineInput()
                 },
-                shape = RoundedCornerShape(8.dp),
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
+                testTag = "key_toggle_line_input"
+            )
+        }
+
+        // Optional Command Input Composer Row (hidden by default so typing goes directly to terminal)
+        AnimatedVisibility(visible = showLineInput) {
+            Row(
                 modifier = Modifier
-                    .size(46.dp)
-                    .testTag("send_command_button")
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Send,
-                    contentDescription = "Send Command",
-                    modifier = Modifier.size(18.dp)
+                OutlinedTextField(
+                    value = commandInput,
+                    onValueChange = onCommandInputChanged,
+                    placeholder = {
+                        Text(
+                            text = "Compose command line...",
+                            fontFamily = ScratchpadMonoFontFamily,
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("terminal_command_input"),
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                        fontFamily = ScratchpadMonoFontFamily,
+                        color = MaterialTheme.colorScheme.onSurface
+                    ),
+                    singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                    ),
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.None,
+                        autoCorrectEnabled = false,
+                        imeAction = ImeAction.Send
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onSend = {
+                            triggerHaptic()
+                            onSendCommand()
+                        }
+                    )
                 )
+
+                FilledIconButton(
+                    onClick = {
+                        triggerHaptic()
+                        onSendCommand()
+                    },
+                    shape = RoundedCornerShape(8.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    modifier = Modifier
+                        .size(46.dp)
+                        .testTag("send_command_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Send,
+                        contentDescription = "Send Command",
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
         }
     }

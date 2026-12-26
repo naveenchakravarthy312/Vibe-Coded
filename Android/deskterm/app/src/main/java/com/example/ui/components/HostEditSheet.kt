@@ -37,6 +37,7 @@ fun HostEditSheet(
     testResult: Result<String>?,
     onSave: (SshHost) -> Unit,
     onTestConnection: (SshHost) -> Unit,
+    onResetHostKey: (String) -> Unit = {},
     onDismiss: () -> Unit
 ) {
     var name by remember(host) { mutableStateOf(host.name) }
@@ -324,6 +325,7 @@ fun HostEditSheet(
             testResult?.let { res ->
                 val isSuccess = res.isSuccess
                 val msg = if (isSuccess) res.getOrNull() ?: "Success" else res.exceptionOrNull()?.message ?: "Failed"
+                val isHostKeyError = !isSuccess && msg.contains("HOST KEY VERIFICATION FAILED", ignoreCase = true)
                 val statusColor = if (isSuccess) MaterialTheme.colorScheme.success else MaterialTheme.colorScheme.error
                 Surface(
                     shape = RoundedCornerShape(8.dp),
@@ -331,22 +333,39 @@ fun HostEditSheet(
                     border = androidx.compose.foundation.BorderStroke(1.dp, statusColor),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier.padding(10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(
-                            imageVector = if (isSuccess) Icons.Default.CheckCircle else Icons.Default.Error,
-                            contentDescription = null,
-                            tint = statusColor,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = msg,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = statusColor
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (isSuccess) Icons.Default.CheckCircle else Icons.Default.Error,
+                                contentDescription = null,
+                                tint = statusColor,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = msg,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = statusColor
+                            )
+                        }
+                        if (isHostKeyError && currentEditedHost.host.isNotBlank()) {
+                            TextButton(
+                                onClick = { onResetHostKey(currentEditedHost.host) },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                modifier = Modifier.align(Alignment.End).testTag("edit_reset_host_key_button")
+                            ) {
+                                Text(
+                                    text = "Reset Trusted Host Key",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = statusColor
+                                )
+                            }
+                        }
                     }
                 }
             }

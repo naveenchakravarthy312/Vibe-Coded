@@ -18,7 +18,8 @@ sealed interface SshConnectionState {
     data class Error(
         val message: String,
         val canRetry: Boolean = true,
-        val host: SshHost? = null
+        val host: SshHost? = null,
+        val isHostKeyMismatch: Boolean = false
     ) : SshConnectionState
 }
 

@@ -29,5 +29,6 @@ data class TerminalUiState(
     val isTestingConnection: Boolean = false,
     val commandInput: String = "",
     val ctrlActive: Boolean = false,
-    val historyIndex: Int = -1 // -1 means current input
+    val historyIndex: Int = -1, // -1 means current input
+    val showLineInput: Boolean = false
 )

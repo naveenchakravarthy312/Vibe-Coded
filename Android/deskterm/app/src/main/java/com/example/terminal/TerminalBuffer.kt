@@ -16,6 +16,11 @@ data class TerminalLine(
     val ansiText: String
 )
 
+data class TerminalCursor(
+    val lineId: Long,
+    val col: Int
+)
+
 class TerminalBuffer(private val maxLines: Int = 1500) {
 
     private data class SgrState(
@@ -84,6 +89,9 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
     private val _progressFlow = MutableStateFlow<TerminalProgress?>(null)
     val progressFlow: StateFlow<TerminalProgress?> = _progressFlow.asStateFlow()
 
+    private val _cursorFlow = MutableStateFlow(TerminalCursor(0L, 0))
+    val cursorFlow: StateFlow<TerminalCursor> = _cursorFlow.asStateFlow()
+
     private val lines = ArrayDeque<RowEntry>()
     private var cursorRow = 0
     private var cursorCol = 0
@@ -144,6 +152,10 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
             snapshot.add(entry.toTerminalLine())
         }
         _linesFlow.value = snapshot
+        if (lines.isNotEmpty()) {
+            val safeRow = cursorRow.coerceIn(0, lines.lastIndex)
+            _cursorFlow.value = TerminalCursor(lines[safeRow].id, cursorCol.coerceAtLeast(0))
+        }
     }
 
     private fun processChar(ch: Char) {
@@ -300,15 +312,15 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
                 currentLineInPlaceModified = true
             }
             'B', 'e' -> { // CUD - Cursor Down
-                val n = parseFirstParam(cleanParams, 1).coerceAtLeast(1)
+                val n = parseFirstParam(cleanParams, 1).coerceIn(1, viewportRows)
                 cursorRow += n
                 ensureRowExists(cursorRow)
                 pendingCrOverwrite = false
                 currentLineInPlaceModified = true
             }
             'C', 'a' -> { // CUF - Cursor Forward
-                val n = parseFirstParam(cleanParams, 1).coerceAtLeast(1)
-                cursorCol += n
+                val n = parseFirstParam(cleanParams, 1).coerceIn(1, 512)
+                cursorCol = (cursorCol + n).coerceAtMost(512)
                 pendingCrOverwrite = false
                 currentLineInPlaceModified = true
             }
@@ -319,7 +331,7 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
                 currentLineInPlaceModified = true
             }
             'E' -> { // CNL - Cursor Next Line
-                val n = parseFirstParam(cleanParams, 1).coerceAtLeast(1)
+                val n = parseFirstParam(cleanParams, 1).coerceIn(1, viewportRows)
                 cursorRow += n
                 cursorCol = 0
                 ensureRowExists(cursorRow)
@@ -333,13 +345,13 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
                 currentLineInPlaceModified = true
             }
             'G', '`' -> { // CHA - Cursor Horizontal Absolute (1-based)
-                val col1 = parseFirstParam(cleanParams, 1).coerceAtLeast(1)
+                val col1 = parseFirstParam(cleanParams, 1).coerceIn(1, 512)
                 cursorCol = col1 - 1
                 pendingCrOverwrite = false
                 currentLineInPlaceModified = true
             }
             'd' -> { // VPA - Line Position Absolute (1-based row within viewport)
-                val row1 = parseFirstParam(cleanParams, 1).coerceAtLeast(1)
+                val row1 = parseFirstParam(cleanParams, 1).coerceIn(1, viewportRows)
                 val screenTop = (lines.size - viewportRows).coerceAtLeast(0)
                 cursorRow = screenTop + row1 - 1
                 ensureRowExists(cursorRow)
@@ -348,8 +360,8 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
             }
             'H', 'f' -> { // CUP / HVP - Cursor Position (1-based row;col within viewport, defaulting to 1;1)
                 val parts = cleanParams.split(';')
-                val row1 = parts.getOrNull(0)?.trim()?.toIntOrNull()?.coerceAtLeast(1) ?: 1
-                val col1 = parts.getOrNull(1)?.trim()?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+                val row1 = parts.getOrNull(0)?.trim()?.toIntOrNull()?.coerceIn(1, viewportRows) ?: 1
+                val col1 = parts.getOrNull(1)?.trim()?.toIntOrNull()?.coerceIn(1, 512) ?: 1
                 val screenTop = (lines.size - viewportRows).coerceAtLeast(0)
                 cursorRow = screenTop + row1 - 1
                 cursorCol = col1 - 1
@@ -439,7 +451,7 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
                 currentLineInPlaceModified = true
             }
             '@' -> { // ICH - Insert Blank Character(s)
-                val n = parseFirstParam(cleanParams, 1).coerceAtLeast(1)
+                val n = parseFirstParam(cleanParams, 1).coerceIn(1, 512)
                 val row = currentRowCellsForMutation()
                 val insertAt = cursorCol.coerceAtMost(row.size)
                 for (i in 0 until n) {
@@ -526,14 +538,19 @@ class TerminalBuffer(private val maxLines: Int = 1500) {
     }
 
     private fun ensureRowExists(targetRow: Int) {
+        var expanded = false
         while (lines.size <= targetRow) {
             lines.addLast(RowEntry(nextLineId++))
+            expanded = true
+        }
+        if (expanded) {
+            trimExcessLines()
         }
     }
 
     private fun currentRowEntry(): RowEntry {
         ensureRowExists(cursorRow)
-        return lines[cursorRow]
+        return lines[cursorRow.coerceIn(0, lines.lastIndex)]
     }
 
     private fun currentRowCellsReadOnly(): List<Cell> = currentRowEntry().cells

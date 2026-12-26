@@ -42,6 +42,7 @@ fun TerminalTopBar(
     onClearClick: () -> Unit,
     onReconnectClick: () -> Unit,
     onDisconnectClick: () -> Unit,
+    onResetHostKey: (SshHost) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
@@ -196,6 +197,62 @@ fun TerminalTopBar(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
+                }
+            }
+        }
+
+        // Connection Error Banner (including per-host Reset Trusted Host Key on MITM/host key change)
+        val errorState = connectionState as? SshConnectionState.Error
+        AnimatedVisibility(visible = errorState != null) {
+            if (errorState != null) {
+                val hostForReset = errorState.host ?: activeHost
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.errorContainer)
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                        .testTag("connection_error_banner"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = errorState.message,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (errorState.isHostKeyMismatch && hostForReset != null) {
+                        TextButton(
+                            onClick = { onResetHostKey(hostForReset) },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                            modifier = Modifier.testTag("reset_host_key_button")
+                        ) {
+                            Text(
+                                text = "Reset Trusted Host Key",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                        }
+                    } else if (errorState.canRetry) {
+                        TextButton(
+                            onClick = onReconnectClick,
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = "Retry",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                        }
+                    }
                 }
             }
         }

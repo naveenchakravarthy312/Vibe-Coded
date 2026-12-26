@@ -129,4 +129,17 @@ class TerminalBufferTest {
         buffer.append("\u001B[H\u001B[Jprompt$ ")
         assertEquals("prompt$ ", buffer.getPlainText())
     }
+
+    @Test
+    fun testZshAutosuggestionCursorTracking() {
+        val buffer = TerminalBuffer()
+        buffer.append("$ g")
+        assertEquals(3, buffer.cursorFlow.value.col)
+
+        // Zsh prints dimmed suggestion "it status" (9 chars) and moves cursor back 9 columns
+        buffer.append("\u001B[90mit status\u001B[39m\u001B[9D")
+        assertEquals("$ git status", buffer.getPlainText())
+        assertEquals(3, buffer.cursorFlow.value.col)
+        assertEquals(buffer.linesFlow.value.last().id, buffer.cursorFlow.value.lineId)
+    }
 }

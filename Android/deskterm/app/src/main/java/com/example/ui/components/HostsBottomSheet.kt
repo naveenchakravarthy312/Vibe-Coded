@@ -33,6 +33,7 @@ fun HostsBottomSheet(
     onAddNewHost: () -> Unit,
     onToggleAutoConnect: (SshHost) -> Unit,
     onDeleteHost: (SshHost) -> Unit,
+    onResetHostKey: (SshHost) -> Unit = {},
     onDismiss: () -> Unit
 ) {
     ModalBottomSheet(
@@ -129,15 +130,20 @@ fun HostsBottomSheet(
                     items(hosts, key = { it.id }) { host ->
                         val isConnected = activeHost?.id == host.id && connectionState is SshConnectionState.Connected
                         val isConnecting = activeHost?.id == host.id && connectionState is SshConnectionState.Connecting
+                        val isHostKeyMismatch = connectionState is SshConnectionState.Error &&
+                            connectionState.isHostKeyMismatch &&
+                            (connectionState.host?.id == host.id || activeHost?.id == host.id)
 
                         HostCardItem(
                             host = host,
                             isConnected = isConnected,
                             isConnecting = isConnecting,
+                            isHostKeyMismatch = isHostKeyMismatch,
                             onConnect = { onHostSelect(host) },
                             onEdit = { onEditHost(host) },
                             onToggleAuto = { onToggleAutoConnect(host) },
-                            onDelete = { onDeleteHost(host) }
+                            onDelete = { onDeleteHost(host) },
+                            onResetHostKey = { onResetHostKey(host) }
                         )
                     }
                 }
@@ -151,10 +157,12 @@ private fun HostCardItem(
     host: SshHost,
     isConnected: Boolean,
     isConnecting: Boolean,
+    isHostKeyMismatch: Boolean,
     onConnect: () -> Unit,
     onEdit: () -> Unit,
     onToggleAuto: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onResetHostKey: () -> Unit
 ) {
     val successColor = MaterialTheme.colorScheme.success
     val warningColor = MaterialTheme.colorScheme.warning
@@ -331,6 +339,29 @@ private fun HostCardItem(
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
                         )
                     }
+                }
+            }
+
+            if (isHostKeyMismatch) {
+                Spacer(modifier = Modifier.height(6.dp))
+                OutlinedButton(
+                    onClick = onResetHostKey,
+                    shape = RoundedCornerShape(6.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = errorColor),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, errorColor),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    modifier = Modifier.fillMaxWidth().testTag("reset_host_key_${host.id}")
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.VpnKeyOff,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Reset Trusted Host Key",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+                    )
                 }
             }
         }

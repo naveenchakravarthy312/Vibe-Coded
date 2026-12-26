@@ -14,12 +14,15 @@ import com.example.ssh.SshClientManager
 import com.example.ssh.SshConnectionState
 import com.example.terminal.TerminalBuffer
 import com.example.ui.theme.AppThemeMode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 class TerminalViewModel(application: Application) : AndroidViewModel(application) {
@@ -42,6 +45,8 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
 
     private var hasAttemptedAutoConnect = false
     private var loggedConnectingAttempt = false
+    private var connectJob: Job? = null
+    private var testConnectionJob: Job? = null
 
     init {
         // Observe SSH connection state and metrics
@@ -135,15 +140,18 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun connectToHost(host: SshHost) {
+        connectJob?.cancel()
         loggedConnectingAttempt = false
         _uiState.update { it.copy(activeHost = host, activeSheet = ActiveSheet.NONE) }
-        viewModelScope.launch {
+        connectJob = viewModelScope.launch {
             val keepAlive = preferences.settingsFlow.first().keepAliveSeconds
             sshClient.connect(host, keepAliveSeconds = keepAlive)
         }
     }
 
     fun disconnect() {
+        connectJob?.cancel()
+        connectJob = null
         sshClient.disconnect()
         terminalBuffer.appendStatusLine("\u001B[33m[Disconnected]\u001B[0m")
     }
@@ -158,6 +166,62 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
     fun onTerminalSizeChanged(cols: Int, rows: Int, widthPx: Int, heightPx: Int) {
         terminalBuffer.setViewportRows(rows)
         sshClient.resizePty(cols, rows, widthPx, heightPx)
+    }
+
+    fun toggleLineInput() {
+        _uiState.update { it.copy(showLineInput = !it.showLineInput) }
+    }
+
+    fun sendDirectInput(text: String) {
+        if (text.isEmpty()) return
+
+        val state = _uiState.value
+        if (state.ctrlActive && text.length == 1) {
+            val ctrlByte = toControlByte(text[0])
+            if (ctrlByte != null) {
+                sendDirectBytes(byteArrayOf(ctrlByte))
+                if (ctrlByte == 0x0C.toByte()) {
+                    terminalBuffer.clear()
+                }
+                return
+            }
+        }
+
+        if (state.connectionState !is SshConnectionState.Connected) {
+            if (text == "\r" || text == "\n") {
+                terminalBuffer.appendStatusLine("\u001B[33m[Not connected — tap Reconnect or select a host]\u001B[0m")
+            }
+            if (state.ctrlActive) {
+                _uiState.update { it.copy(ctrlActive = false) }
+            }
+            return
+        }
+
+        val ptyText = text.replace("\r\n", "\r").replace("\n", "\r")
+        sshClient.sendInput(ptyText)
+        if (state.ctrlActive) {
+            _uiState.update { it.copy(ctrlActive = false) }
+        }
+    }
+
+    fun sendDirectBytes(bytes: ByteArray) {
+        if (bytes.isEmpty()) return
+
+        val state = _uiState.value
+        if (state.connectionState !is SshConnectionState.Connected) {
+            if (bytes.size == 1 && bytes[0] == 0x0D.toByte()) {
+                terminalBuffer.appendStatusLine("\u001B[33m[Not connected — tap Reconnect or select a host]\u001B[0m")
+            }
+            if (state.ctrlActive) {
+                _uiState.update { it.copy(ctrlActive = false) }
+            }
+            return
+        }
+
+        sshClient.sendRawBytes(bytes)
+        if (state.ctrlActive) {
+            _uiState.update { it.copy(ctrlActive = false) }
+        }
     }
 
     fun onCommandInputChanged(newInput: String) {
@@ -224,6 +288,11 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun sendQuickCommand(command: String) {
+        if (_uiState.value.connectionState !is SshConnectionState.Connected) {
+            terminalBuffer.appendStatusLine("\u001B[33m[Not connected] Tap Reconnect or select a host.\u001B[0m")
+            _uiState.update { it.copy(activeSheet = ActiveSheet.NONE) }
+            return
+        }
         viewModelScope.launch {
             snippetDao.insertHistoryItem(CommandHistoryItem(command = command))
         }
@@ -244,11 +313,11 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
                 sshClient.sendRawBytes(byteArrayOf(0x09))
             }
             "UP" -> {
-                // If user has started navigating local command history or command input has text, cycle local history;
-                // otherwise send ANSI Up directly to the remote PTY (so htop/nano/less/remote bash history work).
+                // Only cycle local input history when Line Input composer is open and active;
+                // otherwise forward ANSI Up directly to the remote PTY (Zsh/Fish/Bash history, fzf, vim, htop).
                 val state = _uiState.value
                 val history = state.history
-                if (history.isNotEmpty() && (state.historyIndex >= 0 || state.commandInput.isNotEmpty())) {
+                if (state.showLineInput && history.isNotEmpty() && (state.historyIndex >= 0 || state.commandInput.isNotEmpty())) {
                     val nextIndex = (state.historyIndex + 1).coerceAtMost(history.size - 1)
                     _uiState.update {
                         it.copy(
@@ -261,9 +330,10 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
                 }
             }
             "DOWN" -> {
-                val history = _uiState.value.history
-                val currentIndex = _uiState.value.historyIndex
-                if (currentIndex > 0) {
+                val state = _uiState.value
+                val history = state.history
+                val currentIndex = state.historyIndex
+                if (state.showLineInput && currentIndex > 0) {
                     val nextIndex = currentIndex - 1
                     _uiState.update {
                         it.copy(
@@ -271,7 +341,7 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
                             commandInput = history[nextIndex].command
                         )
                     }
-                } else if (currentIndex == 0) {
+                } else if (state.showLineInput && currentIndex == 0) {
                     _uiState.update {
                         it.copy(
                             historyIndex = -1,
@@ -330,6 +400,8 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun closeSheet() {
+        testConnectionJob?.cancel()
+        testConnectionJob = null
         _uiState.update {
             it.copy(
                 activeSheet = ActiveSheet.NONE,
@@ -342,6 +414,8 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
 
     // Host Management
     fun startEditingHost(host: SshHost?) {
+        testConnectionJob?.cancel()
+        testConnectionJob = null
         _uiState.update {
             it.copy(
                 editingHost = host ?: SshHost(
@@ -360,6 +434,8 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun saveHost(host: SshHost) {
+        testConnectionJob?.cancel()
+        testConnectionJob = null
         viewModelScope.launch {
             val plainHost = CredentialCrypto.decryptHost(host)
             val savedId = hostDao.saveHostWithAutoConnect(CredentialCrypto.encryptHost(plainHost))
@@ -369,6 +445,7 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
                     activeSheet = ActiveSheet.NONE,
                     editingHost = null,
                     testConnectionResult = null,
+                    isTestingConnection = false,
                     activeHost = updatedHost
                 )
             }
@@ -380,6 +457,7 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             if (_uiState.value.activeHost?.id == host.id) {
                 disconnect()
+                _uiState.update { it.copy(activeHost = null) }
             }
             hostDao.deleteHost(host)
         }
@@ -394,18 +472,50 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun clearKnownHosts(host: String? = null) {
-        sshClient.clearKnownHosts(host)
+        viewModelScope.launch(Dispatchers.IO) {
+            sshClient.clearKnownHosts(host)
+        }
+    }
+
+    fun resetTrustedHostKeyAndReconnect(host: SshHost) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                sshClient.clearKnownHosts(host.host)
+            }
+            terminalBuffer.appendStatusLine("\u001B[33m[Reset trusted host key for ${host.host}]\u001B[0m")
+            connectToHost(host)
+        }
+    }
+
+    fun resetTrustedHostKeyForEdit(hostAddress: String) {
+        if (hostAddress.isBlank()) return
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                sshClient.clearKnownHosts(hostAddress)
+            }
+            _uiState.update {
+                it.copy(
+                    testConnectionResult = Result.success("Trusted host key cleared for $hostAddress. Tap Test to verify.")
+                )
+            }
+        }
     }
 
     fun testConnection(host: SshHost) {
-        viewModelScope.launch {
+        testConnectionJob?.cancel()
+        val expectedHostId = host.id
+        testConnectionJob = viewModelScope.launch {
             _uiState.update { it.copy(isTestingConnection = true, testConnectionResult = null) }
             val result = sshClient.testConnection(host)
-            _uiState.update {
-                it.copy(
-                    isTestingConnection = false,
-                    testConnectionResult = result
-                )
+            _uiState.update { state ->
+                if (state.activeSheet == ActiveSheet.HOST_EDIT && state.editingHost?.id == expectedHostId) {
+                    state.copy(
+                        isTestingConnection = false,
+                        testConnectionResult = result
+                    )
+                } else {
+                    state.copy(isTestingConnection = false)
+                }
             }
         }
     }

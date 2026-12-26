@@ -209,6 +209,7 @@ class SshClientManager(
                 )
                 val (session, userInfo) = prepareTofuSession(jsch, resolvedHost)
                 tofuUserInfo = userInfo
+                activeSession = session
 
                 session.timeout = 15000
                 if (keepAliveSeconds > 0) {
@@ -225,17 +226,15 @@ class SshClientManager(
                     "Opening terminal shell (xterm-256color)..."
                 )
                 val channel = session.openChannel("shell") as ChannelShell
+                activeChannel = channel
                 channel.setPtyType("xterm-256color")
                 channel.setPtySize(ptyCols, ptyRows, ptyWidthPx, ptyHeightPx)
 
                 val inStream = channel.inputStream
                 val outStream = channel.outputStream
+                outputStream = outStream
 
                 channel.connect(8000)
-
-                activeSession = session
-                activeChannel = channel
-                outputStream = outStream
 
                 _metrics.update { it.copy(pingMs = handshakePing) }
                 _connectionState.value = SshConnectionState.Connected(resolvedHost, System.currentTimeMillis())
@@ -254,7 +253,8 @@ class SshClientManager(
                         formatErrorMessage(rawMsg)
                     },
                     canRetry = !isMitmMismatch,
-                    host = resolvedHost
+                    host = resolvedHost,
+                    isHostKeyMismatch = isMitmMismatch
                 )
                 disconnectInternal()
             }
@@ -375,6 +375,7 @@ class SshClientManager(
             }
 
             val (session, userInfo) = prepareTofuSession(jsch, resolvedHost)
+            testSession = session
             tofuUserInfo = userInfo
             session.timeout = 8000
 
@@ -383,8 +384,9 @@ class SshClientManager(
             val duration = System.currentTimeMillis() - startTime
             val serverVersion = session.serverVersion ?: "SSH-2.0"
 
-            testSession = session
             Result.success("Success! Handshake in ${duration}ms. Server banner: $serverVersion")
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             val rawMsg = e.message ?: "Authentication or network failure"
             val formatted = if (tofuUserInfo?.hostKeyMismatchDetected == true || isHostKeyMismatchError(rawMsg)) {
@@ -394,9 +396,9 @@ class SshClientManager(
             }
             Result.failure(Exception(formatted))
         } finally {
-            try {
+            runCatching {
                 testSession?.disconnect()
-            } catch (_: Exception) {}
+            }
         }
     }
 
@@ -412,21 +414,28 @@ class SshClientManager(
 
     fun shutdown() {
         connectionGeneration.incrementAndGet()
-        disconnectInternal()
         managerScope.cancel()
+        CoroutineScope(Dispatchers.IO).launch {
+            disconnectInternal()
+        }
     }
 
     private fun disconnectInternal() {
+        val job = readJob
+        val out = outputStream
+        val channel = activeChannel
+        val session = activeSession
         try {
-            readJob?.cancel()
+            runCatching { job?.cancel() }
+            runCatching { out?.close() }
+            runCatching { channel?.disconnect() }
+            runCatching { session?.disconnect() }
+        } finally {
             readJob = null
-            outputStream?.close()
             outputStream = null
-            activeChannel?.disconnect()
             activeChannel = null
-            activeSession?.disconnect()
             activeSession = null
-        } catch (_: Exception) {}
+        }
     }
 
     private fun isHostKeyMismatchError(raw: String): Boolean {

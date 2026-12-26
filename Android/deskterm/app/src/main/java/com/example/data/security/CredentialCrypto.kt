@@ -38,6 +38,11 @@ object CredentialCrypto {
             (host.passphrase.isNotEmpty() && !isEncrypted(host.passphrase))
     }
 
+    private fun isJvmTestEnvironment(): Boolean {
+        return Build.VERSION.SDK_INT == 0 ||
+            Build.FINGERPRINT?.equals("robolectric", ignoreCase = true) == true
+    }
+
     fun encrypt(plaintext: String): String {
         if (plaintext.isEmpty() || isEncrypted(plaintext)) return plaintext
         return try {
@@ -50,9 +55,13 @@ object CredentialCrypto {
             System.arraycopy(iv, 0, combined, 1, iv.size)
             System.arraycopy(cipherBytes, 0, combined, 1 + iv.size, cipherBytes.size)
             PREFIX + base64Encode(combined)
-        } catch (_: Exception) {
-            // Only reached if no AES/GCM provider exists at all on an exotic test JVM
-            plaintext
+        } catch (e: Exception) {
+            if (isJvmTestEnvironment()) {
+                // Only reached if no AES/GCM provider exists at all on an exotic test JVM
+                plaintext
+            } else {
+                throw IllegalStateException("Failed to encrypt SSH credential using Android Keystore", e)
+            }
         }
     }
 
@@ -88,32 +97,31 @@ object CredentialCrypto {
 
     @Synchronized
     private fun getOrCreateSecretKey(): SecretKey {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            try {
-                val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-                val existing = keyStore.getKey(KEY_ALIAS, null) as? SecretKey
-                if (existing != null) return existing
-
-                val keyGenerator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
-                val spec = KeyGenParameterSpec.Builder(
-                    KEY_ALIAS,
-                    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
-                )
-                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                    .setKeySize(256)
-                    .build()
-                keyGenerator.init(spec)
-                return keyGenerator.generateKey()
-            } catch (_: Throwable) {
-                // Fall back to in-memory JCA AES key (e.g., Robolectric / JVM unit test)
+        if (isJvmTestEnvironment()) {
+            return fallbackKey ?: KeyGenerator.getInstance("AES").apply {
+                init(256)
+            }.generateKey().also {
+                fallbackKey = it
             }
         }
-        return fallbackKey ?: KeyGenerator.getInstance("AES").apply {
-            init(256)
-        }.generateKey().also {
-            fallbackKey = it
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            throw IllegalStateException("AndroidKeyStore AES-GCM requires Android API 23+")
         }
+        val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+        val existing = keyStore.getKey(KEY_ALIAS, null) as? SecretKey
+        if (existing != null) return existing
+
+        val keyGenerator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
+        val spec = KeyGenParameterSpec.Builder(
+            KEY_ALIAS,
+            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+        )
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setKeySize(256)
+            .build()
+        keyGenerator.init(spec)
+        return keyGenerator.generateKey()
     }
 
     @SuppressLint("NewApi")
