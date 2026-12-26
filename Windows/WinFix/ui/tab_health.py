@@ -106,27 +106,41 @@ class HealthTab(QWidget):
         diag_card.setObjectName("CardPanel")
         diag_hbox = QHBoxLayout(diag_card)
         diag_hbox.setContentsMargins(12, 10, 12, 10)
-        diag_hbox.setSpacing(8)
+        diag_hbox.setSpacing(6)
 
-        btn_export = QPushButton("Export Diagnostic Report")
-        btn_export.setObjectName("PrimaryButton")
+        btn_export = QPushButton("Export Report")
+        btn_export.setObjectName("SmallPrimary")
         btn_export.setToolTip("Save full OS, hardware, disk, startup, and crash log report to Desktop")
         btn_export.clicked.connect(self._on_export_report)
         diag_hbox.addWidget(btn_export)
 
-        btn_events = QPushButton("Recent Crash && Error Log")
+        btn_events = QPushButton("Crash && Error Log")
+        btn_events.setObjectName("SmallButton")
         btn_events.setToolTip("Show the last 15 Critical/Error events from System & Application logs")
         btn_events.clicked.connect(self._on_crash_events)
         diag_hbox.addWidget(btn_events)
 
-        btn_startup = QPushButton("Audit Startup Items")
+        btn_startup = QPushButton("Startup Audit")
+        btn_startup.setObjectName("SmallButton")
         btn_startup.setToolTip("List all HKCU/HKLM Run keys and Startup folder items")
         btn_startup.clicked.connect(self._on_audit_startup)
         diag_hbox.addWidget(btn_startup)
 
+        btn_outdated = QPushButton("Outdated Apps")
+        btn_outdated.setObjectName("SmallButton")
+        btn_outdated.setToolTip("Check which installed winget apps have updates available")
+        btn_outdated.clicked.connect(self._on_outdated_apps)
+        diag_hbox.addWidget(btn_outdated)
+
+        btn_ports = QPushButton("Open Ports")
+        btn_ports.setObjectName("SmallButton")
+        btn_ports.setToolTip("List listening TCP ports and owning processes")
+        btn_ports.clicked.connect(self._on_open_ports)
+        diag_hbox.addWidget(btn_ports)
+
         diag_hbox.addStretch(1)
 
-        btn_refresh = QPushButton("Refresh Now")
+        btn_refresh = QPushButton("Refresh")
         btn_refresh.setObjectName("SmallButton")
         btn_refresh.clicked.connect(self.refresh_metrics)
         diag_hbox.addWidget(btn_refresh)
@@ -262,6 +276,8 @@ class HealthTab(QWidget):
             item = layout.takeAt(0)
             w = item.widget()
             if w is not None:
+                w.hide()
+                w.setParent(None)
                 w.deleteLater()
             elif item.layout() is not None:
                 self._clear_layout(item.layout())
@@ -379,6 +395,12 @@ class HealthTab(QWidget):
 
     def _on_audit_startup(self) -> None:
         self._run_callable("Audit Startup Items", health.task_audit_startup_items)
+
+    def _on_outdated_apps(self) -> None:
+        self._run_callable("Check Outdated Apps", health.task_check_outdated_apps)
+
+    def _on_open_ports(self) -> None:
+        self._run_callable("List Open TCP Ports", health.task_list_listening_ports)
 
     def _on_kill_selected(self) -> None:
         sel = self.proc_table.selectionModel().selectedRows()

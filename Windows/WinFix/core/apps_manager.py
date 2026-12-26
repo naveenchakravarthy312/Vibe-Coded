@@ -26,6 +26,45 @@ if IS_WINDOWS:
 LogFn = Callable[[str, str], None]
 
 _HTTP_HEADERS = {"User-Agent": "WinFix/2.0 (Windows Troubleshooting Utility)"}
+_WINGET_ID_RE = re.compile(r"^[A-Za-z0-9._+-]+$")
+
+
+def is_valid_winget_id(winget_id: str) -> bool:
+    """Return True if winget_id matches the safe package identifier pattern."""
+    return bool(isinstance(winget_id, str) and _WINGET_ID_RE.fullmatch(winget_id.strip()))
+
+
+def is_safe_http_url(url: str) -> bool:
+    """Return True only if url uses http:// or https:// with a network host."""
+    if not isinstance(url, str) or not url.strip():
+        return False
+    parsed = urlparse(url.strip())
+    return parsed.scheme.lower() in ("http", "https") and bool(parsed.netloc)
+
+
+def _safe_dir_name(name: str, base_dir: Path | None = None) -> str:
+    """Validate that `name` is a safe single directory component with no traversal."""
+    if not isinstance(name, str):
+        raise ValueError("Invalid directory name.")
+    cleaned = name.strip()
+    if (
+        not cleaned
+        or cleaned in (".", "..")
+        or "/" in cleaned
+        or "\\" in cleaned
+        or "\x00" in cleaned
+        or ":" in cleaned
+        or ".." in cleaned
+        or cleaned.endswith(".")
+        or os.path.isabs(cleaned)
+    ):
+        raise ValueError(f"Unsafe directory name rejected: {name!r}")
+    if base_dir is not None:
+        resolved_base = base_dir.resolve()
+        resolved_child = (resolved_base / cleaned).resolve()
+        if resolved_child == resolved_base or not resolved_child.is_relative_to(resolved_base):
+            raise ValueError(f"Path traversal rejected: {name!r}")
+    return cleaned
 
 
 def get_app_base_dir() -> Path:
@@ -276,9 +315,13 @@ def is_app_installed(
     exe_name = app.get("exe_name")
     app_name = app.get("name", "")
     if app_name:
-        portable_dir = get_portable_apps_root() / app_name
-        if _find_portable_exe(portable_dir, exe_name):
-            return True
+        try:
+            portable_root = get_portable_apps_root()
+            portable_dir = portable_root / _safe_dir_name(app_name, portable_root)
+            if _find_portable_exe(portable_dir, exe_name):
+                return True
+        except ValueError:
+            pass
 
     if exe_name and IS_WINDOWS:
         which_path = shutil.which(exe_name)
@@ -334,10 +377,16 @@ def _resolve_github_latest_asset(url: str, prefer_zip: bool, log: LogFn) -> str 
         is_x86_32 = any(tok in name for tok in ("x86", "win32", "i386", "i686")) and not is_x64
 
         score = 0
-        if prefer_zip and name.endswith(".zip"):
-            score += 20
-        if "portable" in name:
-            score += 10
+        if prefer_zip:
+            if name.endswith(".zip"):
+                score += 20
+            if "portable" in name:
+                score += 10
+        else:
+            if name.endswith((".exe", ".msi", ".msix")):
+                score += 20
+            if any(tok in name for tok in ("setup", "installer", "install")):
+                score += 8
         if "win" in name or "windows" in name or name.endswith((".exe", ".msi", ".msix")):
             score += 5
 
@@ -429,7 +478,13 @@ def _download_and_install_url(
         return False, f"URL '{url}' is a webpage rather than a direct archive/installer."
 
     if ext == ".zip":
-        target_dir = get_portable_apps_root() / name
+        try:
+            portable_root = get_portable_apps_root()
+            safe_name = _safe_dir_name(name, portable_root)
+        except ValueError as exc:
+            log("ERR", str(exc))
+            return False, str(exc)
+        target_dir = portable_root / safe_name
         target_dir.mkdir(parents=True, exist_ok=True)
         tmp_fd, tmp_str = tempfile.mkstemp(suffix=".zip")
         os.close(tmp_fd)
@@ -452,8 +507,18 @@ def _download_and_install_url(
                     pass
 
     # Direct installer (.exe / .msi / .msix)
-    dl_dir = get_installers_download_dir() / name
-    filename = os.path.basename(urlparse(url).path) or f"{name}{ext}"
+    try:
+        dl_root = get_installers_download_dir()
+        safe_name = _safe_dir_name(name, dl_root)
+    except ValueError as exc:
+        log("ERR", str(exc))
+        return False, str(exc)
+    dl_dir = dl_root / safe_name
+    raw_filename = os.path.basename(urlparse(url).path)
+    try:
+        filename = _safe_dir_name(raw_filename, dl_dir) if raw_filename else f"{safe_name}{ext}"
+    except ValueError:
+        filename = f"{safe_name}{ext}"
     dest_installer = dl_dir / filename
     try:
         _download_file(url, dest_installer, log, expected_sha256=expected_sha256)
@@ -474,17 +539,36 @@ def _download_via_winget(
 ) -> tuple[bool, str]:
     """Use `winget download` to fetch the verified installer from the internet."""
     name = app.get("name", "App")
-    winget_id = app.get("winget_id", "")
+    winget_id = (app.get("winget_id") or "").strip()
     if not winget_id:
         return False, f"No winget_id for {name}."
+    if not is_valid_winget_id(winget_id):
+        msg = f"Invalid winget_id rejected for {name}: {winget_id!r}"
+        log("ERR", msg)
+        return False, msg
 
-    dl_dir = get_installers_download_dir() / name
+    try:
+        dl_root = get_installers_download_dir()
+        safe_name = _safe_dir_name(name, dl_root)
+    except ValueError as exc:
+        log("ERR", str(exc))
+        return False, str(exc)
+
+    dl_dir = dl_root / safe_name
     dl_dir.mkdir(parents=True, exist_ok=True)
 
-    cmd = (
-        f'winget download --id "{winget_id}" --exact -d "{dl_dir}" '
-        f"--accept-package-agreements --accept-source-agreements --skip-dependencies"
-    )
+    cmd = [
+        "winget",
+        "download",
+        "--id",
+        winget_id,
+        "--exact",
+        "-d",
+        str(dl_dir),
+        "--accept-package-agreements",
+        "--accept-source-agreements",
+        "--skip-dependencies",
+    ]
     rc = run_streaming_command(ShellStep(cmd, title=f"Download {name} installer via winget"), log)
     if rc != 0:
         return False, f"winget download failed for {name} (exit code {rc})."
@@ -503,7 +587,8 @@ def _download_via_winget(
 
     installer = installers[0]
     if installer.suffix.lower() == ".zip":
-        target_dir = get_portable_apps_root() / name
+        portable_root = get_portable_apps_root()
+        target_dir = portable_root / _safe_dir_name(name, portable_root)
         target_dir.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(installer, "r") as zf:
             _safe_extract_zip(zf, target_dir)
@@ -529,10 +614,96 @@ def _open_fallback_webpage(app: dict[str, Any], log: LogFn) -> tuple[bool, str]:
     url = app.get("portable_url") or app.get("direct_url") or app.get("web_url")
     if not url:
         return False, f"No fallback URL available for {name}."
+    if not is_safe_http_url(url):
+        msg = f"Blocked unsafe fallback URL for {name}: {url}"
+        log("ERR", msg)
+        return False, msg
     log("INFO", f"Opening official download page for {name}: {url}")
     if IS_WINDOWS:
         os.startfile(url)  # type: ignore[attr-defined]
     return True, f"Opened download page for {name}."
+
+
+def _find_downloaded_installer(app_name: str) -> Path | None:
+    """Return the most recently modified downloaded .exe/.msi/.msix file for app_name."""
+    try:
+        dl_root = get_installers_download_dir()
+        safe_name = _safe_dir_name(app_name, dl_root)
+    except ValueError:
+        return None
+    dl_dir = dl_root / safe_name
+    if not dl_dir.is_dir():
+        return None
+    files = sorted(
+        [
+            p
+            for p in dl_dir.iterdir()
+            if p.is_file() and p.suffix.lower() in (".exe", ".msi", ".msix", ".msixbundle")
+        ],
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    return files[0] if files else None
+
+
+def task_install_gui_auto(app: dict[str, Any], log: LogFn) -> tuple[bool, str]:
+    """Download an app's GUI installer and click through the wizard using mouse/UI automation."""
+    from core import gui_installer
+
+    name = app.get("name", "App")
+    if not IS_WINDOWS:
+        return False, "GUI installer automation requires Windows."
+
+    gui_cfg = dict(app.get("gui_installer") or {})
+    if "window_title_match" not in gui_cfg:
+        gui_cfg["window_title_match"] = [name, "Setup", "Install"]
+
+    direct_url = app.get("direct_url") or ""
+    winget_id = (app.get("winget_id") or "").strip()
+    portable_url = app.get("portable_url") or ""
+
+    downloaded_ok = False
+    if direct_url:
+        ok, _msg = _download_and_install_url(app, direct_url, log, auto_launch=False, prefer_zip=False)
+        downloaded_ok = ok
+    if not downloaded_ok and winget_id:
+        ok, _msg = _download_via_winget(app, log, auto_launch=False)
+        downloaded_ok = ok
+    if not downloaded_ok and portable_url:
+        ok, msg = _download_and_install_url(app, portable_url, log, auto_launch=False, prefer_zip=True)
+        if ok:
+            installer = _find_downloaded_installer(name)
+            if installer is None:
+                # Portable ZIP was extracted directly
+                return True, msg
+            downloaded_ok = True
+
+    installer = _find_downloaded_installer(name)
+    if installer is not None:
+        return gui_installer.launch_and_automate_installer(installer, log, config=gui_cfg)
+
+    # No direct binary URL available — open official download page and wait briefly if user starts it
+    ok_web, msg_web = _open_fallback_webpage(app, log)
+    if ok_web:
+        log("INFO", f"Once you download and run {name}'s installer, click 'Auto-Click Open Wizard' to automate it.")
+    return ok_web, msg_web
+
+
+def task_automate_local_installer(file_path: str, log: LogFn) -> tuple[bool, str]:
+    """Launch a user-selected local .exe/.msi installer and click through its GUI automatically."""
+    from core import gui_installer
+
+    return gui_installer.launch_and_automate_installer(file_path, log)
+
+
+def task_automate_open_window(title_hint: str, log: LogFn) -> tuple[bool, str]:
+    """Attach the GUI mouse auto-clicker to an already-open installer window."""
+    from core import gui_installer
+
+    hints = [h.strip() for h in title_hint.split(",") if h.strip()] if title_hint else []
+    if not hints:
+        hints = ["Setup", "Install", "Wizard", "Installer", "Installation"]
+    return gui_installer.automate_installer_window(None, hints, log)
 
 
 def task_download_installer(app: dict[str, Any], log: LogFn, auto_launch: bool = False) -> tuple[bool, str]:
@@ -543,7 +714,7 @@ def task_download_installer(app: dict[str, Any], log: LogFn, auto_launch: bool =
 
     direct_url = app.get("direct_url") or ""
     portable_url = app.get("portable_url") or ""
-    winget_id = app.get("winget_id") or ""
+    winget_id = (app.get("winget_id") or "").strip()
 
     if direct_url:
         ok, msg = _download_and_install_url(app, direct_url, log, auto_launch=auto_launch, prefer_zip=False)
@@ -564,10 +735,10 @@ def task_download_installer(app: dict[str, Any], log: LogFn, auto_launch: bool =
 
 
 def task_install_app(app: dict[str, Any], log: LogFn, auto_launch_installer: bool = True) -> tuple[bool, str]:
-    """Install an app, using smart Non-Admin fallbacks (user scope -> portable zip -> download installer -> web)."""
+    """Install an app, using smart Non-Admin fallbacks (GUI auto-click -> user scope -> portable zip -> installer -> web)."""
     name = app.get("name", "App")
     method = app.get("method", "winget")
-    winget_id = app.get("winget_id") or ""
+    winget_id = (app.get("winget_id") or "").strip()
     direct_url = app.get("direct_url") or ""
     portable_url = app.get("portable_url") or ""
     supports_user_scope = bool(app.get("supports_user_scope", True))
@@ -576,6 +747,15 @@ def task_install_app(app: dict[str, Any], log: LogFn, auto_launch_installer: boo
     if not IS_WINDOWS:
         log("WARN", f"Simulated install for {name} (non-Windows host).")
         return False, "App installation requires Windows."
+
+    if winget_id and not is_valid_winget_id(winget_id):
+        msg = f"Invalid winget_id rejected for {name}: {winget_id!r}"
+        log("ERR", msg)
+        return False, msg
+
+    # 0. Explicit GUI auto-click installer (for apps that cannot be installed via terminal flags)
+    if method == "gui_installer":
+        return task_install_gui_auto(app, log)
 
     # 1. Explicit direct_url method
     if method == "direct_url" and (direct_url or portable_url):
@@ -586,10 +766,16 @@ def task_install_app(app: dict[str, Any], log: LogFn, auto_launch_installer: boo
 
     # 2. Admin winget silent install (works for both machine and user-scope packages)
     if admin and winget_id:
-        cmd = (
-            f'winget install --id "{winget_id}" --exact --silent '
-            f"--accept-package-agreements --accept-source-agreements"
-        )
+        cmd = [
+            "winget",
+            "install",
+            "--id",
+            winget_id,
+            "--exact",
+            "--silent",
+            "--accept-package-agreements",
+            "--accept-source-agreements",
+        ]
         rc = run_streaming_command(ShellStep(cmd, title=f"Install {name} via winget"), log)
         if rc == 0:
             return True, f"{name} installed successfully."
@@ -598,10 +784,18 @@ def task_install_app(app: dict[str, Any], log: LogFn, auto_launch_installer: boo
     # 3. Standard User (Non-Admin): try --scope user ONLY when supported
     if not admin and winget_id and supports_user_scope:
         log("INFO", f"Non-Admin mode: installing {name} with '--scope user'...")
-        cmd = (
-            f'winget install --id "{winget_id}" --exact --silent '
-            f"--accept-package-agreements --accept-source-agreements --scope user"
-        )
+        cmd = [
+            "winget",
+            "install",
+            "--id",
+            winget_id,
+            "--exact",
+            "--silent",
+            "--accept-package-agreements",
+            "--accept-source-agreements",
+            "--scope",
+            "user",
+        ]
         rc = run_streaming_command(ShellStep(cmd, title=f"Install {name} (User Scope)"), log)
         if rc == 0:
             return True, f"{name} installed (user scope)."
@@ -655,10 +849,17 @@ def task_install_multiple_apps(apps: list[dict[str, Any]], log: LogFn) -> tuple[
 def task_uninstall_app(app: dict[str, Any], log: LogFn) -> tuple[bool, str]:
     """Uninstall an app via portable folder removal and/or winget uninstall."""
     name = app.get("name", "App")
-    winget_id = app.get("winget_id", "")
+    winget_id = (app.get("winget_id") or "").strip()
     removed_portable = False
 
-    portable_dir = get_portable_apps_root() / name
+    try:
+        portable_root = get_portable_apps_root()
+        safe_name = _safe_dir_name(name, portable_root)
+    except ValueError as exc:
+        log("ERR", str(exc))
+        return False, str(exc)
+
+    portable_dir = portable_root / safe_name
     if portable_dir.is_dir():
         try:
             shutil.rmtree(portable_dir)
@@ -668,7 +869,19 @@ def task_uninstall_app(app: dict[str, Any], log: LogFn) -> tuple[bool, str]:
             log("ERR", f"Could not remove {portable_dir}: {exc}")
 
     if IS_WINDOWS and winget_id:
-        cmd = f'winget uninstall --id "{winget_id}" --exact --silent --accept-source-agreements'
+        if not is_valid_winget_id(winget_id):
+            msg = f"Invalid winget_id rejected for {name}: {winget_id!r}"
+            log("ERR", msg)
+            return False, msg
+        cmd = [
+            "winget",
+            "uninstall",
+            "--id",
+            winget_id,
+            "--exact",
+            "--silent",
+            "--accept-source-agreements",
+        ]
         rc = run_streaming_command(ShellStep(cmd, title=f"Uninstall {name} via winget"), log)
         if rc == 0 or removed_portable:
             return True, f"{name} uninstalled."
@@ -683,7 +896,14 @@ def task_upgrade_all_winget(log: LogFn) -> tuple[bool, str]:
     """Run `winget upgrade --all`."""
     if not IS_WINDOWS:
         return False, "winget requires Windows."
-    cmd = "winget upgrade --all --silent --accept-package-agreements --accept-source-agreements"
+    cmd = [
+        "winget",
+        "upgrade",
+        "--all",
+        "--silent",
+        "--accept-package-agreements",
+        "--accept-source-agreements",
+    ]
     rc = run_streaming_command(ShellStep(cmd, title="Upgrade All Apps (winget upgrade --all)"), log)
     if rc == 0:
         return True, "All winget packages upgraded."

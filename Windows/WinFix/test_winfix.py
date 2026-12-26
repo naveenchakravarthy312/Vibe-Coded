@@ -210,5 +210,247 @@ class TestWinFixDesktopAndCancellation(unittest.TestCase):
             tab.close()
 
 
+class TestGuiInstallerAndCatalog(unittest.TestCase):
+    def test_normalize_and_classify_english_and_german(self) -> None:
+        from core import gui_installer
+
+        self.assertEqual(gui_installer.normalize_label("&Next >"), "next")
+        self.assertEqual(gui_installer.normalize_label("  &Weiter >>  "), "weiter")
+        self.assertEqual(gui_installer.normalize_label("I &accept the license..."), "i accept the license")
+
+        # Unchecked license checkbox must beat Next/Install
+        cb = gui_installer.ControlInfo(name="I &accept the terms in the License Agreement", kind="checkbox", cx=100, cy=200, checked=False)
+        btn_next = gui_installer.ControlInfo(name="&Next >", kind="button", cx=300, cy=400)
+        btn_cancel = gui_installer.ControlInfo(name="Cancel", kind="button", cx=400, cy=400)
+        btn_back = gui_installer.ControlInfo(name="< &Back", kind="button", cx=200, cy=400)
+
+        best = gui_installer.pick_best_control([btn_cancel, btn_back, btn_next, cb])
+        self.assertIsNotNone(best)
+        self.assertEqual(best[0].name, cb.name)
+        self.assertEqual(best[1], "checkbox")
+
+        # Once checked, Next should be picked
+        cb.checked = True
+        best2 = gui_installer.pick_best_control([btn_cancel, btn_back, btn_next, cb])
+        self.assertIsNotNone(best2)
+        self.assertEqual(best2[0].name, btn_next.name)
+        self.assertEqual(best2[1], "next")
+
+        # German Finish button beats Next and avoids Abbrechen / Neu starten / Starten
+        de_controls = [
+            gui_installer.ControlInfo(name="Abbrechen", kind="button", cx=10, cy=10),
+            gui_installer.ControlInfo(name="PC neu starten", kind="button", cx=20, cy=10),
+            gui_installer.ControlInfo(name="App jetzt starten", kind="checkbox", cx=30, cy=10, checked=False),
+            gui_installer.ControlInfo(name="&Fertigstellen", kind="button", cx=40, cy=10),
+        ]
+        best_de = gui_installer.pick_best_control(de_controls)
+        self.assertIsNotNone(best_de)
+        self.assertEqual(best_de[0].name, "&Fertigstellen")
+        self.assertEqual(best_de[1], "finish")
+
+        # Inno Setup Install Mode dialog must pick user-scope ("for me" / "nur für Sie") over all-users
+        inno_de = [
+            gui_installer.ControlInfo(name="Installation für &alle Benutzer", kind="button", cx=100, cy=200),
+            gui_installer.ControlInfo(name="Installation nur für &Sie (empfohlen)", kind="button", cx=100, cy=140),
+            gui_installer.ControlInfo(name="Abbrechen", kind="button", cx=200, cy=300),
+        ]
+        best_inno_de = gui_installer.pick_best_control(inno_de)
+        self.assertIsNotNone(best_inno_de)
+        self.assertIn("Sie", best_inno_de[0].name)
+
+        inno_en = [
+            gui_installer.ControlInfo(name="Install for &all users", kind="button", cx=100, cy=200),
+            gui_installer.ControlInfo(name="Install for &me only (recommended)", kind="button", cx=100, cy=140),
+            gui_installer.ControlInfo(name="Cancel", kind="button", cx=200, cy=300),
+        ]
+        best_inno_en = gui_installer.pick_best_control(inno_en)
+        self.assertIsNotNone(best_inno_en)
+        self.assertIn("me only", best_inno_en[0].name)
+
+    def test_avoid_list_blocks_destructive_and_launch_controls(self) -> None:
+        from core import gui_installer
+
+        blocked = [
+            gui_installer.ControlInfo(name="Cancel", kind="button", cx=1, cy=1),
+            gui_installer.ControlInfo(name="Uninstall", kind="button", cx=1, cy=1),
+            gui_installer.ControlInfo(name="Restart Now", kind="button", cx=1, cy=1),
+            gui_installer.ControlInfo(name="No", kind="button", cx=1, cy=1),
+            gui_installer.ControlInfo(name="Launch Application", kind="checkbox", cx=1, cy=1, checked=False),
+            gui_installer.ControlInfo(name="Browse...", kind="button", cx=1, cy=1),
+        ]
+        for ctrl in blocked:
+            self.assertIsNone(gui_installer.classify_control(ctrl), msg=f"Should avoid {ctrl.name}")
+
+    def test_apps_catalog_schema_and_gui_entries(self) -> None:
+        import json
+
+        data = json.loads((WINFIX_DIR / "apps.json").read_text(encoding="utf-8"))
+        apps = data.get("apps", [])
+        self.assertEqual(len(apps), 63)
+
+        ids = [a["id"] for a in apps]
+        self.assertEqual(len(ids), len(set(ids)), "Duplicate app IDs in apps.json")
+
+        valid_methods = {"winget", "direct_url", "gui_installer"}
+        gui_apps = []
+        for a in apps:
+            self.assertIn("name", a)
+            self.assertIn("category", a)
+            self.assertIn(a["method"], valid_methods)
+            if a["method"] == "gui_installer":
+                gui_apps.append(a["id"])
+                self.assertTrue(
+                    a.get("direct_url") or a.get("web_url") or a.get("winget_id"),
+                    f"gui_installer app {a['id']} needs direct_url, winget_id, or web_url",
+                )
+        self.assertGreaterEqual(len(gui_apps), 4)
+        self.assertIn("oplus-connect", gui_apps)
+        self.assertIn("rustdesk", gui_apps)
+        self.assertIn("unigetui", gui_apps)
+        self.assertIn("faststone-viewer", gui_apps)
+
+    def test_new_actions_and_shortcuts(self) -> None:
+        self.assertEqual(len(actions.ADMIN_SHORTCUTS), 18)
+        self.assertEqual(len(actions.steps_show_wifi_passwords()), 1)
+        self.assertEqual(len(actions.steps_rebuild_search_index()), 1)
+        self.assertEqual(len(actions.steps_reset_store_cache()), 1)
+        self.assertEqual(len(actions.steps_chkdsk_readonly()), 1)
+        self.assertTrue(actions.steps_rebuild_search_index()[0].requires_admin)
+        self.assertTrue(actions.steps_chkdsk_readonly()[0].requires_admin)
+        self.assertFalse(actions.steps_reset_store_cache()[0].requires_admin)
+
+    def test_listening_ports_helper_runs(self) -> None:
+        logs: list[tuple[str, str]] = []
+        ok, msg = health.task_list_listening_ports(lambda lvl, m: logs.append((lvl, m)))
+        self.assertTrue(ok)
+        self.assertIn("port", msg.lower())
+
+
+class TestWinFixSecurityAndValidation(unittest.TestCase):
+    def test_uac_launcher_script_returns_nonzero_on_cancel(self) -> None:
+        logs: list[tuple[str, str]] = []
+        captured_launchers: list[str] = []
+
+        class _CancelledProc:
+            returncode = 1
+
+            def communicate(self):
+                return ("", "The operation was canceled by the user.")
+
+            def poll(self):
+                return self.returncode
+
+        def _fake_popen(cmd, **_kwargs):
+            captured_launchers.append(cmd[-1])
+            return _CancelledProc()
+
+        step = workers.ShellStep("ipconfig /flushdns", title="Flush", requires_admin=True)
+        with mock.patch.object(workers.subprocess, "Popen", side_effect=_fake_popen):
+            rc = workers._run_elevated_step(step, lambda lvl, msg: logs.append((lvl, msg)))
+
+        self.assertEqual(rc, 1)
+        self.assertEqual(len(captured_launchers), 1)
+        launcher = captured_launchers[0]
+        self.assertIn("try {", launcher)
+        self.assertIn("-ErrorAction Stop", launcher)
+        self.assertIn("if ($null -eq $p) { exit 1 }", launcher)
+        self.assertIn("} catch { Write-Error $_; exit 1 }", launcher)
+
+    def test_list_form_shell_step_runs_without_shell(self) -> None:
+        logs: list[tuple[str, str]] = []
+        seen_calls: list[tuple[object, bool]] = []
+
+        class _FakeProc:
+            stdout = ["hello from list\n"]
+
+            def wait(self) -> int:
+                return 0
+
+            def poll(self) -> int:
+                return 0
+
+        def _fake_popen(cmd, **kwargs):
+            seen_calls.append((cmd, kwargs.get("shell")))
+            return _FakeProc()
+
+        step = workers.ShellStep(["winget", "upgrade", "--all"], title="Upgrade")
+        with mock.patch.object(workers.subprocess, "Popen", side_effect=_fake_popen):
+            rc = workers.run_streaming_command(step, lambda lvl, msg: logs.append((lvl, msg)))
+
+        self.assertEqual(rc, 0)
+        self.assertEqual(seen_calls, [(["winget", "upgrade", "--all"], False)])
+        self.assertIn(("OUT", "hello from list"), logs)
+
+    def test_winget_id_validation_and_list_form_invocation(self) -> None:
+        from core import apps_manager
+
+        self.assertTrue(apps_manager.is_valid_winget_id("Mozilla.Firefox"))
+        self.assertTrue(apps_manager.is_valid_winget_id("Notepad++.Notepad++"))
+        self.assertTrue(apps_manager.is_valid_winget_id("7zip.7zip-beta_1"))
+        for bad_id in ["", "foo bar", 'id" & calc.exe', "pkg;rm -rf /", "a|b", "id$(whoami)"]:
+            self.assertFalse(apps_manager.is_valid_winget_id(bad_id), msg=f"Should reject {bad_id!r}")
+
+        logs: list[tuple[str, str]] = []
+        bad_app = {"name": "Evil", "winget_id": 'Bad" & calc.exe', "method": "winget"}
+        with (
+            mock.patch.object(apps_manager, "IS_WINDOWS", True),
+            mock.patch.object(apps_manager, "is_admin", return_value=True),
+            mock.patch.object(apps_manager, "run_streaming_command") as mock_run,
+        ):
+            ok, msg = apps_manager.task_install_app(bad_app, lambda l, m: logs.append((l, m)))
+            self.assertFalse(ok)
+            self.assertIn("Invalid winget_id", msg)
+            mock_run.assert_not_called()
+
+            good_app = {"name": "Firefox", "winget_id": "Mozilla.Firefox", "method": "winget"}
+            mock_run.return_value = 0
+            ok2, _ = apps_manager.task_install_app(good_app, lambda l, m: logs.append((l, m)))
+            self.assertTrue(ok2)
+            step_arg = mock_run.call_args[0][0]
+            self.assertIsInstance(step_arg.command, list)
+            self.assertEqual(step_arg.command[:4], ["winget", "install", "--id", "Mozilla.Firefox"])
+
+    def test_safe_dir_name_rejects_traversal_and_protects_uninstall(self) -> None:
+        from core import apps_manager
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            self.assertEqual(apps_manager._safe_dir_name("Notepad++", base), "Notepad++")
+            self.assertEqual(apps_manager._safe_dir_name("O+ Connect", base), "O+ Connect")
+            for bad_name in ["", "   ", ".", "..", "../escape", "..\\escape", "a/b", "a\\b", "C:\\Windows", "bad\x00name"]:
+                with self.assertRaises(ValueError, msg=f"Should reject {bad_name!r}"):
+                    apps_manager._safe_dir_name(bad_name, base)
+
+            logs: list[tuple[str, str]] = []
+            with (
+                mock.patch.object(apps_manager, "get_portable_apps_root", return_value=base),
+                mock.patch.object(apps_manager.shutil, "rmtree") as mock_rm,
+            ):
+                ok, msg = apps_manager.task_uninstall_app(
+                    {"name": "../victim", "winget_id": ""},
+                    lambda l, m: logs.append((l, m)),
+                )
+                self.assertFalse(ok)
+                self.assertIn("Unsafe", msg)
+                mock_rm.assert_not_called()
+
+    def test_url_scheme_validation_blocks_non_http(self) -> None:
+        from core import apps_manager
+
+        self.assertTrue(apps_manager.is_safe_http_url("https://example.com/app"))
+        self.assertTrue(apps_manager.is_safe_http_url("http://example.com"))
+        for bad_url in ["", "file:///etc/passwd", "javascript:alert(1)", "cmd.exe", "ms-msdt:/id", "https://"]:
+            self.assertFalse(apps_manager.is_safe_http_url(bad_url), msg=f"Should reject {bad_url!r}")
+
+        logs: list[tuple[str, str]] = []
+        ok, msg = apps_manager._open_fallback_webpage(
+            {"name": "BadApp", "web_url": "file:///C:/Windows/System32/calc.exe"},
+            lambda l, m: logs.append((l, m)),
+        )
+        self.assertFalse(ok)
+        self.assertIn("Blocked unsafe fallback URL", msg)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+

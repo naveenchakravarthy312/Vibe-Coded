@@ -334,3 +334,61 @@ def task_export_diagnostic_report(log: LogFn) -> tuple[bool, str]:
         except Exception as exc:
             log("WARN", f"Could not auto-open report: {exc}")
     return True, f"Exported report to {report_path.name}."
+
+
+def task_check_outdated_apps(log: LogFn) -> tuple[bool, str]:
+    """Check installed winget packages with available updates (read-only)."""
+    if not IS_WINDOWS:
+        return False, "winget requires Windows."
+    rc = run_streaming_command(
+        ShellStep(
+            "winget upgrade --disable-interactivity --accept-source-agreements",
+            title="Check Outdated Apps (winget upgrade)",
+        ),
+        log,
+    )
+    if rc == 0:
+        return True, "Outdated app check complete."
+    return False, f"winget upgrade check finished with exit code {rc}."
+
+
+def task_list_listening_ports(log: LogFn) -> tuple[bool, str]:
+    """List active listening TCP ports and their owning process names via psutil."""
+    rows: list[tuple[int, str, int | None, str]] = []
+    try:
+        conns = psutil.net_connections(kind="tcp")
+    except Exception as exc:
+        log("ERR", f"Could not query network connections: {exc}")
+        return False, f"Port scan failed: {exc}"
+
+    seen: set[tuple[str, int, int | None]] = set()
+    for c in conns:
+        if c.status != psutil.CONN_LISTEN or not c.laddr:
+            continue
+        ip = str(c.laddr.ip)
+        port = int(c.laddr.port)
+        pid = c.pid
+        key = (ip, port, pid)
+        if key in seen:
+            continue
+        seen.add(key)
+        proc_name = "System / Protected"
+        if pid:
+            try:
+                proc_name = psutil.Process(pid).name()
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                pass
+        rows.append((port, ip, pid, proc_name))
+
+    rows.sort(key=lambda item: (item[0], item[1]))
+    if not rows:
+        log("INFO", "No listening TCP ports found.")
+        return True, "No listening TCP ports found."
+
+    log("INFO", f"Found {len(rows)} listening TCP endpoints:")
+    for port, ip, pid, proc_name in rows[:40]:
+        pid_str = str(pid) if pid else "-"
+        log("OUT", f"TCP {ip}:{port:<5}  PID={pid_str:<7}  {proc_name}")
+    if len(rows) > 40:
+        log("INFO", f"... and {len(rows) - 40} more endpoints.")
+    return True, f"Listed {len(rows)} listening TCP ports."

@@ -81,13 +81,28 @@ def _try_fast_daemon_dispatch() -> int | None:
         if sys.platform == "win32":
             try:
                 import ctypes
+                from ctypes import wintypes
 
                 kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+                kernel32.OpenProcess.argtypes = [
+                    wintypes.DWORD,
+                    wintypes.BOOL,
+                    wintypes.DWORD,
+                ]
+                kernel32.OpenProcess.restype = wintypes.HANDLE
+                kernel32.GetExitCodeProcess.argtypes = [
+                    wintypes.HANDLE,
+                    ctypes.POINTER(wintypes.DWORD),
+                ]
+                kernel32.GetExitCodeProcess.restype = wintypes.BOOL
+                kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+                kernel32.CloseHandle.restype = wintypes.BOOL
+
                 handle = kernel32.OpenProcess(0x1000, False, int(pid))
                 if not handle:
                     return False
                 try:
-                    exit_code = ctypes.c_ulong(0)
+                    exit_code = wintypes.DWORD(0)
                     if kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)):
                         return int(exit_code.value) == 259  # STILL_ACTIVE
                     return False
@@ -2059,7 +2074,7 @@ class EphemeralPadWindow(QMainWindow):
             if key_str and key_str not in seen:
                 seen.add(key_str)
                 shortcut = QShortcut(seq, self)
-                shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
+                shortcut.setContext(Qt.ShortcutContext.WindowShortcut)
                 shortcut.activated.connect(callback)
 
     def _setup_shortcuts(self) -> None:
@@ -2144,6 +2159,7 @@ class EphemeralPadWindow(QMainWindow):
         else:
             self.setWindowFlags(Qt.WindowType.Window)
         self.setGeometry(geom)
+        self.unsetCursor()
         self.show()
         self._sync_win11_dwm()
         self.editor.setFocus()
@@ -2468,23 +2484,87 @@ def _handle_daemon_connection(
 
 def _run_daemon(app: QApplication) -> int:
     """Keep PyQt6 warm in the background on Windows 11 via authenticated loopback TCP."""
+    import tempfile
+
     app.setQuitOnLastWindowClosed(False)
     state_path = _get_daemon_state_path()
-    token = secrets.token_hex(16)
 
+    mutex_handle = None
+    mutex_kernel32 = None
+    if sys.platform == "win32":
+        try:
+            from ctypes import wintypes
+
+            mutex_kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
+            mutex_kernel32.CreateMutexW.argtypes = [
+                wintypes.LPVOID,
+                wintypes.BOOL,
+                wintypes.LPCWSTR,
+            ]
+            mutex_kernel32.CreateMutexW.restype = wintypes.HANDLE
+            mutex_kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+            mutex_kernel32.CloseHandle.restype = wintypes.BOOL
+            user_tag = "".join(
+                ch if ch.isalnum() or ch in "-_" else "_"
+                for ch in (os.environ.get("USERNAME") or "user")
+            )
+            mutex_name = f"Local\\Antigravity.Scratchpad.Daemon.{user_tag}"
+            mutex_handle = mutex_kernel32.CreateMutexW(None, False, mutex_name)
+            last_err = ctypes.get_last_error()
+            if not mutex_handle:
+                return 1
+            if last_err == 183:  # ERROR_ALREADY_EXISTS
+                mutex_kernel32.CloseHandle(mutex_handle)
+                return 0
+        except Exception:
+            mutex_handle = None
+            mutex_kernel32 = None
+
+    def _release_mutex() -> None:
+        nonlocal mutex_handle
+        if mutex_handle and mutex_kernel32 is not None:
+            try:
+                mutex_kernel32.CloseHandle(mutex_handle)
+            except Exception:
+                pass
+            mutex_handle = None
+
+    token = secrets.token_hex(16)
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
         server.bind(("127.0.0.1", 0))
         server.listen(16)
         server.setblocking(False)
         port = int(server.getsockname()[1])
-        with open(state_path, "w", encoding="utf-8") as fh:
-            json.dump({"port": port, "token": token, "pid": os.getpid()}, fh)
+        state_dir = os.path.dirname(state_path)
+        tmp_path: str | None = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                dir=state_dir,
+                prefix=".daemon-",
+                suffix=".tmp",
+                delete=False,
+            ) as fh:
+                tmp_path = fh.name
+                json.dump({"port": port, "token": token, "pid": os.getpid()}, fh)
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(tmp_path, state_path)
+            tmp_path = None
+        finally:
+            if tmp_path is not None:
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
     except OSError:
         try:
             server.close()
         except OSError:
             pass
+        _release_mutex()
         return 1
 
     active_windows: set[EphemeralPadWindow] = set()
@@ -2505,6 +2585,7 @@ def _run_daemon(app: QApplication) -> int:
             os.unlink(state_path)
         except OSError:
             pass
+        _release_mutex()
         app.quit()
 
     idle_timer.timeout.connect(_shutdown_daemon)
@@ -2572,6 +2653,7 @@ def _run_daemon(app: QApplication) -> int:
             os.unlink(state_path)
         except OSError:
             pass
+        _release_mutex()
 
 
 def main() -> int:
@@ -2589,11 +2671,8 @@ def main() -> int:
     app.setWindowIcon(load_app_icon())
     app.setCursorFlashTime(1000)
 
-    def commit_data_noop(manager) -> None:
-        manager.cancel()
-
-    app.commitDataRequest.connect(commit_data_noop)
-    app.saveStateRequest.connect(lambda manager: None)
+    app.commitDataRequest.connect(lambda _manager: None)
+    app.saveStateRequest.connect(lambda _manager: None)
 
     if "--daemon" in sys.argv[1:]:
         return _run_daemon(app)

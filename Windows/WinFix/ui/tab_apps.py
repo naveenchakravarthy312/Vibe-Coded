@@ -1,4 +1,4 @@
-"""Tab 2: App Installer & Updater (apps.json)."""
+"""Tab 2: App Installer & Updater (apps.json) with GUI Mouse Auto-Click Installer support."""
 
 from __future__ import annotations
 
@@ -11,9 +11,11 @@ from PyQt6.QtCore import QThread, pyqtSignal
 from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QFileDialog,
     QFrame,
     QGridLayout,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
     QLineEdit,
     QPushButton,
@@ -28,6 +30,7 @@ from ui.theme import PRIMARY_ACCENT, STATUS_AMBER, STATUS_GREEN, TEXT_MUTED
 
 _CATEGORY_ORDER = [
     "Browser",
+    "Communication",
     "Connectivity",
     "Office",
     "Utilities",
@@ -37,6 +40,44 @@ _CATEGORY_ORDER = [
     "Diagnostics & Admin Tools",
     "Dev & Runtimes",
 ]
+
+_PRESET_BUNDLES: dict[str, list[str]] = {
+    "Parent Laptop Essentials": [
+        "google-chrome",
+        "vlc",
+        "7zip",
+        "sumatrapdf",
+        "libreoffice",
+        "localsend",
+        "bitwarden",
+    ],
+    "Power User Pack": [
+        "flow-launcher",
+        "altsnap",
+        "quicklook",
+        "everything",
+        "powertoys",
+        "sharex",
+        "wiztree",
+        "nanazip",
+    ],
+    "Dev Workstation": [
+        "windows-terminal",
+        "powershell-7",
+        "git",
+        "vscode",
+        "python-312",
+        "notepadplusplus",
+        "winscp",
+        "putty",
+    ],
+    "Communication Pack": [
+        "discord",
+        "telegram",
+        "signal",
+        "zoom",
+    ],
+}
 
 
 class _DetectionWorker(QThread):
@@ -59,7 +100,7 @@ class _DetectionWorker(QThread):
 
 
 class AppsTab(QWidget):
-    """App Installer & Updater tab backed by apps.json with Non-Admin smart fallback."""
+    """App Installer & Updater tab backed by apps.json with Non-Admin & GUI Auto-Click support."""
 
     def __init__(self, run_callable_cb, parent=None):
         super().__init__(parent)
@@ -71,6 +112,7 @@ class AppsTab(QWidget):
         self._status_badges: dict[str, QLabel] = {}
         self._last_results: dict[str, bool] = {}
         self._detect_worker: _DetectionWorker | None = None
+        self._pending_redetect: bool = False
         self._build_ui()
         self.reload_catalog()
 
@@ -86,55 +128,80 @@ class AppsTab(QWidget):
         top_vbox.setContentsMargins(12, 10, 12, 10)
         top_vbox.setSpacing(8)
 
+        # Row 1: Main actions + GUI Auto-Clicker tools
         btn_row = QHBoxLayout()
-        btn_row.setSpacing(8)
+        btn_row.setSpacing(6)
 
         self.btn_install_checked = QPushButton("Install All Checked")
-        self.btn_install_checked.setObjectName("PrimaryButton")
+        self.btn_install_checked.setObjectName("SmallPrimary")
         self.btn_install_checked.clicked.connect(self._on_install_checked)
         btn_row.addWidget(self.btn_install_checked)
 
-        self.btn_upgrade_all = QPushButton("Upgrade All (winget upgrade --all)")
+        self.btn_upgrade_all = QPushButton("Upgrade All")
+        self.btn_upgrade_all.setObjectName("SmallButton")
+        self.btn_upgrade_all.setToolTip("Run winget upgrade --all")
         self.btn_upgrade_all.clicked.connect(self._on_upgrade_all)
         btn_row.addWidget(self.btn_upgrade_all)
 
-        self.btn_open_json = QPushButton("Open apps.json")
+        self.btn_gui_file = QPushButton("Auto-Click Setup (.exe)...")
+        self.btn_gui_file.setObjectName("SmallButton")
+        self.btn_gui_file.setToolTip("Launch any local .exe/.msi installer and click Next/Install/Finish with mouse automation")
+        self.btn_gui_file.clicked.connect(self._on_auto_click_local_file)
+        btn_row.addWidget(self.btn_gui_file)
+
+        self.btn_gui_open = QPushButton("Auto-Click Open Wizard")
+        self.btn_gui_open.setObjectName("SmallButton")
+        self.btn_gui_open.setToolTip("Attach WinFix's mouse auto-clicker to an already-open Setup/Install window")
+        self.btn_gui_open.clicked.connect(self._on_auto_click_open_wizard)
+        btn_row.addWidget(self.btn_gui_open)
+
+        self.btn_open_json = QPushButton("apps.json")
+        self.btn_open_json.setObjectName("SmallButton")
+        self.btn_open_json.setToolTip("Open active apps.json catalog")
         self.btn_open_json.clicked.connect(self._on_open_json)
         btn_row.addWidget(self.btn_open_json)
 
         self.btn_open_dl = QPushButton("Installers Folder")
+        self.btn_open_dl.setObjectName("SmallButton")
         self.btn_open_dl.setToolTip(r"Open %USERPROFILE%\Downloads\WinFix-Installers")
         self.btn_open_dl.clicked.connect(self._on_open_installers_dir)
         btn_row.addWidget(self.btn_open_dl)
 
-        self.btn_rescan = QPushButton("Rescan Installed")
+        self.btn_rescan = QPushButton("Rescan")
+        self.btn_rescan.setObjectName("SmallButton")
+        self.btn_rescan.setToolTip("Rescan installed applications")
         self.btn_rescan.clicked.connect(self.run_detection)
         btn_row.addWidget(self.btn_rescan)
 
         btn_row.addStretch(1)
         top_vbox.addLayout(btn_row)
 
-        # Filter & Search Row
+        # Row 2: Filter, Status, Preset Bundles & Search
         filter_row = QHBoxLayout()
-        filter_row.setSpacing(8)
-
-        lbl_cat = QLabel("Category:")
-        lbl_cat.setObjectName("MutedLabel")
-        filter_row.addWidget(lbl_cat)
+        filter_row.setSpacing(6)
 
         self.cmb_category = QComboBox()
+        self.cmb_category.setStyleSheet("min-width: 155px;")
         self.cmb_category.addItem("All Categories")
         self.cmb_category.currentIndexChanged.connect(self._rebuild_cards)
         filter_row.addWidget(self.cmb_category)
 
         self.cmb_status = QComboBox()
-        self.cmb_status.setStyleSheet("min-width: 120px;")
-        self.cmb_status.addItems(["All Status", "Installed", "Not Installed"])
+        self.cmb_status.setStyleSheet("min-width: 115px;")
+        self.cmb_status.addItems(["All Status", "Installed", "Not Installed", "GUI Auto-Click"])
         self.cmb_status.currentIndexChanged.connect(self._rebuild_cards)
         filter_row.addWidget(self.cmb_status)
 
+        self.cmb_preset = QComboBox()
+        self.cmb_preset.setStyleSheet("min-width: 150px;")
+        self.cmb_preset.addItem("Apply Preset...")
+        for preset_name in _PRESET_BUNDLES:
+            self.cmb_preset.addItem(preset_name)
+        self.cmb_preset.currentIndexChanged.connect(self._on_apply_preset)
+        filter_row.addWidget(self.cmb_preset)
+
         self.txt_search = QLineEdit()
-        self.txt_search.setPlaceholderText("Search apps by name, category, or winget ID...")
+        self.txt_search.setPlaceholderText("Search apps...")
         self.txt_search.textChanged.connect(self._rebuild_cards)
         filter_row.addWidget(self.txt_search, 1)
 
@@ -143,14 +210,14 @@ class AppsTab(QWidget):
         self.btn_select_visible.clicked.connect(lambda: self._set_visible_checked(True))
         filter_row.addWidget(self.btn_select_visible)
 
-        self.btn_clear_checked = QPushButton("Clear All")
+        self.btn_clear_checked = QPushButton("Clear")
         self.btn_clear_checked.setObjectName("SmallButton")
         self.btn_clear_checked.clicked.connect(self._clear_all_checked)
         filter_row.addWidget(self.btn_clear_checked)
 
         top_vbox.addLayout(filter_row)
 
-        # GitHub Raw URL Sync Row
+        # Row 3: GitHub Raw URL Sync
         sync_row = QHBoxLayout()
         sync_row.setSpacing(8)
         lbl_url = QLabel("GitHub Raw URL:")
@@ -162,6 +229,7 @@ class AppsTab(QWidget):
         sync_row.addWidget(self.txt_github_url, 1)
 
         self.btn_sync_github = QPushButton("Sync JSON from GitHub")
+        self.btn_sync_github.setObjectName("SmallButton")
         self.btn_sync_github.clicked.connect(self._on_sync_github)
         sync_row.addWidget(self.btn_sync_github)
         top_vbox.addLayout(sync_row)
@@ -196,9 +264,26 @@ class AppsTab(QWidget):
     def _update_checked_button_label(self) -> None:
         count = len(self._checked_ids)
         if count > 0:
-            self.btn_install_checked.setText(f"Install All Checked ({count})")
+            self.btn_install_checked.setText(f"Install Checked ({count})")
         else:
             self.btn_install_checked.setText("Install All Checked")
+
+    def _on_apply_preset(self, idx: int) -> None:
+        if idx <= 0:
+            return
+        preset_name = self.cmb_preset.itemText(idx)
+        ids = _PRESET_BUNDLES.get(preset_name, [])
+        valid_ids = {app.get("id", app.get("name", "")) for app in self._apps}
+        for app_id in ids:
+            if app_id in valid_ids:
+                self._checked_ids.add(app_id)
+                chk = self._checkboxes.get(app_id)
+                if chk is not None:
+                    chk.setChecked(True)
+        self._update_checked_button_label()
+        self.cmb_preset.blockSignals(True)
+        self.cmb_preset.setCurrentIndex(0)
+        self.cmb_preset.blockSignals(False)
 
     def reload_catalog(self) -> None:
         """Load apps.json (external override or bundled) and rebuild app cards."""
@@ -224,9 +309,9 @@ class AppsTab(QWidget):
 
         source_tag = "External Override" if is_external else "Bundled Default"
         mode_tag = (
-            "Admin Mode (system-wide winget)"
+            "Admin Mode (system-wide winget + GUI auto-click)"
             if is_admin()
-            else r"Non-Admin Smart Fallback (--scope user / %USERPROFILE%\Apps / Downloads\WinFix-Installers)"
+            else r"Non-Admin Smart Fallback (--scope user / %USERPROFILE%\Apps / GUI Auto-Click)"
         )
         self.lbl_catalog_info.setText(
             f"Catalog: {len(self._apps)} apps • {source_tag} ({active_path.name})  |  {mode_tag}"
@@ -240,6 +325,8 @@ class AppsTab(QWidget):
             item = layout.takeAt(0)
             w = item.widget()
             if w is not None:
+                w.hide()
+                w.setParent(None)
                 w.deleteLater()
             elif item.layout() is not None:
                 self._clear_layout(item.layout())
@@ -258,12 +345,15 @@ class AppsTab(QWidget):
                 continue
             if selected_status == "Not Installed" and self._last_results.get(app_id, False):
                 continue
+            if selected_status == "GUI Auto-Click" and app.get("method") != "gui_installer":
+                continue
             if query:
                 hay = " ".join(
                     [
                         str(app.get("name", "")),
                         str(app.get("category", "")),
                         str(app.get("winget_id", "")),
+                        str(app.get("method", "")),
                         str(app.get("description", "")),
                     ]
                 ).lower()
@@ -364,7 +454,9 @@ class AppsTab(QWidget):
         vbox.addLayout(top)
 
         # Meta tags: category + method + scope hint
-        if supports_user:
+        if method == "gui_installer":
+            scope_note = "GUI Mouse Auto-Click"
+        elif supports_user:
             scope_note = "User-Scope OK"
         elif has_portable:
             scope_note = "Portable / Installer"
@@ -385,10 +477,17 @@ class AppsTab(QWidget):
         # Buttons row
         btns = QHBoxLayout()
         btns.setSpacing(6)
-        btn_install = QPushButton("Install")
+        btn_install = QPushButton("Auto-Install (GUI)" if method == "gui_installer" else "Install")
         btn_install.setObjectName("SmallPrimary")
         btn_install.clicked.connect(lambda _=False, a=app: self._on_install_one(a))
         btns.addWidget(btn_install)
+
+        if method != "gui_installer":
+            btn_gui = QPushButton("GUI Auto")
+            btn_gui.setObjectName("SmallButton")
+            btn_gui.setToolTip("Download GUI installer & automatically click through Setup buttons with mouse")
+            btn_gui.clicked.connect(lambda _=False, a=app: self._on_gui_auto_one(a))
+            btns.addWidget(btn_gui)
 
         btn_dl = QPushButton("Get Installer")
         btn_dl.setObjectName("SmallButton")
@@ -431,19 +530,32 @@ class AppsTab(QWidget):
     def run_detection(self) -> None:
         """Launch async detection for all apps in the catalog."""
         if self._detect_worker and self._detect_worker.isRunning():
+            self._pending_redetect = True
             return
-        self._detect_worker = _DetectionWorker(self._apps, self)
-        self._detect_worker.detected_signal.connect(self._apply_detection_results)
-        self._detect_worker.start()
+        self._pending_redetect = False
+        worker = _DetectionWorker(list(self._apps), self)
+        self._detect_worker = worker
+        worker.detected_signal.connect(self._apply_detection_results)
+        worker.finished.connect(lambda w=worker: self._on_detection_worker_finished(w))
+        worker.finished.connect(worker.deleteLater)
+        worker.start()
+
+    def _on_detection_worker_finished(self, worker: _DetectionWorker) -> None:
+        if self._detect_worker is worker:
+            self._detect_worker = None
+        if self._pending_redetect:
+            self._pending_redetect = False
+            self.run_detection()
 
     def shutdown(self) -> None:
         """Wait for any running detection worker before closing."""
+        self._pending_redetect = False
         if self._detect_worker and self._detect_worker.isRunning():
             self._detect_worker.wait(5000)
 
     def _apply_detection_results(self, results: dict[str, bool], rebuild_if_filtered: bool = True) -> None:
         self._last_results = results
-        if rebuild_if_filtered and self.cmb_status.currentText() != "All Status":
+        if rebuild_if_filtered and self.cmb_status.currentText() in ("Installed", "Not Installed"):
             self._rebuild_cards()
             return
 
@@ -471,6 +583,44 @@ class AppsTab(QWidget):
         self._run_callable(
             f"Install {name}",
             lambda log, a=app: apps_manager.task_install_app(a, log),
+            on_done=lambda _ok, _msg: self.run_detection(),
+        )
+
+    def _on_gui_auto_one(self, app: dict[str, Any]) -> None:
+        name = app.get("name", "App")
+        self._run_callable(
+            f"GUI Auto-Install: {name}",
+            lambda log, a=app: apps_manager.task_install_gui_auto(a, log),
+            on_done=lambda _ok, _msg: self.run_detection(),
+        )
+
+    def _on_auto_click_local_file(self) -> None:
+        file_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Select Windows Installer (.exe / .msi)",
+            str(apps_manager.get_installers_download_dir()),
+            "Installers (*.exe *.msi);;All Files (*)",
+        )
+        if not file_path:
+            return
+        self._run_callable(
+            f"GUI Auto-Click: {Path(file_path).name}",
+            lambda log: apps_manager.task_automate_local_installer(file_path, log),
+            on_done=lambda _ok, _msg: self.run_detection(),
+        )
+
+    def _on_auto_click_open_wizard(self) -> None:
+        hint, ok = QInputDialog.getText(
+            self,
+            "Auto-Click Open Installer Window",
+            "Optional window title keywords (comma-separated, leave blank for any Setup/Install window):",
+            text="Setup, Install, Wizard",
+        )
+        if not ok:
+            return
+        self._run_callable(
+            "GUI Auto-Click Open Wizard",
+            lambda log: apps_manager.task_automate_open_window(hint, log),
             on_done=lambda _ok, _msg: self.run_detection(),
         )
 
@@ -534,6 +684,8 @@ class AppsTab(QWidget):
             subprocess.Popen(["xdg-open", str(dl_dir)])
 
     def _open_url(self, url: str) -> None:
+        if not apps_manager.is_safe_http_url(url):
+            return
         if IS_WINDOWS:
             os.startfile(url)  # type: ignore[attr-defined]
         else:

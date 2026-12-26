@@ -345,6 +345,91 @@ def steps_create_restore_point() -> list[ShellStep]:
     ]
 
 
+def steps_show_wifi_passwords() -> list[ShellStep]:
+    """Display saved Wi-Fi profile names and cleartext passwords via netsh wlan."""
+    ps_cmd = (
+        "$profiles = netsh wlan show profiles 2>&1 | Select-String ':\\s+(.+)$' | "
+        "ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() } | Where-Object { $_ }; "
+        "if (-not $profiles) { Write-Output 'No saved Wi-Fi profiles found (or no Wi-Fi adapter).'; exit 0 } "
+        "foreach ($p in $profiles) { "
+        "  $detail = netsh wlan show profile name=\"$p\" key=clear 2>&1; "
+        "  $keyLine = $detail | Select-String 'Key Content|Schlüsselinhalt' | Select-Object -First 1; "
+        "  $pw = if ($keyLine) { ($keyLine.ToString() -split ':', 2)[1].Trim() } else { '(None / Open / Enterprise)' }; "
+        "  Write-Output (\"{0,-28} Password: {1}\" -f $p, $pw) "
+        "}"
+    )
+    return [
+        ShellStep(
+            ps_cmd,
+            title="Show Saved Wi-Fi Passwords",
+            is_powershell=True,
+        )
+    ]
+
+
+def task_test_custom_host(host: str, port: int | None, log: LogFn) -> tuple[bool, str]:
+    """Resolve DNS, optionally test TCP port connectivity, and ping a custom host."""
+    target = host.strip()
+    if not target:
+        return False, "No host entered."
+
+    log("INFO", f"Resolving {target}...")
+    try:
+        infos = socket.getaddrinfo(target, port or 80, socket.AF_INET)
+        ips = sorted({info[4][0] for info in infos})
+        log("OK", f"DNS resolved {target} -> {', '.join(ips)}")
+    except Exception as exc:
+        log("ERR", f"DNS resolution failed for {target}: {exc}")
+
+    tcp_ok = True
+    if port is not None and port > 0:
+        log("INFO", f"Testing TCP connection to {target}:{port} ...")
+        try:
+            with socket.create_connection((target, port), timeout=5.0):
+                log("OK", f"TCP {target}:{port} is OPEN / reachable.")
+        except Exception as exc:
+            tcp_ok = False
+            log("ERR", f"TCP {target}:{port} failed: {exc}")
+
+    rc = run_streaming_command(ShellStep(f'ping -n 4 "{target}"', title=f"Ping {target}"), log)
+    if tcp_ok and rc == 0:
+        return True, f"{target} is reachable."
+    return False, f"Connectivity issues detected for {target}."
+
+
+def steps_rebuild_search_index() -> list[ShellStep]:
+    """Restart Windows Search service and trigger index recovery."""
+    ps_cmd = (
+        "Stop-Service -Name WSearch -Force -ErrorAction SilentlyContinue; "
+        "Set-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows Search' -Name 'SetupCompletedSuccessfully' -Value 0 -ErrorAction SilentlyContinue; "
+        "Start-Service -Name WSearch -ErrorAction Stop; "
+        "Get-Service -Name WSearch | Format-Table Name, Status -AutoSize; "
+        "Write-Output 'Windows Search service restarted and index rebuild scheduled.'"
+    )
+    return [
+        ShellStep(
+            ps_cmd,
+            title="Rebuild Windows Search Index",
+            requires_admin=True,
+            is_powershell=True,
+        )
+    ]
+
+
+def steps_reset_store_cache() -> list[ShellStep]:
+    """Clear Microsoft Store and App Installer cache via wsreset.exe."""
+    return [
+        ShellStep("wsreset.exe -i", title="Reset Microsoft Store Cache")
+    ]
+
+
+def steps_chkdsk_readonly() -> list[ShellStep]:
+    """Run read-only NTFS file system check on the Windows system drive (no reboot required)."""
+    return [
+        ShellStep("chkdsk %SystemDrive%", title="Check System Drive Health (Read-Only CHKDSK)", requires_admin=True)
+    ]
+
+
 def steps_dism_restore_health() -> list[ShellStep]:
     """Run DISM /Online /Cleanup-Image /RestoreHealth with elevation."""
     return [
@@ -533,6 +618,8 @@ _ADVERTISING_KEY = r"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo"
 _CONTENT_DELIVERY_KEY = r"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager"
 _PERSONALIZE_KEY = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
 _STICKY_KEYS_KEY = r"Control Panel\Accessibility\StickyKeys"
+_TASKBAR_DEV_KEY = r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings"
+_MOUSE_KEY = r"Control Panel\Mouse"
 
 
 def _reg_read_dword(subkey: str, name: str, default: int | None = None) -> int | None:
@@ -596,6 +683,8 @@ def get_tweak_states() -> dict[str, object]:
     sys_light = _reg_read_dword(_PERSONALIZE_KEY, "SystemUsesLightTheme", default=1)
     sticky_flags = _reg_read_sz(_STICKY_KEYS_KEY, "Flags", default="510")
     clock_secs = _reg_read_dword(_EXPLORER_ADV_KEY, "ShowSecondsInSystemClock", default=0)
+    end_task = _reg_read_dword(_TASKBAR_DEV_KEY, "TaskbarEndTask", default=0)
+    mouse_speed = _reg_read_sz(_MOUSE_KEY, "MouseSpeed", default="1")
 
     try:
         sticky_disabled = (int(sticky_flags) & 4) == 0
@@ -613,6 +702,8 @@ def get_tweak_states() -> dict[str, object]:
         "dark_mode": (apps_light == 0 and sys_light == 0),
         "disable_sticky_keys": sticky_disabled,
         "show_clock_seconds": clock_secs == 1,
+        "taskbar_end_task": end_task == 1,
+        "disable_mouse_accel": mouse_speed == "0",
     }
 
 
@@ -709,20 +800,20 @@ def task_set_text_scaling(percent: int, log: LogFn) -> tuple[bool, str]:
 
 # Strictly curated consumer bloat list; never touches Edge WebView2, Bluetooth, or ARM64 Prism dependencies.
 CONSUMER_BLOAT_IDS = [
-    ("TikTok", "BytedancePte.Ltd.TikTok"),
-    ("Clipchamp", "Clipchamp.Clipchamp"),
-    ("Microsoft News", "Microsoft.BingNews"),
-    ("Bing Weather", "Microsoft.BingWeather"),
-    ("Microsoft Solitaire Collection", "Microsoft.MicrosoftSolitaireCollection"),
-    ("Xbox App", "Microsoft.GamingApp"),
-    ("Xbox Game Bar", "Microsoft.XboxGamingOverlay"),
-    ("Movies & TV", "Microsoft.ZuneVideo"),
-    ("Microsoft Tips", "Microsoft.Getstarted"),
+    ("TikTok", "BytedancePte.Ltd.TikTok_6yccndn6064se"),
+    ("Clipchamp", "Clipchamp.Clipchamp_yxz26nhyzhsrt"),
+    ("Microsoft News", "Microsoft.BingNews_8wekyb3d8bbwe"),
+    ("Bing Weather", "Microsoft.BingWeather_8wekyb3d8bbwe"),
+    ("Microsoft Solitaire Collection", "Microsoft.MicrosoftSolitaireCollection_8wekyb3d8bbwe"),
+    ("Xbox App", "Microsoft.GamingApp_8wekyb3d8bbwe"),
+    ("Xbox Game Bar", "Microsoft.XboxGamingOverlay_8wekyb3d8bbwe"),
+    ("Movies & TV", "Microsoft.ZuneVideo_8wekyb3d8bbwe"),
+    ("Microsoft Tips", "Microsoft.Getstarted_8wekyb3d8bbwe"),
 ]
 
 
 def task_remove_consumer_bloat(log: LogFn) -> tuple[bool, str]:
-    """Run targeted winget uninstall for installed consumer bloat while preserving WebView2, Bluetooth, and Prism."""
+    """Run targeted winget uninstall (with Get-AppxPackage fallback) for installed consumer bloat while preserving WebView2, Bluetooth, and Prism."""
     if not IS_WINDOWS:
         return False, "Requires Windows."
 
@@ -744,15 +835,55 @@ def task_remove_consumer_bloat(log: LogFn) -> tuple[bool, str]:
 
     removed_count = 0
     for label, pkg_id in CONSUMER_BLOAT_IDS:
-        if installed_text and pkg_id.lower()[:16] not in installed_text:
-            log("INFO", f"Skipping {label} ({pkg_id}) — not installed.")
-            continue
-        cmd = (
-            f'winget uninstall --id "{pkg_id}" --exact --silent '
-            f"--accept-source-agreements"
+        appx_name = pkg_id.split("_", 1)[0]
+        winget_match = (
+            not installed_text
+            or pkg_id.lower()[:16] in installed_text
+            or appx_name.lower()[:16] in installed_text
         )
-        rc = run_streaming_command(ShellStep(cmd, title=f"Uninstall {label} ({pkg_id})"), log)
-        if rc == 0:
+
+        removed = False
+        if winget_match:
+            rc = run_streaming_command(
+                ShellStep(
+                    [
+                        "winget",
+                        "uninstall",
+                        "--id",
+                        pkg_id,
+                        "--exact",
+                        "--silent",
+                        "--accept-source-agreements",
+                    ],
+                    title=f"Uninstall {label} ({pkg_id})",
+                ),
+                log,
+            )
+            if rc == 0:
+                removed = True
+
+        if not removed:
+            ps_name = appx_name.replace("'", "''")
+            ps_cmd = (
+                f"$pkgs = @(Get-AppxPackage -Name '{ps_name}' -ErrorAction SilentlyContinue); "
+                f"if ($pkgs.Count -eq 0) {{ exit 2 }}; "
+                f"$pkgs | Remove-AppxPackage -ErrorAction Stop; "
+                f"Write-Output 'Removed AppX package {ps_name}.'"
+            )
+            ps_rc = run_streaming_command(
+                ShellStep(
+                    ps_cmd,
+                    title=f"Remove AppX {label} ({appx_name})",
+                    is_powershell=True,
+                ),
+                log,
+            )
+            if ps_rc == 0:
+                removed = True
+            elif ps_rc == 2:
+                log("INFO", f"Skipping {label} ({appx_name}) — not installed.")
+
+        if removed:
             removed_count += 1
 
     return True, f"Consumer bloat cleanup finished ({removed_count} packages removed)."
@@ -841,6 +972,34 @@ def task_toggle_clock_seconds(show: bool, log: LogFn) -> tuple[bool, str]:
     return True, f"Taskbar Clock Seconds {'Enabled' if show else 'Disabled'}."
 
 
+def task_toggle_taskbar_end_task(enable: bool, log: LogFn) -> tuple[bool, str]:
+    """Enable or disable the Windows 11 taskbar right-click 'End task' developer option."""
+    if not IS_WINDOWS:
+        return False, "Registry tweaks require Windows."
+    val = 1 if enable else 0
+    _reg_write_dword(_TASKBAR_DEV_KEY, "TaskbarEndTask", val)
+    _notify_shell_settings_changed()
+    log("OK", f"Set TaskbarDeveloperSettings\\TaskbarEndTask = {val}")
+    return True, f"Taskbar Right-Click End Task {'Enabled' if enable else 'Disabled'}."
+
+
+def task_toggle_disable_mouse_accel(disable: bool, log: LogFn) -> tuple[bool, str]:
+    """Disable or restore Windows Enhance Pointer Precision (mouse acceleration)."""
+    if not IS_WINDOWS:
+        return False, "Registry tweaks require Windows."
+    if disable:
+        _reg_write_sz(_MOUSE_KEY, "MouseSpeed", "0")
+        _reg_write_sz(_MOUSE_KEY, "MouseThreshold1", "0")
+        _reg_write_sz(_MOUSE_KEY, "MouseThreshold2", "0")
+    else:
+        _reg_write_sz(_MOUSE_KEY, "MouseSpeed", "1")
+        _reg_write_sz(_MOUSE_KEY, "MouseThreshold1", "6")
+        _reg_write_sz(_MOUSE_KEY, "MouseThreshold2", "10")
+    _notify_shell_settings_changed()
+    log("OK", f"Mouse acceleration {'disabled (0/0/0)' if disable else 'restored (1/6/10)'}.")
+    return True, f"Disable Mouse Acceleration {'Enabled' if disable else 'Disabled'}."
+
+
 # ---------------------------------------------------------------------------
 # Tab 4: Windows Admin Shortcuts
 # ---------------------------------------------------------------------------
@@ -856,6 +1015,12 @@ ADMIN_SHORTCUTS: list[dict[str, str]] = [
     {"id": "eventvwr", "label": "Event Viewer", "cmd": "eventvwr.msc", "desc": "System crash & driver error logs"},
     {"id": "diskmgmt", "label": "Disk Management", "cmd": "diskmgmt.msc", "desc": "Partitions, USB drives & volumes"},
     {"id": "resmon", "label": "Resource Monitor", "cmd": "resmon.exe", "desc": "Live disk, network & handle activity"},
+    {"id": "reliability", "label": "Reliability Monitor", "cmd": "perfmon /rel", "desc": "Visual timeline of crashes & updates"},
+    {"id": "msinfo32", "label": "System Information", "cmd": "msinfo32.exe", "desc": "Full BIOS, motherboard & driver inventory"},
+    {"id": "firewall", "label": "Windows Firewall", "cmd": "wf.msc", "desc": "Inbound & outbound firewall rules"},
+    {"id": "envvars", "label": "Environment Variables", "cmd": "rundll32 sysdm.cpl,EditEnvironmentVariables", "desc": "Edit user & system PATH variables"},
+    {"id": "sound", "label": "Sound Settings", "cmd": "mmsys.cpl", "desc": "Classic playback & microphone devices"},
+    {"id": "power", "label": "Power Options", "cmd": "powercfg.cpl", "desc": "Sleep, lid & power plan settings"},
     {"id": "regedit", "label": "Registry Editor", "cmd": "regedit.exe", "desc": "Open Windows Registry"},
     {"id": "admin_ps", "label": "Open Admin PowerShell", "cmd": "powershell.exe", "desc": "Elevated PowerShell console"},
 ]
@@ -884,7 +1049,8 @@ def launch_admin_shortcut(shortcut_id: str, log: LogFn) -> None:
             log("OK", f"Opened {cmd}")
         else:
             subprocess.Popen(
-                ["cmd.exe", "/c", "start", "", cmd],
+                f'start "" {cmd}',
+                shell=True,
                 creationflags=CREATE_NO_WINDOW,
             )
             log("OK", f"Launched {cmd}")

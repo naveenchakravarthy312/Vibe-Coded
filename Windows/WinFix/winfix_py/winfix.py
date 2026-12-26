@@ -45,10 +45,13 @@ from winfix_core import (
     build_winget_uninstall_cmd,
     collect_telemetry,
     detect_installed_apps,
+    is_valid_winget_id,
     load_apps_catalog,
     read_tweak_states,
     relaunch_as_admin,
+    remove_portable_app_folder,
     resolve_apps_json_path,
+    sanitize_portable_folder,
     set_ads_telemetry_disabled,
     set_classic_context_menu,
     set_hide_start_recommendations,
@@ -449,8 +452,20 @@ class WinFixWindow(QMainWindow):
                         lambda: self._run_admin_or_elevate(
                             "Fix O+ Connect Firewall",
                             "powershell.exe",
-                            '-NoProfile -Command "New-NetFirewallRule -DisplayName \'O+ Connect (Private In)\' -Direction Inbound -Profile Private -Action Allow -ErrorAction SilentlyContinue; '
-                            'New-NetFirewallRule -DisplayName \'O+ Connect (Private Out)\' -Direction Outbound -Profile Private -Action Allow -ErrorAction SilentlyContinue"',
+                            '-NoProfile -Command "'
+                            "$candidates = @(\\\"$env:ProgramFiles\\O+ Connect\\O+ Connect.exe\\\", "
+                            "\\\"$env:ProgramFiles\\OPPO\\O+ Connect\\O+ Connect.exe\\\", "
+                            "\\\"$env:LocalAppData\\Programs\\O+ Connect\\O+ Connect.exe\\\"); "
+                            "$exe = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1; "
+                            "if ($exe) { "
+                            "netsh advfirewall firewall delete rule name=\\\"WinFix - O+ Connect In\\\" 2>$null | Out-Null; "
+                            "netsh advfirewall firewall delete rule name=\\\"WinFix - O+ Connect Out\\\" 2>$null | Out-Null; "
+                            "netsh advfirewall firewall add rule name=\\\"WinFix - O+ Connect In\\\" dir=in action=allow program=\\\"$exe\\\" enable=yes profile=private; "
+                            "netsh advfirewall firewall add rule name=\\\"WinFix - O+ Connect Out\\\" dir=out action=allow program=\\\"$exe\\\" enable=yes profile=private; "
+                            "} else { "
+                            "netsh advfirewall firewall delete rule name=\\\"WinFix - O+ Connect Discovery In\\\" 2>$null | Out-Null; "
+                            "netsh advfirewall firewall add rule name=\\\"WinFix - O+ Connect Discovery In\\\" dir=in action=allow protocol=UDP localport=5353 profile=private enable=yes; "
+                            '}"',
                         ),
                     ),
                 ],
@@ -857,6 +872,16 @@ class WinFixWindow(QMainWindow):
     # Action Handlers & Worker Execution
     # ------------------------------------------------------------------
 
+    def _track_worker(self, worker: Any) -> None:
+        self.active_workers.append(worker)
+
+        def _cleanup(w: Any = worker) -> None:
+            if w in self.active_workers:
+                self.active_workers.remove(w)
+            w.deleteLater()
+
+        worker.finished.connect(_cleanup)
+
     def _run_commands(self, label: str, commands: List[tuple], on_done: Optional[Any] = None) -> None:
         self.log_status_lbl.setText(f"Running: {label}...")
         worker = CommandWorker(label, commands, self)
@@ -866,13 +891,11 @@ class WinFixWindow(QMainWindow):
             kind = "exit-ok" if code == 0 else "exit-err"
             self._log_line(kind, f"[EXIT {code}] {done_label}")
             self.log_status_lbl.setText(f"Last: {done_label} (exit {code})")
-            if worker in self.active_workers:
-                self.active_workers.remove(worker)
             if on_done:
                 on_done(code)
 
         worker.finished_with_code.connect(_finished)
-        self.active_workers.append(worker)
+        self._track_worker(worker)
         worker.start()
 
     def _run_admin_or_elevate(self, label: str, exe: str, params: str, on_done: Optional[Any] = None) -> None:
@@ -916,7 +939,7 @@ class WinFixWindow(QMainWindow):
     def _refresh_installed_apps_async(self) -> None:
         worker = FunctionWorker(lambda: detect_installed_apps(self.apps_catalog), self)
         worker.result_ready.connect(self._on_apps_detected)
-        self.active_workers.append(worker)
+        self._track_worker(worker)
         worker.start()
 
     def _on_apps_detected(self, mapping: Dict[str, bool]) -> None:
@@ -926,9 +949,15 @@ class WinFixWindow(QMainWindow):
     def _install_single_app(self, app: Dict[str, Any]) -> None:
         method = app.get("method", "winget")
         name = str(app.get("name", "App"))
-        if method == "direct_url" or (not app.get("winget_id") and app.get("portable_url")):
+        winget_id = str(app.get("winget_id") or "").strip()
+        if method == "direct_url" or (not winget_id and app.get("portable_url")):
             url = str(app.get("portable_url", ""))
-            folder = str(app.get("portable_folder") or name.replace(" ", ""))
+            raw_folder = str(app.get("portable_folder") or name.replace(" ", ""))
+            try:
+                folder = sanitize_portable_folder(raw_folder)
+            except ValueError as exc:
+                self._log_line("stderr", f"Install blocked for {name}: {exc}")
+                return
             worker = PortableDownloadWorker(name, url, folder, self)
             worker.line_emitted.connect(self._log_line)
             worker.finished_with_code.connect(
@@ -937,10 +966,13 @@ class WinFixWindow(QMainWindow):
                     self._refresh_installed_apps_async(),
                 )
             )
-            self.active_workers.append(worker)
+            self._track_worker(worker)
             worker.start()
         else:
-            cmd = build_winget_install_cmd(str(app["winget_id"]), self.telemetry.is_admin)
+            if not winget_id or not is_valid_winget_id(winget_id):
+                self._log_line("stderr", f"Cannot install {name}: missing or invalid winget_id ({winget_id!r}).")
+                return
+            cmd = build_winget_install_cmd(winget_id, self.telemetry.is_admin)
             self._run_commands(
                 f"Install {name}",
                 [(" ".join(cmd), cmd, False)],
@@ -949,21 +981,36 @@ class WinFixWindow(QMainWindow):
 
     def _uninstall_single_app(self, app: Dict[str, Any]) -> None:
         name = str(app.get("name", "App"))
-        if app.get("winget_id"):
-            cmd = build_winget_uninstall_cmd(str(app["winget_id"]), self.telemetry.is_admin)
+        winget_id = str(app.get("winget_id") or "").strip()
+        if winget_id:
+            if not is_valid_winget_id(winget_id):
+                self._log_line("stderr", f"Cannot uninstall {name}: invalid winget_id ({winget_id!r}).")
+                return
+            cmd = build_winget_uninstall_cmd(winget_id, self.telemetry.is_admin)
             self._run_commands(
                 f"Uninstall {name}",
                 [(" ".join(cmd), cmd, False)],
                 on_done=lambda _c: self._refresh_installed_apps_async(),
             )
         else:
-            folder = str(app.get("portable_folder") or name.replace(" ", ""))
-            ps = f"Remove-Item -Recurse -Force -ErrorAction SilentlyContinue \"$env:USERPROFILE\\Apps\\{folder}\""
-            self._run_commands(
-                f"Uninstall {name}",
-                [(ps, ["powershell", "-NoProfile", "-Command", ps], False)],
-                on_done=lambda _c: self._refresh_installed_apps_async(),
+            raw_folder = str(app.get("portable_folder") or name.replace(" ", ""))
+            try:
+                safe_folder = sanitize_portable_folder(raw_folder)
+            except ValueError as exc:
+                self._log_line("stderr", f"Uninstall blocked for {name}: {exc}")
+                return
+            worker = FunctionWorker(lambda f=safe_folder: remove_portable_app_folder(f), self)
+            worker.result_ready.connect(
+                lambda msg: (
+                    self._log_line("exit-ok", f"[EXIT 0] {msg}"),
+                    self._refresh_installed_apps_async(),
+                )
             )
+            worker.error_occurred.connect(
+                lambda err: self._log_line("stderr", f"Uninstall failed for {name}: {err}")
+            )
+            self._track_worker(worker)
+            worker.start()
 
     def _install_all_checked(self) -> None:
         selected = [
@@ -979,8 +1026,6 @@ class WinFixWindow(QMainWindow):
 
     def _upgrade_all_apps(self) -> None:
         cmd = ["winget", "upgrade", "--all", "--accept-package-agreements", "--accept-source-agreements"]
-        if not self.telemetry.is_admin:
-            cmd.extend(["--scope", "user"])
         self._run_commands("Upgrade All Apps", [(" ".join(cmd), cmd, False)])
 
     def _sync_json_github(self) -> None:
@@ -999,7 +1044,7 @@ class WinFixWindow(QMainWindow):
             )
         )
         worker.error_occurred.connect(lambda err: self._log_line("stderr", f"GitHub sync failed: {err}"))
-        self.active_workers.append(worker)
+        self._track_worker(worker)
         worker.start()
 
     def _open_apps_json(self) -> None:
@@ -1071,6 +1116,12 @@ class WinFixWindow(QMainWindow):
             self._log_line("exit-ok", f"[EXIT 0] Launched {label} ({target}).")
         except Exception as exc:
             self._log_line("stderr", f"Failed to launch {target}: {exc}")
+
+    def closeEvent(self, event: Any) -> None:
+        for worker in list(self.active_workers):
+            if worker.isRunning():
+                worker.wait(3000)
+        event.accept()
 
 
 def main() -> int:

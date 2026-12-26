@@ -697,6 +697,456 @@
         "%LocalAppData%\\Obsidian\\Obsidian.exe",
         "%ProgramFiles%\\Obsidian\\Obsidian.exe"
       ]
+    },
+    {
+      "id": "oplus-connect",
+      "name": "O+ Connect",
+      "category": "Connectivity",
+      "method": "gui_installer",
+      "winget_id": null,
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://connect.oppo.com/",
+      "exe_name": "O+ Connect.exe",
+      "supports_user_scope": true,
+      "arm64_native": false,
+      "description": "OPPO / OnePlus phone-to-PC sync and file transfer (GUI wizard installer).",
+      "gui_installer": {
+        "window_title_match": ["O+ Connect", "OConnect", "OPPO", "Setup", "Install"]
+      },
+      "detect_paths": [
+        "%ProgramFiles%\\O+ Connect\\O+ Connect.exe",
+        "%ProgramFiles%\\OPPO\\O+ Connect\\O+ Connect.exe",
+        "%LocalAppData%\\Programs\\O+ Connect\\O+ Connect.exe"
+      ]
+    },
+    {
+      "id": "tailscale",
+      "name": "Tailscale",
+      "category": "Connectivity",
+      "method": "winget",
+      "winget_id": "Tailscale.Tailscale",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://tailscale.com/",
+      "exe_name": "tailscale-ipn.exe",
+      "supports_user_scope": false,
+      "arm64_native": true,
+      "description": "Zero-config WireGuard mesh VPN for secure remote access to family PCs.",
+      "detect_paths": [
+        "%ProgramFiles%\\Tailscale\\tailscale-ipn.exe"
+      ]
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "category": "Communication",
+      "method": "winget",
+      "winget_id": "Discord.Discord",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://discord.com/",
+      "exe_name": "Discord.exe",
+      "supports_user_scope": true,
+      "arm64_native": true,
+      "description": "Voice, video, and text chat with screen sharing for support calls.",
+      "detect_paths": [
+        "%LocalAppData%\\Discord\\Update.exe"
+      ]
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram Desktop",
+      "category": "Communication",
+      "method": "winget",
+      "winget_id": "Telegram.TelegramDesktop",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://desktop.telegram.org/",
+      "exe_name": "Telegram.exe",
+      "supports_user_scope": true,
+      "arm64_native": true,
+      "description": "Fast, cloud-synced desktop messaging and large file sharing client.",
+      "detect_paths": [
+        "%APPDATA%\\Telegram Desktop\\Telegram.exe",
+        "%ProgramFiles%\\Telegram Desktop\\Telegram.exe"
+      ]
+    },
+    {
+      "id": "signal",
+      "name": "Signal Desktop",
+      "category": "Communication",
+      "method": "winget",
+      "winget_id": "OpenWhisperSystems.Signal",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://signal.org/",
+      "exe_name": "Signal.exe",
+      "supports_user_scope": true,
+      "arm64_native": true,
+      "description": "End-to-end encrypted private messaging and calling desktop app.",
+      "detect_paths": [
+        "%LocalAppData%\\Programs\\signal-desktop\\Signal.exe"
+      ]
+    },
+    {
+      "id": "zoom",
+      "name": "Zoom Workplace",
+      "category": "Communication",
+      "method": "winget",
+      "winget_id": "Zoom.Zoom",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://zoom.us/download",
+      "exe_name": "Zoom.exe",
+      "supports_user_scope": true,
+      "arm64_native": true,
+      "description": "Video conferencing and remote screen-sharing client.",
+      "detect_paths": [
+        "%APPDATA%\\Zoom\\bin\\Zoom.exe",
+        "%ProgramFiles%\\Zoom\\bin\\Zoom.exe"
+      ]
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "category": "Office",
+      "method": "winget",
+      "winget_id": "Notion.Notion",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://www.notion.so/desktop",
+      "exe_name": "Notion.exe",
+      "supports_user_scope": true,
+      "arm64_native": true,
+      "description": "All-in-one workspace for notes, docs, and project organization.",
+      "detect_paths": [
+        "%LocalAppData%\\Programs\\Notion\\Notion.exe"
+      ]
+    },
+    {
+      "id": "anki",
+      "name": "Anki",
+      "category": "Office",
+      "method": "winget",
+      "winget_id": "Anki.Anki",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://apps.ankiweb.net/",
+      "exe_name": "anki.exe",
+      "supports_user_scope": true,
+      "arm64_native": false,
+      "description": "Powerful spaced-repetition flashcard study tool.",
+      "detect_paths": [
+        "%LocalAppData%\\Programs\\Anki\\anki.exe",
+        "%ProgramFiles%\\Anki\\anki.exe"
+      ]
+    },
+    {
+      "id": "nanazip",
+      "name": "NanaZip",
+      "category": "Utilities",
+      "method": "winget",
+      "winget_id": "M2Team.NanaZip",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://github.com/M2Team/NanaZip",
+      "exe_name": "NanaZipG.exe",
+      "supports_user_scope": true,
+      "arm64_native": true,
+      "description": "Modern 7-Zip fork with native Windows 11 right-click context menu integration.",
+      "detect_paths": [
+        "%LocalAppData%\\Microsoft\\WindowsApps\\NanaZip.exe"
+      ]
+    },
+    {
+      "id": "unigetui",
+      "name": "UniGetUI (WingetUI)",
+      "category": "Utilities",
+      "method": "gui_installer",
+      "winget_id": null,
+      "direct_url": "https://github.com/marticliment/UniGetUI/releases/latest",
+      "portable_url": null,
+      "web_url": "https://www.marticliment.com/unigetui/",
+      "exe_name": "UniGetUI.exe",
+      "supports_user_scope": true,
+      "arm64_native": true,
+      "description": "Unified GUI package manager for Winget, Scoop, Chocolatey, and Pip (GUI Auto-Click).",
+      "gui_installer": {
+        "window_title_match": ["UniGetUI", "WingetUI", "Setup"]
+      },
+      "detect_paths": [
+        "%LocalAppData%\\Programs\\UniGetUI\\UniGetUI.exe",
+        "%ProgramFiles%\\UniGetUI\\UniGetUI.exe"
+      ]
+    },
+    {
+      "id": "treesize-free",
+      "name": "TreeSize Free",
+      "category": "Utilities",
+      "method": "winget",
+      "winget_id": "JAMSoftware.TreeSize.Free",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://www.jam-software.com/treesize_free",
+      "exe_name": "TreeSizeFree.exe",
+      "supports_user_scope": false,
+      "arm64_native": true,
+      "description": "Visual folder size scanner for locating space-hungry directories.",
+      "detect_paths": [
+        "%ProgramFiles%\\JAM Software\\TreeSize Free\\TreeSizeFree.exe",
+        "%ProgramFiles(x86)%\\JAM Software\\TreeSize Free\\TreeSizeFree.exe"
+      ]
+    },
+    {
+      "id": "qbittorrent",
+      "name": "qBittorrent",
+      "category": "Utilities",
+      "method": "winget",
+      "winget_id": "qBittorrent.qBittorrent",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://www.qbittorrent.org/",
+      "exe_name": "qbittorrent.exe",
+      "supports_user_scope": false,
+      "arm64_native": true,
+      "description": "Clean, ad-free open-source BitTorrent client for Linux ISOs and large downloads.",
+      "detect_paths": [
+        "%ProgramFiles%\\qBittorrent\\qbittorrent.exe"
+      ]
+    },
+    {
+      "id": "greenshot",
+      "name": "Greenshot",
+      "category": "Power Tools",
+      "method": "winget",
+      "winget_id": "Greenshot.Greenshot",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://getgreenshot.org/",
+      "exe_name": "Greenshot.exe",
+      "supports_user_scope": false,
+      "arm64_native": false,
+      "description": "Lightweight screenshot capture and annotation tool.",
+      "detect_paths": [
+        "%ProgramFiles%\\Greenshot\\Greenshot.exe"
+      ]
+    },
+    {
+      "id": "faststone-viewer",
+      "name": "FastStone Image Viewer",
+      "category": "Media & Creativity",
+      "method": "gui_installer",
+      "winget_id": "FastStone.Viewer",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://www.faststone.org/FSViewerDetail.htm",
+      "exe_name": "FSViewer.exe",
+      "supports_user_scope": false,
+      "arm64_native": false,
+      "description": "Fast photo browser, batch resizer, and converter (GUI Mouse Auto-Click installer).",
+      "gui_installer": {
+        "window_title_match": ["FastStone", "Setup"]
+      },
+      "detect_paths": [
+        "%ProgramFiles(x86)%\\FastStone Image Viewer\\FSViewer.exe",
+        "%ProgramFiles%\\FastStone Image Viewer\\FSViewer.exe"
+      ]
+    },
+    {
+      "id": "obs-studio",
+      "name": "OBS Studio",
+      "category": "Media & Creativity",
+      "method": "winget",
+      "winget_id": "OBSProject.OBSStudio",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://obsproject.com/",
+      "exe_name": "obs64.exe",
+      "supports_user_scope": false,
+      "arm64_native": true,
+      "description": "Open-source screen recording and live streaming studio.",
+      "detect_paths": [
+        "%ProgramFiles%\\obs-studio\\bin\\64bit\\obs64.exe"
+      ]
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "category": "Media & Creativity",
+      "method": "winget",
+      "winget_id": "Spotify.Spotify",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://www.spotify.com/download/windows/",
+      "exe_name": "Spotify.exe",
+      "supports_user_scope": true,
+      "arm64_native": true,
+      "description": "Music and podcast streaming desktop client.",
+      "detect_paths": [
+        "%APPDATA%\\Spotify\\Spotify.exe"
+      ]
+    },
+    {
+      "id": "paintdotnet",
+      "name": "Paint.NET",
+      "category": "Media & Creativity",
+      "method": "winget",
+      "winget_id": "dotPDN.PaintDotNet",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://www.getpaint.net/",
+      "exe_name": "paintdotnet.exe",
+      "supports_user_scope": false,
+      "arm64_native": true,
+      "description": "Fast, intuitive Windows layer-based photo and graphics editor.",
+      "detect_paths": [
+        "%ProgramFiles%\\paint.net\\paintdotnet.exe"
+      ]
+    },
+    {
+      "id": "inkscape",
+      "name": "Inkscape",
+      "category": "Media & Creativity",
+      "method": "winget",
+      "winget_id": "Inkscape.Inkscape",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://inkscape.org/",
+      "exe_name": "inkscape.exe",
+      "supports_user_scope": false,
+      "arm64_native": true,
+      "description": "Professional open-source SVG vector graphics editor.",
+      "detect_paths": [
+        "%ProgramFiles%\\Inkscape\\bin\\inkscape.exe"
+      ]
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "category": "Media & Creativity",
+      "method": "winget",
+      "winget_id": "BlenderFoundation.Blender",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://www.blender.org/",
+      "exe_name": "blender.exe",
+      "supports_user_scope": false,
+      "arm64_native": true,
+      "description": "Open-source 3D modeling, animation, rendering, and video editing suite.",
+      "detect_paths": [
+        "%ProgramFiles%\\Blender Foundation\\Blender 4.3\\blender.exe",
+        "%ProgramFiles%\\Blender Foundation\\Blender 4.2\\blender.exe"
+      ]
+    },
+    {
+      "id": "steam",
+      "name": "Steam",
+      "category": "Media & Creativity",
+      "method": "winget",
+      "winget_id": "Valve.Steam",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://store.steampowered.com/about/",
+      "exe_name": "steam.exe",
+      "supports_user_scope": false,
+      "arm64_native": false,
+      "description": "PC gaming library and launcher platform.",
+      "detect_paths": [
+        "%ProgramFiles(x86)%\\Steam\\steam.exe",
+        "%ProgramFiles%\\Steam\\steam.exe"
+      ]
+    },
+    {
+      "id": "rustdesk",
+      "name": "RustDesk",
+      "category": "Security & Remote Support",
+      "method": "gui_installer",
+      "winget_id": null,
+      "direct_url": "https://github.com/rustdesk/rustdesk/releases/latest",
+      "portable_url": null,
+      "web_url": "https://rustdesk.com/",
+      "exe_name": "rustdesk.exe",
+      "supports_user_scope": true,
+      "arm64_native": true,
+      "description": "Open-source self-hostable remote desktop support tool (GUI Auto-Click installer).",
+      "gui_installer": {
+        "window_title_match": ["RustDesk", "Setup"]
+      },
+      "detect_paths": [
+        "%ProgramFiles%\\RustDesk\\rustdesk.exe",
+        "%USERPROFILE%\\Apps\\RustDesk\\rustdesk.exe"
+      ]
+    },
+    {
+      "id": "veracrypt",
+      "name": "VeraCrypt",
+      "category": "Security & Remote Support",
+      "method": "winget",
+      "winget_id": "IDRIX.VeraCrypt",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://veracrypt.fr/",
+      "exe_name": "VeraCrypt.exe",
+      "supports_user_scope": false,
+      "arm64_native": true,
+      "description": "Open-source disk and encrypted container utility for sensitive backups.",
+      "detect_paths": [
+        "%ProgramFiles%\\VeraCrypt\\VeraCrypt.exe"
+      ]
+    },
+    {
+      "id": "process-explorer",
+      "name": "Sysinternals Process Explorer",
+      "category": "Diagnostics & Admin Tools",
+      "method": "winget",
+      "winget_id": "Microsoft.Sysinternals.ProcessExplorer",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://learn.microsoft.com/sysinternals/downloads/process-explorer",
+      "exe_name": "procexp64.exe",
+      "supports_user_scope": true,
+      "arm64_native": true,
+      "description": "Official Microsoft advanced task manager showing open DLLs, handles, and file locks.",
+      "detect_paths": [
+        "%LocalAppData%\\Microsoft\\WinGet\\Links\\procexp.exe",
+        "%LocalAppData%\\Microsoft\\WinGet\\Links\\procexp64.exe"
+      ]
+    },
+    {
+      "id": "putty",
+      "name": "PuTTY",
+      "category": "Dev & Runtimes",
+      "method": "winget",
+      "winget_id": "PuTTY.PuTTY",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://www.putty.org/",
+      "exe_name": "putty.exe",
+      "supports_user_scope": false,
+      "arm64_native": true,
+      "description": "Classic lightweight SSH, Telnet, and serial console client.",
+      "detect_paths": [
+        "%ProgramFiles%\\PuTTY\\putty.exe"
+      ]
+    },
+    {
+      "id": "winscp",
+      "name": "WinSCP",
+      "category": "Dev & Runtimes",
+      "method": "winget",
+      "winget_id": "WinSCP.WinSCP",
+      "direct_url": null,
+      "portable_url": null,
+      "web_url": "https://winscp.net/",
+      "exe_name": "WinSCP.exe",
+      "supports_user_scope": true,
+      "arm64_native": false,
+      "description": "Graphical SFTP, FTP, and SCP file transfer manager for Windows.",
+      "detect_paths": [
+        "%LocalAppData%\\Programs\\WinSCP\\WinSCP.exe",
+        "%ProgramFiles(x86)%\\WinSCP\\WinSCP.exe"
+      ]
     }
   ]
 }

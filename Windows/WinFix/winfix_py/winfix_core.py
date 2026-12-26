@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import socket
 import subprocess
@@ -211,6 +212,50 @@ def sync_apps_json_from_github(raw_url: str, timeout: int = 12) -> Tuple[List[Di
     return apps, target
 
 
+_WINGET_ID_RE = re.compile(r"^[A-Za-z0-9._+-]+$")
+
+
+def is_valid_winget_id(winget_id: str) -> bool:
+    return bool(isinstance(winget_id, str) and _WINGET_ID_RE.fullmatch(winget_id.strip()))
+
+
+def sanitize_portable_folder(raw: str, base_dir: Optional[Path] = None) -> str:
+    """Validate that a portable folder name is a safe single directory component with no traversal."""
+    if not isinstance(raw, str):
+        raise ValueError("Invalid portable folder name.")
+    cleaned = raw.strip()
+    if (
+        not cleaned
+        or cleaned in (".", "..")
+        or "/" in cleaned
+        or "\\" in cleaned
+        or "\x00" in cleaned
+        or ":" in cleaned
+        or ".." in cleaned
+        or cleaned.endswith(".")
+        or os.path.isabs(cleaned)
+        or not re.fullmatch(r"[A-Za-z0-9._ +-]+", cleaned)
+    ):
+        raise ValueError(f"Unsafe portable folder name rejected: {raw!r}")
+    if base_dir is not None:
+        resolved_base = base_dir.resolve()
+        resolved_child = (resolved_base / cleaned).resolve()
+        if resolved_child == resolved_base or not resolved_child.is_relative_to(resolved_base):
+            raise ValueError(f"Path traversal rejected: {raw!r}")
+    return cleaned
+
+
+def remove_portable_app_folder(folder_name: str) -> str:
+    """Safely remove a portable app folder under %USERPROFILE%\\Apps without invoking a shell."""
+    user_apps_root = Path(os.environ.get("USERPROFILE") or str(Path.home())) / "Apps"
+    safe_folder = sanitize_portable_folder(folder_name, user_apps_root)
+    target_dir = user_apps_root / safe_folder
+    if target_dir.is_dir():
+        shutil.rmtree(target_dir)
+        return f"Removed portable folder: {target_dir}"
+    return f"Portable folder not found: {target_dir}"
+
+
 def relaunch_as_admin() -> bool:
     if not IS_WINDOWS:
         return False
@@ -219,25 +264,32 @@ def relaunch_as_admin() -> bool:
         params = subprocess.list2cmdline(sys.argv[1:])
     else:
         params = subprocess.list2cmdline([os.path.abspath(sys.argv[0]), *sys.argv[1:]])
-    rc = ctypes.windll.shell32.ShellExecuteW(None, "runas", exe, params, None, 1)
-    return rc > 32
+    shell32 = ctypes.windll.shell32
+    shell32.ShellExecuteW.restype = ctypes.c_void_p
+    rc = shell32.ShellExecuteW(None, "runas", exe, params, None, 1)
+    return (rc or 0) > 32
 
 
 def shell_execute_elevated(executable: str, parameters: str = "") -> bool:
     if not IS_WINDOWS:
         return False
-    rc = ctypes.windll.shell32.ShellExecuteW(
+    shell32 = ctypes.windll.shell32
+    shell32.ShellExecuteW.restype = ctypes.c_void_p
+    rc = shell32.ShellExecuteW(
         None, "runas", executable, parameters, None, 1
     )
-    return rc > 32
+    return (rc or 0) > 32
 
 
 def build_winget_install_cmd(winget_id: str, is_admin: bool) -> List[str]:
+    cleaned = (winget_id or "").strip()
+    if not is_valid_winget_id(cleaned):
+        raise ValueError(f"Invalid winget_id: {winget_id!r}")
     cmd = [
         "winget",
         "install",
         "--id",
-        winget_id,
+        cleaned,
         "-e",
         "--accept-package-agreements",
         "--accept-source-agreements",
@@ -249,7 +301,10 @@ def build_winget_install_cmd(winget_id: str, is_admin: bool) -> List[str]:
 
 
 def build_winget_uninstall_cmd(winget_id: str, is_admin: bool) -> List[str]:
-    cmd = ["winget", "uninstall", "--id", winget_id, "-e", "--silent"]
+    cleaned = (winget_id or "").strip()
+    if not is_valid_winget_id(cleaned):
+        raise ValueError(f"Invalid winget_id: {winget_id!r}")
+    cmd = ["winget", "uninstall", "--id", cleaned, "-e", "--silent"]
     if not is_admin:
         cmd.extend(["--scope", "user"])
     return cmd
@@ -277,13 +332,17 @@ def detect_installed_apps(apps: Sequence[Dict[str, Any]]) -> Dict[str, bool]:
 
     for app in apps:
         app_id = str(app.get("id", ""))
-        folder = str(app.get("portable_folder") or app.get("name", "")).replace(" ", "")
+        raw_folder = str(app.get("portable_folder") or app.get("name", "")).replace(" ", "")
         winget_id = str(app.get("winget_id") or "").lower()
-        portable_dir = user_apps_root / folder
         found = False
-        if portable_dir.exists() and any(portable_dir.iterdir()):
-            found = True
-        elif winget_id and winget_id in winget_output:
+        try:
+            safe_folder = sanitize_portable_folder(raw_folder, user_apps_root)
+            portable_dir = user_apps_root / safe_folder
+            if portable_dir.exists() and any(portable_dir.iterdir()):
+                found = True
+        except ValueError:
+            pass
+        if not found and winget_id and winget_id in winget_output:
             found = True
         result[app_id] = found
     return result
@@ -529,7 +588,14 @@ class PortableDownloadWorker(QThread):
 
     def run(self) -> None:
         user_root = Path(os.environ.get("USERPROFILE") or str(Path.home()))
-        target_dir = user_root / "Apps" / self.folder_name
+        apps_root = user_root / "Apps"
+        try:
+            safe_folder = sanitize_portable_folder(self.folder_name, apps_root)
+        except ValueError as exc:
+            self.line_emitted.emit("stderr", f"Portable download blocked: {exc}")
+            self.finished_with_code.emit(1, f"Install {self.app_name}")
+            return
+        target_dir = apps_root / safe_folder
         self.line_emitted.emit("cmd", f"$ portable-install {self.app_name} -> {target_dir}")
         try:
             if urlparse(self.url).scheme.lower() != "https":
@@ -566,7 +632,7 @@ class PortableDownloadWorker(QThread):
                 tmp_path.unlink(missing_ok=True)
                 self.line_emitted.emit("stdout", f"Extracted portable bundle to {target_dir}")
             else:
-                dest_exe = target_dir / f"{self.folder_name}.exe"
+                dest_exe = target_dir / f"{safe_folder}.exe"
                 shutil.move(str(tmp_path), str(dest_exe))
                 self.line_emitted.emit("stdout", f"Saved portable installer to {dest_exe}")
             self.finished_with_code.emit(0, f"Install {self.app_name}")

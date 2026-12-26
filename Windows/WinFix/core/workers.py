@@ -21,7 +21,7 @@ CREATE_NO_WINDOW = 0x08000000 if IS_WINDOWS else 0
 class ShellStep:
     """Represents a single shell or PowerShell command step."""
 
-    command: str
+    command: str | list[str]
     title: str = ""
     requires_admin: bool = False
     is_powershell: bool = False
@@ -237,9 +237,14 @@ def run_streaming_command(
         return _run_elevated_step(step, log, cancel_event=cancel_event, proc_holder=proc_holder)
 
     if step.is_powershell:
+        ps_cmd_str = (
+            subprocess.list2cmdline(step.command)
+            if isinstance(step.command, list)
+            else step.command
+        )
         ps_wrapped = (
             "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; "
-            + step.command
+            + ps_cmd_str
         )
         cmd: str | list[str] = [
             "powershell.exe",
@@ -251,7 +256,12 @@ def run_streaming_command(
         ]
         use_shell = False
         enc = "utf-8"
-        log("CMD", f"powershell> {step.command}")
+        log("CMD", f"powershell> {ps_cmd_str}")
+    elif isinstance(step.command, list):
+        cmd = step.command
+        use_shell = False
+        enc = "oem" if IS_WINDOWS else "utf-8"
+        log("CMD", f"> {subprocess.list2cmdline(step.command)}")
     else:
         cmd = step.command
         use_shell = True
@@ -321,10 +331,15 @@ def _run_elevated_step(
     try:
         ps_out_file = out_file.replace("'", "''")
         ps_err_file = err_file.replace("'", "''")
+        cmd_str = (
+            subprocess.list2cmdline(step.command)
+            if isinstance(step.command, list)
+            else step.command
+        )
         if step.is_powershell:
-            body = build_elevated_powershell_script(step.command, out_file, err_file)
+            body = build_elevated_powershell_script(cmd_str, out_file, err_file)
         else:
-            escaped_cmd = step.command.replace("'", "''")
+            escaped_cmd = cmd_str.replace("'", "''")
             body = (
                 f"$proc = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c {escaped_cmd}' "
                 f"-NoNewWindow -Wait -PassThru -RedirectStandardOutput '{ps_out_file}' "
@@ -337,11 +352,15 @@ def _run_elevated_step(
 
         ps_script_arg = script_file.replace("'", "''").replace('"', '\\"')
         ps_launcher = (
+            f"try {{ "
             f"$p = Start-Process -FilePath 'powershell.exe' "
             f"-ArgumentList '-NoProfile -ExecutionPolicy Bypass -File \"{ps_script_arg}\"' "
-            f"-Verb RunAs -WindowStyle Hidden -Wait -PassThru; exit $p.ExitCode"
+            f"-Verb RunAs -WindowStyle Hidden -Wait -PassThru -ErrorAction Stop; "
+            f"if ($null -eq $p) {{ exit 1 }}; "
+            f"exit $p.ExitCode "
+            f"}} catch {{ Write-Error $_; exit 1 }}"
         )
-        log("CMD", f"[UAC Elevated] {step.command}")
+        log("CMD", f"[UAC Elevated] {cmd_str}")
         proc = subprocess.Popen(
             ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps_launcher],
             stdout=subprocess.PIPE,

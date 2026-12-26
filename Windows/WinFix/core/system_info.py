@@ -157,16 +157,20 @@ def relaunch_as_admin() -> bool:
         executable = sys.executable
         params = subprocess.list2cmdline(sys.argv)
 
-    rc = ctypes.windll.shell32.ShellExecuteW(None, "runas", executable, params, None, 1)
-    return int(rc) > 32
+    shell32 = ctypes.windll.shell32
+    shell32.ShellExecuteW.restype = ctypes.c_void_p
+    rc = shell32.ShellExecuteW(None, "runas", executable, params, None, 1)
+    return (rc or 0) > 32
 
 
 def shell_execute_elevated(executable: str, params: str = "", show: int = 1) -> bool:
     """Launch an external executable or script with UAC 'runas' elevation."""
     if not IS_WINDOWS:
         return False
-    rc = ctypes.windll.shell32.ShellExecuteW(None, "runas", executable, params, None, show)
-    return int(rc) > 32
+    shell32 = ctypes.windll.shell32
+    shell32.ShellExecuteW.restype = ctypes.c_void_p
+    rc = shell32.ShellExecuteW(None, "runas", executable, params, None, show)
+    return (rc or 0) > 32
 
 
 class _WinGuid(ctypes.Structure):

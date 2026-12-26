@@ -104,6 +104,20 @@ class TweaksTab(QWidget):
         )
         ui_vbox.addWidget(self.row_clock_secs)
 
+        self.row_end_task, self.badge_end_task, self.btn_end_task = self._make_toggle_row(
+            "Taskbar Right-Click End Task",
+            "Adds an 'End task' option when right-clicking frozen apps on the Windows 11 taskbar.",
+            self._on_toggle_end_task,
+        )
+        ui_vbox.addWidget(self.row_end_task)
+
+        self.row_mouse_accel, self.badge_mouse_accel, self.btn_mouse_accel = self._make_toggle_row(
+            "Disable Mouse Acceleration",
+            "Turns off Windows Enhance Pointer Precision (MouseSpeed = 0) for crisp 1:1 cursor tracking.",
+            self._on_toggle_mouse_accel,
+        )
+        ui_vbox.addWidget(self.row_mouse_accel)
+
         # Text Scaling Row
         scale_frame = QFrame()
         scale_frame.setObjectName("SubCard")
@@ -264,6 +278,14 @@ class TweaksTab(QWidget):
         self._style_badge(self.badge_clock_secs, clock_secs)
         self.btn_clock_secs.setText("Hide" if clock_secs else "Show")
 
+        end_task = bool(self._states.get("taskbar_end_task"))
+        self._style_badge(self.badge_end_task, end_task)
+        self.btn_end_task.setText("Disable" if end_task else "Enable")
+
+        mouse_accel_off = bool(self._states.get("disable_mouse_accel"))
+        self._style_badge(self.badge_mouse_accel, mouse_accel_off)
+        self.btn_mouse_accel.setText("Restore" if mouse_accel_off else "Disable")
+
         ads_off = bool(self._states.get("ads_disabled"))
         self._style_badge(self.badge_ads, ads_off)
         self.btn_ads.setText("Restore" if ads_off else "Disable Ads")
@@ -337,6 +359,22 @@ class TweaksTab(QWidget):
         self._run_callable(
             "Taskbar Clock Seconds",
             lambda log: actions.task_toggle_clock_seconds(target, log),
+            on_done=lambda _ok, _msg: self.refresh_states(),
+        )
+
+    def _on_toggle_end_task(self) -> None:
+        target = not bool(self._states.get("taskbar_end_task"))
+        self._run_callable(
+            "Taskbar Right-Click End Task",
+            lambda log: actions.task_toggle_taskbar_end_task(target, log),
+            on_done=lambda _ok, _msg: self.refresh_states(),
+        )
+
+    def _on_toggle_mouse_accel(self) -> None:
+        target = not bool(self._states.get("disable_mouse_accel"))
+        self._run_callable(
+            "Disable Mouse Acceleration",
+            lambda log: actions.task_toggle_disable_mouse_accel(target, log),
             on_done=lambda _ok, _msg: self.refresh_states(),
         )
 

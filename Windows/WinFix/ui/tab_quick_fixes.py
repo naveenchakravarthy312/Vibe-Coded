@@ -5,6 +5,7 @@ from __future__ import annotations
 from PyQt6.QtWidgets import (
     QFrame,
     QGridLayout,
+    QInputDialog,
     QLabel,
     QMessageBox,
     QPushButton,
@@ -39,11 +40,13 @@ class QuickFixesTab(QWidget):
         # 1. Network & Connectivity
         net_card = self._make_card(
             "Network & Connectivity",
-            "Immediate DNS, DHCP, latency, Wi-Fi signal, Cloudflare DNS, and Winsock/TCP-IP recovery tools.",
+            "Immediate DNS, DHCP, latency, Wi-Fi passwords, custom host checks, Cloudflare DNS, and Winsock recovery.",
             [
                 ("Flush DNS && Renew IP", "ipconfig /flushdns + /renew", True, self._on_flush_dns),
                 ("Test Internet && Ping", "DNS + ping 1.1.1.1 & google.com", False, self._on_test_ping),
                 ("Show IP && Wi-Fi Info", "ipconfig /all + netsh wlan interfaces", False, self._on_ip_wifi_info),
+                ("Show Saved Wi-Fi Passwords", "Lists saved SSIDs & cleartext passwords", False, self._on_wifi_passwords),
+                ("Test Custom Host / Port...", "DNS, optional TCP port & ping check", False, self._on_custom_host),
                 ("Reset Network Stack", "netsh winsock & int ip reset (Admin)", False, self._on_reset_network),
                 ("Set Cloudflare DNS (1.1.1.1)", "Switch active adapters to 1.1.1.1 / 1.0.0.1 (Admin)", False, self._on_cloudflare_dns),
                 ("Reset DNS to Auto (DHCP)", "Restore router/ISP automatic DNS (Admin)", False, self._on_dhcp_dns),
@@ -54,7 +57,7 @@ class QuickFixesTab(QWidget):
         # 2. System & Shell Recovery
         sys_card = self._make_card(
             "System & Shell Recovery",
-            "Recover frozen taskbar, audio, icons, print queues, Windows Update, temp clutter, battery health, and system files.",
+            "Recover frozen taskbar, audio, search, Store, icons, print queues, Windows Update, disk health, and system files.",
             [
                 ("Restart Explorer / Taskbar", "Kills and restarts explorer.exe", True, self._on_restart_explorer),
                 ("Flush Icon && Thumb Cache", "Clears IconCache & thumbcache + Explorer", False, self._on_flush_icons),
@@ -62,8 +65,11 @@ class QuickFixesTab(QWidget):
                 ("Fix Stuck Printer", "Clears Spooler queue (Admin)", False, self._on_fix_printer),
                 ("Clean Temp && Update Cache", "Wipes %TEMP% safely", False, self._on_clean_temp),
                 ("Reset Windows Update", "Restarts wuauserv/bits/cryptsvc & clears cache (Admin)", False, self._on_reset_wu),
+                ("Rebuild Search Index", "Restarts WSearch & schedules re-index (Admin)", False, self._on_rebuild_search),
+                ("Reset Microsoft Store Cache", "Runs wsreset.exe -i for Store & Winget", False, self._on_reset_store),
                 ("Repair System Files (SFC)", "Runs sfc /scannow (Admin)", False, self._on_sfc),
                 ("Repair Image (DISM)", "DISM /RestoreHealth (Admin)", False, self._on_dism),
+                ("Check Drive (CHKDSK Read-Only)", "Read-only NTFS check on C: without reboot (Admin)", False, self._on_chkdsk),
                 ("Battery && Power Report", "Generates powercfg battery/sleep report", False, self._on_battery_report),
                 ("Create Restore Point", "Creates 'WinFix Pre-Troubleshooting' checkpoint (Admin)", False, self._on_restore_point),
             ],
@@ -149,6 +155,31 @@ class QuickFixesTab(QWidget):
     def _on_ip_wifi_info(self) -> None:
         self._run_steps("Show IP & Wi-Fi Info", actions.steps_show_ip_wifi_info())
 
+    def _on_wifi_passwords(self) -> None:
+        self._run_steps("Show Saved Wi-Fi Passwords", actions.steps_show_wifi_passwords())
+
+    def _on_custom_host(self) -> None:
+        text, ok = QInputDialog.getText(
+            self,
+            "Test Custom Host / Port",
+            "Enter hostname or IP (optionally host:port, e.g. github.com:443):",
+            text="1.1.1.1:443",
+        )
+        if not ok or not text.strip():
+            return
+        raw = text.strip()
+        host = raw
+        port: int | None = None
+        if ":" in raw and raw.count(":") == 1:
+            h_part, p_part = raw.split(":", 1)
+            if p_part.isdigit():
+                host = h_part.strip()
+                port = int(p_part)
+        self._run_callable(
+            f"Test Host ({raw})",
+            lambda log: actions.task_test_custom_host(host, port, log),
+        )
+
     def _on_cloudflare_dns(self) -> None:
         self._run_steps("Set Cloudflare DNS", actions.steps_set_cloudflare_dns(), on_done=self._notify_telemetry)
 
@@ -185,11 +216,20 @@ class QuickFixesTab(QWidget):
     def _on_reset_wu(self) -> None:
         self._run_steps("Reset Windows Update Components", actions.steps_reset_windows_update())
 
+    def _on_rebuild_search(self) -> None:
+        self._run_steps("Rebuild Windows Search Index", actions.steps_rebuild_search_index())
+
+    def _on_reset_store(self) -> None:
+        self._run_steps("Reset Microsoft Store Cache", actions.steps_reset_store_cache())
+
     def _on_sfc(self) -> None:
         self._run_steps("Repair System Files (SFC)", actions.steps_repair_sfc())
 
     def _on_dism(self) -> None:
         self._run_steps("DISM RestoreHealth", actions.steps_dism_restore_health())
+
+    def _on_chkdsk(self) -> None:
+        self._run_steps("CHKDSK Read-Only", actions.steps_chkdsk_readonly())
 
     def _on_battery_report(self) -> None:
         self._run_callable("Battery & Power Report", actions.task_battery_power_report)
