@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 
 APP_NAME = "VibeStore"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 DEFAULT_REPO = "naveenchakravarthy312/Vibe-Coded"
 DEFAULT_CATALOG_URL = (
     f"https://raw.githubusercontent.com/{DEFAULT_REPO}/main/catalog.json"
@@ -596,8 +596,8 @@ def _read_macos_bundle_version(app: CatalogApp) -> Optional[InstalledInfo]:
             bid = str(info.get("CFBundleIdentifier") or "").strip()
             if bid == app.package_id or bundle.name == bundle_name:
                 ver = str(
-                    info.get("CFBundleVersion")
-                    or info.get("CFBundleShortVersionString")
+                    info.get("CFBundleShortVersionString")
+                    or info.get("CFBundleVersion")
                     or ""
                 ).strip()
                 if ver:
@@ -614,6 +614,39 @@ def _read_macos_bundle_version(app: CatalogApp) -> Optional[InstalledInfo]:
 def _get_windows_bin_dir() -> Path:
     local_app = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
     return local_app / "VibeStore" / "bin"
+
+
+def _safe_child_path(base_dir: Path, filename: str, field_name: str = "filename") -> Path:
+    """Validate that `filename` is a single safe path component inside `base_dir`."""
+    raw = str(filename or "").strip()
+    if not raw or raw in (".", "..") or "/" in raw or "\\" in raw or Path(raw).name != raw:
+        raise VibeStoreError(f"Unsafe {field_name} path component: {filename!r}")
+    base_resolved = base_dir.resolve()
+    candidate = (base_resolved / raw).resolve()
+    if candidate.parent != base_resolved:
+        raise VibeStoreError(f"Path traversal detected for {field_name}: {filename!r}")
+    return candidate
+
+
+class _AuthStrippingRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Strip Authorization headers when redirected to a different host (e.g. GitHub -> S3/Azure CDN)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new_req is not None:
+            orig_host = urllib.parse.urlparse(req.full_url).hostname or ""
+            next_host = urllib.parse.urlparse(new_req.full_url).hostname or ""
+            if next_host.lower() != orig_host.lower() or next_host.lower() not in ("github.com", "api.github.com"):
+                for key in list(new_req.headers.keys()):
+                    if key.lower() == "authorization":
+                        del new_req.headers[key]
+                for key in list(new_req.unredirected_hdrs.keys()):
+                    if key.lower() == "authorization":
+                        del new_req.unredirected_hdrs[key]
+        return new_req
+
+
+_SAFE_URL_OPENER = urllib.request.build_opener(_AuthStrippingRedirectHandler())
 
 
 def detect_app_statuses(
@@ -656,15 +689,18 @@ def detect_app_statuses(
                         location=loc,
                     )
         elif app.platform == "windows":
-            bin_exe = _get_windows_bin_dir() / app.package_id
+            try:
+                bin_exe = _safe_child_path(_get_windows_bin_dir(), app.package_id, "package_id")
+            except VibeStoreError:
+                bin_exe = None
             rec = manifest.get(app.id)
-            if rec and (bin_exe.is_file() or (rec.get("location") and Path(rec["location"]).is_file())):
+            if rec and ((bin_exe is not None and bin_exe.is_file()) or (rec.get("location") and Path(rec["location"]).is_file())):
                 installed = InstalledInfo(
                     version=str(rec.get("version") or ""),
                     source="windows-manifest",
-                    location=str(rec.get("location") or bin_exe),
+                    location=str(rec.get("location") or (bin_exe or "")),
                 )
-            elif bin_exe.is_file():
+            elif bin_exe is not None and bin_exe.is_file():
                 installed = InstalledInfo(
                     version="0.0.0",
                     source="windows-bin",
@@ -731,7 +767,7 @@ def _resolve_private_release_asset_url(
         else f"https://api.github.com/repos/{owner_repo}/releases/tags/{urllib.parse.quote(tag)}"
     )
     req = _make_request(api_path, token=token, accept="application/vnd.github+json")
-    with urllib.request.urlopen(req, timeout=15) as resp:
+    with _SAFE_URL_OPENER.open(req, timeout=15) as resp:
         rel = json.loads(resp.read().decode("utf-8"))
     for asset in rel.get("assets", []):
         if asset.get("name") == asset_name and asset.get("url"):
@@ -757,22 +793,30 @@ def download_and_verify(
 
     downloads_dir = dest_dir or (get_cache_dir() / "downloads")
     downloads_dir.mkdir(parents=True, exist_ok=True)
-    target_path = downloads_dir / app.asset_name
-    part_path = downloads_dir / f"{app.asset_name}.part"
+    target_path = _safe_child_path(downloads_dir, app.asset_name, "asset_name")
+    part_path = _safe_child_path(downloads_dir, f"{app.asset_name}.part", "asset_name")
 
     def _stream_url(url: str, req_token: str, accept: str) -> None:
         req = _make_request(url, token=req_token, accept=accept)
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            total = int(resp.headers.get("Content-Length") or 0)
-            done = 0
-            hasher = hashlib.sha256()
-            with part_path.open("wb") as out:
-                while chunk := resp.read(65536):
-                    out.write(chunk)
-                    hasher.update(chunk)
-                    done += len(chunk)
-                    if progress_cb:
-                        progress_cb(done, total)
+        try:
+            with _SAFE_URL_OPENER.open(req, timeout=60) as resp:
+                total = int(resp.headers.get("Content-Length") or 0)
+                done = 0
+                hasher = hashlib.sha256()
+                with part_path.open("wb") as out:
+                    while chunk := resp.read(65536):
+                        out.write(chunk)
+                        hasher.update(chunk)
+                        done += len(chunk)
+                        if progress_cb:
+                            progress_cb(done, total)
+        except BaseException:
+            try:
+                if part_path.exists():
+                    part_path.unlink()
+            except OSError:
+                pass
+            raise
         digest = hasher.hexdigest().lower()
         if digest != app.sha256:
             try:
@@ -785,10 +829,11 @@ def download_and_verify(
         os.replace(part_path, target_path)
 
     gh_info = _parse_github_release_download(app.download_url)
+    used_api_first = bool(token and gh_info is not None)
     # Use GitHub REST asset API first if a token is set and URL points to GitHub Releases
     # (required for private repos where browser download redirects fail with 404 without session).
     try:
-        if token and gh_info is not None:
+        if used_api_first and gh_info is not None:
             owner_repo, tag, asset_name = gh_info
             api_asset_url = _resolve_private_release_asset_url(
                 owner_repo, tag, asset_name, token
@@ -799,18 +844,17 @@ def download_and_verify(
     except ChecksumError:
         raise
     except urllib.error.HTTPError as exc:
-        if token and gh_info is not None and exc.code in (401, 403, 404):
-            owner_repo, tag, asset_name = gh_info
-            api_asset_url = _resolve_private_release_asset_url(
-                owner_repo, tag, asset_name, token
-            )
-            _stream_url(api_asset_url, req_token=token, accept="application/octet-stream")
-        elif exc.code == 404 and "/releases/latest/download/" in app.download_url:
+        if exc.code == 404 and "/releases/latest/download/" in app.download_url:
             fallback_url = app.download_url.replace(
                 "/releases/latest/download/",
                 "/releases/download/latest/",
             )
-            _stream_url(fallback_url, req_token=token, accept="application/octet-stream")
+            try:
+                _stream_url(fallback_url, req_token=token, accept="application/octet-stream")
+            except ChecksumError:
+                raise
+            except Exception as fb_exc:
+                raise VibeStoreError(f"Download failed for {app.asset_name}: {fb_exc}") from fb_exc
         else:
             raise VibeStoreError(
                 f"Download failed for {app.asset_name} (HTTP {exc.code}): {exc.reason}"
@@ -845,14 +889,19 @@ def _safe_extract_zip(zip_path: Path, dest_dir: Path) -> None:
 
 def _install_linux_deb(app: CatalogApp, deb_path: Path, dry_run: bool = False) -> InstallResult:
     abs_deb = str(deb_path.resolve())
+    interactive_sudo = False
     if os.geteuid() == 0:
-        cmd = ["apt-get", "install", "-y", abs_deb]
+        cmd = ["apt-get", "install", "-y", "--reinstall", abs_deb]
     elif shutil.which("pkexec") and (
         os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")
     ):
-        cmd = ["pkexec", "apt", "install", "-y", abs_deb]
+        cmd = ["pkexec", "apt", "install", "-y", "--reinstall", abs_deb]
     elif shutil.which("sudo"):
-        cmd = ["sudo", "apt", "install", "-y", abs_deb]
+        if sys.stdin.isatty():
+            cmd = ["sudo", "apt", "install", "-y", "--reinstall", abs_deb]
+            interactive_sudo = True
+        else:
+            cmd = ["sudo", "-n", "apt", "install", "-y", "--reinstall", abs_deb]
     else:
         raise VibeStoreError("Neither pkexec nor sudo is available to install .deb packages.")
 
@@ -865,9 +914,13 @@ def _install_linux_deb(app: CatalogApp, deb_path: Path, dry_run: bool = False) -
             dry_run=True,
         )
 
-    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    if res.returncode != 0:
+    if interactive_sudo:
+        res = subprocess.run(cmd, check=False)
+        detail = ""
+    else:
+        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
         detail = (res.stderr or res.stdout or "").strip()
+    if res.returncode != 0:
         raise VibeStoreError(f"apt install failed (exit {res.returncode}): {detail}")
 
     save_local_manifest_entry(app, location=f"dpkg:{app.package_id}")
@@ -900,7 +953,9 @@ def _ensure_macos_app_venv(app: CatalogApp, bundle_dst: Path) -> None:
     if probe.returncode == 0:
         return
 
-    venv_dir = get_data_dir() / "venvs" / app.package_id
+    venvs_root = get_data_dir() / "venvs"
+    venvs_root.mkdir(parents=True, exist_ok=True)
+    venv_dir = _safe_child_path(venvs_root, app.package_id, "package_id")
     venv_py = venv_dir / "bin" / "python3"
     if not venv_py.exists():
         subprocess.run([py3, "-m", "venv", str(venv_dir)], check=True)
@@ -915,7 +970,7 @@ def _install_macos_bundle(
 ) -> InstallResult:
     apps_dir = Path.home() / "Applications"
     expected_bundle_name = app.bundle_name or f"{app.name}.app"
-    dest_bundle = apps_dir / expected_bundle_name
+    dest_bundle = _safe_child_path(apps_dir, expected_bundle_name, "bundle_name")
 
     if dry_run:
         return InstallResult(
@@ -965,8 +1020,8 @@ def _install_macos_bundle(
                 raise VibeStoreError(f"No .app bundle found inside {archive_path.name}")
 
             src_bundle = found_bundles[0]
-            dest_bundle = apps_dir / src_bundle.name
-            tmp_dest = apps_dir / f".{src_bundle.name}.staging"
+            dest_bundle = _safe_child_path(apps_dir, src_bundle.name, "bundle_name")
+            tmp_dest = _safe_child_path(apps_dir, f".{src_bundle.name}.staging", "bundle_name")
             if tmp_dest.exists():
                 shutil.rmtree(tmp_dest)
             shutil.copytree(src_bundle, tmp_dest, symlinks=True)
@@ -1001,7 +1056,8 @@ def _create_windows_shortcut(app: CatalogApp, target_exe: Path) -> None:
     appdata = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
     menu_dir = appdata / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "VibeStore"
     menu_dir.mkdir(parents=True, exist_ok=True)
-    lnk_path = menu_dir / f"{app.name}.lnk"
+    safe_label = re.sub(r'[<>:"/\\|?*]+', "_", app.name).strip(" .") or app.id
+    lnk_path = _safe_child_path(menu_dir, f"{safe_label}.lnk", "name")
 
     def _ps_quote(s: str) -> str:
         return "'" + s.replace("'", "''") + "'"
@@ -1035,7 +1091,7 @@ def _install_windows_exe(
     app: CatalogApp, exe_path: Path, dry_run: bool = False
 ) -> InstallResult:
     bin_dir = _get_windows_bin_dir()
-    dest_exe = bin_dir / app.package_id
+    dest_exe = _safe_child_path(bin_dir, app.package_id, "package_id")
     if dry_run:
         return InstallResult(
             app=app,
@@ -1046,10 +1102,10 @@ def _install_windows_exe(
         )
 
     bin_dir.mkdir(parents=True, exist_ok=True)
-    tmp_dest = bin_dir / f"{app.package_id}.new"
+    tmp_dest = _safe_child_path(bin_dir, f"{app.package_id}.new", "package_id")
     shutil.copy2(exe_path, tmp_dest)
     if dest_exe.exists():
-        old_backup = bin_dir / f"{app.package_id}.old"
+        old_backup = _safe_child_path(bin_dir, f"{app.package_id}.old", "package_id")
         try:
             if old_backup.exists():
                 old_backup.unlink()

@@ -198,6 +198,7 @@ class RallySyncClient:
         self.timeout_sec = timeout_sec
         self.connected_phone: Optional[DiscoveredPhone] = None
         self._io_lock = threading.RLock()
+        self._flush_lock = threading.Lock()
 
     def check_health(self, host: str, port: int = DEFAULT_HTTP_PORT) -> Optional[DiscoveredPhone]:
         if not host:
@@ -315,46 +316,47 @@ class RallySyncClient:
 
     def flush_queue(self, phone: Optional[DiscoveredPhone] = None) -> tuple[int, int]:
         """Attempt to send all queued offline runs. Returns `(sent_count, remaining_count)`."""
-        items = self.load_queue()
-        if not items:
-            return 0, 0
-        target = phone or self.connected_phone
-        if target is None:
-            return 0, len(items)
+        with self._flush_lock:
+            items = self.load_queue()
+            if not items:
+                return 0, 0
+            target = phone or self.connected_phone
+            if target is None:
+                return 0, len(items)
 
-        sent = 0
-        processed_keys: set[str] = set()
-        processed_without_key: list[dict[str, Any]] = []
-        for payload in items:
-            ok, status, resp = self.post_payload(payload, phone=target)
-            if ok:
-                sent += 1
-                self.append_history(payload, status=status, response=resp)
-            elif status == "offline":
-                break
-            else:
-                # Permanent payload error — drop from queue and log
-                self.append_history(payload, status=status, response=resp)
+            sent = 0
+            processed_keys: set[str] = set()
+            processed_without_key: list[dict[str, Any]] = []
+            for payload in items:
+                ok, status, resp = self.post_payload(payload, phone=target)
+                if ok:
+                    sent += 1
+                    self.append_history(payload, status=status, response=resp)
+                elif status == "offline":
+                    break
+                else:
+                    # Permanent payload error — drop from queue and log
+                    self.append_history(payload, status=status, response=resp)
 
-            key = payload.get("dedupeKey")
-            if key:
-                processed_keys.add(str(key))
-            else:
-                processed_without_key.append(payload)
+                key = payload.get("dedupeKey")
+                if key:
+                    processed_keys.add(str(key))
+                else:
+                    processed_without_key.append(payload)
 
-        with self._io_lock:
-            current = self.load_queue()
-            remaining: list[dict[str, Any]] = []
-            for item in current:
-                key = item.get("dedupeKey")
-                if key and str(key) in processed_keys:
-                    continue
-                if not key and item in processed_without_key:
-                    processed_without_key.remove(item)
-                    continue
-                remaining.append(item)
-            self._save_queue(remaining)
-            return sent, len(remaining)
+            with self._io_lock:
+                current = self.load_queue()
+                remaining: list[dict[str, Any]] = []
+                for item in current:
+                    key = item.get("dedupeKey")
+                    if key and str(key) in processed_keys:
+                        continue
+                    if not key and item in processed_without_key:
+                        processed_without_key.remove(item)
+                        continue
+                    remaining.append(item)
+                self._save_queue(remaining)
+                return sent, len(remaining)
 
     def send_or_queue(
         self,

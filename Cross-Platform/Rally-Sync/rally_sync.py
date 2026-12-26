@@ -38,7 +38,7 @@ from wrc7_ocr import (  # noqa: E402
     ocr_image_file,
 )
 
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.0.3"
 
 PALETTE_DARK = {
     "canvas": "#141414",
@@ -112,8 +112,9 @@ def _reexec_venv_if_needed() -> None:
     """Self-healing launcher: prefer local .venv if present and not yet active."""
     if getattr(sys, "frozen", False):
         return
-    venv_py = APP_DIR / ".venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python3")
-    if venv_py.is_file() and Path(sys.executable).resolve() != venv_py.resolve():
+    venv_dir = APP_DIR / ".venv"
+    venv_py = venv_dir / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python3")
+    if venv_py.is_file() and Path(sys.prefix).resolve() != venv_dir.resolve():
         os.execv(str(venv_py), [str(venv_py), *sys.argv])
 
 
@@ -138,54 +139,57 @@ def _run_headless(cfg: SyncConfig) -> int:
         frame_path = Path(tmp) / "frame.png"
         try:
             while True:
-                now = time.monotonic()
-                if now - last_phone_check >= 15.0:
-                    last_phone_check = now
-                    phone = client.resolve_phone(cfg.phone_host, cfg.phone_port)
-                    if phone:
-                        sent, rem = client.flush_queue(phone=phone)
-                        if sent:
-                            print(f"[rally-sync] flushed {sent} queued run(s) to {phone.base_url}", flush=True)
+                try:
+                    now = time.monotonic()
+                    if now - last_phone_check >= 15.0:
+                        last_phone_check = now
+                        phone = client.resolve_phone(cfg.phone_host, cfg.phone_port)
+                        if phone:
+                            sent, rem = client.flush_queue(phone=phone)
+                            if sent:
+                                print(f"[rally-sync] flushed {sent} queued run(s) to {phone.base_url}", flush=True)
 
-                # 1. Check new Steam WRC 7 screenshots (instant trigger on F12)
-                if steam_watcher is not None:
-                    for shot in steam_watcher.poll_new_screenshots():
-                        text = ocr_image_file(shot)
-                        run, _ = session.process_ocr_text(text, immediate=True)
-                        if run is not None:
-                            payload = run.to_payload(
-                                camera=cfg.default_camera or None,
-                                transmission=cfg.default_transmission or None,
-                            )
-                            outcome, resp = client.send_or_queue(payload, cfg.phone_host, cfg.phone_port)
-                            print(
-                                f"[rally-sync] [F12] {run.stage_name or 'Stage'} "
-                                f"{run.formatted_time} -> {outcome} ({resp.get('message', '')})",
-                                flush=True,
-                            )
+                    # 1. Check new Steam WRC 7 screenshots (instant trigger on F12)
+                    if steam_watcher is not None:
+                        for shot in steam_watcher.poll_new_screenshots():
+                            text = ocr_image_file(shot)
+                            run, _ = session.process_ocr_text(text, immediate=True)
+                            if run is not None:
+                                payload = run.to_payload(
+                                    camera=cfg.default_camera or None,
+                                    transmission=cfg.default_transmission or None,
+                                )
+                                outcome, resp = client.send_or_queue(payload, cfg.phone_host, cfg.phone_port)
+                                print(
+                                    f"[rally-sync] [F12] {run.stage_name or 'Stage'} "
+                                    f"{run.formatted_time} -> {outcome} ({resp.get('message', '')})",
+                                    flush=True,
+                                )
 
-                # 2. Automatic 1080p screen watch when WRC 7 is running
-                if cfg.always_watch or is_wrc7_running():
-                    if capture_screen_to_png(frame_path):
-                        text = ocr_image_file(frame_path)
-                        run, ctx_changed = session.process_ocr_text(text, immediate=False)
-                        if ctx_changed and session.context.stage_name:
-                            print(
-                                f"[rally-sync] context: {session.context.rally_name or '?'} · "
-                                f"{session.context.stage_name} · {session.context.car_name or '?'}",
-                                flush=True,
-                            )
-                        if run is not None:
-                            payload = run.to_payload(
-                                camera=cfg.default_camera or None,
-                                transmission=cfg.default_transmission or None,
-                            )
-                            outcome, resp = client.send_or_queue(payload, cfg.phone_host, cfg.phone_port)
-                            print(
-                                f"[rally-sync] [AUTO] {run.stage_name or 'Stage'} "
-                                f"{run.formatted_time} -> {outcome}",
-                                flush=True,
-                            )
+                    # 2. Automatic 1080p screen watch when WRC 7 is running
+                    if cfg.always_watch or is_wrc7_running():
+                        if capture_screen_to_png(frame_path):
+                            text = ocr_image_file(frame_path)
+                            run, ctx_changed = session.process_ocr_text(text, immediate=False)
+                            if ctx_changed and session.context.stage_name:
+                                print(
+                                    f"[rally-sync] context: {session.context.rally_name or '?'} · "
+                                    f"{session.context.stage_name} · {session.context.car_name or '?'}",
+                                    flush=True,
+                                )
+                            if run is not None:
+                                payload = run.to_payload(
+                                    camera=cfg.default_camera or None,
+                                    transmission=cfg.default_transmission or None,
+                                )
+                                outcome, resp = client.send_or_queue(payload, cfg.phone_host, cfg.phone_port)
+                                print(
+                                    f"[rally-sync] [AUTO] {run.stage_name or 'Stage'} "
+                                    f"{run.formatted_time} -> {outcome}",
+                                    flush=True,
+                                )
+                except Exception as exc:
+                    print(f"[rally-sync] loop warning: {exc}", file=sys.stderr, flush=True)
 
                 time.sleep(max(0.8, cfg.poll_interval_sec))
         except KeyboardInterrupt:
@@ -270,6 +274,7 @@ def _launch_gui(cfg: SyncConfig) -> int:
             self.client = client
             self.signals = signals
             self.session = Wrc7WatcherSession(player_name=config.player_name)
+            self._session_lock = threading.Lock()
             self.steam_watcher = SteamScreenshotWatcher() if config.watch_steam_screenshots else None
             self.paused = False
             self._stop = threading.Event()
@@ -298,7 +303,8 @@ def _launch_gui(cfg: SyncConfig) -> int:
 
         def update_settings(self, config: SyncConfig) -> None:
             self.cfg = config
-            self.session.player_name = config.player_name
+            with self._session_lock:
+                self.session.player_name = config.player_name
             if config.watch_steam_screenshots and self.steam_watcher is None:
                 self.steam_watcher = SteamScreenshotWatcher()
             elif not config.watch_steam_screenshots:
@@ -306,15 +312,19 @@ def _launch_gui(cfg: SyncConfig) -> int:
 
         def scan_file(self, image_path: Path) -> None:
             def _job() -> None:
-                self.signals.log_line.emit(f"scanning {image_path.name}...", "meta")
-                text = ocr_image_file(image_path)
-                run, ctx_changed = self.session.process_ocr_text(text, immediate=True)
-                if ctx_changed:
-                    self._emit_context()
-                if run is None:
-                    self.signals.log_line.emit(f"no stage finish detected in {image_path.name}", "warn")
-                    return
-                self._dispatch_run(run, tag="FILE")
+                try:
+                    self.signals.log_line.emit(f"scanning {image_path.name}...", "meta")
+                    text = ocr_image_file(image_path)
+                    with self._session_lock:
+                        run, ctx_changed = self.session.process_ocr_text(text, immediate=True)
+                    if ctx_changed:
+                        self._emit_context()
+                    if run is None:
+                        self.signals.log_line.emit(f"no stage finish detected in {image_path.name}", "warn")
+                        return
+                    self._dispatch_run(run, tag="FILE")
+                except Exception as exc:
+                    self.signals.log_line.emit(f"scan error: {exc}", "error")
 
             threading.Thread(target=_job, daemon=True).start()
 
@@ -348,8 +358,9 @@ def _launch_gui(cfg: SyncConfig) -> int:
             threading.Thread(target=_job, daemon=True).start()
 
         def _emit_context(self) -> None:
-            ctx = self.session.context
-            parts = [p for p in (ctx.rally_name, ctx.stage_name, ctx.car_name, ctx.weather) if p]
+            with self._session_lock:
+                ctx = self.session.context
+                parts = [p for p in (ctx.rally_name, ctx.stage_name, ctx.car_name, ctx.weather) if p]
             self.signals.context_changed.emit(" · ".join(parts) if parts else "waiting for WRC 7 stage screen...")
 
         def _dispatch_run(self, run: DetectedStageRun, tag: str) -> None:
@@ -375,67 +386,72 @@ def _launch_gui(cfg: SyncConfig) -> int:
             with tempfile.TemporaryDirectory(prefix="rally_sync_gui_") as tmp:
                 frame_path = Path(tmp) / "frame.png"
                 while not self._stop.is_set():
-                    now = time.monotonic()
+                    try:
+                        now = time.monotonic()
 
-                    # Periodic or forced LAN phone discovery + queue flush
-                    if self._force_ping.is_set() or (now - last_phone_probe >= 10.0):
-                        forced = self._force_ping.is_set()
-                        self._force_ping.clear()
-                        last_phone_probe = now
-                        prev = self.client.connected_phone
-                        phone = self.client.resolve_phone(self.cfg.phone_host, self.cfg.phone_port)
-                        self.signals.phone_changed.emit(phone)
-                        if phone is not None:
-                            if prev is None or forced:
+                        # Periodic or forced LAN phone discovery + queue flush
+                        if self._force_ping.is_set() or (now - last_phone_probe >= 10.0):
+                            forced = self._force_ping.is_set()
+                            self._force_ping.clear()
+                            last_phone_probe = now
+                            prev = self.client.connected_phone
+                            phone = self.client.resolve_phone(self.cfg.phone_host, self.cfg.phone_port)
+                            self.signals.phone_changed.emit(phone)
+                            if phone is not None:
+                                if prev is None or forced:
+                                    self.signals.log_line.emit(
+                                        f"phone connected · {phone.device} ({phone.base_url})",
+                                        "accent",
+                                    )
+                                sent, rem = self.client.flush_queue(phone=phone)
+                                self.signals.queue_changed.emit(rem)
+                                if sent > 0:
+                                    self.signals.log_line.emit(f"flushed {sent} queued run(s) to phone", "accent")
+                            elif forced:
                                 self.signals.log_line.emit(
-                                    f"phone connected · {phone.device} ({phone.base_url})",
-                                    "accent",
+                                    "no Rally Timer phone found on LAN (open app on same Wi-Fi or enter IP)",
+                                    "warn",
                                 )
-                            sent, rem = self.client.flush_queue(phone=phone)
-                            self.signals.queue_changed.emit(rem)
-                            if sent > 0:
-                                self.signals.log_line.emit(f"flushed {sent} queued run(s) to phone", "accent")
-                        elif forced:
-                            self.signals.log_line.emit(
-                                "no Rally Timer phone found on LAN (open app on same Wi-Fi or enter IP)",
-                                "warn",
-                            )
 
-                    wrc_up = is_wrc7_running()
-                    if wrc_up != last_wrc_state:
-                        last_wrc_state = wrc_up
-                        self.signals.wrc_state.emit(wrc_up)
-                        if wrc_up:
-                            self.signals.log_line.emit("WRC 7 detected · 1080p zero-touch watch active", "accent")
+                        wrc_up = is_wrc7_running()
+                        if wrc_up != last_wrc_state:
+                            last_wrc_state = wrc_up
+                            self.signals.wrc_state.emit(wrc_up)
+                            if wrc_up:
+                                self.signals.log_line.emit("WRC 7 detected · 1080p zero-touch watch active", "accent")
 
-                    # Check Steam F12 screenshots
-                    if not self.paused and self.steam_watcher is not None:
-                        for shot in self.steam_watcher.poll_new_screenshots():
-                            text = ocr_image_file(shot)
-                            run, ctx_changed = self.session.process_ocr_text(text, immediate=True)
-                            if ctx_changed:
-                                self._emit_context()
-                            if run is not None:
-                                self._dispatch_run(run, tag="F12")
+                        # Check Steam F12 screenshots
+                        if not self.paused and self.steam_watcher is not None:
+                            for shot in self.steam_watcher.poll_new_screenshots():
+                                text = ocr_image_file(shot)
+                                with self._session_lock:
+                                    run, ctx_changed = self.session.process_ocr_text(text, immediate=True)
+                                if ctx_changed:
+                                    self._emit_context()
+                                if run is not None:
+                                    self._dispatch_run(run, tag="F12")
 
-                    # Automatic or forced 1080p capture
-                    manual_now = self._force_scan.is_set()
-                    if manual_now:
-                        self._force_scan.clear()
+                        # Automatic or forced 1080p capture
+                        manual_now = self._force_scan.is_set()
+                        if manual_now:
+                            self._force_scan.clear()
 
-                    should_capture = manual_now or (not self.paused and (self.cfg.always_watch or wrc_up))
-                    if should_capture:
-                        if capture_screen_to_png(frame_path):
-                            text = ocr_image_file(frame_path)
-                            run, ctx_changed = self.session.process_ocr_text(text, immediate=manual_now)
-                            if ctx_changed:
-                                self._emit_context()
-                            if run is not None:
-                                self._dispatch_run(run, tag="SCAN" if manual_now else "AUTO")
+                        should_capture = manual_now or (not self.paused and (self.cfg.always_watch or wrc_up))
+                        if should_capture:
+                            if capture_screen_to_png(frame_path):
+                                text = ocr_image_file(frame_path)
+                                with self._session_lock:
+                                    run, ctx_changed = self.session.process_ocr_text(text, immediate=manual_now)
+                                if ctx_changed:
+                                    self._emit_context()
+                                if run is not None:
+                                    self._dispatch_run(run, tag="SCAN" if manual_now else "AUTO")
+                                elif manual_now:
+                                    self.signals.log_line.emit("screen scanned · no WRC 7 finish screen detected", "meta")
                             elif manual_now:
-                                self.signals.log_line.emit("screen scanned · no WRC 7 finish screen detected", "meta")
-                        elif manual_now:
-                            self.signals.log_line.emit("screen capture failed on current display session", "error")
+                                self.signals.log_line.emit("screen capture failed on current display session", "error")
+                    except Exception as exc:
+                        self.signals.log_line.emit(f"watcher warning: {exc}", "error")
 
                     self._stop.wait(max(0.8, self.cfg.poll_interval_sec))
 
@@ -831,6 +847,10 @@ def _launch_gui(cfg: SyncConfig) -> int:
                     or pos.y() > self.height() - 24
                 )
                 if (event.modifiers() & Qt.KeyboardModifier.AltModifier) or (self.frameless and in_margin):
+                    handle = self.windowHandle()
+                    if handle is not None and handle.startSystemMove():
+                        event.accept()
+                        return
                     self._drag_pos = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
                     event.accept()
                     return

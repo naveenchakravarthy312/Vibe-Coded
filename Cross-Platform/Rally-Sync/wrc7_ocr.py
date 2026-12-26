@@ -535,12 +535,20 @@ def detect_ocr_backend() -> str:
     return "unavailable"
 
 
+def _run_capture_cmd(cmd: list[str], dest_path: Path) -> bool:
+    try:
+        res = subprocess.run(cmd, capture_output=True, timeout=6, check=False)
+        return res.returncode == 0 and dest_path.is_file() and dest_path.stat().st_size > 0
+    except (subprocess.TimeoutExpired, OSError):
+        return False
+
+
 def capture_screen_to_png(dest_path: Path) -> bool:
     """Capture the primary screen to `dest_path` (works on KDE Wayland, wlroots, X11, Windows)."""
     dest_path.parent.mkdir(parents=True, exist_ok=True)
 
     if sys.platform == "win32":
-        # Prefer Qt primaryScreen (instant, works inside PyQt6) or Pillow ImageGrab
+        # Prefer Qt primaryScreen (thread-safe marshaled to GUI thread) or Pillow ImageGrab
         if _capture_via_qt(dest_path):
             return True
         try:
@@ -556,22 +564,10 @@ def capture_screen_to_png(dest_path: Path) -> bool:
     is_wayland = bool(os.environ.get("WAYLAND_DISPLAY")) or os.environ.get("XDG_SESSION_TYPE") == "wayland"
     if is_wayland:
         if shutil.which("spectacle"):
-            res = subprocess.run(
-                ["spectacle", "-b", "-n", "-f", "-o", str(dest_path)],
-                capture_output=True,
-                timeout=6,
-                check=False,
-            )
-            if res.returncode == 0 and dest_path.is_file() and dest_path.stat().st_size > 0:
+            if _run_capture_cmd(["spectacle", "-b", "-n", "-f", "-o", str(dest_path)], dest_path):
                 return True
         if shutil.which("grim"):
-            res = subprocess.run(
-                ["grim", str(dest_path)],
-                capture_output=True,
-                timeout=6,
-                check=False,
-            )
-            if res.returncode == 0 and dest_path.is_file() and dest_path.stat().st_size > 0:
+            if _run_capture_cmd(["grim", str(dest_path)], dest_path):
                 return True
 
     # X11 / generic fallback
@@ -582,27 +578,71 @@ def capture_screen_to_png(dest_path: Path) -> bool:
         ["spectacle", "-b", "-n", "-f", "-o", str(dest_path)],
         ["gnome-screenshot", "-f", str(dest_path)],
     ):
-        if shutil.which(cmd[0]):
-            res = subprocess.run(cmd, capture_output=True, timeout=6, check=False)
-            if res.returncode == 0 and dest_path.is_file() and dest_path.stat().st_size > 0:
-                return True
+        if shutil.which(cmd[0]) and _run_capture_cmd(cmd, dest_path):
+            return True
     return False
+
+
+_qt_capture_bridge: Any = None
 
 
 def _capture_via_qt(dest_path: Path) -> bool:
     try:
+        from PyQt6.QtCore import QMetaObject, QObject, Qt, QThread, pyqtSlot
         from PyQt6.QtGui import QGuiApplication
 
         app = QGuiApplication.instance()
         if app is None:
             return False
-        screen = QGuiApplication.primaryScreen()
-        if screen is None:
-            return False
-        pix = screen.grabWindow(0)
-        if pix.isNull():
-            return False
-        return bool(pix.save(str(dest_path), "PNG"))
+
+        def _do_grab() -> bool:
+            screen = QGuiApplication.primaryScreen()
+            if screen is None:
+                return False
+            pix = screen.grabWindow(0)
+            if pix.isNull():
+                return False
+            return bool(pix.save(str(dest_path), "PNG"))
+
+        if QThread.currentThread() == app.thread():
+            return _do_grab()
+
+        # Marshal QPixmap grabWindow onto the Qt GUI thread safely
+        global _qt_capture_bridge
+        if _qt_capture_bridge is None:
+            class _QtScreenCaptureBridge(QObject):
+                def __init__(self) -> None:
+                    super().__init__()
+                    self.dest_path: Optional[Path] = None
+                    self.result: bool = False
+
+                @pyqtSlot()
+                def capture(self) -> None:
+                    self.result = False
+                    if self.dest_path is None:
+                        return
+                    try:
+                        screen = QGuiApplication.primaryScreen()
+                        if screen is None:
+                            return
+                        pix = screen.grabWindow(0)
+                        if not pix.isNull():
+                            self.result = bool(pix.save(str(self.dest_path), "PNG"))
+                    except Exception:
+                        self.result = False
+
+            bridge = _QtScreenCaptureBridge()
+            bridge.moveToThread(app.thread())
+            _qt_capture_bridge = bridge
+
+        _qt_capture_bridge.dest_path = dest_path
+        _qt_capture_bridge.result = False
+        ok = QMetaObject.invokeMethod(
+            _qt_capture_bridge,
+            "capture",
+            Qt.ConnectionType.BlockingQueuedConnection,
+        )
+        return bool(ok and _qt_capture_bridge.result)
     except Exception:
         return False
 
@@ -666,14 +706,17 @@ def _run_tesseract(image_path: Path, psm: int = 6) -> str:
     tess = find_tesseract_binary()
     if not tess:
         return ""
-    res = subprocess.run(
-        [tess, str(image_path), "stdout", "--oem", "1", "--psm", str(psm), "-l", "eng"],
-        capture_output=True,
-        text=True,
-        timeout=12,
-        check=False,
-    )
-    return res.stdout if res.returncode == 0 else ""
+    try:
+        res = subprocess.run(
+            [tess, str(image_path), "stdout", "--oem", "1", "--psm", str(psm), "-l", "eng"],
+            capture_output=True,
+            text=True,
+            timeout=12,
+            check=False,
+        )
+        return res.stdout if res.returncode == 0 else ""
+    except (subprocess.TimeoutExpired, OSError):
+        return ""
 
 
 def _run_windows_native_ocr(image_path: Path) -> str:
@@ -979,6 +1022,7 @@ class SteamScreenshotWatcher:
                 if d.is_dir() and d not in self.dirs:
                     self.dirs.append(d)
         self._seen: set[Path] = set()
+        self._pending: dict[Path, tuple[int, int]] = {}
         self.prime_existing()
 
     def prime_existing(self) -> None:
@@ -989,16 +1033,28 @@ class SteamScreenshotWatcher:
 
     def poll_new_screenshots(self) -> list[Path]:
         fresh: list[Path] = []
+        active_pending: set[Path] = set()
         for folder in self.dirs:
             if not folder.is_dir():
                 continue
             for img in sorted(folder.iterdir()):
                 if img.is_file() and img.suffix.lower() in (".png", ".jpg", ".jpeg") and img not in self._seen:
-                    # Wait briefly until file is non-empty and finished writing
+                    # Wait until file size & mtime are stable across consecutive polls
                     try:
-                        if img.stat().st_size > 1024:
+                        st = img.stat()
+                        if st.st_size <= 1024:
+                            continue
+                        sig = (st.st_size, st.st_mtime_ns)
+                        active_pending.add(img)
+                        if self._pending.get(img) == sig:
+                            self._pending.pop(img, None)
                             self._seen.add(img)
                             fresh.append(img)
+                        else:
+                            self._pending[img] = sig
                     except OSError:
                         continue
+        for stale in list(self._pending.keys()):
+            if stale not in active_pending:
+                self._pending.pop(stale, None)
         return fresh

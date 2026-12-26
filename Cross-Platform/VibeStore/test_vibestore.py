@@ -132,15 +132,114 @@ class VibeStoreCoreTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             cat_bad = vc.Catalog.from_dict(_sample_catalog_dict(bad_hash))
-            with mock.patch("urllib.request.urlopen", return_value=_FakeResp()):
+            with mock.patch.object(vc._SAFE_URL_OPENER, "open", return_value=_FakeResp()):
                 with self.assertRaises(vc.ChecksumError):
                     vc.download_and_verify(cat_bad.apps[0], dest_dir=Path(tmp))
 
             cat_good = vc.Catalog.from_dict(_sample_catalog_dict(good_hash))
-            with mock.patch("urllib.request.urlopen", return_value=_FakeResp()):
+            with mock.patch.object(vc._SAFE_URL_OPENER, "open", return_value=_FakeResp()):
                 out = vc.download_and_verify(cat_good.apps[0], dest_dir=Path(tmp))
             self.assertTrue(out.is_file())
             self.assertEqual(vc.compute_sha256(out), good_hash)
+
+    def test_redirect_handler_strips_authorization_cross_host(self) -> None:
+        import urllib.request
+
+        handler = vc._AuthStrippingRedirectHandler()
+        orig = urllib.request.Request(
+            "https://api.github.com/repos/owner/repo/releases/assets/123",
+            headers={"Authorization": "Bearer secret-pat", "Accept": "application/octet-stream"},
+        )
+        redirected = handler.redirect_request(
+            orig,
+            None,
+            302,
+            "Found",
+            {},
+            "https://objects.githubusercontent.com/github-production-release-asset/foo?X-Amz-Signature=abc",
+        )
+        self.assertIsNotNone(redirected)
+        assert redirected is not None
+        all_hdrs = {k.lower() for k in list(redirected.headers.keys()) + list(redirected.unredirected_hdrs.keys())}
+        self.assertNotIn("authorization", all_hdrs)
+
+    def test_safe_child_path_rejects_traversal(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            for bad in ("../evil.deb", "../../etc/passwd", "/abs/path.deb", "..", "", "sub/file.deb", "a\\b.exe"):
+                with self.assertRaises(vc.VibeStoreError):
+                    vc._safe_child_path(base, bad, "asset_name")
+            ok = vc._safe_child_path(base, "vibe-notepad-linux.deb", "asset_name")
+            self.assertEqual(ok.parent, base.resolve())
+
+    def test_macos_bundle_prefers_short_version_string(self) -> None:
+        import plistlib
+
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            plist_dir = home / "Applications" / "Scratchpad.app" / "Contents"
+            plist_dir.mkdir(parents=True)
+            with (plist_dir / "Info.plist").open("wb") as fh:
+                plistlib.dump(
+                    {
+                        "CFBundleIdentifier": "com.vibecoding.scratchpad",
+                        "CFBundleShortVersionString": "1.2.0",
+                        "CFBundleVersion": "42",
+                    },
+                    fh,
+                )
+            app = vc.CatalogApp(
+                id="notepad-macos",
+                name="Scratchpad",
+                platform="macos",
+                version="1.2.0",
+                package_id="com.vibecoding.scratchpad",
+                summary="Scratchpad",
+                asset_name="Scratchpad-macos.zip",
+                download_url="https://example.invalid/Scratchpad-macos.zip",
+                sha256="a" * 64,
+                updated_at="2026-12-20T00:00:00Z",
+                bundle_name="Scratchpad.app",
+            )
+            with mock.patch.object(Path, "home", return_value=home):
+                info = vc._read_macos_bundle_version(app)
+            self.assertIsNotNone(info)
+            assert info is not None
+            self.assertEqual(info.version, "1.2.0")
+
+    def test_cli_find_target_prefers_host_platform_over_android(self) -> None:
+        import vibestore as vs
+
+        android_app = vc.CatalogApp(
+            id="omnicalc-android",
+            name="OmniCalc",
+            platform="android",
+            version="1.0",
+            package_id="com.aistudio.omnicalc.vxbqzn",
+            summary="Android",
+            asset_name="omnicalc-android.apk",
+            download_url="https://example.invalid/omnicalc.apk",
+            sha256="a" * 64,
+            updated_at="2026-12-20T00:00:00Z",
+        )
+        linux_app = vc.CatalogApp(
+            id="omnicalc-linux",
+            name="OmniCalc",
+            platform="linux",
+            version="1.0.0",
+            package_id="vibe-omnicalc",
+            summary="Linux",
+            asset_name="vibe-omnicalc-linux.deb",
+            download_url="https://example.invalid/vibe-omnicalc-linux.deb",
+            sha256="a" * 64,
+            updated_at="2026-12-20T00:00:00Z",
+        )
+        statuses = [
+            vc.AppStatus(app=android_app, status="not_installed"),
+            vc.AppStatus(app=linux_app, status="not_installed"),
+        ]
+        chosen = vs._find_target_status(statuses, "OmniCalc", host_platform="linux")
+        self.assertEqual(chosen.app.id, "omnicalc-linux")
 
 
 if __name__ == "__main__":

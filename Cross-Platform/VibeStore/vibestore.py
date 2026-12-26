@@ -72,11 +72,26 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _find_target_status(statuses: list[AppStatus], query: str) -> AppStatus:
+def _find_target_status(statuses: list[AppStatus], query: str, host_platform: Optional[str] = None) -> AppStatus:
     q = query.strip().lower()
-    for st in statuses:
-        if st.app.id.lower() == q or st.app.package_id.lower() == q or st.app.name.lower() == q:
-            return st
+    host = host_platform or detect_host_platform()
+    # 1. Exact id or package_id match (prefer host platform if multiple share a package_id)
+    id_matches = [st for st in statuses if st.app.id.lower() == q or st.app.package_id.lower() == q]
+    if id_matches:
+        for st in id_matches:
+            if st.app.platform == host:
+                return st
+        return id_matches[0]
+    # 2. Exact name match (prefer host platform, then vscode, then any)
+    name_matches = [st for st in statuses if st.app.name.lower() == q]
+    if name_matches:
+        for st in name_matches:
+            if st.app.platform == host:
+                return st
+        for st in name_matches:
+            if st.app.platform == "vscode":
+                return st
+        return name_matches[0]
     raise VibeStoreError(f"App '{query}' not found in catalog for active filter.")
 
 
@@ -92,7 +107,7 @@ def _run_cli(args: argparse.Namespace) -> int:
     )
     all_apps = filter_host_apps(
         catalog.apps,
-        show_all=args.all_platforms or bool(args.install),
+        show_all=args.all_platforms,
     )
     statuses = detect_app_statuses(all_apps)
 
@@ -555,6 +570,7 @@ def _launch_gui(args: argparse.Namespace) -> int:
             self._search_text = ""
             self._telemetry_mode = 0
             self._last_sync_msg = "Initializing..."
+            self._preserve_action_status = False
             self._used_cache = False
 
             self._catalog: Optional[Catalog] = None
@@ -933,31 +949,44 @@ def _launch_gui(args: argparse.Namespace) -> int:
             for app_id, row in self._row_widgets.items():
                 row.apply_style(pal, fam, self._font_size, app_id == self._selected_id)
 
-        def refresh_catalog(self) -> None:
+        def refresh_catalog(self, preserve_status: bool = False) -> None:
             if self._sync_worker is not None and self._sync_worker.isRunning():
                 return
-            self._last_sync_msg = "Syncing catalog..."
-            self._update_telemetry()
+            self._preserve_action_status = preserve_status
+            if not preserve_status:
+                self._last_sync_msg = "Syncing catalog..."
+                self._update_telemetry()
             token = resolve_github_token(self._cli_args.token, self._config)
-            self._sync_worker = SyncWorker(
+            worker = SyncWorker(
                 catalog_url=self._config.catalog_url,
                 token=token,
                 offline=self._cli_args.offline,
             )
-            self._sync_worker.finished_sync.connect(self._on_sync_finished)
-            self._sync_worker.failed_sync.connect(self._on_sync_failed)
-            self._sync_worker.start()
+            self._sync_worker = worker
+            worker.finished_sync.connect(self._on_sync_finished)
+            worker.failed_sync.connect(self._on_sync_failed)
+            worker.finished.connect(lambda w=worker: self._on_sync_thread_finished(w))
+            worker.finished.connect(worker.deleteLater)
+            worker.start()
+
+        def _on_sync_thread_finished(self, worker: SyncWorker) -> None:
+            if self._sync_worker is worker:
+                self._sync_worker = None
 
         def _on_sync_finished(self, catalog: Catalog, used_cache: bool, msg: str, statuses: list[AppStatus]) -> None:
             self._catalog = catalog
             self._used_cache = used_cache
-            self._last_sync_msg = msg
+            if not self._preserve_action_status:
+                self._last_sync_msg = msg
+            self._preserve_action_status = False
             self._all_statuses = statuses
             self._rebuild_list()
             self._apply_theme()
 
         def _on_sync_failed(self, err: str) -> None:
-            self._last_sync_msg = f"Sync error: {err}"
+            if not self._preserve_action_status:
+                self._last_sync_msg = f"Sync error: {err}"
+            self._preserve_action_status = False
             self._update_telemetry()
 
         def _rebuild_list(self) -> None:
@@ -1036,10 +1065,17 @@ def _launch_gui(args: argparse.Namespace) -> int:
             self.progress_bar.show()
             self.update_all_btn.setEnabled(False)
 
-            self._install_worker = InstallWorker(apps, token=token, dry_run=self._cli_args.dry_run)
-            self._install_worker.progress.connect(self._on_install_progress)
-            self._install_worker.completed.connect(self._on_install_completed)
-            self._install_worker.start()
+            worker = InstallWorker(apps, token=token, dry_run=self._cli_args.dry_run)
+            self._install_worker = worker
+            worker.progress.connect(self._on_install_progress)
+            worker.completed.connect(self._on_install_completed)
+            worker.finished.connect(lambda w=worker: self._on_install_thread_finished(w))
+            worker.finished.connect(worker.deleteLater)
+            worker.start()
+
+        def _on_install_thread_finished(self, worker: InstallWorker) -> None:
+            if self._install_worker is worker:
+                self._install_worker = None
 
         def _on_install_progress(self, _app_id: str, done: int, total: int, stage: str) -> None:
             if total > 0:
@@ -1053,14 +1089,14 @@ def _launch_gui(args: argparse.Namespace) -> int:
 
         def _on_install_completed(self, results: list[tuple[str, bool, str]]) -> None:
             self.progress_bar.hide()
-            self._install_worker = None
             ok = sum(1 for _, s, _ in results if s)
             errs = [m for _, s, m in results if not s]
             if errs:
                 self._last_sync_msg = f"Error: {errs[0]}"
             else:
                 self._last_sync_msg = results[-1][2] if results else f"Completed {ok} action(s)"
-            self.refresh_catalog()
+            self._update_telemetry()
+            self.refresh_catalog(preserve_status=True)
 
         def _update_telemetry(self) -> None:
             total = len(self._visible_statuses)
@@ -1128,6 +1164,12 @@ def _launch_gui(args: argparse.Namespace) -> int:
                 edges |= Qt.Edge.BottomEdge
             return edges
 
+        def closeEvent(self, event) -> None:
+            for worker in (self._sync_worker, self._install_worker):
+                if worker is not None and worker.isRunning():
+                    worker.wait(5000)
+            super().closeEvent(event)
+
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setDesktopFileName("vibe-store")
@@ -1138,7 +1180,7 @@ def _launch_gui(args: argparse.Namespace) -> int:
     win = VibeStoreWindow(args)
     win.show()
     if args.smoke_test:
-        QTimer.singleShot(250, app.quit)
+        QTimer.singleShot(250, win.close)
     return app.exec()
 
 
