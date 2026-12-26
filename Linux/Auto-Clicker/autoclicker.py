@@ -188,15 +188,28 @@ class ClickerBackend:
         # 2. Check for persistent dotool daemon pipe
         if shutil.which("dotool"):
             try:
-                self._dotool_proc = subprocess.Popen(
+                proc = subprocess.Popen(
                     ["dotool"],
                     stdin=subprocess.PIPE,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                 )
-                self.method = "dotool"
-                self.ready = True
-                return
+                time.sleep(0.05)
+                if proc.poll() is None:
+                    self._dotool_proc = proc
+                    self.method = "dotool"
+                    self.ready = True
+                    return
+                try:
+                    if proc.stdin:
+                        proc.stdin.close()
+                except Exception:
+                    pass
+                try:
+                    proc.wait(timeout=0.1)
+                except Exception:
+                    pass
+                self._dotool_proc = None
             except Exception:
                 self._dotool_proc = None
 
@@ -386,6 +399,7 @@ class GlobalHotkeyListener:
         self.hotkey_name = hotkey_name.upper()
         self.toggle_callback = toggle_callback
         self._stop_event = threading.Event()
+        self._trigger_lock = threading.Lock()
         self._last_trigger = 0.0
         self.active_mode = "local"
         self._thread = threading.Thread(target=self._listen_loop, daemon=True)
@@ -395,9 +409,13 @@ class GlobalHotkeyListener:
         self.hotkey_name = hotkey_name.upper()
 
     def trigger_debounced(self):
-        now = time.monotonic()
-        if now - self._last_trigger > 0.25:
-            self._last_trigger = now
+        should_trigger = False
+        with self._trigger_lock:
+            now = time.monotonic()
+            if now - self._last_trigger > 0.25:
+                self._last_trigger = now
+                should_trigger = True
+        if should_trigger:
             self.toggle_callback()
 
     def _listen_loop(self):
@@ -520,7 +538,8 @@ class AutoClickerApp:
         self.click_count = 0
         self.is_dark = True
         self.is_frameless = False
-        self._stop_clicking_event = threading.Event()
+        self._active_stop_event: threading.Event | None = threading.Event()
+        self._stop_clicking_event = self._active_stop_event
         self._backend_init_event = threading.Event()
         self._click_thread: threading.Thread | None = None
 
@@ -537,7 +556,7 @@ class AutoClickerApp:
         self.font_family = self._select_monospace_font()
         self.font_size = 13
 
-        # Configuration Variables
+        # Configuration Variables (Tk main thread only) + Thread-Safe Plain Mirrors
         self.speed_mode = "cps"        # "cps" or "ms"
         self.cps_var = tk.StringVar(value="10")
         self.ms_var = tk.StringVar(value="100")
@@ -548,6 +567,22 @@ class AutoClickerApp:
         self.repeat_mode = "infinite"  # "infinite" or "fixed"
         self.repeat_count_var = tk.StringVar(value="100")
         self.hotkey_name = "F6"
+
+        self._config_lock = threading.Lock()
+        self._in_config_sync = False
+        self._cfg_speed_mode: str = self.speed_mode
+        self._cfg_cps: int = 10
+        self._cfg_ms: int = 100
+        self._cfg_jitter_enabled: bool = self.jitter_enabled
+        self._cfg_jitter_ms: int = 5
+        self._cfg_button_name: str = self.button_name
+        self._cfg_click_type: str = self.click_type
+        self._cfg_repeat_mode: str = self.repeat_mode
+        self._cfg_repeat_count: int = 100
+
+        for var in (self.cps_var, self.ms_var, self.jitter_ms_var, self.repeat_count_var):
+            var.trace_add("write", self._on_config_var_changed)
+        self._sync_click_config(clamp_ui=False)
 
         # Build Zero-Chrome Interface immediately so window renders instantly
         self._init_fonts()
@@ -655,6 +690,34 @@ class AutoClickerApp:
         if clamp_ui and clamped != val:
             var.set(str(clamped))
         return clamped
+
+    def _on_config_var_changed(self, *_args) -> None:
+        if not self._in_config_sync:
+            self._sync_click_config(clamp_ui=False)
+
+    def _sync_click_config(self, clamp_ui: bool = False) -> None:
+        """Reads Tk StringVars and UI toggle state on the Tk main thread into lock-guarded plain fields."""
+        self._in_config_sync = True
+        try:
+            cps = self._read_live_int(self.cps_var, default=10, min_val=1, max_val=1000, clamp_ui=clamp_ui)
+            ms = self._read_live_int(self.ms_var, default=100, min_val=1, max_val=3600000, clamp_ui=clamp_ui)
+            jitter_ms = self._read_live_int(self.jitter_ms_var, default=5, min_val=0, max_val=5000, clamp_ui=clamp_ui)
+            repeat_count = self._read_live_int(
+                self.repeat_count_var, default=100, min_val=1, max_val=10000000, clamp_ui=clamp_ui
+            )
+        finally:
+            self._in_config_sync = False
+
+        with self._config_lock:
+            self._cfg_speed_mode = self.speed_mode
+            self._cfg_cps = cps
+            self._cfg_ms = ms
+            self._cfg_jitter_enabled = self.jitter_enabled
+            self._cfg_jitter_ms = jitter_ms
+            self._cfg_button_name = self.button_name
+            self._cfg_click_type = self.click_type
+            self._cfg_repeat_mode = self.repeat_mode
+            self._cfg_repeat_count = repeat_count
 
     # -----------------------------------------------------------------------
     # UI Construction (Zero Chrome + 24px Viewport Padding + Crisp Caret)
@@ -864,12 +927,14 @@ class AutoClickerApp:
             self.lbl_mode_val.configure(text="cps (1-1000)")
             self.lbl_speed_key.configure(text=f"{'rate (cps)':<15}")
             self.ent_speed.configure(textvariable=self.cps_var)
+        self._sync_click_config(clamp_ui=False)
         self.ent_speed.focus_set()
         self.ent_speed.icursor(tk.END)
 
     def _toggle_jitter(self):
         self.jitter_enabled = not self.jitter_enabled
         self.lbl_jitter_toggle.configure(text="on" if self.jitter_enabled else "off")
+        self._sync_click_config(clamp_ui=False)
         self._sync_conditional_inputs()
         if self.jitter_enabled:
             self.ent_jitter.focus_set()
@@ -879,11 +944,13 @@ class AutoClickerApp:
         idx = (BUTTON_CYCLE.index(self.button_name) + 1) % len(BUTTON_CYCLE)
         self.button_name = BUTTON_CYCLE[idx]
         self.lbl_btn_val.configure(text=self.button_name.lower())
+        self._sync_click_config(clamp_ui=False)
 
     def _cycle_click_type(self):
         idx = (TYPE_CYCLE.index(self.click_type) + 1) % len(TYPE_CYCLE)
         self.click_type = TYPE_CYCLE[idx]
         self.lbl_type_val.configure(text=self.click_type.lower())
+        self._sync_click_config(clamp_ui=False)
 
     def _toggle_repeat_mode(self):
         if self.repeat_mode == "infinite":
@@ -892,6 +959,7 @@ class AutoClickerApp:
         else:
             self.repeat_mode = "infinite"
             self.lbl_rep_toggle.configure(text="infinite")
+        self._sync_click_config(clamp_ui=False)
         self._sync_conditional_inputs()
         if self.repeat_mode == "fixed":
             self.ent_rep.focus_set()
@@ -1213,30 +1281,32 @@ class AutoClickerApp:
         )
 
     def _get_live_click_config(self, clamp_ui: bool = False) -> tuple[float, float, str, bool, int]:
-        """Reads current UI settings safely so changes take effect immediately while running."""
-        if self.speed_mode == "cps":
-            cps = self._read_live_int(self.cps_var, default=10, min_val=1, max_val=1000, clamp_ui=clamp_ui)
+        """Reads mirrored click settings safely without calling Tk StringVar.get() off the main thread."""
+        if clamp_ui:
+            self._sync_click_config(clamp_ui=True)
+
+        with self._config_lock:
+            speed_mode = self._cfg_speed_mode
+            cps = self._cfg_cps
+            ms = self._cfg_ms
+            jitter_enabled = self._cfg_jitter_enabled
+            jitter_ms = self._cfg_jitter_ms
+            repeat_mode = self._cfg_repeat_mode
+            repeat_count = self._cfg_repeat_count
+            button_name = self._cfg_button_name
+            click_type = self._cfg_click_type
+
+        if speed_mode == "cps":
             base_interval_sec = 1.0 / float(cps)
         else:
-            ms = self._read_live_int(self.ms_var, default=100, min_val=1, max_val=3600000, clamp_ui=clamp_ui)
             base_interval_sec = float(ms) / 1000.0
 
         if self._is_subprocess_backend():
             base_interval_sec = max(MIN_SUBPROCESS_INTERVAL_SEC, base_interval_sec)
 
-        jitter_sec = 0.0
-        if self.jitter_enabled:
-            jitter_ms = self._read_live_int(self.jitter_ms_var, default=5, min_val=0, max_val=5000, clamp_ui=clamp_ui)
-            jitter_sec = float(jitter_ms) / 1000.0
-
-        max_clicks = 0
-        if self.repeat_mode == "fixed":
-            max_clicks = self._read_live_int(
-                self.repeat_count_var, default=100, min_val=1, max_val=10000000, clamp_ui=clamp_ui
-            )
-
-        button_name = self.button_name
-        is_double = self.click_type == "Double"
+        jitter_sec = (float(jitter_ms) / 1000.0) if jitter_enabled else 0.0
+        max_clicks = repeat_count if repeat_mode == "fixed" else 0
+        is_double = click_type == "Double"
         return base_interval_sec, jitter_sec, button_name, is_double, max_clicks
 
     def toggle_clicking(self):
@@ -1258,16 +1328,25 @@ class AutoClickerApp:
             self._refresh_metadata()
             return
 
-        # Sanitize and clamp any out-of-range UI fields on start
-        self._get_live_click_config(clamp_ui=True)
+        # Ensure any previous worker session is signalled to exit before starting a fresh one
+        if self._active_stop_event is not None:
+            self._active_stop_event.set()
+        if self._click_thread and self._click_thread.is_alive():
+            self._click_thread.join(timeout=0.05)
 
+        # Sanitize, clamp, and sync UI fields into lock-guarded plain fields on the Tk main thread
+        self._sync_click_config(clamp_ui=True)
+
+        stop_event = threading.Event()
+        self._active_stop_event = stop_event
+        self._stop_clicking_event = stop_event
         self.click_count = 0
         self.is_running = True
-        self._stop_clicking_event.clear()
         self._update_status_display()
 
         self._click_thread = threading.Thread(
             target=self._click_worker,
+            args=(stop_event,),
             daemon=True,
         )
         self._click_thread.start()
@@ -1275,15 +1354,25 @@ class AutoClickerApp:
     def stop_clicking(self):
         if not self.is_running:
             return
-        self._stop_clicking_event.set()
+        if self._active_stop_event is not None:
+            self._active_stop_event.set()
         self.is_running = False
         self._update_status_display()
 
-    def _click_worker(self):
+    def _click_worker(self, stop_event: threading.Event | None = None):
+        if stop_event is None:
+            stop_event = self._active_stop_event
+            if stop_event is None:
+                return
+
+        def _stop_if_active(ev: threading.Event = stop_event) -> None:
+            if ev is self._active_stop_event:
+                self.stop_clicking()
+
         next_time = time.perf_counter()
         ui_last_update = 0.0
 
-        while not self._stop_clicking_event.is_set():
+        while not stop_event.is_set():
             base_interval, jitter_sec, button_name, is_double, max_clicks = self._get_live_click_config(
                 clamp_ui=False
             )
@@ -1298,8 +1387,11 @@ class AutoClickerApp:
                     button_name=button_name,
                     double=is_double,
                     intra_delay=intra_delay,
-                    stop_event=self._stop_clicking_event,
+                    stop_event=stop_event,
                 )
+
+            if stop_event.is_set() or stop_event is not self._active_stop_event:
+                break
 
             if (
                 dispatched
@@ -1308,7 +1400,7 @@ class AutoClickerApp:
             ):
                 self.click_count += 1
             else:
-                self._schedule_ui(self.stop_clicking)
+                self._schedule_ui(_stop_if_active)
                 break
 
             now = time.perf_counter()
@@ -1317,7 +1409,7 @@ class AutoClickerApp:
                 self._schedule_ui(self._refresh_metadata)
 
             if max_clicks > 0 and self.click_count >= max_clicks:
-                self._schedule_ui(self.stop_clicking)
+                self._schedule_ui(_stop_if_active)
                 break
 
             min_delay = MIN_SUBPROCESS_INTERVAL_SEC if self._is_subprocess_backend() else 0.0005
@@ -1330,10 +1422,10 @@ class AutoClickerApp:
             sleep_duration = next_time - time.perf_counter()
             if sleep_duration > 0:
                 if sleep_duration > 0.004:
-                    if self._stop_clicking_event.wait(timeout=sleep_duration - 0.002):
+                    if stop_event.wait(timeout=sleep_duration - 0.002):
                         break
                 while time.perf_counter() < next_time:
-                    if self._stop_clicking_event.is_set():
+                    if stop_event.is_set():
                         break
             else:
                 next_time = time.perf_counter()
@@ -1346,7 +1438,8 @@ class AutoClickerApp:
         if self._is_closing:
             return
         self._is_closing = True
-        self._stop_clicking_event.set()
+        if self._active_stop_event is not None:
+            self._active_stop_event.set()
         self.is_running = False
 
         if self._click_thread and self._click_thread.is_alive():

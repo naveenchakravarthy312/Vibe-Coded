@@ -59,6 +59,7 @@ from PyQt6.QtGui import (  # type: ignore[import-not-found,reportMissingImports]
     QFont,
     QFontDatabase,
     QIcon,
+    QKeyEvent,
     QKeySequence,
     QPainter,
     QPixmap,
@@ -572,6 +573,7 @@ class DownloadWorker(QThread):
         self._last_filename: str | None = None
         self._last_progress_emit: float = 0.0
         self._title: str = ""
+        self._rename_lock = threading.Lock()
 
     def cancel(self) -> None:
         """Mark cancellation flag so hooks immediately raise DownloadCancelled."""
@@ -1016,38 +1018,39 @@ class DownloadWorker(QThread):
 
             temp_renames: list[tuple[Path, Path, Path]] = []
             completed_pass2: list[tuple[Path, Path]] = []
-            try:
-                # Pass 1: Rename files to unique temporary names
-                for current_file, final_target, old_name in rename_plan:
-                    if self._is_cancelled:
-                        raise DownloadCancelled("Sync cancelled during re-indexing.")
-                    tmp_name = f"__tmp_sync_{uuid.uuid4().hex[:8]}_{current_file.name}"
-                    tmp_path = current_file.parent / tmp_name
-                    current_file.rename(tmp_path)
-                    temp_renames.append((tmp_path, final_target, current_file))
+            with self._rename_lock:
+                try:
+                    # Pass 1: Rename files to unique temporary names
+                    for current_file, final_target, old_name in rename_plan:
+                        if self._is_cancelled:
+                            raise DownloadCancelled("Sync cancelled during re-indexing.")
+                        tmp_name = f"__tmp_sync_{uuid.uuid4().hex[:8]}_{current_file.name}"
+                        tmp_path = current_file.parent / tmp_name
+                        current_file.rename(tmp_path)
+                        temp_renames.append((tmp_path, final_target, current_file))
 
-                # Pass 2: Rename temporary files to their final destination
-                for tmp_path, final_target, orig_file in temp_renames:
-                    if self._is_cancelled:
-                        raise DownloadCancelled("Sync cancelled during re-indexing.")
-                    tmp_path.rename(final_target)
-                    completed_pass2.append((final_target, tmp_path))
-                    self.logEmitted.emit("info", f"[sync:4] Renamed: {orig_file.name} -> {final_target.name}")
-            except Exception:
-                # Collision-safe two-stage rollback: first revert Pass 2 targets back to temp, then temp back to orig
-                for final_target, tmp_path in reversed(completed_pass2):
-                    if final_target.exists() and not tmp_path.exists():
-                        try:
-                            final_target.rename(tmp_path)
-                        except Exception:
-                            pass
-                for tmp_path, _, orig_file in reversed(temp_renames):
-                    if tmp_path.exists() and not orig_file.exists():
-                        try:
-                            tmp_path.rename(orig_file)
-                        except Exception:
-                            pass
-                raise
+                    # Pass 2: Rename temporary files to their final destination
+                    for tmp_path, final_target, orig_file in temp_renames:
+                        if self._is_cancelled:
+                            raise DownloadCancelled("Sync cancelled during re-indexing.")
+                        tmp_path.rename(final_target)
+                        completed_pass2.append((final_target, tmp_path))
+                        self.logEmitted.emit("info", f"[sync:4] Renamed: {orig_file.name} -> {final_target.name}")
+                except Exception:
+                    # Collision-safe two-stage rollback: first revert Pass 2 targets back to temp, then temp back to orig
+                    for final_target, tmp_path in reversed(completed_pass2):
+                        if final_target.exists() and not tmp_path.exists():
+                            try:
+                                final_target.rename(tmp_path)
+                            except Exception:
+                                pass
+                    for tmp_path, _, orig_file in reversed(temp_renames):
+                        if tmp_path.exists() and not orig_file.exists():
+                            try:
+                                tmp_path.rename(orig_file)
+                            except Exception:
+                                pass
+                    raise
         else:
             self.logEmitted.emit("info", "[sync:4] All matched files are already correctly indexed.")
 
@@ -1162,7 +1165,7 @@ class DownloadWorker(QThread):
         self.downloadFinished.emit(True, "Download and processing completed successfully!", final_file)
 
     def run(self) -> None:
-        dest_path = Path(self.output_dir)
+        dest_path = Path(self.output_dir).expanduser()
         try:
             dest_path.mkdir(parents=True, exist_ok=True)
         except Exception as e:
@@ -1171,24 +1174,27 @@ class DownloadWorker(QThread):
             return
 
         logger = YtDlpQtLogger(self.logEmitted)
-        yt_dlp, DownloadCancelled = _get_yt_dlp()
-
-        ytdlp_ver = getattr(getattr(yt_dlp, "version", None), "__version__", "unknown")
-        js_names = ", ".join(detect_js_runtimes().keys()) or "none"
-        self.logEmitted.emit("info", f"[engine] yt-dlp {ytdlp_ver} · js-runtimes: {js_names}")
-
+        DownloadCancelled: type[BaseException] = RuntimeError
         try:
+            yt_dlp, DownloadCancelled = _get_yt_dlp()
+            ytdlp_ver = getattr(getattr(yt_dlp, "version", None), "__version__", "unknown")
+            js_names = ", ".join(detect_js_runtimes().keys()) or "none"
+            self.logEmitted.emit("info", f"[engine] yt-dlp {ytdlp_ver} · js-runtimes: {js_names}")
+
             if self.sync_mode:
                 self._run_sync(dest_path, logger, yt_dlp, DownloadCancelled)
             else:
                 self._run_standard_download(dest_path, logger, yt_dlp, DownloadCancelled)
-        except DownloadCancelled as e:
-            self.logEmitted.emit("warning", f"[cancelled] {e}")
-            self.downloadFinished.emit(False, "Download cancelled by user.", "")
-        except Exception as e:
-            err_msg = str(e)
-            self.logEmitted.emit("error", f"[error] {err_msg}")
-            self.downloadFinished.emit(False, f"Download failed: {err_msg}", "")
+        except BaseException as e:
+            if isinstance(e, DownloadCancelled):
+                self.logEmitted.emit("warning", f"[cancelled] {e}")
+                self.downloadFinished.emit(False, "Download cancelled by user.", "")
+            elif isinstance(e, Exception):
+                err_msg = str(e)
+                self.logEmitted.emit("error", f"[error] {err_msg}")
+                self.downloadFinished.emit(False, f"Download failed: {err_msg}", "")
+            else:
+                raise
 
 
 # ---------------------------------------------------------------------------
@@ -1265,6 +1271,8 @@ class YtDownloaderWindow(QMainWindow):
         default_dir = DEFAULT_DESTINATION if Path(DEFAULT_DESTINATION).exists() else str(Path.home() / "Music")
         self.txt_path = QLineEdit(default_dir, root)
         self.txt_path.setFixedHeight(34)
+        self.txt_path.returnPressed.connect(self.start_download)
+        self.txt_path.textChanged.connect(self._on_path_input_changed)
         root_layout.addWidget(self.txt_path)
 
         # -------------------------------------------------------------------
@@ -1570,7 +1578,7 @@ class YtDownloaderWindow(QMainWindow):
             return
 
         saved_dir = state.get("last_output_dir", "").strip()
-        if saved_dir and Path(saved_dir).exists():
+        if saved_dir and Path(saved_dir).expanduser().exists():
             self.txt_path.setText(saved_dir)
 
         saved_fmt = state.get("last_format", "").strip()
@@ -1641,6 +1649,9 @@ class YtDownloaderWindow(QMainWindow):
                 self.chk_playlist.setChecked(True)
                 self.show_transient_status("playlist detected")
 
+    def _on_path_input_changed(self, _text: str) -> None:
+        self._last_completed_target = ""
+
     def _on_playlist_toggled(self, checked: bool) -> None:
         if not checked and self.chk_sync.isChecked():
             self.chk_sync.setChecked(False)
@@ -1679,14 +1690,15 @@ class YtDownloaderWindow(QMainWindow):
     # Directory Picker & Actions (Ctrl+B / Ctrl+O)
     # -----------------------------------------------------------------------
     def browse_destination(self) -> None:
-        current = self.txt_path.text().strip() or str(Path.home())
+        raw = self.txt_path.text().strip()
+        current = str(Path(raw).expanduser()) if raw else str(Path.home())
         chosen = QFileDialog.getExistingDirectory(self, "Select Output Destination", current)
         if chosen:
             self.txt_path.setText(chosen)
 
     def open_destination_folder(self) -> None:
         target = self._last_completed_target or self.txt_path.text().strip()
-        path = Path(target)
+        path = Path(target).expanduser()
         folder = path if path.is_dir() else path.parent
 
         if folder.exists():
@@ -1709,11 +1721,12 @@ class YtDownloaderWindow(QMainWindow):
             return
 
         url = clean_url(self.txt_url.text())
-        dest_dir = self.txt_path.text().strip()
-        if not dest_dir:
+        raw_dest = self.txt_path.text().strip()
+        if not raw_dest:
             self.lbl_url_validation.setText("Please select an output destination directory.")
             self.lbl_url_validation.show()
             return
+        dest_dir = str(Path(raw_dest).expanduser())
 
         fmt_choice = self.combo_format.currentText()
         if fmt_choice in FFMPEG_TRANSCODE_FORMATS and not self._has_ffmpeg:
@@ -1740,7 +1753,7 @@ class YtDownloaderWindow(QMainWindow):
         self.lbl_meta_text.setText("")
 
         # Instantiate background worker
-        self._active_worker = DownloadWorker(
+        worker = DownloadWorker(
             url=url,
             output_dir=dest_dir,
             format_choice=fmt_choice,
@@ -1749,11 +1762,18 @@ class YtDownloaderWindow(QMainWindow):
             sync_mode=sync_mode,
             parent=self,
         )
-        self._active_worker.progressUpdated.connect(self._on_worker_progress)
-        self._active_worker.logEmitted.connect(self._append_console_log)
-        self._active_worker.metadataLoaded.connect(self._on_metadata_loaded)
-        self._active_worker.downloadFinished.connect(self._on_download_finished)
-        self._active_worker.start()
+        self._active_worker = worker
+        worker.progressUpdated.connect(self._on_worker_progress)
+        worker.logEmitted.connect(self._append_console_log)
+        worker.metadataLoaded.connect(self._on_metadata_loaded)
+        worker.downloadFinished.connect(self._on_download_finished)
+        worker.finished.connect(lambda w=worker: self._on_worker_thread_finished(w))
+        worker.finished.connect(worker.deleteLater)
+        worker.start()
+
+    def _on_worker_thread_finished(self, worker: DownloadWorker) -> None:
+        if self._active_worker is worker:
+            self._active_worker = None
 
     def cancel_download(self) -> None:
         if self._active_worker and self._active_worker.isRunning():
@@ -1791,7 +1811,6 @@ class YtDownloaderWindow(QMainWindow):
     def _on_download_finished(self, success: bool, message: str, target_path: str) -> None:
         worker = self._active_worker
         self._last_completed_target = target_path
-        self._active_worker = None
         self._transient_timer.stop()
         self._transient_status = ""
 
@@ -1887,6 +1906,15 @@ class YtDownloaderWindow(QMainWindow):
 
         bind("Ctrl+Q", self.close)
 
+    def keyPressEvent(self, a0: QKeyEvent | None) -> None:
+        if a0 is not None and a0.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            combo_view = self.combo_format.view()
+            if combo_view is None or not combo_view.isVisible():
+                self.start_download()
+                a0.accept()
+                return
+        super().keyPressEvent(a0)
+
     def _handle_escape(self) -> None:
         if self._help_expanded:
             self.toggle_shortcuts_help()
@@ -1905,18 +1933,22 @@ class YtDownloaderWindow(QMainWindow):
         super().changeEvent(a0)
 
     def closeEvent(self, a0: QCloseEvent | None) -> None:
-        if self._active_worker and self._active_worker.isRunning():
-            self._active_worker.cancel()
+        worker = self._active_worker
+        if worker is not None and worker.isRunning():
+            worker.cancel()
             try:
-                self._active_worker.progressUpdated.disconnect()
-                self._active_worker.logEmitted.disconnect()
-                self._active_worker.metadataLoaded.disconnect()
-                self._active_worker.downloadFinished.disconnect()
+                worker.progressUpdated.disconnect()
+                worker.logEmitted.disconnect()
+                worker.metadataLoaded.disconnect()
+                worker.downloadFinished.disconnect()
             except Exception:
                 pass
-            if not self._active_worker.wait(1500):
-                self._active_worker.terminate()
-                self._active_worker.wait(500)
+            # Wait for any in-progress two-pass rename/rollback to finish before tearing down
+            with worker._rename_lock:
+                pass
+            if not worker.wait(3000):
+                worker.terminate()
+                worker.wait(500)
         super().closeEvent(a0)
 
 

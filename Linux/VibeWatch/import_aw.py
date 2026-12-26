@@ -213,6 +213,7 @@ def merge_aw_intervals(
     }
 
     merged: List[Tuple[float, float, str, str, str, bool]] = []
+    blocked_by_existing = False
     n = len(events)
     i = 0
 
@@ -242,6 +243,7 @@ def merge_aw_intervals(
             continue
 
         if active_existing:
+            blocked_by_existing = True
             continue
 
         resolved: Optional[Tuple[str, str, str, bool]] = None
@@ -290,7 +292,7 @@ def merge_aw_intervals(
             continue
 
         app_bin, wm_class, win_title, is_afk = resolved
-        if merged:
+        if merged and not blocked_by_existing:
             prev_s, prev_e, prev_app, prev_cls, prev_title, prev_afk = merged[-1]
             if (
                 prev_app == app_bin
@@ -303,6 +305,7 @@ def merge_aw_intervals(
                 continue
 
         merged.append((t, next_t, app_bin, wm_class, win_title, is_afk))
+        blocked_by_existing = False
 
     return merged
 

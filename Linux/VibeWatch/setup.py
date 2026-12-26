@@ -41,7 +41,7 @@ def render_systemd_unit(app_dir: Path = APP_DIR, python_exec: Optional[Path] = N
         "\n"
         "[Service]\n"
         "Type=simple\n"
-        f"WorkingDirectory={_quote_desktop_arg(app_dir)}\n"
+        f"WorkingDirectory={app_dir}\n"
         f"ExecStart={_quote_desktop_arg(py)} {_quote_desktop_arg(daemon)}\n"
         "Restart=on-failure\n"
         "RestartSec=3\n"
@@ -120,6 +120,8 @@ def install_all(app_dir: Path = APP_DIR, dry_run: bool = False, skip_venv: bool 
     venv_python = (app_dir / ".venv" / "bin" / "python")
     if not skip_venv:
         venv_python = ensure_virtualenv(app_dir=app_dir, dry_run=dry_run)
+    elif not venv_python.exists():
+        venv_python = Path(sys.executable)
 
     unit_text = render_systemd_unit(app_dir=app_dir, python_exec=venv_python)
     desktop_text = render_desktop_entry(app_dir=app_dir, python_exec=venv_python)

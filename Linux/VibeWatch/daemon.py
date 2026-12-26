@@ -297,6 +297,9 @@ class WaylandIdleMonitor:
             raise
         except Exception:
             self.available = False
+            self.is_idle = False
+            self._idle_since = None
+            self._buf.clear()
 
     async def stop(self) -> None:
         if self._task is not None:
@@ -315,6 +318,9 @@ class WaylandIdleMonitor:
             self._writer = None
         self._reader = None
         self.available = False
+        self.is_idle = False
+        self._idle_since = None
+        self._buf.clear()
 
 
 class KWinReceiverInterface(ServiceInterface):
@@ -385,7 +391,8 @@ class KWinDBusCollector:
             # Verify KWin Scripting service is reachable
             await self.bus.introspect("org.kde.KWin", "/Scripting")
 
-            script_dir = Path(tempfile.gettempdir()) / f"vibewatch-{os.getuid()}"
+            runtime_base = Path(os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir())
+            script_dir = runtime_base / f"vibewatch-{os.getuid()}"
             script_dir.mkdir(parents=True, exist_ok=True)
             if self.once:
                 self._oneshot_script_path = script_dir / f"kwin_oneshot_{os.getpid()}.js"
@@ -423,6 +430,14 @@ class KWinDBusCollector:
         if self.bus is None:
             return False
         try:
+            if not script_path.is_file():
+                script_path.parent.mkdir(parents=True, exist_ok=True)
+                content = (
+                    build_kwin_bridge_script(self.service_name)
+                    if plugin_name == self._bridge_plugin
+                    else build_kwin_oneshot_script(self.service_name)
+                )
+                script_path.write_text(content, encoding="utf-8")
             try:
                 await self._call_scripting("unloadScript", "s", [plugin_name])
             except Exception:
@@ -640,8 +655,18 @@ class VibeWatchDaemon:
         self.wayland_idle = WaylandIdleMonitor(timeout_ms=AFK_THRESHOLD_MS)
         self._running = True
         self._screensaver_idle_supported: Optional[bool] = None
+        self._last_kwin_retry_ts: float = 0.0
+        self._last_wayland_retry_ts: float = 0.0
 
     async def poll_once(self) -> Tuple[Optional[ActiveWindowSample], bool, int]:
+        now_mono = time.monotonic()
+        if not self.once and not self.kwin._available and (now_mono - self._last_kwin_retry_ts >= 30.0):
+            self._last_kwin_retry_ts = now_mono
+            await self.kwin.start()
+        if not self.once and not self.wayland_idle.available and (now_mono - self._last_wayland_retry_ts >= 30.0):
+            self._last_wayland_retry_ts = now_mono
+            await self.wayland_idle.start()
+
         sample = await self.kwin.poll()
         if sample is None:
             sample = await asyncio.to_thread(collect_via_kdotool)
@@ -667,7 +692,11 @@ class VibeWatchDaemon:
             else:
                 idle_ms = 0
 
-        is_afk = bool(locked or self.wayland_idle.is_idle or idle_ms >= AFK_THRESHOLD_MS)
+        is_afk = bool(
+            locked
+            or (self.wayland_idle.available and self.wayland_idle.is_idle)
+            or idle_ms >= AFK_THRESHOLD_MS
+        )
         return (sample, is_afk, idle_ms)
 
     async def run(self, once: Optional[bool] = None) -> None:

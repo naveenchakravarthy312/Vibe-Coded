@@ -230,6 +230,171 @@ class TestVibeMailDatabase(unittest.TestCase):
         )
         self.assertEqual(len(self.db.list_messages("INBOX", query="postclearmsg")), 1)
 
+    def test_local_sent_deduplicated_on_remote_upsert(self) -> None:
+        msg_id = "<sent-dedup-123@example.org>"
+        self.db.save_local_message(
+            folder="Sent",
+            sender="Me",
+            sender_email="me@example.org",
+            recipients="bob@example.org",
+            cc="",
+            subject="Hello Bob",
+            body="Local copy",
+            message_id=msg_id,
+        )
+        before = self.db.list_messages("Sent")
+        self.assertEqual(len(before), 1)
+        self.assertTrue(before[0].uid.startswith("local-"))
+
+        self.db.upsert_messages(
+            [
+                {
+                    "uid": "9001",
+                    "folder": "Sent",
+                    "sender": "Me",
+                    "sender_email": "me@example.org",
+                    "recipients": "bob@example.org",
+                    "subject": "Hello Bob",
+                    "body": "Synced remote copy",
+                    "snippet": "Synced remote copy",
+                    "timestamp": 1_700_000_500,
+                    "date_display": "12:00",
+                    "is_read": True,
+                    "message_id": msg_id,
+                }
+            ]
+        )
+        after = self.db.list_messages("Sent")
+        self.assertEqual(len(after), 1)
+        self.assertEqual(after[0].uid, "9001")
+        self.assertEqual(after[0].message_id, msg_id)
+
+    def test_update_moved_uid_and_closed_db_guards(self) -> None:
+        self.db.upsert_messages(
+            [
+                {
+                    "uid": "55",
+                    "folder": "INBOX",
+                    "sender": "Alice",
+                    "sender_email": "alice@example.org",
+                    "subject": "Move me",
+                    "body": "Payload",
+                    "snippet": "Payload",
+                    "timestamp": 1_700_000_200,
+                    "date_display": "10:15",
+                }
+            ]
+        )
+        msg = [m for m in self.db.list_messages("INBOX") if m.uid == "55"][0]
+        self.db.move_to_folder(msg.id, "Archive")
+        self.assertTrue(self.db.update_moved_uid("Archive", "55", "777"))
+        archived = self.db.list_messages("Archive")
+        self.assertEqual([m.uid for m in archived], ["777"])
+
+        # Closing DB should make all subsequent calls safe no-ops/defaults
+        self.db.close()
+        self.assertEqual(self.db.list_messages("INBOX"), [])
+        self.assertEqual(self.db.get_folder_uids("INBOX"), set())
+        self.assertEqual(self.db.unread_count("INBOX"), 0)
+        self.assertEqual(self.db.upsert_messages([]), 0)
+        self.assertEqual(self.db.save_local_message("Sent", "a", "a@b", "c@d", "", "s", "b"), 0)
+
+
+class TestVibeMailImapAndSmtp(unittest.TestCase):
+    def test_trailing_imap_flags_preserved(self) -> None:
+        raw_email = (
+            b"From: Alice <alice@example.org>\r\n"
+            b"To: Bob <bob@example.org>\r\n"
+            b"Subject: Trailing flags\r\n"
+            b"Message-ID: <trailing-1@example.org>\r\n"
+            b"\r\n"
+            b"Hello world"
+        )
+        # Server places FLAGS (\Seen \Flagged) in trailing bytes AFTER the literal body
+        msg_data = [
+            (b"1 (UID 42 BODY[] {120}", raw_email),
+            b" FLAGS (\\Seen \\Flagged))",
+        ]
+        extracted = mail_client.extract_fetch_body_and_flags(msg_data)
+        self.assertIsNotNone(extracted)
+        body_bytes, flags_bytes = extracted
+        record = mail_client.parse_rfc822_message(body_bytes, "42", "INBOX", flags_bytes)
+        self.assertTrue(record["is_read"])
+        self.assertTrue(record["is_starred"])
+        self.assertEqual(record["subject"], "Trailing flags")
+
+    def test_parse_copyuid_target(self) -> None:
+        self.assertEqual(
+            mail_client.parse_copyuid_target([b"[COPYUID 38505 304 1234] Copy completed"]),
+            "1234",
+        )
+        self.assertEqual(
+            mail_client.parse_copyuid_target(None, [b"38505 304 9876"]),
+            None,
+        )
+        self.assertEqual(
+            mail_client.parse_copyuid_target(None, [b"[COPYUID 38505 304 9876]"]),
+            "9876",
+        )
+
+    def test_smtp_xoauth2_authentication(self) -> None:
+        calls: list[tuple[str, str]] = []
+
+        class _FakeSmtp:
+            def docmd(self, cmd: str, args: str = ""):
+                calls.append((cmd, args))
+                return (235, b"2.7.0 Accepted")
+
+            def login(self, user: str, password: str):
+                raise AssertionError("smtp.login must not be called for OAuth2 tokens")
+
+        mail_client.MailSyncWorker._authenticate_smtp(
+            _FakeSmtp(), "user@gmail.com", "ya29.fake_access_token"
+        )
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][0], "AUTH")
+        self.assertTrue(calls[0][1].startswith("XOAUTH2 "))
+
+
+class TestVibeMailSsrfProtection(unittest.TestCase):
+    def test_dns_error_rejected_and_redirect_blocked(self) -> None:
+        import os
+        import socket
+        import urllib.error
+        import urllib.request
+        from unittest import mock
+
+        os.environ.setdefault("VIBEMAIL_BOOTSTRAPPED", "1")
+        import main as vibemail_main  # noqa: E402
+
+        with mock.patch.object(
+            socket, "getaddrinfo", side_effect=socket.gaierror("DNS failure")
+        ):
+            self.assertFalse(
+                vibemail_main.is_safe_remote_image_url("https://unresolvable.invalid/img.png")
+            )
+
+        handler = vibemail_main._SafeRemoteImageRedirectHandler()
+        req = urllib.request.Request("https://93.184.216.34/public.png")
+        with self.assertRaises(urllib.error.URLError):
+            handler.redirect_request(
+                req, None, 302, "Found", {}, "http://127.0.0.1:8080/secret"
+            )
+        with self.assertRaises(urllib.error.URLError):
+            handler.redirect_request(
+                req, None, 302, "Found", {}, "http://169.254.169.254/latest/meta-data/"
+            )
+        with self.assertRaises(urllib.error.URLError):
+            handler.redirect_request(
+                req, None, 302, "Found", {}, "file:///etc/passwd"
+            )
+        # Relative redirect to same public host remains allowed
+        safe_req = handler.redirect_request(
+            req, None, 302, "Found", {}, "/cdn/image2.png"
+        )
+        self.assertIsNotNone(safe_req)
+        self.assertEqual(safe_req.full_url, "https://93.184.216.34/cdn/image2.png")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

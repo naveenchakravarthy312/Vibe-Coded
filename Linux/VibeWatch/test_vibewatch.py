@@ -298,6 +298,20 @@ class VibeWatchCoreTests(unittest.TestCase):
         self.assertIn("StartupWMClass=VibeWatch", desktop)
         self.assertIn("dashboard.py", desktop)
 
+    def test_import_aw_does_not_bridge_existing_short_interval(self) -> None:
+        from import_aw import AWInterval, merge_aw_intervals
+
+        aw_intervals = [
+            AWInterval(start_ts=90.0, end_ts=110.0, kind="window", app="code", title="Editor", order=1),
+        ]
+        # Existing 3-second interval sits strictly inside [90, 110] and is <= 5.0s merge_gap
+        merged = merge_aw_intervals(aw_intervals, existing_intervals=[(100.0, 103.0)], merge_gap=5.0)
+        self.assertEqual(len(merged), 2)
+        self.assertAlmostEqual(merged[0][0], 90.0)
+        self.assertAlmostEqual(merged[0][1], 100.0)
+        self.assertAlmostEqual(merged[1][0], 103.0)
+        self.assertAlmostEqual(merged[1][1], 110.0)
+
 
 if __name__ == "__main__":
     unittest.main()

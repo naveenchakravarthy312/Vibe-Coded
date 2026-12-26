@@ -88,6 +88,7 @@ class MailDatabase:
         self.db_path = db_path or (default_data_dir() / "cache.db")
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
+        self._closed = False
         self._conn = sqlite3.connect(
             str(self.db_path),
             check_same_thread=False,
@@ -306,18 +307,23 @@ class MailDatabase:
 
     def get_setting(self, key: str, default: str = "") -> str:
         with self._lock:
+            if self._closed:
+                return default
             row = self._conn.execute(
                 "SELECT value FROM settings WHERE key = ?", (key,)
             ).fetchone()
             return str(row["value"]) if row else default
 
     def set_setting(self, key: str, value: str) -> None:
-        with self._lock, self._conn:
-            self._conn.execute(
-                "INSERT INTO settings(key, value) VALUES(?, ?) "
-                "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-                (key, value),
-            )
+        with self._lock:
+            if self._closed:
+                return
+            with self._conn:
+                self._conn.execute(
+                    "INSERT INTO settings(key, value) VALUES(?, ?) "
+                    "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                    (key, value),
+                )
 
     def load_account_config(self) -> AccountConfig:
         raw = self.get_setting("account_config", "")
@@ -357,11 +363,14 @@ class MailDatabase:
 
     def clear_cached_messages(self) -> int:
         """Delete cached messages and cascading attachments while preserving settings."""
-        with self._lock, self._conn:
-            cur = self._conn.execute("DELETE FROM messages")
-            self._conn.execute("DELETE FROM attachments")
-            self._conn.execute("INSERT INTO messages_fts(messages_fts) VALUES('rebuild')")
-            return int(cur.rowcount or 0)
+        with self._lock:
+            if self._closed:
+                return 0
+            with self._conn:
+                cur = self._conn.execute("DELETE FROM messages")
+                self._conn.execute("DELETE FROM attachments")
+                self._conn.execute("INSERT INTO messages_fts(messages_fts) VALUES('rebuild')")
+                return int(cur.rowcount or 0)
 
     def _row_to_message(self, row: sqlite3.Row) -> MailMessage:
         try:
@@ -406,6 +415,8 @@ class MailDatabase:
     def list_messages(self, folder: str, query: str = "", limit: int = 200) -> List[MailMessage]:
         cleaned = query.strip()
         with self._lock:
+            if self._closed:
+                return []
             if not cleaned:
                 rows = self._conn.execute(
                     """
@@ -452,6 +463,8 @@ class MailDatabase:
     def get_folder_uids(self, folder: str) -> Set[str]:
         """Return all cached UIDs for a folder so sync can skip existing full-body fetches."""
         with self._lock:
+            if self._closed:
+                return set()
             rows = self._conn.execute(
                 "SELECT uid FROM messages WHERE folder = ?", (folder,)
             ).fetchall()
@@ -462,30 +475,35 @@ class MailDatabase:
     ) -> int:
         """Update is_read and is_starred for existing cached UIDs without re-downloading bodies."""
         updated = 0
-        with self._lock, self._conn:
-            for uid, is_read, is_starred in flag_updates:
-                cur = self._conn.execute(
-                    """
-                    UPDATE messages
-                    SET is_read = ?, is_starred = ?
-                    WHERE folder = ? AND uid = ? AND (is_read != ? OR is_starred != ?)
-                    """,
-                    (
-                        1 if is_read else 0,
-                        1 if is_starred else 0,
-                        folder,
-                        uid,
-                        1 if is_read else 0,
-                        1 if is_starred else 0,
-                    ),
-                )
-                if cur.rowcount:
-                    updated += cur.rowcount
+        with self._lock:
+            if self._closed:
+                return 0
+            with self._conn:
+                for uid, is_read, is_starred in flag_updates:
+                    cur = self._conn.execute(
+                        """
+                        UPDATE messages
+                        SET is_read = ?, is_starred = ?
+                        WHERE folder = ? AND uid = ? AND (is_read != ? OR is_starred != ?)
+                        """,
+                        (
+                            1 if is_read else 0,
+                            1 if is_starred else 0,
+                            folder,
+                            uid,
+                            1 if is_read else 0,
+                            1 if is_starred else 0,
+                        ),
+                    )
+                    if cur.rowcount:
+                        updated += cur.rowcount
         return updated
 
     def get_attachments(self, message_id: int) -> List[AttachmentRecord]:
         """Return all stored attachment records including content_id and binary payloads."""
         with self._lock:
+            if self._closed:
+                return []
             rows = self._conn.execute(
                 """
                 SELECT filename, content_type, size_bytes, content_id, payload
@@ -508,6 +526,8 @@ class MailDatabase:
 
     def unread_count(self, folder: str) -> int:
         with self._lock:
+            if self._closed:
+                return 0
             row = self._conn.execute(
                 "SELECT COUNT(*) AS cnt FROM messages WHERE folder = ? AND is_read = 0",
                 (folder,),
@@ -519,6 +539,8 @@ class MailDatabase:
             name: {"total": 0, "unread": 0} for name in DEFAULT_FOLDERS
         }
         with self._lock:
+            if self._closed:
+                return result
             rows = self._conn.execute(
                 """
                 SELECT folder,
@@ -538,163 +560,212 @@ class MailDatabase:
 
     def upsert_messages(self, messages: Sequence[Dict[str, Any]]) -> int:
         inserted = 0
-        with self._lock, self._conn:
-            for msg in messages:
-                raw_atts = msg.get("attachments", [])
-                att_meta = [
-                    {
-                        "filename": str(a.get("filename", "attachment")),
-                        "content_type": str(
-                            a.get("content_type", "application/octet-stream")
-                        ),
-                        "size_bytes": int(a.get("size_bytes", 0)),
-                        "content_id": str(a.get("content_id", "")).strip("<> "),
-                    }
-                    for a in raw_atts
-                    if isinstance(a, dict)
-                ]
-                att_json = json.dumps(att_meta)
-                uid = str(msg["uid"])
-                folder = str(msg["folder"])
-                msg_id = str(msg.get("message_id", "")).strip()
-                if msg_id:
-                    self._conn.execute(
-                        """
-                        DELETE FROM messages
-                        WHERE folder = ? AND uid LIKE '%-moved-%' AND message_id = ?
-                        """,
-                        (folder, msg_id),
-                    )
-                cur = self._conn.execute(
-                    """
-                    INSERT INTO messages (
-                        uid, folder, sender, sender_email, recipients, cc,
-                        subject, body, html_body, snippet, timestamp, date_display,
-                        is_read, is_starred, message_id, in_reply_to, attachments_json
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    ON CONFLICT(folder, uid) DO UPDATE SET
-                        sender = excluded.sender,
-                        sender_email = excluded.sender_email,
-                        recipients = excluded.recipients,
-                        cc = excluded.cc,
-                        subject = excluded.subject,
-                        body = excluded.body,
-                        html_body = excluded.html_body,
-                        snippet = excluded.snippet,
-                        timestamp = excluded.timestamp,
-                        date_display = excluded.date_display,
-                        is_read = excluded.is_read,
-                        is_starred = excluded.is_starred,
-                        message_id = excluded.message_id,
-                        in_reply_to = excluded.in_reply_to,
-                        attachments_json = excluded.attachments_json
-                    """,
-                    (
-                        uid,
-                        folder,
-                        str(msg["sender"]),
-                        str(msg["sender_email"]),
-                        str(msg.get("recipients", "")),
-                        str(msg.get("cc", "")),
-                        str(msg.get("subject", "(no subject)")),
-                        str(msg.get("body", "")),
-                        str(msg.get("html_body", "")),
-                        str(msg.get("snippet", "")),
-                        int(msg.get("timestamp", int(time.time()))),
-                        str(msg.get("date_display", "")),
-                        1 if msg.get("is_read") else 0,
-                        1 if msg.get("is_starred") else 0,
-                        msg_id,
-                        str(msg.get("in_reply_to", "")),
-                        att_json,
-                    ),
-                )
-                if cur.rowcount:
-                    inserted += 1
-
-                # Persist attachment binary payloads & inline content_id in attachments table
-                payload_rows = [
-                    (
-                        str(a.get("filename", "attachment")),
-                        str(a.get("content_type", "application/octet-stream")),
-                        int(a.get("size_bytes", len(a.get("payload") or b""))),
-                        str(a.get("content_id", "")).strip("<> "),
-                        sqlite3.Binary(bytes(a["payload"])),
-                    )
-                    for a in raw_atts
-                    if isinstance(a, dict) and a.get("payload") is not None
-                ]
-                if payload_rows:
-                    id_row = self._conn.execute(
-                        "SELECT id FROM messages WHERE folder = ? AND uid = ?",
-                        (folder, uid),
-                    ).fetchone()
-                    if id_row is not None:
-                        db_msg_id = int(id_row["id"])
+        with self._lock:
+            if self._closed:
+                return 0
+            with self._conn:
+                for msg in messages:
+                    raw_atts = msg.get("attachments", [])
+                    att_meta = [
+                        {
+                            "filename": str(a.get("filename", "attachment")),
+                            "content_type": str(
+                                a.get("content_type", "application/octet-stream")
+                            ),
+                            "size_bytes": int(a.get("size_bytes", 0)),
+                            "content_id": str(a.get("content_id", "")).strip("<> "),
+                        }
+                        for a in raw_atts
+                        if isinstance(a, dict)
+                    ]
+                    att_json = json.dumps(att_meta)
+                    uid = str(msg["uid"])
+                    folder = str(msg["folder"])
+                    msg_id = str(msg.get("message_id", "")).strip()
+                    if msg_id:
                         self._conn.execute(
-                            "DELETE FROM attachments WHERE message_id = ?",
-                            (db_msg_id,),
-                        )
-                        self._conn.executemany(
                             """
-                            INSERT INTO attachments (
-                                message_id, filename, content_type, size_bytes, content_id, payload
-                            ) VALUES (?, ?, ?, ?, ?, ?)
+                            DELETE FROM messages
+                            WHERE folder = ?
+                              AND (uid LIKE '%-moved-%' OR uid LIKE 'local-%')
+                              AND uid != ?
+                              AND message_id = ?
                             """,
-                            [
-                                (db_msg_id, fname, ctype, size_b, cid, blob)
-                                for fname, ctype, size_b, cid, blob in payload_rows
-                            ],
+                            (folder, uid, msg_id),
                         )
+                    cur = self._conn.execute(
+                        """
+                        INSERT INTO messages (
+                            uid, folder, sender, sender_email, recipients, cc,
+                            subject, body, html_body, snippet, timestamp, date_display,
+                            is_read, is_starred, message_id, in_reply_to, attachments_json
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        ON CONFLICT(folder, uid) DO UPDATE SET
+                            sender = excluded.sender,
+                            sender_email = excluded.sender_email,
+                            recipients = excluded.recipients,
+                            cc = excluded.cc,
+                            subject = excluded.subject,
+                            body = excluded.body,
+                            html_body = excluded.html_body,
+                            snippet = excluded.snippet,
+                            timestamp = excluded.timestamp,
+                            date_display = excluded.date_display,
+                            is_read = excluded.is_read,
+                            is_starred = excluded.is_starred,
+                            message_id = excluded.message_id,
+                            in_reply_to = excluded.in_reply_to,
+                            attachments_json = excluded.attachments_json
+                        """,
+                        (
+                            uid,
+                            folder,
+                            str(msg["sender"]),
+                            str(msg["sender_email"]),
+                            str(msg.get("recipients", "")),
+                            str(msg.get("cc", "")),
+                            str(msg.get("subject", "(no subject)")),
+                            str(msg.get("body", "")),
+                            str(msg.get("html_body", "")),
+                            str(msg.get("snippet", "")),
+                            int(msg.get("timestamp", int(time.time()))),
+                            str(msg.get("date_display", "")),
+                            1 if msg.get("is_read") else 0,
+                            1 if msg.get("is_starred") else 0,
+                            msg_id,
+                            str(msg.get("in_reply_to", "")),
+                            att_json,
+                        ),
+                    )
+                    if cur.rowcount:
+                        inserted += 1
+
+                    # Persist attachment binary payloads & inline content_id in attachments table
+                    payload_rows = [
+                        (
+                            str(a.get("filename", "attachment")),
+                            str(a.get("content_type", "application/octet-stream")),
+                            int(a.get("size_bytes", len(a.get("payload") or b""))),
+                            str(a.get("content_id", "")).strip("<> "),
+                            sqlite3.Binary(bytes(a["payload"])),
+                        )
+                        for a in raw_atts
+                        if isinstance(a, dict) and a.get("payload") is not None
+                    ]
+                    if payload_rows:
+                        id_row = self._conn.execute(
+                            "SELECT id FROM messages WHERE folder = ? AND uid = ?",
+                            (folder, uid),
+                        ).fetchone()
+                        if id_row is not None:
+                            db_msg_id = int(id_row["id"])
+                            self._conn.execute(
+                                "DELETE FROM attachments WHERE message_id = ?",
+                                (db_msg_id,),
+                            )
+                            self._conn.executemany(
+                                """
+                                INSERT INTO attachments (
+                                    message_id, filename, content_type, size_bytes, content_id, payload
+                                ) VALUES (?, ?, ?, ?, ?, ?)
+                                """,
+                                [
+                                    (db_msg_id, fname, ctype, size_b, cid, blob)
+                                    for fname, ctype, size_b, cid, blob in payload_rows
+                                ],
+                            )
         return inserted
 
     def set_read(self, message_id: int, is_read: bool) -> Optional[Tuple[str, str]]:
-        with self._lock, self._conn:
-            row = self._conn.execute(
-                "SELECT folder, uid FROM messages WHERE id = ?", (message_id,)
-            ).fetchone()
-            self._conn.execute(
-                "UPDATE messages SET is_read = ? WHERE id = ?",
-                (1 if is_read else 0, message_id),
-            )
-            return (str(row["folder"]), str(row["uid"])) if row else None
+        with self._lock:
+            if self._closed:
+                return None
+            with self._conn:
+                row = self._conn.execute(
+                    "SELECT folder, uid FROM messages WHERE id = ?", (message_id,)
+                ).fetchone()
+                self._conn.execute(
+                    "UPDATE messages SET is_read = ? WHERE id = ?",
+                    (1 if is_read else 0, message_id),
+                )
+                return (str(row["folder"]), str(row["uid"])) if row else None
 
     def set_starred(self, message_id: int, is_starred: bool) -> Optional[Tuple[str, str]]:
-        with self._lock, self._conn:
-            row = self._conn.execute(
-                "SELECT folder, uid FROM messages WHERE id = ?", (message_id,)
-            ).fetchone()
-            self._conn.execute(
-                "UPDATE messages SET is_starred = ? WHERE id = ?",
-                (1 if is_starred else 0, message_id),
-            )
-            return (str(row["folder"]), str(row["uid"])) if row else None
+        with self._lock:
+            if self._closed:
+                return None
+            with self._conn:
+                row = self._conn.execute(
+                    "SELECT folder, uid FROM messages WHERE id = ?", (message_id,)
+                ).fetchone()
+                self._conn.execute(
+                    "UPDATE messages SET is_starred = ? WHERE id = ?",
+                    (1 if is_starred else 0, message_id),
+                )
+                return (str(row["folder"]), str(row["uid"])) if row else None
 
     def move_to_folder(
         self, message_id: int, target_folder: str
     ) -> Optional[Tuple[str, str]]:
-        with self._lock, self._conn:
-            row = self._conn.execute(
-                "SELECT folder, uid FROM messages WHERE id = ?", (message_id,)
-            ).fetchone()
-            if not row:
+        with self._lock:
+            if self._closed:
                 return None
-            source_folder = str(row["folder"])
-            source_uid = str(row["uid"])
-            new_uid = f"{source_uid}-moved-{int(time.time() * 1000)}"
-            self._conn.execute(
-                "UPDATE messages SET folder = ?, uid = ? WHERE id = ?",
-                (target_folder, new_uid, message_id),
-            )
-            return (source_folder, source_uid)
+            with self._conn:
+                row = self._conn.execute(
+                    "SELECT folder, uid FROM messages WHERE id = ?", (message_id,)
+                ).fetchone()
+                if not row:
+                    return None
+                source_folder = str(row["folder"])
+                source_uid = str(row["uid"])
+                new_uid = f"{source_uid}-moved-{int(time.time() * 1000)}"
+                self._conn.execute(
+                    "UPDATE messages SET folder = ?, uid = ? WHERE id = ?",
+                    (target_folder, new_uid, message_id),
+                )
+                return (source_folder, source_uid)
+
+    def update_moved_uid(
+        self, target_folder: str, source_uid: str, real_uid: str
+    ) -> bool:
+        """Replace synthetic '<source_uid>-moved-*' UID with the real IMAP target UID."""
+        if not target_folder or not source_uid or not real_uid:
+            return False
+        with self._lock:
+            if self._closed:
+                return False
+            with self._conn:
+                row = self._conn.execute(
+                    """
+                    SELECT id FROM messages
+                    WHERE folder = ? AND uid LIKE ?
+                    ORDER BY id DESC LIMIT 1
+                    """,
+                    (target_folder, f"{source_uid}-moved-%"),
+                ).fetchone()
+                if not row:
+                    return False
+                moved_id = int(row["id"])
+                self._conn.execute(
+                    "DELETE FROM messages WHERE folder = ? AND uid = ? AND id != ?",
+                    (target_folder, real_uid, moved_id),
+                )
+                self._conn.execute(
+                    "UPDATE messages SET uid = ? WHERE id = ?",
+                    (real_uid, moved_id),
+                )
+                return True
 
     def delete_permanently(self, message_id: int) -> Optional[Tuple[str, str]]:
-        with self._lock, self._conn:
-            row = self._conn.execute(
-                "SELECT folder, uid FROM messages WHERE id = ?", (message_id,)
-            ).fetchone()
-            self._conn.execute("DELETE FROM messages WHERE id = ?", (message_id,))
-            return (str(row["folder"]), str(row["uid"])) if row else None
+        with self._lock:
+            if self._closed:
+                return None
+            with self._conn:
+                row = self._conn.execute(
+                    "SELECT folder, uid FROM messages WHERE id = ?", (message_id,)
+                ).fetchone()
+                self._conn.execute("DELETE FROM messages WHERE id = ?", (message_id,))
+                return (str(row["folder"]), str(row["uid"])) if row else None
 
     def save_local_message(
         self,
@@ -708,42 +779,50 @@ class MailDatabase:
         is_read: bool = True,
         in_reply_to: str = "",
         html_body: str = "",
+        message_id: str = "",
     ) -> int:
         now = int(time.time())
         date_display = time.strftime("%H:%M", time.localtime(now))
         snippet = " ".join(body.split())[:120]
         uid = f"local-{now}-{os.urandom(4).hex()}"
-        with self._lock, self._conn:
-            cur = self._conn.execute(
-                """
-                INSERT INTO messages (
-                    uid, folder, sender, sender_email, recipients, cc,
-                    subject, body, html_body, snippet, timestamp, date_display,
-                    is_read, is_starred, message_id, in_reply_to, attachments_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, '[]')
-                """,
-                (
-                    uid,
-                    folder,
-                    sender,
-                    sender_email,
-                    recipients,
-                    cc,
-                    subject or "(no subject)",
-                    body,
-                    html_body,
-                    snippet,
-                    now,
-                    date_display,
-                    1 if is_read else 0,
-                    f"<{uid}@vibemail.local>",
-                    in_reply_to,
-                ),
-            )
-            return int(cur.lastrowid)
+        resolved_msg_id = message_id.strip() or f"<{uid}@vibemail.local>"
+        with self._lock:
+            if self._closed:
+                return 0
+            with self._conn:
+                cur = self._conn.execute(
+                    """
+                    INSERT INTO messages (
+                        uid, folder, sender, sender_email, recipients, cc,
+                        subject, body, html_body, snippet, timestamp, date_display,
+                        is_read, is_starred, message_id, in_reply_to, attachments_json
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, '[]')
+                    """,
+                    (
+                        uid,
+                        folder,
+                        sender,
+                        sender_email,
+                        recipients,
+                        cc,
+                        subject or "(no subject)",
+                        body,
+                        html_body,
+                        snippet,
+                        now,
+                        date_display,
+                        1 if is_read else 0,
+                        resolved_msg_id,
+                        in_reply_to,
+                    ),
+                )
+                return int(cur.lastrowid)
 
     def close(self) -> None:
         with self._lock:
+            if self._closed:
+                return
+            self._closed = True
             try:
                 self._conn.commit()
                 self._conn.close()

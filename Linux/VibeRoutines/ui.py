@@ -764,7 +764,8 @@ class ConditionEditorRow(QFrame):
 
             days_row = QHBoxLayout()
             days_row.setSpacing(4)
-            selected_days = set(self.trigger.get("days_of_week") or DAYS_OF_WEEK)
+            raw_days = self.trigger.get("days_of_week") if "days_of_week" in self.trigger else None
+            selected_days = set(raw_days if raw_days is not None else DAYS_OF_WEEK)
             for day in DAYS_OF_WEEK:
                 btn = QPushButton(day)
                 btn.setCheckable(True)
@@ -2520,10 +2521,16 @@ class VibeRoutinesWindow(QMainWindow):
 
         self._show_toast(f"Running “{rname}” locally…")
 
+        store_path = self.store.path
+
         def _worker() -> None:
-            engine = RoutineEngine(store=self.store, logger=self.logger, state_path=self.state_path)
+            local_store = RoutineStore(path=store_path)
+            engine = RoutineEngine(store=local_store, logger=self.logger, state_path=self.state_path)
             ok, msg = engine.trigger_routine_once(rid)
-            self.test_finished.emit(ok, f"{rname}: {msg}")
+            try:
+                self.test_finished.emit(ok, f"{rname}: {msg}")
+            except RuntimeError:
+                pass
 
         threading.Thread(target=_worker, daemon=True).start()
 

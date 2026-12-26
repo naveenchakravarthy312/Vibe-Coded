@@ -403,7 +403,7 @@ def format_number(value: float, max_decimals: int = 8) -> str:
         return "undefined"
     if math.isinf(value):
         return "infinity" if value > 0 else "-infinity"
-    if abs(value) < 1e-12:
+    if value == 0.0:
         return "0"
     if abs(value) >= 1e11 or (0.0 < abs(value) < 1e-5):
         formatted = f"{value:.6E}"
@@ -482,7 +482,7 @@ class ExpressionParser:
                 x *= self._parse_unary()
             elif self._eat("/"):
                 divisor = self._parse_unary()
-                if abs(divisor) < 1e-15:
+                if divisor == 0.0:
                     raise ZeroDivisionError("Cannot divide by zero")
                 x /= divisor
             elif self.ch == "(" or self.ch.isalpha() or self.ch == "_":
@@ -494,7 +494,7 @@ class ExpressionParser:
                     for _ in range(len(ident)):
                         self._next_char()
                     divisor = self._parse_unary()
-                    if abs(divisor) < 1e-15:
+                    if divisor == 0.0:
                         raise ZeroDivisionError("Cannot divide by zero")
                     x = math.fmod(x, divisor)
                 else:
@@ -632,15 +632,18 @@ class ExpressionParser:
             return math.copysign(abs(a) ** (1.0 / 3.0), a)
         if name == "sin":
             rad = math.radians(a) if self.angle_mode == "DEG" else a
-            return math.sin(rad)
+            res = math.sin(rad)
+            return 0.0 if (self.angle_mode == "DEG" and abs(res) < 1e-12) else res
         if name == "cos":
             rad = math.radians(a) if self.angle_mode == "DEG" else a
-            return math.cos(rad)
+            res = math.cos(rad)
+            return 0.0 if (self.angle_mode == "DEG" and abs(res) < 1e-12) else res
         if name == "tan":
             rad = math.radians(a) if self.angle_mode == "DEG" else a
             if abs(math.cos(rad)) < 1e-12:
                 raise ValueError("Undefined tangent")
-            return math.tan(rad)
+            res = math.tan(rad)
+            return 0.0 if (self.angle_mode == "DEG" and abs(res) < 1e-12) else res
         if name == "asin":
             if a < -1.0 or a > 1.0:
                 raise ValueError("Domain error for asin")
@@ -726,7 +729,7 @@ class ExpressionParser:
         return float(math.factorial(int(n)))
 
 
-_CONVERSION_SEP_RE = re.compile(r"\s+(?:in|to|as|->|→)\s+", re.IGNORECASE)
+_CONVERSION_SEP_RE = re.compile(r"(?<=\s)(?:in|to|as|->|→)(?=\s)", re.IGNORECASE)
 
 _ASSIGNMENT_PATTERN = re.compile(r"^(?P<var>[a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(?P<expr>.+)$")
 
@@ -825,10 +828,20 @@ class OmniCalcEngine:
             if assign_match:
                 candidate_var = assign_match.group("var")
                 rhs = assign_match.group("expr").strip()
-                # If rhs is non-empty, treat as assignment; if trailing '=' (e.g. "2 + 2 ="), strip '='
-                if rhs and candidate_var.lower() not in ("pi", "e", "tau", "phi"):
-                    assigned_var = candidate_var
-                    code_part = rhs
+                if candidate_var.lower() in ("pi", "e", "tau", "phi"):
+                    # Reserved constant followed by committed "= <result>"
+                    code_part = candidate_var
+                elif rhs:
+                    if rhs.endswith("="):
+                        rhs = rhs[:-1].strip()
+                    elif "=" in rhs:
+                        # Strip committed "= <result>" from variable assignment, e.g. "r = 2 + 3 = 5"
+                        rhs = rhs.split("=", 1)[0].strip()
+                    if rhs:
+                        assigned_var = candidate_var
+                        code_part = rhs
+                    else:
+                        code_part = ""
             elif code_part.endswith("="):
                 code_part = code_part[:-1].strip()
             elif "=" in code_part:
@@ -1099,6 +1112,12 @@ class OmniCalcRepository:
     def delete_sheet(self, sheet_id: int) -> None:
         with self._conn:
             self._conn.execute("DELETE FROM sheets WHERE id = ?", (sheet_id,))
+
+    def close(self) -> None:
+        try:
+            self._conn.close()
+        except Exception:
+            pass
 
 
 # ---------------------------------------------------------------------------
@@ -1505,6 +1524,9 @@ class SavedCalculationsView(QWidget):
             last_item is not None and last_item.spacerItem() is None
         ):
             self.rows_layout.addStretch()
+
+        if self._row_labels and 0 <= self._selected_idx < len(self._row_labels):
+            self.scroll_area.ensureWidgetVisible(self._row_labels[self._selected_idx], 0, 24)
 
     def apply_theme_and_font(
         self, palette: dict[str, str], font: QFont, meta_font: QFont
@@ -1996,10 +2018,13 @@ class OmniCalcWindow(QMainWindow):
             ev = self._current_evals[line_idx]
             if ev.display_result:
                 line_text = block.text()
+                code_part = line_text.split("#", 1)[0].split("//", 1)[0].rstrip()
+                eq_count = code_part.count("=")
                 cursor.movePosition(QTextCursor.MoveOperation.EndOfBlock)
                 if line_text.rstrip().endswith("="):
-                    cursor.insertText(f" {ev.display_result}")
-                elif "=" not in line_text or ev.assigned_var is not None:
+                    sep = "" if line_text.endswith(" ") else " "
+                    cursor.insertText(f"{sep}{ev.display_result}")
+                elif eq_count == 0 or (ev.assigned_var is not None and eq_count == 1):
                     cursor.insertText(f" = {ev.display_result}")
                 self.editor.setTextCursor(cursor)
 
@@ -2720,8 +2745,12 @@ class OmniCalcWindow(QMainWindow):
         if self._has_closed:
             return
         self._has_closed = True
+        if self._prefs_timer.isActive():
+            self._prefs_timer.stop()
+            self._save_appearance_prefs()
         self._save_draft_state()
         self._wipe_memory()
+        self.repo.close()
 
     def instant_quit(self) -> None:
         self._finalize_close()

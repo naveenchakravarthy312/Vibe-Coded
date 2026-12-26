@@ -19,12 +19,13 @@ import os
 import re
 import socket
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Dict, List, Optional, Union
+from typing import Dict, List, Optional, Set, Union
 
 
 def _bootstrap_venv() -> None:
@@ -215,6 +216,8 @@ def is_safe_remote_image_url(url_str: str) -> bool:
 
     try:
         infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80))
+        if not infos:
+            return False
         for info in infos:
             addr = info[4][0]
             try:
@@ -223,9 +226,47 @@ def is_safe_remote_image_url(url_str: str) -> bool:
             except ValueError:
                 return False
     except OSError:
-        # Allow caller's urlopen to raise/handle connectivity or mocked transports cleanly
-        pass
+        return False
     return True
+
+
+class _SafeRemoteImageRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Re-validate every HTTP redirect target against SSRF rules before following."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
+        resolved = urllib.parse.urljoin(req.full_url, newurl)
+        if not is_safe_remote_image_url(resolved):
+            raise urllib.error.URLError(f"Blocked unsafe redirect target: {resolved}")
+        return super().redirect_request(req, fp, code, msg, headers, resolved)
+
+
+def fetch_safe_remote_image(
+    url_str: str,
+    timeout: int = REMOTE_IMAGE_TIMEOUT_SEC,
+    max_bytes: int = MAX_REMOTE_IMAGE_BYTES,
+) -> Optional[bytes]:
+    """Fetch a remote image while enforcing SSRF validation on the initial URL and all redirects."""
+    if not is_safe_remote_image_url(url_str):
+        return None
+    req = urllib.request.Request(
+        url_str,
+        headers={
+            "User-Agent": "VibeMail/1.0",
+            "Accept": "image/*,*/*;q=0.8",
+        },
+    )
+    opener = urllib.request.build_opener(_SafeRemoteImageRedirectHandler())
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            final_url = resp.geturl() if hasattr(resp, "geturl") else url_str
+            if final_url and not is_safe_remote_image_url(final_url):
+                return None
+            data = resp.read(max_bytes + 1)
+        if not data or len(data) > max_bytes:
+            return None
+        return data
+    except (urllib.error.URLError, OSError, ValueError):
+        return None
 
 
 def normalize_cid_url(url_str: str) -> str:
@@ -317,6 +358,7 @@ class SandboxedHtmlBrowser(QTextBrowser):
     """Privacy-first HTML email reader with offline cid: images and opt-in remote pictures."""
 
     zoom_requested = pyqtSignal(int)
+    _remote_image_ready = pyqtSignal(int, str, object)
 
     def __init__(self, db: MailDatabase, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -326,11 +368,21 @@ class SandboxedHtmlBrowser(QTextBrowser):
         self._cid_map: Dict[str, bytes] = {}
         self._cid_loaded_for_id: Optional[int] = None
         self._remote_cache: Dict[str, bytes] = {}
+        self._pending_remote_urls: Set[str] = set()
+        self._failed_remote_urls: Set[str] = set()
+        self._fetch_generation: int = 0
+        self._last_html: str = ""
+
+        self._remote_image_ready.connect(self._on_remote_image_ready)
 
         self.setOpenExternalLinks(False)
         self.setOpenLinks(False)
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setReadOnly(True)
+
+    def setHtml(self, text: str) -> None:  # type: ignore[override]
+        self._last_html = text
+        super().setHtml(text)
 
     def set_active_message(
         self, message_id: Optional[int], allow_remote: bool = False
@@ -338,11 +390,15 @@ class SandboxedHtmlBrowser(QTextBrowser):
         if message_id != self.active_message_id:
             self._cid_map.clear()
             self._cid_loaded_for_id = None
+            self._failed_remote_urls.clear()
+            self._fetch_generation += 1
         self.active_message_id = message_id
         self.remote_images_allowed = allow_remote
 
     def set_remote_images_allowed(self, allowed: bool) -> None:
         self.remote_images_allowed = allowed
+        if allowed:
+            self._failed_remote_urls.clear()
 
     def _ensure_cid_map(self) -> None:
         if self.active_message_id is None:
@@ -357,6 +413,43 @@ class SandboxedHtmlBrowser(QTextBrowser):
             if cid_key and att.payload:
                 self._cid_map[cid_key] = att.payload
         self._cid_loaded_for_id = self.active_message_id
+
+    def _schedule_remote_fetch(self, url_str: str) -> None:
+        if url_str in self._pending_remote_urls or url_str in self._failed_remote_urls:
+            return
+        self._pending_remote_urls.add(url_str)
+        gen = self._fetch_generation
+
+        def _worker() -> None:
+            data = fetch_safe_remote_image(url_str)
+            try:
+                self._remote_image_ready.emit(gen, url_str, data)
+            except RuntimeError:
+                pass
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_remote_image_ready(self, gen: int, url_str: str, data: object) -> None:
+        self._pending_remote_urls.discard(url_str)
+        if gen != self._fetch_generation:
+            return
+        if isinstance(data, bytes) and data:
+            self._remote_cache[url_str] = data
+            if self.remote_images_allowed and self._last_html:
+                v_bar = self.verticalScrollBar()
+                h_bar = self.horizontalScrollBar()
+                v_pos = v_bar.value() if v_bar is not None else 0
+                h_pos = h_bar.value() if h_bar is not None else 0
+                super().setHtml(self._last_html)
+                if v_bar is not None:
+                    v_bar.setValue(v_pos)
+                if h_bar is not None:
+                    h_bar.setValue(h_pos)
+            else:
+                self.document().markContentsDirty(0, self.document().characterCount())
+            self.viewport().update()
+        else:
+            self._failed_remote_urls.add(url_str)
 
     def loadResource(self, res_type: int, url: QUrl):  # type: ignore[override]
         image_res_val = getattr(
@@ -382,31 +475,19 @@ class SandboxedHtmlBrowser(QTextBrowser):
             cached = self._remote_cache.get(url_str)
             if cached is not None:
                 return QByteArray(cached)
-            if not is_safe_remote_image_url(url_str):
-                return QByteArray()
-            try:
-                req = urllib.request.Request(
-                    url_str,
-                    headers={
-                        "User-Agent": "VibeMail/1.0",
-                        "Accept": "image/*,*/*;q=0.8",
-                    },
-                )
-                with urllib.request.urlopen(req, timeout=REMOTE_IMAGE_TIMEOUT_SEC) as resp:
-                    data = resp.read(MAX_REMOTE_IMAGE_BYTES + 1)
-                if not data or len(data) > MAX_REMOTE_IMAGE_BYTES:
-                    return QByteArray()
-                self._remote_cache[url_str] = data
-                return QByteArray(data)
-            except (urllib.error.URLError, OSError, ValueError):
-                return QByteArray()
+            self._schedule_remote_fetch(url_str)
+            return QByteArray()
 
         # Block file: and all other external schemes
         return QByteArray()
 
     def clear_session_cache(self) -> None:
+        self._fetch_generation += 1
         self._cid_map.clear()
         self._remote_cache.clear()
+        self._pending_remote_urls.clear()
+        self._failed_remote_urls.clear()
+        self._last_html = ""
         self._cid_loaded_for_id = None
         self.active_message_id = None
         self.remote_images_allowed = False
@@ -649,6 +730,8 @@ class VibeMailWindow(QMainWindow):
         self.telemetry_mode_idx = 1
         self.is_frameless = False
         self._reply_in_reply_to = ""
+        self._editing_draft_id: Optional[int] = None
+        self._exiting = False
         self._compose_attachments: List[str] = []
         self._previous_page: Optional[QWidget] = None
 
@@ -1292,7 +1375,13 @@ class VibeMailWindow(QMainWindow):
                     self.keyPressEvent(event)
                     return True
 
-        if isinstance(event, QMouseEvent) and self.isVisible():
+        if (
+            isinstance(event, QMouseEvent)
+            and self.isVisible()
+            and isinstance(obj, QWidget)
+            and (obj is self or self.isAncestorOf(obj))
+            and obj.window() is self
+        ):
             win_pos = self.mapFromGlobal(event.globalPosition().toPoint())
             if self.rect().contains(win_pos):
                 if event.type() == QEvent.Type.MouseMove and self.is_frameless:
@@ -1402,22 +1491,26 @@ class VibeMailWindow(QMainWindow):
         )
 
         self.message_list.blockSignals(True)
-        self.message_list.clear()
-        target_row = -1
-        for idx, msg in enumerate(self.current_messages):
-            item = QListWidgetItem()
-            item.setData(Qt.ItemDataRole.UserRole, msg)
-            self.message_list.addItem(item)
-            if prev_id is not None and msg.id == prev_id:
-                target_row = idx
-        self.message_list.blockSignals(False)
+        try:
+            self.message_list.clear()
+            target_row = -1
+            for idx, msg in enumerate(self.current_messages):
+                item = QListWidgetItem()
+                item.setData(Qt.ItemDataRole.UserRole, msg)
+                self.message_list.addItem(item)
+                if prev_id is not None and msg.id == prev_id:
+                    target_row = idx
+
+            if self.current_messages:
+                if target_row == -1 and select_first:
+                    target_row = 0
+                elif target_row == -1:
+                    target_row = 0
+                self.message_list.setCurrentRow(target_row)
+        finally:
+            self.message_list.blockSignals(False)
 
         if self.current_messages:
-            if target_row == -1 and select_first:
-                target_row = 0
-            elif target_row == -1:
-                target_row = 0
-            self.message_list.setCurrentRow(target_row)
             self._display_message(self.current_messages[target_row], mark_read=False)
         else:
             self.active_message = None
@@ -1605,13 +1698,12 @@ class VibeMailWindow(QMainWindow):
         if not self.active_message:
             return
         msg = self.active_message
+        self._editing_draft_id = msg.id
         self._reply_in_reply_to = msg.in_reply_to
         self.compose_to.setText(msg.recipients)
         self.compose_cc.setText(msg.cc)
         self.compose_subject.setText("" if msg.subject == "(draft)" else msg.subject)
         self.compose_body.setPlainText(msg.body)
-        self.db.delete_permanently(msg.id)
-        self.refresh_message_list(select_first=False)
         self.right_stack.setCurrentWidget(self.compose_page)
         self.compose_body.setFocus()
         self.sync_status = "editing draft"
@@ -1662,6 +1754,7 @@ class VibeMailWindow(QMainWindow):
             self.update_telemetry()
 
     def start_compose(self) -> None:
+        self._editing_draft_id = None
         self._reply_in_reply_to = ""
         self.clear_compose_attachments()
         self.compose_to.clear()
@@ -1673,6 +1766,7 @@ class VibeMailWindow(QMainWindow):
         self.update_telemetry()
 
     def start_reply(self) -> None:
+        self._editing_draft_id = None
         self.clear_compose_attachments()
         if not self.active_message:
             self.start_compose()
@@ -1693,6 +1787,7 @@ class VibeMailWindow(QMainWindow):
         self.update_telemetry()
 
     def start_forward(self) -> None:
+        self._editing_draft_id = None
         self.clear_compose_attachments()
         if not self.active_message:
             self.start_compose()
@@ -1750,6 +1845,8 @@ class VibeMailWindow(QMainWindow):
 
     def save_composed_draft(self) -> None:
         cfg = self.db.load_account_config()
+        old_draft_id = self._editing_draft_id
+        self._editing_draft_id = None
         self.db.save_local_message(
             folder="Drafts",
             sender=cfg.display_name or cfg.email or "you",
@@ -1761,10 +1858,15 @@ class VibeMailWindow(QMainWindow):
             is_read=True,
             in_reply_to=self._reply_in_reply_to,
         )
+        if old_draft_id is not None:
+            self.db.delete_permanently(old_draft_id)
         self.sync_status = "draft saved"
         self.close_overlay_or_compose()
+        if self.current_folder == "Drafts":
+            self.refresh_message_list(select_first=True)
 
     def close_overlay_or_compose(self) -> None:
+        self._editing_draft_id = None
         self.clear_compose_attachments()
         self.compose_to.clear()
         self.compose_cc.clear()
@@ -2041,9 +2143,13 @@ class VibeMailWindow(QMainWindow):
         self.update_telemetry()
 
     def _on_send_finished(self, status: str) -> None:
+        old_draft_id = self._editing_draft_id
+        self._editing_draft_id = None
+        if old_draft_id is not None:
+            self.db.delete_permanently(old_draft_id)
         self.sync_status = status
         self.close_overlay_or_compose()
-        if self.current_folder == "Sent":
+        if self.current_folder in ("Sent", "Drafts"):
             self.refresh_message_list(select_first=True)
         if self.db.load_account_config().imap_host:
             QTimer.singleShot(3500, lambda: self.mail_client.sync_folder("INBOX"))
@@ -2066,11 +2172,15 @@ class VibeMailWindow(QMainWindow):
 
     def wipe_and_exit(self) -> None:
         """Clear all in-memory message/compose/credential/image buffers and exit immediately."""
+        if self._exiting:
+            return
+        self._exiting = True
         self.sync_timer.stop()
         self.current_messages.clear()
         self.active_message = None
         self.remote_images_allowed = False
         self._reply_in_reply_to = ""
+        self._editing_draft_id = None
 
         self.message_list.clear()
         self.read_subject.clear()

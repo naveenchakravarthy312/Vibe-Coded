@@ -29,6 +29,7 @@ from pathlib import Path
 import re
 import resource
 import sys
+import tempfile
 import threading
 from typing import Any, Callable
 
@@ -223,17 +224,37 @@ class WordCountThread(QThread):
             if text is None:
                 continue
 
-            # Non-allocating word count: increments an integer without generating substrings
-            words = sum(1 for _ in self._rx.finditer(text))
+            # Non-allocating chunked word count with prompt cooperative cancellation
+            words = 0
             chars = len(text)
-            lines = 1 if not text else text.count("\n") + 1
+            lines = 1
+            if text:
+                chunk_size = 65536
+                prev_ended_in_word = False
+                nl_count = 0
+                for start in range(0, chars, chunk_size):
+                    if not self._running:
+                        return
+                    chunk = text[start : start + chunk_size]
+                    chunk_words = 0
+                    for idx, _ in enumerate(self._rx.finditer(chunk), 1):
+                        chunk_words = idx
+                        if (idx & 4095) == 0 and not self._running:
+                            return
+                    if prev_ended_in_word and not chunk[0].isspace():
+                        chunk_words -= 1
+                    words += chunk_words
+                    prev_ended_in_word = not chunk[-1].isspace()
+                    nl_count += chunk.count("\n")
+                lines = nl_count + 1
 
-            self.countReady.emit(req_id, words, chars, lines)
+            if self._running:
+                self.countReady.emit(req_id, words, chars, lines)
 
     def stop(self) -> None:
         self._running = False
         self._event.set()
-        self.wait(200)
+        self.wait()
 
 
 # ---------------------------------------------------------------------------
@@ -654,24 +675,46 @@ class MegaPadWindow(QMainWindow):
             self.show_status(f"open failed: {ex}")
 
     def _write_document_blocks(self, target_path: Path) -> None:
-        """Stream QTextDocument blocks directly to disk without allocating a full Python str."""
+        """Stream QTextDocument blocks atomically to disk without allocating a full Python str."""
         doc = self.editor.document()
-        with target_path.open("w", encoding="utf-8", buffering=262144) as fh:
-            if doc is not None:
-                block = doc.firstBlock()
-                first = True
-                while block.isValid():
-                    if not first:
-                        fh.write("\n")
-                    first = False
-                    blk_text = block.text()
-                    if "\u2028" in blk_text:
-                        blk_text = blk_text.replace("\u2028", "\n")
-                    if blk_text:
-                        fh.write(blk_text)
-                    block = block.next()
-            else:
-                fh.write(self.editor.toPlainText())
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path: Path | None = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                buffering=262144,
+                dir=str(target_path.parent),
+                prefix=f".{target_path.name}.",
+                suffix=".tmp",
+                delete=False,
+            ) as fh:
+                tmp_path = Path(fh.name)
+                if doc is not None:
+                    block = doc.firstBlock()
+                    first = True
+                    while block.isValid():
+                        if not first:
+                            fh.write("\n")
+                        first = False
+                        blk_text = block.text()
+                        if "\u2028" in blk_text:
+                            blk_text = blk_text.replace("\u2028", "\n")
+                        if blk_text:
+                            fh.write(blk_text)
+                        block = block.next()
+                else:
+                    fh.write(self.editor.toPlainText())
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(tmp_path, target_path)
+            tmp_path = None
+        finally:
+            if tmp_path is not None:
+                try:
+                    tmp_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
 
     def save_file(self) -> bool:
         if self._active_file_path is None:
@@ -698,8 +741,19 @@ class MegaPadWindow(QMainWindow):
         )
         if not path_str:
             return False
-        self._active_file_path = Path(path_str)
-        return self.save_file()
+        target = Path(path_str)
+        try:
+            self._write_document_blocks(target)
+            self._active_file_path = target
+            doc = self.editor.document()
+            if doc is not None:
+                doc.setModified(False)
+            self._is_modified = False
+            self.show_status(f"saved {self._active_file_path.name}")
+            return True
+        except Exception as ex:
+            self.show_status(f"save failed: {ex}")
+            return False
 
     def new_file(self) -> None:
         if self._is_modified and not self._confirm_discard_changes(self.new_file):
@@ -716,6 +770,7 @@ class MegaPadWindow(QMainWindow):
             self._suppress_text_changed = False
         self._active_file_path = None
         self._is_modified = False
+        self._count_req_id += 1
         self._cached_word_count = 0
         self._is_counting_words = False
         gc.collect()
@@ -751,8 +806,11 @@ class MegaPadWindow(QMainWindow):
         if not query:
             self.match_status_lbl.setText("")
             return
-        # Test find from cursor
+        # Test find from start of current cursor/selection so incremental typing stays on active match
         cur = self.editor.textCursor()
+        search_cur = QTextCursor(cur)
+        search_cur.setPosition(min(cur.anchor(), cur.position()))
+        self.editor.setTextCursor(search_cur)
         found = self.editor.find(query)
         if not found:
             # Wrap search from top
@@ -797,13 +855,13 @@ class MegaPadWindow(QMainWindow):
         if not query:
             return
         cursor = self.editor.textCursor()
-        if cursor.hasSelection() and cursor.selectedText() == query:
+        if cursor.hasSelection() and cursor.selectedText().casefold() == query.casefold():
             cursor.insertText(repl)
             self.find_next()
         else:
             self.find_next()
             cur = self.editor.textCursor()
-            if cur.hasSelection() and cur.selectedText() == query:
+            if cur.hasSelection() and cur.selectedText().casefold() == query.casefold():
                 cur.insertText(repl)
 
     def replace_all(self) -> None:
@@ -816,18 +874,21 @@ class MegaPadWindow(QMainWindow):
         if doc is None:
             return
 
-        cursor = QTextCursor(doc)
-        cursor.beginEditBlock()
+        edit_cursor = QTextCursor(doc)
+        find_cursor = QTextCursor(doc)
         count = 0
 
-        while True:
-            cursor = doc.find(query, cursor)
-            if cursor.isNull():
-                break
-            cursor.insertText(repl)
-            count += 1
+        edit_cursor.beginEditBlock()
+        try:
+            while True:
+                find_cursor = doc.find(query, find_cursor)
+                if find_cursor.isNull():
+                    break
+                find_cursor.insertText(repl)
+                count += 1
+        finally:
+            edit_cursor.endEditBlock()
 
-        cursor.endEditBlock()
         self.match_status_lbl.setText(f"replaced {count:,}")
         self.show_status(f"replaced {count:,} matches")
 
@@ -883,7 +944,13 @@ class MegaPadWindow(QMainWindow):
         bind("F11", self.toggle_frameless)
         bind("Ctrl+Shift+F", self.toggle_frameless)
         bind("Escape", self._handle_escape)
-        bind("Ctrl+Q", self.instant_quit)
+        bind("Ctrl+Q", self._request_quit)
+
+    def _request_quit(self) -> None:
+        if self._is_modified:
+            self._confirm_discard_changes(self.instant_quit)
+            return
+        self.instant_quit()
 
     def _handle_escape(self) -> None:
         if self.prompt_bar.isVisible():

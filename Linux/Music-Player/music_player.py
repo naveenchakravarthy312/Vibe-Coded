@@ -832,10 +832,11 @@ def _device_supports_media_keys(event_dev_path: str) -> bool:
         return False
     if not raw:
         return False
+    word_bits = ctypes.sizeof(ctypes.c_ulong) * 8
     mask = 0
     for word in raw.split():
         try:
-            mask = (mask << 64) | int(word, 16)
+            mask = (mask << word_bits) | int(word, 16)
         except ValueError:
             return False
     return any(bool(mask & (1 << code)) for code in (163, 164, 165, 166, 200, 201, 207))
@@ -930,6 +931,14 @@ class GlobalMediaKeyListener(QObject):
                     except BlockingIOError:
                         continue
                     except OSError:
+                        fds.remove(fd)
+                        try:
+                            os.close(fd)
+                        except OSError:
+                            pass
+                        continue
+
+                    if not data:
                         fds.remove(fd)
                         try:
                             os.close(fd)
@@ -1696,7 +1705,8 @@ class ZeroChromePlaylistTable(QTableView):
             avail_w = 640
 
         fm_mono = QFontMetrics(self._mono_font)
-        col0_w = max(54, fm_mono.horizontalAdvance("▸ 999 ") + 16)
+        col0_sample = f"▸ {'9' * max(3, self._model._idx_width)} "
+        col0_w = max(54, fm_mono.horizontalAdvance(col0_sample) + 16)
         col3_w = max(62, fm_mono.horizontalAdvance(" 999:59") + 16)
         rem = max(120, avail_w - col0_w - col3_w)
         col1_w = int(rem * 0.62)
@@ -2665,6 +2675,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._last_position_ms: int = 0
         self._source_loaded: bool = False
         self._metadata_worker: MetadataWorker | None = None
+        self._retired_metadata_workers: set[MetadataWorker] = set()
 
         # Active playlist metadata & undo state (mirroring Scratchpad)
         self._active_playlist_id: int | None = None
@@ -3129,14 +3140,30 @@ class MinimalMusicPlayerWindow(QMainWindow):
     # -----------------------------------------------------------------------
     # Library, Folder & Playlist Loading / Editing
     # -----------------------------------------------------------------------
-    def _stop_metadata_worker(self) -> None:
-        if self._metadata_worker is not None:
-            if self._metadata_worker.isRunning():
-                self._metadata_worker.requestInterruption()
-                self._metadata_worker.quit()
-                self._metadata_worker.wait(1000)
-            self._metadata_worker.deleteLater()
+    def _on_metadata_worker_finished(self, worker: MetadataWorker) -> None:
+        if self._metadata_worker is worker:
             self._metadata_worker = None
+        self._retired_metadata_workers.discard(worker)
+
+    def _stop_metadata_worker(self) -> None:
+        worker = self._metadata_worker
+        if worker is not None:
+            self._metadata_worker = None
+            try:
+                worker.batchReady.disconnect(self._on_metadata_batch_ready)
+            except (TypeError, RuntimeError):
+                pass
+            try:
+                if worker.isRunning():
+                    worker.requestInterruption()
+                    worker.quit()
+                    worker.wait(1000)
+                if worker.isRunning():
+                    self._retired_metadata_workers.add(worker)
+                else:
+                    worker.deleteLater()
+            except RuntimeError:
+                pass
 
     def _hydrate_tracks_from_cache(self, tracks: list[Track]) -> int:
         """
@@ -3324,6 +3351,8 @@ class MinimalMusicPlayerWindow(QMainWindow):
             worker.deleteLater()
             return
         worker.batchReady.connect(self._on_metadata_batch_ready)
+        worker.finished.connect(lambda w=worker: self._on_metadata_worker_finished(w))
+        worker.finished.connect(worker.deleteLater)
         self._metadata_worker = worker
         worker.start()
 
@@ -3511,6 +3540,15 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self._current_index = target
         elif self._current_index == target:
             self._current_index = track_index
+
+        if self._shuffle and self._shuffle_order:
+            for pos, idx in enumerate(self._shuffle_order):
+                if idx == track_index:
+                    self._shuffle_order[pos] = target
+                elif idx == target:
+                    self._shuffle_order[pos] = track_index
+            if self._current_index in self._shuffle_order:
+                self._shuffle_pos = self._shuffle_order.index(self._current_index)
 
         self._playlist_modified = True
         self.player_canvas.sync_playlist(self._tracks, self._current_index, structure_changed=True)

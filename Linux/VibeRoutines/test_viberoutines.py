@@ -492,6 +492,49 @@ class TestInotifyAndStateDeduplication(unittest.TestCase):
                 "0:15:30-16:30=30",
             )
 
+    def test_oneshot_startup_does_not_revert_next_tick(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            store = core.RoutineStore(root / "routines.json")
+            store.save([
+                {
+                    "id": "on-boot",
+                    "name": "Boot Setup",
+                    "enabled": True,
+                    "match_mode": "all",
+                    "triggers": [{"type": "system_event", "event": "startup"}],
+                    "actions": [{"type": "audio_volume", "volume": 40}],
+                    "on_exit": {"mode": "revert", "actions": []},
+                }
+            ])
+            logger = core.HistoryLogger(root / "history.log")
+            probe = FakeProbe()
+            executor = FakeExecutor()
+            engine = core.RoutineEngine(
+                store=store,
+                logger=logger,
+                probe=probe,
+                executor=executor,
+                state_path=root / "state.json",
+            )
+            t1 = _dt.datetime(2026, 12, 5, 9, 0)
+            engine.evaluate_once(now=t1, event_flags={"startup": True, "wake": False}, write_state=False)
+            self.assertEqual(executor.audio_state["volume"], 40)
+            self.assertTrue(engine.runtimes["on-boot"].active)
+
+            # Next tick with startup=False must NOT deactivate/revert the one-shot routine
+            engine.evaluate_once(now=_dt.datetime(2026, 12, 5, 9, 0, 2), event_flags={"startup": False, "wake": False}, write_state=False)
+            self.assertEqual(executor.audio_state["volume"], 40)
+            self.assertTrue(engine.runtimes["on-boot"].active)
+
+    def test_empty_days_of_week_matches_no_days(self):
+        probe = FakeProbe()
+        matched, _ = probe.eval_time_period(
+            {"type": "time_period", "start_time": "00:00", "end_time": "23:59", "days_of_week": []},
+            _dt.datetime(2026, 12, 5, 12, 0),
+        )
+        self.assertFalse(matched)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

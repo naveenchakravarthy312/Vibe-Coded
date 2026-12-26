@@ -28,6 +28,76 @@ def _get_daemon_socket_path() -> str:
     return os.path.join(runtime_dir, f"ephemeral-pad-{safe_tag}.sock")
 
 
+def _parse_cli_args_ex(
+    argv: list[str],
+) -> tuple[str | None, int | None, int | None, bool, bool, bool]:
+    """Parse CLI arguments including --editor, --wait, --frameless, +LINE[,COL], --, and target paths."""
+    start_frameless = False
+    editor_mode = False
+    wait_flag = False
+    jump_line: int | None = None
+    jump_col: int | None = None
+    initial_file: str | None = None
+    literal_files = False
+    skip_next_val = False
+    _valued_nano_flags = {"-T", "-r", "-C", "-s", "-o", "-Q", "-X", "-Y"}
+
+    for arg in argv:
+        if skip_next_val:
+            skip_next_val = False
+            continue
+        if literal_files:
+            if initial_file is None:
+                initial_file = arg
+            continue
+
+        if arg == "--":
+            literal_files = True
+        elif arg in ("--frameless", "-f"):
+            start_frameless = True
+        elif arg in ("--editor", "-e"):
+            editor_mode = True
+        elif arg == "--wait":
+            wait_flag = True
+        elif arg in ("--daemon", "--no-daemon", "--stop-daemon"):
+            continue
+        elif arg in _valued_nano_flags:
+            skip_next_val = True
+            continue
+        elif arg.startswith("+") and len(arg) > 1:
+            spec = arg[1:].replace(":", ",")
+            parts = spec.split(",", 1)
+            try:
+                jump_line = max(1, int(parts[0]))
+                if len(parts) == 2 and parts[1]:
+                    jump_col = max(1, int(parts[1]))
+            except ValueError:
+                pass
+        elif arg.startswith("-"):
+            # Ignore nano-style CLI flags (e.g. -w, -l, -B) when launched via wrapper
+            continue
+        else:
+            if initial_file is None:
+                initial_file = arg
+
+    wait_for_close = wait_flag or editor_mode or (initial_file is not None)
+    return initial_file, jump_line, jump_col, start_frameless, editor_mode, wait_for_close
+
+
+def _parse_cli_args(
+    argv: list[str],
+) -> tuple[str | None, int | None, int | None, bool, bool]:
+    """Parse CLI arguments including --editor, --wait, --frameless, +LINE[,COL], and target paths."""
+    initial_file, jump_line, jump_col, start_frameless, editor_mode, _wait = _parse_cli_args_ex(
+        argv
+    )
+    return initial_file, jump_line, jump_col, start_frameless, editor_mode
+
+
+def _argv_expects_wait(args: list[str]) -> bool:
+    return _parse_cli_args_ex(args)[5]
+
+
 def _try_fast_daemon_dispatch() -> int | None:
     """
     Fast path before importing PyQt6: connect to a pre-warmed Scratchpad daemon
@@ -37,7 +107,8 @@ def _try_fast_daemon_dispatch() -> int | None:
     if __name__ != "__main__":
         return None
     argv = sys.argv[1:]
-    if "--daemon" in argv or "--no-daemon" in argv:
+    pre_dd = argv[: argv.index("--")] if "--" in argv else argv
+    if "--daemon" in pre_dd or "--no-daemon" in pre_dd:
         return None
     if os.environ.get("QT_QPA_PLATFORM") == "offscreen":
         return None
@@ -49,7 +120,7 @@ def _try_fast_daemon_dispatch() -> int | None:
 
     sock_path = _get_daemon_socket_path()
 
-    if "--stop-daemon" in argv:
+    if "--stop-daemon" in pre_dd:
         try:
             with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
                 s.settimeout(1.0)
@@ -58,22 +129,6 @@ def _try_fast_daemon_dispatch() -> int | None:
         except OSError:
             pass
         return 0
-
-    def _argv_expects_wait(args: list[str]) -> bool:
-        skip_next = False
-        _valued = {"-T", "-r", "-C", "-s", "-o", "-Q", "-X", "-Y"}
-        for arg in args:
-            if skip_next:
-                skip_next = False
-                continue
-            if arg in ("--editor", "-e", "--wait"):
-                return True
-            if arg in _valued:
-                skip_next = True
-                continue
-            if arg and not arg.startswith("-") and not arg.startswith("+"):
-                return True
-        return False
 
     def _send_open_request() -> int | None:
         wait_for_close = _argv_expects_wait(argv)
@@ -439,6 +494,12 @@ class ScratchpadRepository:
         with self._conn:
             self._conn.execute("DELETE FROM notes WHERE id = ?", (note_id,))
 
+    def close(self) -> None:
+        try:
+            self._conn.close()
+        except Exception:
+            pass
+
 
 # ---------------------------------------------------------------------------
 # App Icon & Font Helpers
@@ -456,6 +517,7 @@ def load_app_icon() -> QIcon:
 
 _fonts_loaded = False
 _extra_fonts_loaded = False
+_loaded_font_paths: set[Path] = set()
 _FONT_DIRS = (
     APP_DIR / "fonts",
     APP_DIR.parent.parent / "Android" / "scratchpad" / "app" / "src" / "main" / "res" / "font",
@@ -470,6 +532,15 @@ def _iter_bundled_ttfs() -> list[Path]:
     return ttfs
 
 
+def _load_ttf_once(ttf: Path) -> bool:
+    resolved = ttf.resolve()
+    if resolved in _loaded_font_paths:
+        return True
+    font_id = QFontDatabase.addApplicationFont(str(ttf))
+    _loaded_font_paths.add(resolved)
+    return font_id != -1
+
+
 def load_remaining_bundled_fonts() -> None:
     """Load remaining bundled font weights/families after the first window paint."""
     global _extra_fonts_loaded
@@ -477,8 +548,7 @@ def load_remaining_bundled_fonts() -> None:
         return
     _extra_fonts_loaded = True
     for ttf in _iter_bundled_ttfs():
-        if ttf.name not in ("jetbrains_mono_regular.ttf", "roboto_regular.ttf"):
-            QFontDatabase.addApplicationFont(str(ttf))
+        _load_ttf_once(ttf)
 
 
 def load_bundled_fonts(is_monospace: bool = True, load_all: bool = False) -> None:
@@ -494,12 +564,12 @@ def load_bundled_fonts(is_monospace: bool = True, load_all: bool = False) -> Non
         loaded_primary = False
         for ttf in ttfs:
             if ttf.name == primary_name:
-                QFontDatabase.addApplicationFont(str(ttf))
+                _load_ttf_once(ttf)
                 loaded_primary = True
         if not loaded_primary:
             for ttf in ttfs:
                 if ttf.name == fallback_name:
-                    QFontDatabase.addApplicationFont(str(ttf))
+                    _load_ttf_once(ttf)
         QTimer.singleShot(25, load_remaining_bundled_fonts)
     if load_all:
         load_remaining_bundled_fonts()
@@ -772,6 +842,9 @@ class SavedNotesView(QWidget):
         last_item = self.rows_layout.itemAt(self.rows_layout.count() - 1) if self.rows_layout.count() > 0 else None
         if self.rows_layout.count() == 0 or (last_item is not None and last_item.spacerItem() is None):
             self.rows_layout.addStretch()
+
+        if self._row_labels and 0 <= self._selected_idx < len(self._row_labels):
+            self.scroll_area.ensureWidgetVisible(self._row_labels[self._selected_idx], 0, 24)
 
     def apply_theme_and_font(self, palette: dict[str, str], font: QFont, meta_font: QFont) -> None:
         self.lbl_search_key.setFont(font)
@@ -1579,8 +1652,10 @@ class EphemeralPadWindow(QMainWindow):
         self.save_title_input.setFocus()
         self._position_word_count()
 
-    def _close_save_prompt(self) -> None:
+    def _close_save_prompt(self, clear_pending: bool = True) -> None:
         self._show_save_prompt = False
+        if clear_pending:
+            self._pending_discard_action = None
         self.save_bar.setVisible(False)
         self.editor.setFocus()
         self._position_word_count()
@@ -1601,9 +1676,13 @@ class EphemeralPadWindow(QMainWindow):
         self._active_note_title = final_title
         self._is_modified = False
         self._save_draft_state()
+        action = self._pending_discard_action
+        self._pending_discard_action = None
         if self._show_save_prompt:
-            self._close_save_prompt()
+            self._close_save_prompt(clear_pending=False)
         self.show_status(f"saved {final_title.lower()}")
+        if action is not None:
+            action()
 
     def toggle_saved_notes_view(self) -> None:
         if self._library_view is not None and self.stack.currentWidget() is self._library_view:
@@ -1972,11 +2051,11 @@ class EphemeralPadWindow(QMainWindow):
             if key_str and key_str not in seen:
                 seen.add(key_str)
                 shortcut = QShortcut(seq, self)
-                shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
+                shortcut.setContext(Qt.ShortcutContext.WindowShortcut)
                 shortcut.activated.connect(callback)
 
     def _setup_shortcuts(self) -> None:
-        # Escape & Ctrl+Q: close active overlay/bar first, else instant quit
+        # Escape & Ctrl+Q: close active overlay/bar first, else quit (with unsaved guard)
         self._bind_shortcuts([QKeySequence(Qt.Key.Key_Escape)], self._handle_escape)
         self._bind_shortcuts([QKeySequence("Ctrl+Q")], self.instant_quit)
 
@@ -2044,6 +2123,12 @@ class EphemeralPadWindow(QMainWindow):
             self.toggle_help_view,
         )
 
+    def _needs_discard_confirm(self) -> bool:
+        return bool(
+            self._is_modified
+            and (self._active_file_path is not None or self._editor_mode or not self._owns_draft)
+        )
+
     def _handle_escape(self) -> None:
         if self.stack.currentWidget() is not self.editor_page:
             self._return_to_editor()
@@ -2057,7 +2142,10 @@ class EphemeralPadWindow(QMainWindow):
         if self._show_find_bar:
             self.toggle_find_bar()
             return
-        self.instant_quit()
+        if self._needs_discard_confirm():
+            self._request_discard_confirm(self._force_close)
+            return
+        self._force_close()
 
     def toggle_frameless(self) -> None:
         """Toggle between standard window decorations and frameless mode."""
@@ -2096,12 +2184,27 @@ class EphemeralPadWindow(QMainWindow):
 
             if self._show_discard_prompt:
                 if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-                    self._handle_ctrl_s()
-                    if not self._is_modified:
-                        action = self._pending_discard_action
-                        self._close_discard_prompt()
-                        if action is not None:
-                            action()
+                    if self._active_file_path is None and self._active_note_id is None:
+                        if self._editor_mode:
+                            self.save_to_file_dialog()
+                            if not self._is_modified:
+                                action = self._pending_discard_action
+                                self._close_discard_prompt()
+                                if action is not None:
+                                    action()
+                        else:
+                            # Hide discard bar while keeping _pending_discard_action so save_current_note() executes it
+                            self._show_discard_prompt = False
+                            if self._discard_bar is not None:
+                                self._discard_bar.setVisible(False)
+                            self._open_save_prompt()
+                    else:
+                        self._handle_ctrl_s()
+                        if not self._is_modified:
+                            action = self._pending_discard_action
+                            self._close_discard_prompt()
+                            if action is not None:
+                                action()
                     return True
                 if (mods & Qt.KeyboardModifier.ControlModifier) and key == Qt.Key.Key_D:
                     action = self._pending_discard_action
@@ -2200,15 +2303,17 @@ class EphemeralPadWindow(QMainWindow):
         if self._has_closed:
             return
         self._has_closed = True
+        self._status_timer.stop()
         self._stats_timer.stop()
         self._save_draft_state()
         self._wipe_memory()
+        self.repo.close()
         if self._on_closed is not None:
             cb = self._on_closed
             self._on_closed = None
             cb()
 
-    def instant_quit(self) -> None:
+    def _force_close(self) -> None:
         self._finalize_close()
         self.close()
         if self._daemon_mode:
@@ -2216,68 +2321,27 @@ class EphemeralPadWindow(QMainWindow):
         else:
             QApplication.quit()
 
+    def instant_quit(self) -> None:
+        if self._needs_discard_confirm():
+            self._request_discard_confirm(self._force_close)
+            return
+        self._force_close()
+
     def closeEvent(self, a0: Any) -> None:
         event = a0
+        if not self._has_closed and self._needs_discard_confirm():
+            event.ignore()
+            self._request_discard_confirm(self._force_close)
+            return
         self._finalize_close()
         event.accept()
         if self._daemon_mode:
             self.deleteLater()
 
 
-def _parse_cli_args(
-    argv: list[str],
-) -> tuple[str | None, int | None, int | None, bool, bool]:
-    """Parse CLI arguments including --editor, --wait, --frameless, +LINE[,COL], and target paths."""
-    start_frameless = False
-    editor_mode = False
-    jump_line: int | None = None
-    jump_col: int | None = None
-    initial_file: str | None = None
-    literal_files = False
-    skip_next_val = False
-    _valued_nano_flags = {"-T", "-r", "-C", "-s", "-o", "-Q", "-X", "-Y"}
-
-    for arg in argv:
-        if skip_next_val:
-            skip_next_val = False
-            continue
-        if literal_files:
-            if initial_file is None:
-                initial_file = arg
-            continue
-
-        if arg == "--":
-            literal_files = True
-        elif arg in ("--frameless", "-f"):
-            start_frameless = True
-        elif arg in ("--editor", "-e"):
-            editor_mode = True
-        elif arg in ("--daemon", "--no-daemon", "--stop-daemon", "--wait"):
-            continue
-        elif arg in _valued_nano_flags:
-            skip_next_val = True
-            continue
-        elif arg.startswith("+") and len(arg) > 1:
-            spec = arg[1:].replace(":", ",")
-            parts = spec.split(",", 1)
-            try:
-                jump_line = max(1, int(parts[0]))
-                if len(parts) == 2 and parts[1]:
-                    jump_col = max(1, int(parts[1]))
-            except ValueError:
-                pass
-        elif arg.startswith("-"):
-            # Ignore nano-style CLI flags (e.g. -w, -l, -B) when launched via wrapper
-            continue
-        else:
-            if initial_file is None:
-                initial_file = arg
-
-    return initial_file, jump_line, jump_col, start_frameless, editor_mode
-
-
 def _run_daemon(app: QApplication) -> int:
     """Keep Qt, PyQt6, and bundled fonts pre-warmed in memory for instant launches."""
+    import fcntl
     import json
     import socket
 
@@ -2285,23 +2349,36 @@ def _run_daemon(app: QApplication) -> int:
     load_bundled_fonts(load_all=True)
 
     sock_path = _get_daemon_socket_path()
-    if os.path.exists(sock_path):
-        try:
-            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as probe:
-                probe.settimeout(0.5)
-                probe.connect(sock_path)
-            return 0  # Daemon already active
-        except OSError:
+    lock_path = f"{sock_path}.lock"
+    lock_fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_EX)
+        if os.path.exists(sock_path):
             try:
-                os.unlink(sock_path)
+                with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as probe:
+                    probe.settimeout(0.5)
+                    probe.connect(sock_path)
+                return 0  # Daemon already active
             except OSError:
-                pass
+                try:
+                    os.unlink(sock_path)
+                except OSError:
+                    pass
 
-    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    srv.bind(sock_path)
-    os.chmod(sock_path, 0o600)
-    srv.listen(16)
-    srv.setblocking(False)
+        srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        srv.bind(sock_path)
+        os.chmod(sock_path, 0o600)
+        srv.listen(16)
+        srv.setblocking(False)
+    finally:
+        try:
+            fcntl.flock(lock_fd, fcntl.LOCK_UN)
+        except OSError:
+            pass
+        try:
+            os.close(lock_fd)
+        except OSError:
+            pass
 
     active_windows: set[EphemeralPadWindow] = set()
 
@@ -2355,9 +2432,14 @@ def _run_daemon(app: QApplication) -> int:
 
             req_argv = [str(a) for a in req.get("argv", [])]
             req_cwd = str(req.get("cwd") or Path.home())
-            initial_file, jump_line, jump_col, start_frameless, editor_mode = _parse_cli_args(
-                req_argv
-            )
+            (
+                initial_file,
+                jump_line,
+                jump_col,
+                start_frameless,
+                editor_mode,
+                wait_for_close,
+            ) = _parse_cli_args_ex(req_argv)
             if initial_file is not None:
                 cand = Path(initial_file).expanduser()
                 if not cand.is_absolute():
@@ -2365,7 +2447,6 @@ def _run_daemon(app: QApplication) -> int:
                 else:
                     initial_file = str(cand)
 
-            wait_for_close = editor_mode or ("--wait" in req_argv)
             win_ref: list[EphemeralPadWindow] = []
 
             def _cleanup_win(wr=win_ref) -> None:

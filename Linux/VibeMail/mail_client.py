@@ -10,6 +10,7 @@ and two-way IMAP flag/folder mutations.
 
 from __future__ import annotations
 
+import base64
 import email
 import email.policy
 import email.utils
@@ -17,12 +18,14 @@ import imaplib
 import mimetypes
 import re
 import smtplib
+import socket
 import ssl
 import sys
+import threading
 import time
 from email.message import EmailMessage
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from PyQt6.QtCore import QObject, QThread, pyqtSignal, pyqtSlot
 
@@ -128,6 +131,11 @@ def is_remote_uid(uid: str) -> bool:
     return bool(uid) and uid.isdigit()
 
 
+_COPYUID_RE = re.compile(
+    rb"COPYUID\s+\d+\s+([0-9,:]+)\s+([0-9,:]+)", re.IGNORECASE
+)
+
+
 def parse_imap_flag_entry(raw_entry: bytes) -> Optional[Tuple[str, bool, bool]]:
     """Extract (uid, is_read, is_starred) from a FLAGS-only IMAP FETCH response line."""
     uid_match = _UID_RE.search(raw_entry)
@@ -139,6 +147,60 @@ def parse_imap_flag_entry(raw_entry: bytes) -> Optional[Tuple[str, bool, bool]]:
     is_read = b"\\SEEN" in flags_upper
     is_starred = b"\\FLAGGED" in flags_upper
     return (uid_str, is_read, is_starred)
+
+
+def extract_fetch_body_and_flags(
+    msg_data: Sequence[Any],
+) -> Optional[Tuple[bytes, bytes]]:
+    """Extract (body_bytes, flags_bytes) from an IMAP FETCH (FLAGS BODY.PEEK[]) response.
+
+    Collects all non-body bytes elements across ``msg_data`` so servers that emit
+    ``FLAGS (\\Seen)`` *after* the literal body are parsed accurately.
+    """
+    body_bytes: Optional[bytes] = None
+    meta_parts: List[bytes] = []
+    for item in msg_data:
+        if isinstance(item, tuple) and len(item) >= 2:
+            if isinstance(item[0], bytes):
+                meta_parts.append(item[0])
+            if body_bytes is None and isinstance(item[1], bytes):
+                body_bytes = item[1]
+        elif isinstance(item, bytes):
+            meta_parts.append(item)
+    if body_bytes is None:
+        return None
+    return body_bytes, b" ".join(meta_parts)
+
+
+def parse_copyuid_target(
+    copy_data: Any, untagged_copyuid: Any = None
+) -> Optional[str]:
+    """Parse destination UID from RFC 4315 COPYUID response data if present."""
+    candidates: List[bytes] = []
+    for source in (untagged_copyuid, copy_data):
+        if isinstance(source, (list, tuple)):
+            for elem in source:
+                if isinstance(elem, bytes):
+                    candidates.append(elem)
+                elif isinstance(elem, str):
+                    candidates.append(elem.encode("ascii", errors="ignore"))
+                elif isinstance(elem, tuple):
+                    for sub in elem:
+                        if isinstance(sub, bytes):
+                            candidates.append(sub)
+        elif isinstance(source, bytes):
+            candidates.append(source)
+        elif isinstance(source, str):
+            candidates.append(source.encode("ascii", errors="ignore"))
+
+    for raw in candidates:
+        m = _COPYUID_RE.search(raw)
+        if m:
+            dest_set = m.group(2).decode("ascii", errors="ignore").strip()
+            first_uid = dest_set.split(",")[0].split(":")[0].strip()
+            if first_uid.isdigit():
+                return first_uid
+    return None
 
 
 def store_password(account_email: str, password: str) -> Tuple[bool, str]:
@@ -352,6 +414,47 @@ class MailSyncWorker(QObject):
     def __init__(self, db: MailDatabase) -> None:
         super().__init__()
         self.db = db
+        self._cancel_event = threading.Event()
+        self._conn_lock = threading.Lock()
+        self._active_imap: Optional[imaplib.IMAP4_SSL] = None
+        self._active_smtp: Optional[smtplib.SMTP] = None
+
+    def cancel(self) -> None:
+        """Signal active sync/mutation/send loops to stop and abort live sockets."""
+        self._cancel_event.set()
+        with self._conn_lock:
+            imap_conn = self._active_imap
+            smtp_conn = self._active_smtp
+        if imap_conn is not None:
+            try:
+                sock = getattr(imap_conn, "sock", None)
+                if sock is not None:
+                    try:
+                        sock.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass
+                    sock.close()
+            except Exception:
+                pass
+        if smtp_conn is not None:
+            try:
+                sock = getattr(smtp_conn, "sock", None)
+                if sock is not None:
+                    try:
+                        sock.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass
+                    sock.close()
+            except Exception:
+                pass
+
+    def _set_active_imap(self, conn: Optional[imaplib.IMAP4_SSL]) -> None:
+        with self._conn_lock:
+            self._active_imap = conn
+
+    def _set_active_smtp(self, conn: Optional[smtplib.SMTP]) -> None:
+        with self._conn_lock:
+            self._active_smtp = conn
 
     def _resolve_credentials(self) -> Tuple[AccountConfig, Optional[bytearray]]:
         cfg = self.db.load_account_config()
@@ -363,6 +466,7 @@ class MailSyncWorker(QObject):
     ) -> imaplib.IMAP4_SSL:
         ctx = ssl.create_default_context()
         imap_conn = imaplib.IMAP4_SSL(cfg.imap_host, cfg.imap_port, ssl_context=ctx, timeout=20)
+        self._set_active_imap(imap_conn)
         username = cfg.username or cfg.email
         secret = pwd_buf.decode("utf-8")
         if secret.startswith("ya29."):
@@ -372,26 +476,46 @@ class MailSyncWorker(QObject):
             imap_conn.login(username, secret)
         return imap_conn
 
+    @staticmethod
+    def _authenticate_smtp(smtp: smtplib.SMTP, username: str, secret: str) -> None:
+        if secret.startswith("ya29."):
+            xoauth_b64 = base64.b64encode(
+                build_xoauth2_string(username, secret)
+            ).decode("ascii")
+            code, resp = smtp.docmd("AUTH", f"XOAUTH2 {xoauth_b64}")
+            if code != 235:
+                raise smtplib.SMTPAuthenticationError(code, resp)
+        else:
+            smtp.login(username, secret)
+
     @pyqtSlot(str)
     def sync_folder(self, folder: str) -> None:
-        cfg, pwd_buf = self._resolve_credentials()
-        if not cfg.imap_host or not cfg.email:
-            self.sync_finished.emit(folder, 0)
+        if self._cancel_event.is_set():
             return
-
-        if not pwd_buf:
-            self.sync_failed.emit("keyring password missing (Ctrl+,)")
-            return
-
-        self.sync_started.emit(folder)
+        pwd_buf: Optional[bytearray] = None
         imap_conn: Optional[imaplib.IMAP4_SSL] = None
         try:
+            cfg, pwd_buf = self._resolve_credentials()
+            if self._cancel_event.is_set():
+                return
+            if not cfg.imap_host or not cfg.email:
+                self.sync_finished.emit(folder, 0)
+                return
+
+            if not pwd_buf:
+                self.sync_failed.emit("keyring password missing (Ctrl+,)")
+                return
+
+            self.sync_started.emit(folder)
             imap_conn = self._connect_imap(cfg, pwd_buf)
+            if self._cancel_event.is_set():
+                return
 
             remote_box = discover_remote_folder(imap_conn, cfg, folder)
             status, _ = imap_conn.select(f'"{remote_box}"', readonly=True)
-            if status != "OK":
-                self.sync_finished.emit(folder, 0)
+            if status != "OK" or self._cancel_event.is_set():
+                if not self._cancel_event.is_set():
+                    self.sync_finished.emit(folder, 0)
                 return
 
             if is_gmail_account(cfg) and folder == "Archive":
@@ -407,6 +531,8 @@ class MailSyncWorker(QObject):
                     status, data = imap_conn.uid("search", None, "ALL")
             else:
                 status, data = imap_conn.uid("search", None, "ALL")
+            if self._cancel_event.is_set():
+                return
             if status != "OK" or not data or not data[0]:
                 self.sync_finished.emit(folder, 0)
                 return
@@ -428,6 +554,8 @@ class MailSyncWorker(QObject):
             # 1. Fetch only FLAGS for UIDs already present in SQLite (skip BODY.PEEK[])
             flag_updates: List[Tuple[str, bool, bool]] = []
             for start in range(0, len(known_uids), FLAGS_BATCH_SIZE):
+                if self._cancel_event.is_set():
+                    return
                 chunk = known_uids[start : start + FLAGS_BATCH_SIZE]
                 uid_set = b",".join(chunk)
                 f_status, flag_data = imap_conn.uid("fetch", uid_set, "(FLAGS)")
@@ -440,6 +568,9 @@ class MailSyncWorker(QObject):
                         if parsed is not None:
                             flag_updates.append(parsed)
 
+            if self._cancel_event.is_set():
+                return
+
             updated_flags = (
                 self.db.update_flags_by_uid(folder, flag_updates)
                 if flag_updates
@@ -449,26 +580,32 @@ class MailSyncWorker(QObject):
             # 2. Download full BODY.PEEK[] only for new UIDs (up to latest 100)
             parsed_records: List[Dict[str, Any]] = []
             for raw_uid in reversed(new_uids):
+                if self._cancel_event.is_set():
+                    return
                 uid_str = raw_uid.decode("ascii", errors="ignore")
                 f_status, msg_data = imap_conn.uid(
                     "fetch", raw_uid, "(FLAGS BODY.PEEK[])"
                 )
                 if f_status != "OK" or not msg_data:
                     continue
-                for item in msg_data:
-                    if isinstance(item, tuple) and len(item) >= 2:
-                        flags_bytes = item[0] if isinstance(item[0], bytes) else b""
-                        body_bytes = item[1] if isinstance(item[1], bytes) else b""
-                        parsed_records.append(
-                            parse_rfc822_message(body_bytes, uid_str, folder, flags_bytes)
-                        )
-                        break
+                extracted = extract_fetch_body_and_flags(msg_data)
+                if extracted is not None:
+                    body_bytes, flags_bytes = extracted
+                    parsed_records.append(
+                        parse_rfc822_message(body_bytes, uid_str, folder, flags_bytes)
+                    )
+
+            if self._cancel_event.is_set():
+                return
 
             inserted = self.db.upsert_messages(parsed_records) if parsed_records else 0
-            self.sync_finished.emit(folder, inserted + updated_flags)
+            if not self._cancel_event.is_set():
+                self.sync_finished.emit(folder, inserted + updated_flags)
         except Exception as exc:
-            self.sync_failed.emit(str(exc)[:80])
+            if not self._cancel_event.is_set():
+                self.sync_failed.emit(str(exc)[:80])
         finally:
+            self._set_active_imap(None)
             secure_wipe_bytearray(pwd_buf)
             if imap_conn is not None:
                 try:
@@ -479,30 +616,37 @@ class MailSyncWorker(QObject):
     @pyqtSlot(str, str, str, bool)
     def update_flag(self, folder: str, uid: str, flag: str, enabled: bool) -> None:
         """Persist \\Seen or \\Flagged changes back to the IMAP server via UID STORE."""
-        if not is_remote_uid(uid):
+        if not is_remote_uid(uid) or self._cancel_event.is_set():
             return
-        cfg, pwd_buf = self._resolve_credentials()
-        if not cfg.imap_host or not cfg.email or not pwd_buf:
-            secure_wipe_bytearray(pwd_buf)
-            return
-
+        pwd_buf: Optional[bytearray] = None
         imap_conn: Optional[imaplib.IMAP4_SSL] = None
         try:
+            cfg, pwd_buf = self._resolve_credentials()
+            if self._cancel_event.is_set() or not cfg.imap_host or not cfg.email or not pwd_buf:
+                return
+
             imap_conn = self._connect_imap(cfg, pwd_buf)
+            if self._cancel_event.is_set():
+                return
             remote_box = discover_remote_folder(imap_conn, cfg, folder)
             status, _ = imap_conn.select(f'"{remote_box}"', readonly=False)
             if status != "OK":
-                self.mutation_failed.emit(f"select {remote_box} failed")
+                if not self._cancel_event.is_set():
+                    self.mutation_failed.emit(f"select {remote_box} failed")
                 return
             op = "+FLAGS.SILENT" if enabled else "-FLAGS.SILENT"
             s_status, _ = imap_conn.uid("store", uid, op, f"({flag})")
             if s_status != "OK":
-                self.mutation_failed.emit(f"flag {flag} failed")
+                if not self._cancel_event.is_set():
+                    self.mutation_failed.emit(f"flag {flag} failed")
                 return
-            self.mutation_finished.emit("synced")
+            if not self._cancel_event.is_set():
+                self.mutation_finished.emit("synced")
         except Exception as exc:
-            self.mutation_failed.emit(str(exc)[:80])
+            if not self._cancel_event.is_set():
+                self.mutation_failed.emit(str(exc)[:80])
         finally:
+            self._set_active_imap(None)
             secure_wipe_bytearray(pwd_buf)
             if imap_conn is not None:
                 try:
@@ -513,47 +657,69 @@ class MailSyncWorker(QObject):
     @pyqtSlot(str, str, str)
     def move_message(self, source_folder: str, uid: str, target_folder: str) -> None:
         """Persist Archive / Trash / Delete via UID COPY + \\Deleted + EXPUNGE."""
-        if not is_remote_uid(uid):
+        if not is_remote_uid(uid) or self._cancel_event.is_set():
             return
-        cfg, pwd_buf = self._resolve_credentials()
-        if not cfg.imap_host or not cfg.email or not pwd_buf:
-            secure_wipe_bytearray(pwd_buf)
-            return
-
+        pwd_buf: Optional[bytearray] = None
         imap_conn: Optional[imaplib.IMAP4_SSL] = None
+        needs_target_sync = False
         try:
+            cfg, pwd_buf = self._resolve_credentials()
+            if self._cancel_event.is_set() or not cfg.imap_host or not cfg.email or not pwd_buf:
+                return
+
             imap_conn = self._connect_imap(cfg, pwd_buf)
+            if self._cancel_event.is_set():
+                return
             src_remote = discover_remote_folder(imap_conn, cfg, source_folder)
             status, _ = imap_conn.select(f'"{src_remote}"', readonly=False)
             if status != "OK":
-                self.mutation_failed.emit(f"select {src_remote} failed")
+                if not self._cancel_event.is_set():
+                    self.mutation_failed.emit(f"select {src_remote} failed")
                 return
 
             if target_folder:
                 dst_remote = discover_remote_folder(imap_conn, cfg, target_folder)
                 if dst_remote != src_remote:
-                    c_status, _ = imap_conn.uid("copy", uid, f'"{dst_remote}"')
+                    c_status, c_data = imap_conn.uid("copy", uid, f'"{dst_remote}"')
                     if c_status != "OK":
-                        self.mutation_failed.emit(f"copy to {dst_remote} failed")
+                        if not self._cancel_event.is_set():
+                            self.mutation_failed.emit(f"copy to {dst_remote} failed")
                         return
+                    untagged_copyuid = None
+                    try:
+                        _, untagged_copyuid = imap_conn.response("COPYUID")
+                    except Exception:
+                        untagged_copyuid = None
+                    new_target_uid = parse_copyuid_target(c_data, untagged_copyuid)
+                    if new_target_uid:
+                        self.db.update_moved_uid(target_folder, uid, new_target_uid)
+                    else:
+                        needs_target_sync = True
 
             d_status, _ = imap_conn.uid("store", uid, "+FLAGS.SILENT", r"(\Deleted)")
             if d_status != "OK":
-                self.mutation_failed.emit("delete flag failed")
+                if not self._cancel_event.is_set():
+                    self.mutation_failed.emit("delete flag failed")
                 return
             imap_conn.expunge()
-            self.mutation_finished.emit(
-                target_folder.lower() if target_folder else "deleted"
-            )
+            if not self._cancel_event.is_set():
+                self.mutation_finished.emit(
+                    target_folder.lower() if target_folder else "deleted"
+                )
         except Exception as exc:
-            self.mutation_failed.emit(str(exc)[:80])
+            if not self._cancel_event.is_set():
+                self.mutation_failed.emit(str(exc)[:80])
         finally:
+            self._set_active_imap(None)
             secure_wipe_bytearray(pwd_buf)
             if imap_conn is not None:
                 try:
                     imap_conn.logout()
                 except Exception:
                     pass
+
+        if needs_target_sync and target_folder and not self._cancel_event.is_set():
+            self.sync_folder(target_folder)
 
     @pyqtSlot(str, str, str, str, str, list)
     def send_email(
@@ -565,31 +731,36 @@ class MailSyncWorker(QObject):
         in_reply_to: str,
         attachments: Optional[List[str]] = None,
     ) -> None:
-        cfg, pwd_buf = self._resolve_credentials()
-        sender_email = cfg.email or "you@localhost"
-        sender_name = cfg.display_name or sender_email
-
-        # Always save locally to Sent immediately for instant UX
-        if not cfg.smtp_host or not cfg.email:
-            self.db.save_local_message(
-                folder="Sent",
-                sender=sender_name,
-                sender_email=sender_email,
-                recipients=to_addr,
-                cc=cc_addr,
-                subject=subject,
-                body=body,
-                is_read=True,
-                in_reply_to=in_reply_to,
-            )
-            self.send_finished.emit("saved to Sent (offline mode)")
+        if self._cancel_event.is_set():
             return
-
-        if not pwd_buf:
-            self.send_failed.emit("keyring password missing (Ctrl+,)")
-            return
-
+        pwd_buf: Optional[bytearray] = None
         try:
+            cfg, pwd_buf = self._resolve_credentials()
+            if self._cancel_event.is_set():
+                return
+            sender_email = cfg.email or "you@localhost"
+            sender_name = cfg.display_name or sender_email
+
+            # Always save locally to Sent immediately for instant UX
+            if not cfg.smtp_host or not cfg.email:
+                self.db.save_local_message(
+                    folder="Sent",
+                    sender=sender_name,
+                    sender_email=sender_email,
+                    recipients=to_addr,
+                    cc=cc_addr,
+                    subject=subject,
+                    body=body,
+                    is_read=True,
+                    in_reply_to=in_reply_to,
+                )
+                self.send_finished.emit("saved to Sent (offline mode)")
+                return
+
+            if not pwd_buf:
+                self.send_failed.emit("keyring password missing (Ctrl+,)")
+                return
+
             msg = EmailMessage()
             msg["From"] = email.utils.formataddr((sender_name, sender_email))
             msg["To"] = to_addr
@@ -622,18 +793,21 @@ class MailSyncWorker(QObject):
 
             ctx = ssl.create_default_context()
             username = cfg.username or cfg.email
+            secret = pwd_buf.decode("utf-8")
             if cfg.smtp_starttls or cfg.smtp_port == 587:
                 with smtplib.SMTP(cfg.smtp_host, cfg.smtp_port, timeout=20) as smtp:
+                    self._set_active_smtp(smtp)
                     smtp.ehlo()
                     smtp.starttls(context=ctx)
                     smtp.ehlo()
-                    smtp.login(username, pwd_buf.decode("utf-8"))
+                    self._authenticate_smtp(smtp, username, secret)
                     smtp.send_message(msg)
             else:
                 with smtplib.SMTP_SSL(
                     cfg.smtp_host, cfg.smtp_port, context=ctx, timeout=20
                 ) as smtp:
-                    smtp.login(username, pwd_buf.decode("utf-8"))
+                    self._set_active_smtp(smtp)
+                    self._authenticate_smtp(smtp, username, secret)
                     smtp.send_message(msg)
 
             self.db.save_local_message(
@@ -646,13 +820,17 @@ class MailSyncWorker(QObject):
                 body=body,
                 is_read=True,
                 in_reply_to=in_reply_to,
+                message_id=str(msg["Message-ID"]),
             )
             print(f"[VibeMail SMTP] Delivered to {to_addr} via {cfg.smtp_host}:{cfg.smtp_port}", file=sys.stderr)
-            self.send_finished.emit("sent")
+            if not self._cancel_event.is_set():
+                self.send_finished.emit("sent")
         except Exception as exc:
             print(f"[VibeMail SMTP error] {exc}", file=sys.stderr)
-            self.send_failed.emit(str(exc)[:80])
+            if not self._cancel_event.is_set():
+                self.send_failed.emit(str(exc)[:80])
         finally:
+            self._set_active_smtp(None)
             secure_wipe_bytearray(pwd_buf)
 
 
@@ -699,5 +877,6 @@ class MailClientController(QObject):
         )
 
     def shutdown(self) -> None:
+        self.worker.cancel()
         self.thread.quit()
-        self.thread.wait(1500)
+        self.thread.wait(5000)

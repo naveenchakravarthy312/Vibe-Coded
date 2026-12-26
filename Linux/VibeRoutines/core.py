@@ -139,7 +139,7 @@ def render_systemd_unit(app_dir: Path = APP_DIR, python_exec: Optional[Path] = N
         "\n"
         "[Service]\n"
         "Type=simple\n"
-        f"WorkingDirectory={shlex.quote(str(app_dir))}\n"
+        f"WorkingDirectory={app_dir}\n"
         f"ExecStart={shlex.quote(str(py))} {shlex.quote(str(daemon))}\n"
         "Restart=on-failure\n"
         "RestartSec=3\n"
@@ -852,7 +852,11 @@ class SystemProbe:
     def eval_time_period(self, trigger: Dict[str, Any], now: _dt.datetime) -> Tuple[bool, str]:
         start_t = str(trigger.get("start_time") or "00:00")
         end_t = str(trigger.get("end_time") or "23:59")
-        days = trigger.get("days_of_week") or DAYS_OF_WEEK
+        days = (
+            trigger["days_of_week"]
+            if "days_of_week" in trigger and trigger["days_of_week"] is not None
+            else DAYS_OF_WEEK
+        )
         matched = time_in_window(now, start_t, end_t, days)
         return matched, f"{start_t}–{end_t}"
 
@@ -1268,7 +1272,12 @@ try:
     )
     msg.setArguments(["viberoutines", sys.argv[1] if len(sys.argv) > 1 else "VibeRoutines DND", {}])
     reply = bus.call(msg)
-    cookie = reply.arguments()[0] if reply.arguments() else 0
+    if reply.type() == QDBusMessage.MessageType.ErrorMessage:
+        sys.exit(1)
+    args = reply.arguments()
+    if not args or not isinstance(args[0], int) or isinstance(args[0], bool) or args[0] <= 0:
+        sys.exit(1)
+    cookie = args[0]
     def _cleanup(*_args):
         if cookie:
             un = QDBusMessage.createMethodCall(
@@ -1506,6 +1515,10 @@ class ActionExecutor:
                     proc.kill()
             except OSError:
                 pass
+            try:
+                proc.wait(timeout=1.0)
+            except (subprocess.TimeoutExpired, OSError):
+                pass
 
 
 # ---------------------------------------------------------------------------
@@ -1590,6 +1603,18 @@ class RoutineEngine:
                     parts.append(f"{idx}:none")
         return "|".join(parts) if parts else None
 
+    @staticmethod
+    def _is_oneshot_only_routine(routine: Dict[str, Any]) -> bool:
+        """Return True if all triggers are one-shot system events (startup / wake)."""
+        triggers = routine.get("triggers") or []
+        if not triggers:
+            return False
+        return all(
+            str(t.get("type") or "") == "system_event"
+            and str(t.get("event") or "").lower() in ("startup", "wake")
+            for t in triggers
+        )
+
     def _execute_action(
         self,
         routine: Dict[str, Any],
@@ -1598,6 +1623,7 @@ class RoutineEngine:
         now: _dt.datetime,
         capture_state: bool = True,
         test_mode: bool = False,
+        allow_persistent: bool = True,
     ) -> str:
         atype = str(action.get("type") or "")
 
@@ -1630,6 +1656,8 @@ class RoutineEngine:
             why = str(action.get("why") or f"{routine['name']} active")
             if test_mode:
                 return f"keep_awake verified ({what})"
+            if not allow_persistent:
+                return f"keep_awake skipped on exit ({what})"
             proc, msg = self.executor.start_keep_awake(what=what, why=why)
             if proc is not None:
                 rt.inhibit_procs.append(proc)
@@ -1668,6 +1696,8 @@ class RoutineEngine:
             if dnd == "on":
                 if test_mode:
                     notes.append("Plasma DND verified (on)")
+                elif not allow_persistent:
+                    notes.append("Plasma DND on skipped on exit")
                 else:
                     proc, msg = self.executor.start_plasma_dnd(reason=f"{routine['name']} active")
                     if proc is not None:
@@ -1685,7 +1715,11 @@ class RoutineEngine:
         if atype == "run_command":
             cmd = str(action.get("command") or "")
             cwd = str(action.get("working_dir") or "")
-            should_track = bool(action.get("kill_on_exit", False)) and not test_mode
+            should_track = (
+                bool(action.get("kill_on_exit", False))
+                and not test_mode
+                and allow_persistent
+            )
             proc, msg = self.executor.run_shell_command(
                 cmd,
                 working_dir=cwd,
@@ -1790,7 +1824,15 @@ class RoutineEngine:
 
         if exit_mode in ("custom", "revert_and_custom"):
             for exit_action in on_exit.get("actions") or []:
-                note = self._execute_action(routine, exit_action, rt, now, capture_state=False, test_mode=False)
+                note = self._execute_action(
+                    routine,
+                    exit_action,
+                    rt,
+                    now,
+                    capture_state=False,
+                    test_mode=False,
+                    allow_persistent=False,
+                )
                 notes.append(f"exit: {note}")
 
         rt.saved_state.clear()
@@ -1857,7 +1899,12 @@ class RoutineEngine:
                 if new_sig is not None and new_sig != rt.active_slot_key:
                     self._apply_schedule_step_change(routine, current, new_sig)
             elif not matched and rt.active:
-                self._deactivate_routine(routine, current, reason="trigger ended")
+                if self._is_oneshot_only_routine(routine):
+                    new_sig = self._compute_schedule_signature(routine, current)
+                    if new_sig is not None and new_sig != rt.active_slot_key:
+                        self._apply_schedule_step_change(routine, current, new_sig)
+                else:
+                    self._deactivate_routine(routine, current, reason="trigger ended")
 
         active_map: Dict[str, Dict[str, Any]] = {}
         for routine in self.store.routines:
@@ -1889,20 +1936,18 @@ class RoutineEngine:
 
     def shutdown(self) -> None:
         now = _dt.datetime.now()
-        for routine in self.store.routines:
-            rt = self.runtimes.get(routine["id"])
-            if rt and rt.active:
-                # Release locks and kill_on_exit children on daemon stop without overriding monitor brightness unexpectedly
-                for proc in rt.inhibit_procs:
-                    self.executor.terminate_process(proc, kill_group=True)
-                rt.inhibit_procs.clear()
-                for proc in rt.dnd_procs:
-                    self.executor.terminate_process(proc, kill_group=True)
-                rt.dnd_procs.clear()
-                for proc in rt.spawned_procs:
-                    self.executor.terminate_process(proc, kill_group=True)
-                rt.spawned_procs.clear()
-                rt.active = False
+        for rt in self.runtimes.values():
+            # Release locks and kill_on_exit children across all runtimes regardless of rt.active
+            for proc in rt.inhibit_procs:
+                self.executor.terminate_process(proc, kill_group=True)
+            rt.inhibit_procs.clear()
+            for proc in rt.dnd_procs:
+                self.executor.terminate_process(proc, kill_group=True)
+            rt.dnd_procs.clear()
+            for proc in rt.spawned_procs:
+                self.executor.terminate_process(proc, kill_group=True)
+            rt.spawned_procs.clear()
+            rt.active = False
         self.logger.log("SYSTEM", APP_NAME, f"Daemon stopped cleanly at {now.strftime('%H:%M:%S')}")
 
 
@@ -1914,8 +1959,17 @@ def summarize_trigger(trigger: Dict[str, Any]) -> str:
     if ttype == "time_period":
         s = trigger.get("start_time", "00:00")
         e = trigger.get("end_time", "23:59")
-        days = trigger.get("days_of_week") or DAYS_OF_WEEK
-        day_lbl = "Daily" if len(days) == 7 else ",".join(days[:3]) + ("…" if len(days) > 3 else "")
+        days = (
+            trigger["days_of_week"]
+            if "days_of_week" in trigger and trigger["days_of_week"] is not None
+            else DAYS_OF_WEEK
+        )
+        if len(days) == 7:
+            day_lbl = "Daily"
+        elif not days:
+            day_lbl = "Never"
+        else:
+            day_lbl = ",".join(days[:3]) + ("…" if len(days) > 3 else "")
         return f"{s}–{e} · {day_lbl}"
     if ttype == "app_state":
         mode = "Focused" if trigger.get("match_type") == "focused" else "Running"

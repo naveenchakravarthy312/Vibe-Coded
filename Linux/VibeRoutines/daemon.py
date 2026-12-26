@@ -390,85 +390,95 @@ class WaylandIdleMonitorThread(threading.Thread):
     def run(self) -> None:
         if os.environ.get("XDG_SESSION_TYPE", "").lower() != "wayland":
             return
-        disp = os.environ.get("WAYLAND_DISPLAY")
-        xdg = os.environ.get("XDG_RUNTIME_DIR")
-        if not disp or not xdg:
-            return
-        sock_path = disp if os.path.isabs(disp) else os.path.join(xdg, disp)
-        if not os.path.exists(sock_path):
-            return
 
-        sock: Optional[socket.socket] = None
-        try:
-            sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-            sock.settimeout(1.5)
-            sock.connect(sock_path)
-            sock.sendall(
-                _wl_msg(1, 1, struct.pack("<I", 2)) + _wl_msg(1, 0, struct.pack("<I", 3))
-            )
+        while not self.stop_event.is_set():
+            disp = os.environ.get("WAYLAND_DISPLAY")
+            xdg = os.environ.get("XDG_RUNTIME_DIR")
+            if not disp or not xdg:
+                self.stop_event.wait(3.0)
+                continue
+            sock_path = disp if os.path.isabs(disp) else os.path.join(xdg, disp)
+            if not os.path.exists(sock_path):
+                self.stop_event.wait(3.0)
+                continue
 
-            seat_name: Optional[int] = None
-            idle_name: Optional[int] = None
-            sync_done = False
-            deadline = time.monotonic() + 1.5
-            while not sync_done and time.monotonic() < deadline and not self.stop_event.is_set():
-                r, _, _ = select.select([sock], [], [], 0.25)
-                if not r:
+            sock: Optional[socket.socket] = None
+            try:
+                self._buf.clear()
+                sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                sock.settimeout(1.5)
+                sock.connect(sock_path)
+                sock.sendall(
+                    _wl_msg(1, 1, struct.pack("<I", 2)) + _wl_msg(1, 0, struct.pack("<I", 3))
+                )
+
+                seat_name: Optional[int] = None
+                idle_name: Optional[int] = None
+                sync_done = False
+                deadline = time.monotonic() + 1.5
+                while not sync_done and time.monotonic() < deadline and not self.stop_event.is_set():
+                    r, _, _ = select.select([sock], [], [], 0.25)
+                    if not r:
+                        continue
+                    for oid, op, body in self._read_packets(sock):
+                        if oid == 2 and op == 0 and len(body) >= 12:
+                            name, slen = struct.unpack_from("<II", body, 0)
+                            if slen > 0 and 8 + slen <= len(body):
+                                iface = body[8 : 8 + slen - 1].decode("utf-8", errors="ignore")
+                                if iface == "wl_seat" and seat_name is None:
+                                    seat_name = name
+                                elif iface == "ext_idle_notifier_v1" and idle_name is None:
+                                    idle_name = name
+                        elif oid == 3 and op == 0:
+                            sync_done = True
+
+                if seat_name is None or idle_name is None:
+                    self.stop_event.wait(5.0)
                     continue
-                for oid, op, body in self._read_packets(sock):
-                    if oid == 2 and op == 0 and len(body) >= 12:
-                        name, slen = struct.unpack_from("<II", body, 0)
-                        if slen > 0 and 8 + slen <= len(body):
-                            iface = body[8 : 8 + slen - 1].decode("utf-8", errors="ignore")
-                            if iface == "wl_seat" and seat_name is None:
-                                seat_name = name
-                            elif iface == "ext_idle_notifier_v1" and idle_name is None:
-                                idle_name = name
-                    elif oid == 3 and op == 0:
-                        sync_done = True
 
-            if seat_name is None or idle_name is None:
-                return
+                m_seat = _wl_msg(2, 0, struct.pack("<I", seat_name) + _wl_str("wl_seat") + struct.pack("<II", 1, 4))
+                m_idle = _wl_msg(
+                    2, 0, struct.pack("<I", idle_name) + _wl_str("ext_idle_notifier_v1") + struct.pack("<II", 1, 5)
+                )
+                m_notif = _wl_msg(5, 1, struct.pack("<III", 6, self.timeout_ms, 4))
+                sock.sendall(m_seat + m_idle + m_notif)
 
-            m_seat = _wl_msg(2, 0, struct.pack("<I", seat_name) + _wl_str("wl_seat") + struct.pack("<II", 1, 4))
-            m_idle = _wl_msg(
-                2, 0, struct.pack("<I", idle_name) + _wl_str("ext_idle_notifier_v1") + struct.pack("<II", 1, 5)
-            )
-            m_notif = _wl_msg(5, 1, struct.pack("<III", 6, self.timeout_ms, 4))
-            sock.sendall(m_seat + m_idle + m_notif)
+                with self._lock:
+                    self.available = True
 
-            with self._lock:
-                self.available = True
-
-            while not self.stop_event.is_set():
-                r, _, _ = select.select([sock], [], [], 0.5)
-                if not r:
-                    continue
-                for oid, op, _body in self._read_packets(sock):
-                    if oid == 6:
-                        changed = False
-                        with self._lock:
-                            if op == 0 and not self.is_idle:
-                                self.is_idle = True
-                                self._idle_since = time.monotonic()
-                                changed = True
-                            elif op == 1 and self.is_idle:
-                                self.is_idle = False
-                                self._idle_since = None
-                                changed = True
-                        if changed:
-                            self.wake_event.set()
-        except Exception:
-            with self._lock:
-                self.available = False
-        finally:
-            with self._lock:
-                self.available = False
-            if sock is not None:
-                try:
-                    sock.close()
-                except Exception:
-                    pass
+                while not self.stop_event.is_set():
+                    r, _, _ = select.select([sock], [], [], 0.5)
+                    if not r:
+                        continue
+                    for oid, op, _body in self._read_packets(sock):
+                        if oid == 6:
+                            changed = False
+                            with self._lock:
+                                if op == 0 and not self.is_idle:
+                                    self.is_idle = True
+                                    self._idle_since = time.monotonic()
+                                    changed = True
+                                elif op == 1 and self.is_idle:
+                                    self.is_idle = False
+                                    self._idle_since = None
+                                    changed = True
+                            if changed:
+                                self.wake_event.set()
+            except Exception:
+                pass
+            finally:
+                with self._lock:
+                    self.available = False
+                    self.is_idle = False
+                    self._idle_since = None
+                self._buf.clear()
+                if sock is not None:
+                    try:
+                        sock.close()
+                    except Exception:
+                        pass
+            if not self.stop_event.is_set():
+                self.stop_event.wait(3.0)
 
 
 # ---------------------------------------------------------------------------
