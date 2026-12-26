@@ -1,6 +1,7 @@
 package com.vibecoding.vibestore.data
 
 import android.content.Context
+import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
@@ -78,11 +79,11 @@ class SettingsStore(private val context: Context) {
         }
     }
 
-    private fun getOrCreateKey(): SecretKey? = runCatching {
+    private fun getOrCreateKey(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         val alias = "vibestore_pat_key"
         val existing = ks.getKey(alias, null) as? SecretKey
-        if (existing != null) return@runCatching existing
+        if (existing != null) return existing
         val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         gen.init(
             KeyGenParameterSpec.Builder(
@@ -94,13 +95,13 @@ class SettingsStore(private val context: Context) {
                 .setKeySize(256)
                 .build()
         )
-        gen.generateKey()
-    }.getOrNull()
+        return gen.generateKey()
+    }
 
     private fun encryptSecret(plain: String): String {
         if (plain.isEmpty()) return ""
-        val key = getOrCreateKey() ?: return "plain:$plain"
-        return runCatching {
+        return try {
+            val key = getOrCreateKey()
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.ENCRYPT_MODE, key)
             val iv = Base64.encodeToString(cipher.iv, Base64.NO_WRAP)
@@ -109,7 +110,13 @@ class SettingsStore(private val context: Context) {
                 Base64.NO_WRAP
             )
             "gcm:$iv:$body"
-        }.getOrElse { "plain:$plain" }
+        } catch (e: Exception) {
+            if (Build.VERSION.SDK_INT == 0) {
+                "plain:$plain"
+            } else {
+                throw IllegalStateException("Failed to encrypt GitHub token with Android Keystore", e)
+            }
+        }
     }
 
     private fun decryptSecret(encoded: String): String {
@@ -118,8 +125,8 @@ class SettingsStore(private val context: Context) {
         if (!encoded.startsWith("gcm:")) return ""
         val parts = encoded.split(":", limit = 3)
         if (parts.size != 3) return ""
-        val key = getOrCreateKey() ?: return ""
         return runCatching {
+            val key = getOrCreateKey()
             val iv = Base64.decode(parts[1], Base64.NO_WRAP)
             val body = Base64.decode(parts[2], Base64.NO_WRAP)
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")

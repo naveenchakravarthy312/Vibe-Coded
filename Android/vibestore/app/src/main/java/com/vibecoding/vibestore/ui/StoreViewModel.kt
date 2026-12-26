@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.vibecoding.vibestore.data.AppTaskState
@@ -16,16 +17,25 @@ import com.vibecoding.vibestore.data.StoreAppItem
 import com.vibecoding.vibestore.data.StoreSettings
 import com.vibecoding.vibestore.install.ApkInstaller
 import com.vibecoding.vibestore.install.InstallEventBus
+import com.vibecoding.vibestore.install.InstallLaunchResult
 import com.vibecoding.vibestore.ui.theme.AppThemeMode
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
+import java.util.concurrent.ConcurrentHashMap
+
+data class PendingInstallConfirmation(
+    val packageId: String,
+    val intent: Intent
+)
 
 data class StoreUiState(
     val isSyncing: Boolean = false,
@@ -71,14 +81,18 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
     private val settingsStore = SettingsStore(appContext)
     private val repository = CatalogRepository(appContext)
 
+    @Volatile
     private var cachedEntries: List<CatalogEntry> = emptyList()
-    private val taskStates = mutableMapOf<String, AppTaskState>()
+    private val taskStates = ConcurrentHashMap<String, AppTaskState>()
+    private val activePackages = ConcurrentHashMap.newKeySet<String>()
+    private val pendingInstallCompletions = ConcurrentHashMap<String, CompletableDeferred<Unit>>()
+    private var syncJob: Job? = null
 
     private val _uiState = MutableStateFlow(StoreUiState())
     val uiState: StateFlow<StoreUiState> = _uiState.asStateFlow()
 
-    private val _confirmIntentEvents = MutableSharedFlow<Intent>(extraBufferCapacity = 8)
-    val confirmIntentEvents = _confirmIntentEvents.asSharedFlow()
+    private val _pendingConfirmations = MutableStateFlow<List<PendingInstallConfirmation>>(emptyList())
+    val pendingConfirmations: StateFlow<List<PendingInstallConfirmation>> = _pendingConfirmations.asStateFlow()
 
     private val binderListener = Shizuku.OnBinderReceivedListener { refreshShizukuStatus() }
     private val binderDeadListener = Shizuku.OnBinderDeadListener { refreshShizukuStatus() }
@@ -110,30 +124,34 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
             InstallEventBus.events.collect { event ->
                 when (event.status) {
                     PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-                        event.confirmIntent?.let { _confirmIntentEvents.tryEmit(it) }
+                        val confirmIntent = event.confirmIntent
+                        if (confirmIntent != null) {
+                            _pendingConfirmations.update { queue ->
+                                queue + PendingInstallConfirmation(event.packageId, confirmIntent)
+                            }
+                        } else {
+                            failInstall(
+                                event.packageId,
+                                "System confirmation required but no confirmation intent was provided"
+                            )
+                        }
                     }
                     PackageInstaller.STATUS_SUCCESS -> {
-                        taskStates[event.packageId] = AppTaskState.Succeeded("Installed")
-                        refreshInstalledPackages()
+                        completeInstallSuccess(event.packageId)
                     }
                     PackageInstaller.STATUS_FAILURE_CONFLICT -> {
                         val msg = "Signature mismatch with existing install. Uninstall the local build first or use a shared keystore."
-                        taskStates[event.packageId] = AppTaskState.Failed(msg)
-                        rebuildItems()
+                        failInstall(event.packageId, msg)
                     }
                     else -> {
                         val msg = event.message.ifBlank { "Install failed (status ${event.status})" }
-                        taskStates[event.packageId] = AppTaskState.Failed(msg)
-                        rebuildItems()
+                        failInstall(event.packageId, msg)
                     }
                 }
             }
         }
 
-        viewModelScope.launch {
-            settingsStore.settingsFlow.first()
-            syncCatalog()
-        }
+        syncCatalog(force = true)
     }
 
     override fun onCleared() {
@@ -143,6 +161,23 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
             Shizuku.removeRequestPermissionResultListener(permListener)
         }
         super.onCleared()
+    }
+
+    fun consumeNextPendingConfirmation(): PendingInstallConfirmation? {
+        var next: PendingInstallConfirmation? = null
+        _pendingConfirmations.update { queue ->
+            if (queue.isEmpty()) {
+                queue
+            } else {
+                next = queue.first()
+                queue.drop(1)
+            }
+        }
+        return next
+    }
+
+    fun onConfirmationLaunchFailed(packageId: String, reason: String) {
+        failInstall(packageId, "Unable to launch installer prompt: $reason")
     }
 
     fun refreshShizukuStatus() {
@@ -174,26 +209,42 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
         preferShizuku: Boolean
     ) {
         viewModelScope.launch {
-            settingsStore.saveSettings(
-                catalogUrl = catalogUrl,
-                githubToken = githubToken,
-                themeMode = themeMode,
-                dynamicColor = dynamicColor,
-                preferShizuku = preferShizuku
-            )
-            _uiState.update { it.copy(showSettingsSheet = false) }
-            syncCatalog()
+            runCatching {
+                settingsStore.saveSettings(
+                    catalogUrl = catalogUrl,
+                    githubToken = githubToken,
+                    themeMode = themeMode,
+                    dynamicColor = dynamicColor,
+                    preferShizuku = preferShizuku
+                )
+            }.onSuccess {
+                _uiState.update { it.copy(showSettingsSheet = false) }
+                syncCatalog(force = true)
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(
+                        statusText = "Failed to save settings: ${err.message ?: "Encryption error"}"
+                    )
+                }
+            }
         }
     }
 
     fun syncCatalog() {
-        if (_uiState.value.isSyncing) return
-        viewModelScope.launch {
+        syncCatalog(force = false)
+    }
+
+    fun syncCatalog(force: Boolean) {
+        if (!force && syncJob?.isActive == true) return
+        if (force) {
+            syncJob?.cancel()
+        }
+        syncJob = viewModelScope.launch {
             _uiState.update { it.copy(isSyncing = true, statusText = "Syncing catalog…") }
-            val currentSettings = _uiState.value.settings
-            runCatching {
-                repository.syncCatalog(currentSettings.catalogUrl, currentSettings.githubToken)
-            }.onSuccess { outcome ->
+            val currentSettings = settingsStore.settingsFlow.first()
+            _uiState.update { it.copy(settings = currentSettings) }
+            try {
+                val outcome = repository.syncCatalog(currentSettings.catalogUrl, currentSettings.githubToken)
                 cachedEntries = outcome.catalog.entries
                 val items = attachTaskStates(repository.inspectAndroidApps(cachedEntries))
                 _uiState.update {
@@ -204,7 +255,9 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
                         items = items
                     )
                 }
-            }.onFailure { err ->
+            } catch (e: CancellationException) {
+                throw e
+            } catch (err: Exception) {
                 _uiState.update {
                     it.copy(
                         isSyncing = false,
@@ -225,11 +278,7 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun installOrUpdate(entry: CatalogEntry) {
-        val currentState = taskStates[entry.packageId]
-        if (currentState is AppTaskState.Downloading ||
-            currentState is AppTaskState.Verifying ||
-            currentState is AppTaskState.Installing
-        ) {
+        if (activePackages.contains(entry.packageId)) {
             return
         }
 
@@ -241,7 +290,7 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         viewModelScope.launch {
-            runInstallFlow(entry, settings)
+            runInstallFlow(entry, settings, awaitCompletion = false)
         }
     }
 
@@ -261,43 +310,128 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch {
             _uiState.update { it.copy(isUpdatingAll = true) }
-            for (entry in outdated) {
-                runInstallFlow(entry, settings)
+            try {
+                for (entry in outdated) {
+                    runInstallFlow(entry, settings, awaitCompletion = true)
+                }
+            } finally {
+                _uiState.update { it.copy(isUpdatingAll = false) }
             }
-            _uiState.update { it.copy(isUpdatingAll = false) }
         }
     }
 
-    private suspend fun runInstallFlow(entry: CatalogEntry, settings: StoreSettings) {
-        taskStates[entry.packageId] = AppTaskState.Downloading(0L, -1L)
-        rebuildItems()
+    private suspend fun runInstallFlow(
+        entry: CatalogEntry,
+        settings: StoreSettings,
+        awaitCompletion: Boolean
+    ) {
+        if (!activePackages.add(entry.packageId)) {
+            return
+        }
 
-        runCatching {
+        updateTaskState(entry.packageId, AppTaskState.Downloading(0L, -1L))
+        var completionDeferred: CompletableDeferred<Unit>? = null
+        var lastProgressUpdateMs = 0L
+
+        try {
             val apk = repository.downloadAndVerifyApk(
                 entry = entry,
                 token = settings.githubToken,
                 onProgress = { read, total ->
-                    taskStates[entry.packageId] = AppTaskState.Downloading(read, total)
-                    rebuildItems()
+                    val now = SystemClock.elapsedRealtime()
+                    if (now - lastProgressUpdateMs >= PROGRESS_THROTTLE_MS ||
+                        (total > 0L && read >= total)
+                    ) {
+                        lastProgressUpdateMs = now
+                        updateTaskState(entry.packageId, AppTaskState.Downloading(read, total))
+                    }
                 },
                 onVerifying = {
-                    taskStates[entry.packageId] = AppTaskState.Verifying
-                    rebuildItems()
+                    updateTaskState(entry.packageId, AppTaskState.Verifying)
                 }
             )
-            taskStates[entry.packageId] = AppTaskState.Installing
-            rebuildItems()
-            ApkInstaller.installApk(
+            updateTaskState(entry.packageId, AppTaskState.Installing)
+            if (awaitCompletion) {
+                completionDeferred = CompletableDeferred()
+                pendingInstallCompletions[entry.packageId] = completionDeferred
+            }
+            when (val launchResult = ApkInstaller.installApk(
                 context = appContext,
                 apkFile = apk,
                 packageId = entry.packageId,
                 preferShizuku = settings.preferShizuku
+            )) {
+                InstallLaunchResult.CompletedViaShizukuPm -> {
+                    completeInstallSuccess(entry.packageId)
+                }
+                InstallLaunchResult.CommittedViaShizuku -> {
+                    if (completionDeferred != null) {
+                        awaitInstallCompletion(entry.packageId, completionDeferred)
+                    }
+                }
+                is InstallLaunchResult.CommittedViaStandard -> {
+                    if (launchResult.shizukuFallbackReason != null) {
+                        _uiState.update {
+                            it.copy(
+                                statusText = "Shizuku fallback (${launchResult.shizukuFallbackReason}); using system installer"
+                            )
+                        }
+                    }
+                    if (completionDeferred != null) {
+                        awaitInstallCompletion(entry.packageId, completionDeferred)
+                    }
+                }
+                is InstallLaunchResult.NeedsInstallPermission -> {
+                    _uiState.update { it.copy(needsInstallPermissionBanner = true) }
+                    failInstall(entry.packageId, launchResult.reason)
+                }
+            }
+        } catch (e: CancellationException) {
+            pendingInstallCompletions.remove(entry.packageId)?.cancel()
+            activePackages.remove(entry.packageId)
+            throw e
+        } catch (err: Exception) {
+            failInstall(entry.packageId, err.message ?: "Download or install failed")
+        }
+    }
+
+    private suspend fun awaitInstallCompletion(
+        packageId: String,
+        deferred: CompletableDeferred<Unit>
+    ) {
+        val finished = withTimeoutOrNull(INSTALL_COMPLETION_TIMEOUT_MS) {
+            deferred.await()
+        }
+        if (finished == null) {
+            failInstall(packageId, "Install confirmation timed out")
+        }
+    }
+
+    private fun completeInstallSuccess(packageId: String) {
+        taskStates[packageId] = AppTaskState.Succeeded("Installed")
+        activePackages.remove(packageId)
+        pendingInstallCompletions.remove(packageId)?.complete(Unit)
+        refreshInstalledPackages()
+    }
+
+    private fun failInstall(packageId: String, message: String) {
+        activePackages.remove(packageId)
+        pendingInstallCompletions.remove(packageId)?.complete(Unit)
+        updateTaskState(packageId, AppTaskState.Failed(message))
+    }
+
+    private fun updateTaskState(packageId: String, state: AppTaskState) {
+        taskStates[packageId] = state
+        _uiState.update { ui ->
+            ui.copy(
+                items = ui.items.map { item ->
+                    if (item.entry.packageId == packageId) {
+                        item.copy(taskState = state)
+                    } else {
+                        item
+                    }
+                }
             )
-        }.onFailure { err ->
-            taskStates[entry.packageId] = AppTaskState.Failed(
-                err.message ?: "Download or install failed"
-            )
-            rebuildItems()
         }
     }
 
@@ -310,4 +444,9 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
         base.map { item ->
             item.copy(taskState = taskStates[item.entry.packageId] ?: AppTaskState.Idle)
         }
+
+    companion object {
+        private const val PROGRESS_THROTTLE_MS = 100L
+        private const val INSTALL_COMPLETION_TIMEOUT_MS = 180_000L
+    }
 }

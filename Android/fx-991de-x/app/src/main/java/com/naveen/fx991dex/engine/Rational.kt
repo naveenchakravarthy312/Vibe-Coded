@@ -86,11 +86,12 @@ data class Rational private constructor(
 
     companion object {
         val MATH_CONTEXT = MathContext(34, RoundingMode.HALF_UP)
+        private val BIG_TWO = BigInteger.valueOf(2L)
         val ZERO = Rational(BigInteger.ZERO, BigInteger.ONE)
         val ONE = Rational(BigInteger.ONE, BigInteger.ONE)
         val MINUS_ONE = Rational(BigInteger.ONE.negate(), BigInteger.ONE)
-        val TWO = Rational(BigInteger.TWO, BigInteger.ONE)
-        val HALF = Rational(BigInteger.ONE, BigInteger.TWO)
+        val TWO = Rational(BIG_TWO, BigInteger.ONE)
+        val HALF = Rational(BigInteger.ONE, BIG_TWO)
 
         fun of(num: Long, den: Long = 1L): Rational =
             of(BigInteger.valueOf(num), BigInteger.valueOf(den))
@@ -168,6 +169,20 @@ data class Rational private constructor(
         }
 
         /**
+         * API-24-safe integer square root floor(sqrt(n)) via Newton's method.
+         */
+        fun bigIntSqrt(n: BigInteger): BigInteger {
+            if (n < BigInteger.ZERO) throw ArithmeticException("Negative square root")
+            if (n == BigInteger.ZERO || n == BigInteger.ONE) return n
+            var x = BigInteger.ONE.shiftLeft((n.bitLength() + 1) ushr 1)
+            while (true) {
+                val y = x.add(n.divide(x)).shiftRight(1)
+                if (y >= x) return x
+                x = y
+            }
+        }
+
+        /**
          * Extracts the largest square factor: n = out^2 * inside.
          */
         fun simplifySquareRoot(n: BigInteger): Pair<BigInteger, BigInteger> {
@@ -182,12 +197,12 @@ data class Rational private constructor(
 
             // Check factor 2
             var c2 = 0
-            while (rem.mod(BigInteger.TWO) == BigInteger.ZERO) {
-                rem = rem.divide(BigInteger.TWO)
+            while (rem.mod(BIG_TWO) == BigInteger.ZERO) {
+                rem = rem.divide(BIG_TWO)
                 c2++
             }
-            outside = outside.multiply(BigInteger.TWO.pow(c2 / 2))
-            if (c2 % 2 == 1) inside = inside.multiply(BigInteger.TWO)
+            outside = outside.multiply(BIG_TWO.pow(c2 / 2))
+            if (c2 % 2 == 1) inside = inside.multiply(BIG_TWO)
 
             var factor = 3L
             val limit = 100_000L
@@ -207,7 +222,7 @@ data class Rational private constructor(
             }
             // Check if leftover rem is a perfect square
             if (rem > BigInteger.ONE) {
-                val root = rem.sqrt()
+                val root = bigIntSqrt(rem)
                 if (root * root == rem) {
                     outside = outside.multiply(root)
                 } else {
@@ -227,11 +242,11 @@ data class Rational private constructor(
             var rem = absN
 
             var c2 = 0
-            while (rem.mod(BigInteger.TWO) == BigInteger.ZERO) {
-                rem = rem.divide(BigInteger.TWO)
+            while (rem.mod(BIG_TWO) == BigInteger.ZERO) {
+                rem = rem.divide(BIG_TWO)
                 c2++
             }
-            if (c2 > 0) result += BigInteger.TWO to c2
+            if (c2 > 0) result += BIG_TWO to c2
 
             var f = 3L
             val maxTrial = 1_000_000L

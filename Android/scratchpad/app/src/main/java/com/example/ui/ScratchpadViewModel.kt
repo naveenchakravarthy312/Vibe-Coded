@@ -60,6 +60,8 @@ class ScratchpadViewModel(application: Application) : AndroidViewModel(applicati
         val savedAmoled = prefs.getBoolean("is_amoled_mode", false)
         val savedDynamicColor = prefs.getBoolean("is_dynamic_color", true)
         val savedSystemTheme = prefs.getBoolean("use_system_theme", true)
+        val hasInitializedWelcome = prefs.getBoolean("has_initialized_welcome", false)
+        val hasDraftKey = prefs.contains("draft_text")
         val draftText = prefs.getString("draft_text", "") ?: ""
         val savedNoteId = if (prefs.contains("active_note_id")) {
             prefs.getLong("active_note_id", -1L).takeIf { it > 0L }
@@ -69,9 +71,8 @@ class ScratchpadViewModel(application: Application) : AndroidViewModel(applicati
         val savedNoteTitle = prefs.getString("active_note_title", "Untitled") ?: "Untitled"
         val savedModified = prefs.getBoolean("draft_modified", false)
 
-        val initialValue = if (draftText.isNotEmpty()) {
-            TextFieldValue(draftText, selection = TextRange(draftText.length))
-        } else {
+        val shouldSeedWelcome = !hasInitializedWelcome && !hasDraftKey && savedNoteId == null
+        val initialValue = if (shouldSeedWelcome) {
             val welcomeText = """# Ephemeral Scratchpad (Android)
 A lightweight, distraction-free canvas for your phone.
 
@@ -82,15 +83,21 @@ A lightweight, distraction-free canvas for your phone.
 
 Tap anywhere to begin typing…
 """.trimIndent()
+            prefs.edit().putBoolean("has_initialized_welcome", true).apply()
             TextFieldValue(welcomeText, selection = TextRange(welcomeText.length))
+        } else {
+            if (!hasInitializedWelcome) {
+                prefs.edit().putBoolean("has_initialized_welcome", true).apply()
+            }
+            TextFieldValue(draftText, selection = TextRange(draftText.length))
         }
 
         _uiState.update {
             it.copy(
                 textFieldValue = initialValue,
-                activeNoteId = if (draftText.isNotEmpty() || savedNoteId != null) savedNoteId else null,
-                activeNoteTitle = if (draftText.isNotEmpty() || savedNoteId != null) savedNoteTitle else "Untitled",
-                isModified = if (draftText.isNotEmpty() || savedNoteId != null) savedModified else false,
+                activeNoteId = if (shouldSeedWelcome) null else savedNoteId,
+                activeNoteTitle = if (shouldSeedWelcome) "Untitled" else savedNoteTitle,
+                isModified = if (shouldSeedWelcome) false else savedModified,
                 fontSizeSp = savedFontSize,
                 isAmoledMode = savedAmoled,
                 isDynamicColor = savedDynamicColor,

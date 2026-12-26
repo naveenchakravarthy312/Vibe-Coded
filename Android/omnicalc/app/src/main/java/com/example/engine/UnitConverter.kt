@@ -225,7 +225,7 @@ object UnitConverter {
     fun formatUnitValue(value: Double): String {
         if (value.isNaN()) return "0"
         if (value.isInfinite()) return if (value > 0) "Infinity" else "-Infinity"
-        if (abs(value) < 1e-12) return "0"
+        if (value == 0.0) return "0"
 
         return try {
             val bd = BigDecimal(value.toString())

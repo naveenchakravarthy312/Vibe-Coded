@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.IBinder
 import android.os.IInterface
+import android.util.Log
 import com.vibecoding.vibestore.data.ShizukuStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -19,7 +20,15 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.OutputStream
 
+sealed interface InstallLaunchResult {
+    data object CommittedViaShizuku : InstallLaunchResult
+    data object CompletedViaShizukuPm : InstallLaunchResult
+    data class CommittedViaStandard(val shizukuFallbackReason: String? = null) : InstallLaunchResult
+    data class NeedsInstallPermission(val reason: String) : InstallLaunchResult
+}
+
 object ApkInstaller {
+    private const val TAG = "ApkInstaller"
     const val SHIZUKU_PERMISSION_REQUEST_CODE = 9001
 
     fun getShizukuStatus(): ShizukuStatus {
@@ -49,15 +58,48 @@ object ApkInstaller {
         apkFile: File,
         packageId: String,
         preferShizuku: Boolean
-    ): Boolean = withContext(Dispatchers.IO) {
+    ): InstallLaunchResult = withContext(Dispatchers.IO) {
+        var shizukuFailureReason: String? = null
         if (preferShizuku && getShizukuStatus() == ShizukuStatus.READY) {
-            val shizukuOk = runCatching {
+            val binderResult = runCatching {
                 installViaShizuku(context, apkFile, packageId)
-            }.getOrDefault(false)
-            if (shizukuOk) return@withContext true
+            }
+            if (binderResult.getOrDefault(false)) {
+                return@withContext InstallLaunchResult.CommittedViaShizuku
+            }
+            val binderErr = binderResult.exceptionOrNull()
+            if (binderErr != null) {
+                Log.w(TAG, "Shizuku binder install failed for $packageId", binderErr)
+            } else {
+                Log.w(TAG, "Shizuku binder install returned false for $packageId")
+            }
+
+            val pmResult = runCatching {
+                installViaShizukuPm(apkFile)
+            }
+            if (pmResult.getOrDefault(false)) {
+                return@withContext InstallLaunchResult.CompletedViaShizukuPm
+            }
+            val pmErr = pmResult.exceptionOrNull()
+            if (pmErr != null) {
+                Log.w(TAG, "Shizuku pm install fallback failed for $packageId", pmErr)
+            }
+            shizukuFailureReason = pmErr?.message
+                ?: binderErr?.message
+                ?: "Shizuku installation unavailable"
         }
+
+        if (!context.packageManager.canRequestPackageInstalls()) {
+            val msg = if (shizukuFailureReason != null) {
+                "Shizuku failed ($shizukuFailureReason). Grant 'Install unknown apps' to use standard installer."
+            } else {
+                "Grant 'Install unknown apps' permission to install APKs."
+            }
+            return@withContext InstallLaunchResult.NeedsInstallPermission(msg)
+        }
+
         installViaStandardPackageInstaller(context, apkFile, packageId)
-        false
+        InstallLaunchResult.CommittedViaStandard(shizukuFailureReason)
     }
 
     private fun buildResultIntentSender(context: Context, packageId: String): IntentSender {
@@ -202,5 +244,39 @@ object ApkInstaller {
             session.close()
         }
         return true
+    }
+
+    /**
+     * Fallback silent install via Shizuku's newProcess streaming APK bytes to `pm install -r -S`,
+     * used when Android hidden-API restrictions block direct IPackageInstaller reflection.
+     */
+    private fun installViaShizukuPm(apkFile: File): Boolean {
+        val newProcess = Shizuku::class.java.getDeclaredMethod(
+            "newProcess",
+            Array<String>::class.java,
+            Array<String>::class.java,
+            String::class.java
+        ).apply { isAccessible = true }
+        val cmd = arrayOf("pm", "install", "-r", "-S", apkFile.length().toString())
+        val process = newProcess.invoke(null, cmd, null, null) as? Process
+            ?: throw IllegalStateException("Shizuku.newProcess returned null")
+        try {
+            process.outputStream.use { out ->
+                FileInputStream(apkFile).use { input ->
+                    input.copyTo(out)
+                }
+                out.flush()
+            }
+            val stdout = process.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText().trim() }
+            val stderr = process.errorStream.bufferedReader(Charsets.UTF_8).use { it.readText().trim() }
+            val exitCode = process.waitFor()
+            if (exitCode == 0 && stdout.contains("Success", ignoreCase = true)) {
+                return true
+            }
+            val detail = listOf(stdout, stderr).filter { it.isNotBlank() }.joinToString(" | ")
+            throw IllegalStateException("pm install exited $exitCode: ${detail.ifBlank { "unknown error" }}")
+        } finally {
+            runCatching { process.destroy() }
+        }
     }
 }

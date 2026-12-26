@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -73,6 +74,7 @@ fun ScratchpadEditor(
         modifier = modifier
             .fillMaxSize()
             .background(CanvasDark)
+            .then(if (uiState.isZenMode) Modifier.statusBarsPadding() else Modifier)
             .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
@@ -106,7 +108,7 @@ fun ScratchpadEditor(
                 .fillMaxSize()
                 .verticalScroll(scrollState)
                 .padding(horizontal = 24.dp, vertical = 20.dp)
-                .imePadding()
+                .then(if (uiState.isZenMode) Modifier.imePadding() else Modifier)
                 .testTag("scratchpad_editor_input"),
             textStyle = TextStyle(
                 color = TextPrimary,
@@ -147,7 +149,7 @@ fun ScratchpadEditor(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 16.dp, bottom = 12.dp)
-                .imePadding()
+                .then(if (uiState.isZenMode) Modifier.imePadding() else Modifier)
         ) {
             Surface(
                 color = CanvasDark.copy(alpha = 0.88f),

@@ -256,10 +256,13 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
         _errorMessage.value = null
         val current = _expression.value
         if (current.isNotEmpty()) {
+            val endsWithReciprocal = current.endsWith("1 ÷ (") && (
+                current.length == 5 || current[current.length - 6].let { !it.isDigit() && it != '.' }
+            )
             // Clean multi-character functions or spaced operators if removing from the end
             val toRemove = when {
                 current.endsWith("asin(") || current.endsWith("acos(") || current.endsWith("atan(") -> 5
-                current.endsWith("sqrt(") || current.endsWith("cbrt(") || current.endsWith("1 ÷ (") -> 5
+                current.endsWith("sqrt(") || current.endsWith("cbrt(") || endsWithReciprocal -> 5
                 current.endsWith("sin(") || current.endsWith("cos(") || current.endsWith("tan(") -> 4
                 current.endsWith("log(") || current.endsWith("abs(") -> 4
                 current.endsWith("ln(") -> 3
@@ -605,8 +608,8 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
 
     fun importHistoryFromJson(jsonString: String, onResult: (Int) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
-            val importedItems = mutableListOf<CalculationEntity>()
-            runCatching {
+            val insertedCount = runCatching {
+                val importedItems = mutableListOf<CalculationEntity>()
                 val trimmed = jsonString.trim()
                 if (trimmed.startsWith("[")) {
                     val arr = JSONArray(trimmed)
@@ -650,9 +653,10 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                 if (importedItems.isNotEmpty()) {
                     repository.insertAll(importedItems)
                 }
-            }
+                importedItems.size
+            }.getOrDefault(0)
             withContext(Dispatchers.Main) {
-                onResult(importedItems.size)
+                onResult(insertedCount)
             }
         }
     }

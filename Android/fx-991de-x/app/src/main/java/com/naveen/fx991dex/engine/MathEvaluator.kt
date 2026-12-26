@@ -390,8 +390,11 @@ object MathEvaluator {
                 }
                 is MathNode.SumProdNode -> {
                     consume()
-                    val lo = evalSequence(node.lower, ctx).toDouble().roundToInt()
-                    val hi = evalSequence(node.upper, ctx).toDouble().roundToInt()
+                    val loVal = requireRealDouble(evalSequence(node.lower, ctx))
+                    val hiVal = requireRealDouble(evalSequence(node.upper, ctx))
+                    if (abs(loVal) > 1e8 || abs(hiVal) > 1e8) throw ArithmeticException("Math FEHLER")
+                    val lo = loVal.roundToInt()
+                    val hi = hiVal.roundToInt()
                     if (hi < lo || hi - lo > 50_000) throw ArithmeticException("Math FEHLER")
                     var acc = if (node.isProduct) SymbolicValue.ofLong(1) else SymbolicValue.ofLong(0)
                     for (k in lo..hi) {
@@ -453,12 +456,12 @@ object MathEvaluator {
                     val vct = ctx.vectors[node.text] ?: throw IllegalArgumentException("Dimension FEHLER")
                     SymbolicValue.VectorResult(vct)
                 }
-                ScientificCatalog.constantMap.containsKey(node.text) -> {
-                    SymbolicValue.Decimal(BigDecimal.valueOf(ScientificCatalog.constantMap.getValue(node.text)))
-                }
                 node.kind == TokenKind.VARIABLE -> {
                     val v = ctx.variables[node.text] ?: 0.0
                     SymbolicValue.ofDouble(v)
+                }
+                node.kind == TokenKind.CONSTANT && ScientificCatalog.constantMap.containsKey(node.text) -> {
+                    SymbolicValue.Decimal(BigDecimal.valueOf(ScientificCatalog.constantMap.getValue(node.text)))
                 }
                 node.kind == TokenKind.FUNCTION -> parseFunctionCall(node.text)
                 else -> throw IllegalArgumentException("Syntax FEHLER")
@@ -541,21 +544,21 @@ object MathEvaluator {
                 }
                 "Pol" -> {
                     if (args.size < 2) throw IllegalArgumentException("Argument FEHLER")
-                    val x = args[0].toDouble()
-                    val y = args[1].toDouble()
+                    val x = requireRealDouble(args[0])
+                    val y = requireRealDouble(args[1])
                     val r = hypot(x, y)
                     val theta = fromRadians(atan2(y, x), ctx.angleUnit)
                     ctx.onPolRecStore?.invoke(r, theta)
-                    SymbolicValue.ComplexVal(r, theta)
+                    SymbolicValue.PairResult("r", r, "θ", theta)
                 }
                 "Rec" -> {
                     if (args.size < 2) throw IllegalArgumentException("Argument FEHLER")
-                    val r = args[0].toDouble()
-                    val theta = toRadians(args[1].toDouble(), ctx.angleUnit)
+                    val r = requireRealDouble(args[0])
+                    val theta = toRadians(requireRealDouble(args[1]), ctx.angleUnit)
                     val x = r * cos(theta)
                     val y = r * sin(theta)
                     ctx.onPolRecStore?.invoke(x, y)
-                    SymbolicValue.ComplexVal(x, y)
+                    SymbolicValue.PairResult("X", x, "Y", y)
                 }
                 "Det" -> {
                     val mat = (a0 as? SymbolicValue.MatrixResult)?.data

@@ -14,8 +14,9 @@ object FileStorageHelper {
 
     fun writeTextToUri(context: Context, uri: Uri, text: String): Boolean {
         return try {
-            context.contentResolver.openOutputStream(uri)?.use { outputStream ->
-                OutputStreamWriter(outputStream, Charsets.UTF_8).use { writer ->
+            val outputStream = context.contentResolver.openOutputStream(uri) ?: return false
+            outputStream.use { stream ->
+                OutputStreamWriter(stream, Charsets.UTF_8).use { writer ->
                     writer.write(text)
                     writer.flush()
                 }
@@ -40,9 +41,10 @@ object FileStorageHelper {
                 }
             }
 
+            val inputStream = context.contentResolver.openInputStream(uri) ?: return null
             val stringBuilder = StringBuilder()
-            context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                BufferedReader(InputStreamReader(inputStream, Charsets.UTF_8)).use { reader ->
+            inputStream.use { stream ->
+                BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).use { reader ->
                     var line: String? = reader.readLine()
                     var first = true
                     while (line != null) {

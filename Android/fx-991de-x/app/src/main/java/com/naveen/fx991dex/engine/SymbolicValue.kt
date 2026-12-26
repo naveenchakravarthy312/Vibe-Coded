@@ -131,6 +131,16 @@ sealed class SymbolicValue {
         override fun hashCode(): Int = components.contentHashCode()
     }
 
+    data class PairResult(
+        val firstLabel: String,
+        val firstVal: Double,
+        val secondLabel: String,
+        val secondVal: Double
+    ) : SymbolicValue() {
+        override fun toDouble(): Double = firstVal
+        override fun isExactSymbolic(): Boolean = false
+    }
+
     data class Error(val message: String) : SymbolicValue() {
         override fun toDouble(): Double = Double.NaN
         override fun isExactSymbolic(): Boolean = false
@@ -172,13 +182,21 @@ sealed class SymbolicValue {
 object SymbolicFormatter {
 
     fun formatGermanNumber(value: Double, config: DisplayFormatConfig = DisplayFormatConfig()): String {
-        if (value.isNaN() || value.isInfinite()) return "Math FEHLER"
+        if (!value.isFinite()) return "Math FEHLER"
         val clean = if (abs(value) < 1e-14) 0.0 else value
 
         // Engineering notation override (ENG key)
-        config.engExponentOffset?.let { targetExp ->
-            val mantissa = clean / 10.0.pow(targetExp)
-            val formattedMant = formatDecimalPlain(mantissa, 10)
+        config.engExponentOffset?.let { rawExp ->
+            val targetExp = rawExp.coerceIn(-300, 300)
+            val mantissaBd = BigDecimal.valueOf(clean)
+                .movePointLeft(targetExp)
+                .round(MathContext(10, RoundingMode.HALF_UP))
+                .stripTrailingZeros()
+            val formattedMant = if (mantissaBd.compareTo(BigDecimal.ZERO) == 0) {
+                "0"
+            } else {
+                mantissaBd.toPlainString().replace('.', ',')
+            }
             return "${formattedMant}×10^$targetExp"
         }
 
@@ -208,17 +226,21 @@ object SymbolicFormatter {
     }
 
     private fun formatDecimalPlain(value: Double, sigDigits: Int): String {
+        if (!value.isFinite()) return "Math FEHLER"
         if (value == 0.0) return "0"
-        val bd = BigDecimal(value, MathContext(sigDigits, RoundingMode.HALF_UP)).stripTrailingZeros()
+        val bd = BigDecimal.valueOf(value)
+            .round(MathContext(sigDigits, RoundingMode.HALF_UP))
+            .stripTrailingZeros()
         val plain = bd.toPlainString()
         return plain.replace('.', ',')
     }
 
     private fun formatScientific(value: Double, sigDigits: Int): String {
+        if (!value.isFinite()) return "Math FEHLER"
         if (value == 0.0) return "0"
-        val exp = floor(log10(abs(value))).toInt()
-        val mant = value / 10.0.pow(exp)
-        val mantStr = formatDecimalPlain(mant, sigDigits)
+        val bd = BigDecimal.valueOf(value).round(MathContext(sigDigits, RoundingMode.HALF_UP))
+        val exp = bd.precision() - bd.scale() - 1
+        val mantStr = bd.movePointLeft(exp).stripTrailingZeros().toPlainString().replace('.', ',')
         return "${mantStr}×10^$exp"
     }
 
@@ -252,6 +274,8 @@ object SymbolicFormatter {
             is SymbolicValue.BooleanResult -> if (value.truth) "WAHR" else "FALSCH"
             is SymbolicValue.DmsValue -> formatDms(value.degrees)
             is SymbolicValue.ComplexVal -> formatComplex(value, config, angleUnit)
+            is SymbolicValue.PairResult ->
+                "${value.firstLabel}=${formatGermanNumber(value.firstVal, config)}, ${value.secondLabel}=${formatGermanNumber(value.secondVal, config)}"
             is SymbolicValue.PrimeFactorized -> formatPrimeFactorizedString(value)
             is SymbolicValue.ExactRational -> formatGermanNumber(value.toDouble(), config)
             is SymbolicValue.Radical -> formatGermanNumber(value.toDouble(), config)
@@ -308,6 +332,9 @@ object SymbolicFormatter {
         }
         if (value is SymbolicValue.DmsValue) {
             return AstEditor.seq(AstEditor.token(formatDms(value.degrees), TokenKind.DIGIT))
+        }
+        if (value is SymbolicValue.PairResult) {
+            return AstEditor.seq(AstEditor.token(toDecimalText(value, config, angleUnit), TokenKind.DIGIT))
         }
         if (value is SymbolicValue.PrimeFactorized) {
             val nodes = mutableListOf<MathNode>()

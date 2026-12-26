@@ -338,15 +338,21 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                 }
                 val res = s.currentResult
                 if (res != null && res !is SymbolicValue.Error) {
-                    val v = abs(res.toDouble())
-                    val curExp = s.formatConfig.engExponentOffset ?: if (v == 0.0) 0 else (floor(log10(v) / 3.0).toInt() * 3)
-                    val nextExp = if (shift) curExp + 3 else curExp - 3
-                    _uiState.update {
-                        it.copy(
-                            resultForceDecimal = true,
-                            formatConfig = it.formatConfig.copy(engExponentOffset = nextExp),
-                            shiftActive = false
-                        )
+                    val rawVal = res.toDouble()
+                    if (rawVal.isFinite()) {
+                        val v = abs(rawVal)
+                        val curExp = s.formatConfig.engExponentOffset
+                            ?: if (v == 0.0) 0 else (floor(log10(v) / 3.0).toInt() * 3)
+                        val nextExp = (if (shift) curExp + 3 else curExp - 3).coerceIn(-300, 300)
+                        _uiState.update {
+                            it.copy(
+                                resultForceDecimal = true,
+                                formatConfig = it.formatConfig.copy(engExponentOffset = nextExp),
+                                shiftActive = false
+                            )
+                        }
+                    } else {
+                        _uiState.update { it.copy(shiftActive = false) }
                     }
                 } else {
                     _uiState.update { it.copy(shiftActive = false) }
@@ -420,16 +426,20 @@ class CalculatorViewModel(application: Application) : AndroidViewModel(applicati
                     val res = s.currentResult ?: evaluateToValue()
                     if (res != null && res !is SymbolicValue.Error) {
                         val d = res.toDouble()
-                        val rounded = d.roundToLong()
-                        if (abs(d - rounded) < 1e-9 && abs(rounded) in 2L..9_999_999_999L) {
-                            val factors = Rational.primeFactorize(BigInteger.valueOf(rounded))
-                            _uiState.update {
-                                it.copy(
-                                    currentResult = SymbolicValue.PrimeFactorized(rounded < 0, factors, BigInteger.valueOf(rounded)),
-                                    resultForceDecimal = false,
-                                    resultShowingFact = true,
-                                    shiftActive = false
-                                )
+                        if (d.isFinite()) {
+                            val rounded = d.roundToLong()
+                            if (abs(d - rounded) < 1e-9 && abs(rounded) in 2L..9_999_999_999L) {
+                                val factors = Rational.primeFactorize(BigInteger.valueOf(rounded))
+                                _uiState.update {
+                                    it.copy(
+                                        currentResult = SymbolicValue.PrimeFactorized(rounded < 0, factors, BigInteger.valueOf(rounded)),
+                                        resultForceDecimal = false,
+                                        resultShowingFact = true,
+                                        shiftActive = false
+                                    )
+                                }
+                            } else {
+                                _uiState.update { it.copy(shiftActive = false, statusBanner = "FACT: Ganze Zahl erforderlich") }
                             }
                         } else {
                             _uiState.update { it.copy(shiftActive = false, statusBanner = "FACT: Ganze Zahl erforderlich") }

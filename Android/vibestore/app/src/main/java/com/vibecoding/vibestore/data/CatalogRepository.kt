@@ -118,8 +118,18 @@ class CatalogRepository(private val context: Context) {
             )
         }
 
-        val targetFile = File(apkCacheDir, entry.assetName)
-        val partFile = File(apkCacheDir, "${entry.assetName}.part")
+        val safeAssetName = File(entry.assetName).name.trim()
+        if (safeAssetName.isBlank() || safeAssetName == "." || safeAssetName == "..") {
+            throw SecurityException("Invalid APK asset name: ${entry.assetName}")
+        }
+        val cacheRoot = apkCacheDir.canonicalFile
+        val targetFile = File(cacheRoot, safeAssetName)
+        val partFile = File(cacheRoot, "$safeAssetName.part")
+        if (targetFile.canonicalFile.parentFile != cacheRoot ||
+            partFile.canonicalFile.parentFile != cacheRoot
+        ) {
+            throw SecurityException("Unsafe APK asset path: ${entry.assetName}")
+        }
         if (partFile.exists()) partFile.delete()
 
         val resolvedUrl = if (token.isNotBlank()) {
@@ -212,9 +222,16 @@ class CatalogRepository(private val context: Context) {
             null
         }.getOrNull()
 
+    private fun shouldSendGitHubAuth(url: String, token: String): Boolean {
+        if (token.isBlank()) return false
+        val host = runCatching { URL(url).host }.getOrNull().orEmpty()
+        return host.equals("github.com", ignoreCase = true) ||
+            host.equals("api.github.com", ignoreCase = true)
+    }
+
     private fun openFollowingRedirects(initialUrl: String, token: String): HttpURLConnection {
         var current = initialUrl
-        var sendAuth = token.isNotBlank()
+        var sendAuth = shouldSendGitHubAuth(current, token)
         repeat(6) {
             val conn = (URL(current).openConnection() as HttpURLConnection).apply {
                 instanceFollowRedirects = false
@@ -222,7 +239,7 @@ class CatalogRepository(private val context: Context) {
                 readTimeout = 60_000
                 setRequestProperty("User-Agent", "VibeStore-Android/1.0")
                 setRequestProperty("Accept", "application/octet-stream")
-                if (sendAuth) {
+                if (sendAuth && token.isNotBlank()) {
                     setRequestProperty("Authorization", "Bearer $token")
                 }
             }
@@ -230,10 +247,10 @@ class CatalogRepository(private val context: Context) {
             if (code in listOf(301, 302, 303, 307, 308)) {
                 val loc = conn.getHeaderField("Location") ?: return conn
                 conn.disconnect()
-                val nextHost = runCatching { URI(loc).host }.getOrNull().orEmpty()
-                // Do not leak GitHub PAT to external S3/CDN asset hosts after API redirect
-                sendAuth = nextHost.endsWith("github.com") || nextHost.endsWith("githubusercontent.com")
-                current = loc
+                val nextUrl = URL(URL(current), loc).toString()
+                // Only send GitHub PAT to github.com / api.github.com; never leak to *.githubusercontent.com or external CDNs
+                sendAuth = shouldSendGitHubAuth(nextUrl, token)
+                current = nextUrl
             } else {
                 return conn
             }

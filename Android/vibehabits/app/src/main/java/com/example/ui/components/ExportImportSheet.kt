@@ -54,6 +54,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,6 +78,9 @@ import com.example.ui.theme.SurfaceVariantDark
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.time.LocalDate
@@ -93,10 +98,12 @@ fun ExportImportSheet(
     initialTab: ExportImportTab = ExportImportTab.EXPORT,
     exportJsonString: String,
     onDismiss: () -> Unit,
-    onImportJson: (jsonString: String, replaceAll: Boolean) -> Unit,
+    onImportJson: (jsonString: String, replaceAll: Boolean, onResult: (Boolean, String) -> Unit) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val currentExportJson by rememberUpdatedState(exportJsonString)
     var selectedTab by remember(initialTab) { mutableStateOf(initialTab) }
     var pastedJson by remember { mutableStateOf("") }
     var replaceAllOnImport by remember { mutableStateOf(false) }
@@ -113,16 +120,27 @@ fun ExportImportSheet(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
         if (uri != null) {
-            try {
-                context.contentResolver.openOutputStream(uri)?.use { output ->
-                    output.write(exportJsonString.toByteArray(Charsets.UTF_8))
+            scope.launch {
+                val writeError = withContext(Dispatchers.IO) {
+                    try {
+                        val output = context.contentResolver.openOutputStream(uri)
+                            ?: return@withContext "Unable to open destination file"
+                        output.use { stream ->
+                            stream.write(currentExportJson.toByteArray(Charsets.UTF_8))
+                        }
+                        null
+                    } catch (e: Exception) {
+                        e.message ?: "Unknown error"
+                    }
                 }
-                statusMessage = "Export saved to: $defaultBackupFileName"
-                isErrorStatus = false
-                Toast.makeText(context, "Backup file saved successfully!", Toast.LENGTH_SHORT).show()
-            } catch (e: Exception) {
-                statusMessage = "Failed to write file: ${e.message}"
-                isErrorStatus = true
+                if (writeError == null) {
+                    statusMessage = "Export saved to: $defaultBackupFileName"
+                    isErrorStatus = false
+                    Toast.makeText(context, "Backup file saved successfully!", Toast.LENGTH_SHORT).show()
+                } else {
+                    statusMessage = "Failed to write file: $writeError"
+                    isErrorStatus = true
+                }
             }
         }
     }
@@ -131,16 +149,27 @@ fun ExportImportSheet(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
-            try {
-                context.contentResolver.openInputStream(uri)?.use { input ->
-                    val text = BufferedReader(InputStreamReader(input, Charsets.UTF_8)).readText()
+            scope.launch {
+                val readResult = withContext(Dispatchers.IO) {
+                    try {
+                        val input = context.contentResolver.openInputStream(uri)
+                            ?: return@withContext Result.failure<String>(IllegalStateException("Unable to open selected file"))
+                        val text = input.use { stream ->
+                            BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).readText()
+                        }
+                        Result.success(text)
+                    } catch (e: Exception) {
+                        Result.failure(e)
+                    }
+                }
+                readResult.onSuccess { text ->
                     pastedJson = text
                     statusMessage = "Loaded file from storage (${text.length} bytes). Click Import below to apply."
                     isErrorStatus = false
+                }.onFailure { e ->
+                    statusMessage = "Failed to read file: ${e.message ?: "Unknown error"}"
+                    isErrorStatus = true
                 }
-            } catch (e: Exception) {
-                statusMessage = "Failed to read file: ${e.message}"
-                isErrorStatus = true
             }
         }
     }
@@ -539,7 +568,10 @@ fun ExportImportSheet(
                     Button(
                         onClick = {
                             if (pastedJson.isNotBlank()) {
-                                onImportJson(pastedJson, replaceAllOnImport)
+                                onImportJson(pastedJson, replaceAllOnImport) { success, message ->
+                                    statusMessage = message
+                                    isErrorStatus = !success
+                                }
                             }
                         },
                         enabled = pastedJson.isNotBlank(),

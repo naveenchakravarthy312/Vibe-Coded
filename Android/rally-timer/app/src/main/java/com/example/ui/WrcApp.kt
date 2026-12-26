@@ -85,6 +85,7 @@ fun WrcApp(
     val isRecordSheetOpen by viewModel.isRecordSheetOpen.collectAsStateWithLifecycle()
     val editingRecord by viewModel.editingRecord.collectAsStateWithLifecycle()
     val prefillTimeMillis by viewModel.prefillTimeMillis.collectAsStateWithLifecycle()
+    val pendingSheetSession by viewModel.pendingSheetSession.collectAsStateWithLifecycle()
     val isThemeSheetOpen by viewModel.isThemeSheetOpen.collectAsStateWithLifecycle()
     val isExportImportSheetOpen by viewModel.isExportImportSheetOpen.collectAsStateWithLifecycle()
     val isPcSyncSheetOpen by viewModel.isPcSyncSheetOpen.collectAsStateWithLifecycle()
@@ -585,7 +586,7 @@ fun WrcApp(
         RecordTimeSheet(
             editingRecord = editingRecord,
             prefillTimeMillis = prefillTimeMillis,
-            activeSession = activeSession,
+            activeSession = pendingSheetSession ?: activeSession,
             onDismiss = { viewModel.closeRecordSheet() },
             onSave = { rId, rName, sName, dist, timeMs, weather, camera, car, carClass, trans, notes ->
                 viewModel.saveOrUpdateRecord(

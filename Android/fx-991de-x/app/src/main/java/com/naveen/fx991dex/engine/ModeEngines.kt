@@ -1,5 +1,6 @@
 package com.naveen.fx991dex.engine
 
+import java.math.BigInteger
 import kotlin.math.*
 
 /**
@@ -140,7 +141,11 @@ object BaseNEngine {
                 if (peek() == ")") consume()
                 return v
             }
-            return java.lang.Long.parseUnsignedLong(t.uppercase(), base.radix).toInt()
+            val parsed = BigInteger(t.uppercase(), base.radix)
+            if (parsed.signum() < 0 || parsed.bitLength() > 32) {
+                throw IllegalArgumentException("Syntax FEHLER")
+            }
+            return parsed.toInt()
         }
     }
 }

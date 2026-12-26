@@ -234,22 +234,66 @@ object DistributionEngine {
     }
 
     fun binomialCd(k: Int, n: Int, p: Double): Double {
-        if (n < 0 || p < 0.0 || p > 1.0) throw ArithmeticException("Math FEHLER")
+        if (n < 0 || p < 0.0 || p > 1.0 || !p.isFinite()) throw ArithmeticException("Math FEHLER")
+        if (k < 0) return 0.0
+        if (k >= n) return 1.0
+        if (p == 0.0) return 1.0
+        if (p == 1.0) return 0.0
+        val upper = min(k, n)
+        val maxIter = 100_000
+        if (upper > maxIter && (n - upper) <= maxIter) {
+            val mode = floor((n + 1) * p).toInt()
+            var tail = 0.0
+            var iters = 0
+            for (i in (upper + 1)..n) {
+                val term = binomialPd(i, n, p)
+                tail += term
+                if (i > mode && term < 1e-16 && tail > 0.0) break
+                if (++iters >= maxIter) break
+            }
+            return (1.0 - tail).coerceIn(0.0, 1.0)
+        }
+        if (upper > maxIter) {
+            val mean = n * p
+            val sigma = sqrt(n * p * (1.0 - p))
+            if (sigma > 0.0) {
+                return normalCdfStandard((upper + 0.5 - mean) / sigma).coerceIn(0.0, 1.0)
+            }
+        }
+        val mode = floor((n + 1) * p).toInt()
         var sum = 0.0
-        for (i in 0..min(k, n)) sum += binomialPd(i, n, p)
+        for (i in 0..upper) {
+            val term = binomialPd(i, n, p)
+            sum += term
+            if (sum >= 1.0 - 1e-15) return 1.0
+            if (i > mode && term < 1e-16 && sum > 0.0) break
+        }
         return sum.coerceIn(0.0, 1.0)
     }
 
     fun poissonPd(k: Int, lambda: Double): Double {
-        if (lambda <= 0.0 || k < 0) return if (lambda == 0.0 && k == 0) 1.0 else 0.0
+        if (lambda < 0.0 || !lambda.isFinite()) throw ArithmeticException("Math FEHLER")
+        if (k < 0) return 0.0
+        if (lambda == 0.0) return if (k == 0) 1.0 else 0.0
         return exp(-lambda + k * ln(lambda) - logGamma(k + 1.0))
     }
 
     fun poissonCd(k: Int, lambda: Double): Double {
-        if (lambda < 0.0) throw ArithmeticException("Math FEHLER")
+        if (lambda < 0.0 || !lambda.isFinite()) throw ArithmeticException("Math FEHLER")
         if (k < 0) return 0.0
+        if (lambda == 0.0) return 1.0
+        val maxIter = 100_000
+        if (k > maxIter && lambda > maxIter) {
+            return normalCdfStandard((k + 0.5 - lambda) / sqrt(lambda)).coerceIn(0.0, 1.0)
+        }
+        val limit = min(k, maxIter)
         var sum = 0.0
-        for (i in 0..k) sum += poissonPd(i, lambda)
+        for (i in 0..limit) {
+            val term = poissonPd(i, lambda)
+            sum += term
+            if (sum >= 1.0 - 1e-15) return 1.0
+            if (i > lambda && term < 1e-16 && sum > 0.0) break
+        }
         return sum.coerceIn(0.0, 1.0)
     }
 
@@ -350,9 +394,14 @@ object SpreadsheetEngine {
 
     private fun expandRange(start: String, end: String, resolveCell: (String) -> Result<Double>): List<Double> {
         val c1 = columns.indexOf(start.substring(0, 1))
-        val r1 = start.substring(1).toInt()
+        val r1 = start.substring(1).toIntOrNull()
+            ?: throw IllegalArgumentException("Syntax FEHLER")
         val c2 = columns.indexOf(end.substring(0, 1))
-        val r2 = end.substring(1).toInt()
+        val r2 = end.substring(1).toIntOrNull()
+            ?: throw IllegalArgumentException("Syntax FEHLER")
+        if (c1 !in columns.indices || c2 !in columns.indices || r1 !in 1..MAX_ROWS || r2 !in 1..MAX_ROWS) {
+            throw IllegalArgumentException("Syntax FEHLER")
+        }
         val out = mutableListOf<Double>()
         for (c in min(c1, c2)..max(c1, c2)) {
             for (r in min(r1, r2)..max(r1, r2)) {

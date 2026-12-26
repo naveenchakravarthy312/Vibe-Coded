@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -105,7 +106,17 @@ class HabitViewModel(application: Application) : AndroidViewModel(application) {
 
     fun updateHabit(id: String, title: String, category: String) {
         viewModelScope.launch {
+            val trimmedCategory = category.trim()
             repository.updateHabit(id, title, category)
+            val currentFilter = _selectedCategoryFilter.value
+            if (currentFilter != null && !trimmedCategory.equals(currentFilter, ignoreCase = true)) {
+                val remainingInCategory = habits.value.any {
+                    it.id != id && it.category.equals(currentFilter, ignoreCase = true)
+                }
+                if (!remainingInCategory) {
+                    _selectedCategoryFilter.value = null
+                }
+            }
             _uiMessage.value = "Habit updated"
         }
     }
@@ -130,6 +141,19 @@ class HabitViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val result = repository.importFromJson(jsonString, replaceAll)
             result.onSuccess { info ->
+                if (replaceAll) {
+                    _selectedCategoryFilter.value = null
+                } else {
+                    val currentFilter = _selectedCategoryFilter.value
+                    if (currentFilter != null) {
+                        val hasMatching = repository.habitsFlow.first().any {
+                            it.category.equals(currentFilter, ignoreCase = true)
+                        }
+                        if (!hasMatching) {
+                            _selectedCategoryFilter.value = null
+                        }
+                    }
+                }
                 val msg = if (info.isReplaced) {
                     "Restored ${info.habitsCount} habits (${info.completionsCount} completions)"
                 } else {

@@ -68,38 +68,45 @@ fun ExportImportSheet(
     var importText by remember { mutableStateOf("") }
     var exportPreview by remember { mutableStateOf("") }
     var activeExportType by remember { mutableStateOf("") }
-    var pendingExportContent by remember { mutableStateOf<String?>(null) }
+    val currentOnExportJson by androidx.compose.runtime.rememberUpdatedState(onExportJson)
+    val currentOnExportCsv by androidx.compose.runtime.rememberUpdatedState(onExportCsv)
 
     val createJsonLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri: Uri? ->
-        if (uri != null && pendingExportContent != null) {
+        if (uri != null) {
             try {
-                context.contentResolver.openOutputStream(uri)?.use { stream ->
-                    stream.write(pendingExportContent!!.toByteArray(Charsets.UTF_8))
+                val json = currentOnExportJson()
+                val stream = context.contentResolver.openOutputStream(uri)
+                if (stream != null) {
+                    stream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                    onShowToast("JSON saved to device storage")
+                } else {
+                    onShowToast("Export failed: unable to open file")
                 }
-                onShowToast("JSON saved to device storage")
             } catch (e: Exception) {
                 onShowToast("Export failed: ${e.message}")
             }
         }
-        pendingExportContent = null
     }
 
     val createCsvLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/csv")
     ) { uri: Uri? ->
-        if (uri != null && pendingExportContent != null) {
+        if (uri != null) {
             try {
-                context.contentResolver.openOutputStream(uri)?.use { stream ->
-                    stream.write(pendingExportContent!!.toByteArray(Charsets.UTF_8))
+                val csv = currentOnExportCsv()
+                val stream = context.contentResolver.openOutputStream(uri)
+                if (stream != null) {
+                    stream.use { it.write(csv.toByteArray(Charsets.UTF_8)) }
+                    onShowToast("CSV saved to device storage")
+                } else {
+                    onShowToast("Export failed: unable to open file")
                 }
-                onShowToast("CSV saved to device storage")
             } catch (e: Exception) {
                 onShowToast("Export failed: ${e.message}")
             }
         }
-        pendingExportContent = null
     }
 
     val openDocumentLauncher = rememberLauncherForActivityResult(
@@ -112,7 +119,8 @@ fun ExportImportSheet(
                 }
                 if (!content.isNullOrBlank()) {
                     val trimmed = content.trim()
-                    if (trimmed.startsWith("Rally,Stage") || trimmed.startsWith("\"Rally\"") || trimmed.contains("\",\"")) {
+                    val looksLikeJson = trimmed.startsWith("[") || trimmed.startsWith("{")
+                    if (!looksLikeJson && (trimmed.startsWith("Rally,Stage") || trimmed.startsWith("\"Rally\"") || trimmed.contains("\",\""))) {
                         onShowToast("Selected file is CSV. Please choose a JSON backup file.")
                     } else {
                         onImportJson(trimmed) { success, message ->
@@ -239,8 +247,6 @@ fun ExportImportSheet(
             ) {
                 OutlinedButton(
                     onClick = {
-                        val json = onExportJson()
-                        pendingExportContent = json
                         createJsonLauncher.launch("rally_stage_times.json")
                     },
                     modifier = Modifier
@@ -255,8 +261,6 @@ fun ExportImportSheet(
 
                 OutlinedButton(
                     onClick = {
-                        val csv = onExportCsv()
-                        pendingExportContent = csv
                         createCsvLauncher.launch("rally_stage_times.csv")
                     },
                     modifier = Modifier

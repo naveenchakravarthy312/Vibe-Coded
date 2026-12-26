@@ -63,6 +63,8 @@ fun ScratchpadScreen(
             val success = FileStorageHelper.writeTextToUri(context, uri, contentToSave)
             if (success) {
                 viewModel.onFileSavedToStorage(noteToExportName)
+            } else {
+                viewModel.showStatusMessage("Failed to save file to storage")
             }
         }
         noteToExportContent = null
@@ -76,6 +78,8 @@ fun ScratchpadScreen(
             val result = FileStorageHelper.readTextFromUri(context, uri)
             if (result != null) {
                 viewModel.loadExternalFile(fileName = result.first, content = result.second)
+            } else {
+                viewModel.showStatusMessage("Failed to open file")
             }
         }
     }

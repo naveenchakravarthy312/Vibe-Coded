@@ -156,7 +156,9 @@ fun HabitsScreen(
 
     // Categories available
     val categories = remember(allHabits) {
-        listOf("All") + allHabits.map { it.category }.distinct().filter { it.isNotBlank() }
+        listOf("All") + allHabits.map { it.category.trim() }
+            .filter { it.isNotBlank() }
+            .distinctBy { it.lowercase() }
     }
 
     Scaffold(
@@ -523,8 +525,9 @@ fun HabitsScreen(
                     showExportImportSheet = false
                 }
             },
-            onImportJson = { jsonStr, replaceAll ->
-                viewModel.importBackup(jsonStr, replaceAll) { success, _ ->
+            onImportJson = { jsonStr, replaceAll, onResult ->
+                viewModel.importBackup(jsonStr, replaceAll) { success, message ->
+                    onResult(success, message)
                     if (success) {
                         scope.launch { exportImportSheetState.hide() }.invokeOnCompletion {
                             showExportImportSheet = false

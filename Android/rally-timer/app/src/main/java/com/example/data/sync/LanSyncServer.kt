@@ -5,9 +5,11 @@ import com.example.data.model.Rally
 import com.example.data.model.RallyPresets
 import com.example.data.model.StagePreset
 import com.example.data.model.TimeFormatter
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -175,11 +177,14 @@ object StagePresetMatcher {
         }
         if (!rallyName.isNullOrBlank()) {
             val norm = normalize(rallyName)
-            RallyPresets.RALLIES.firstOrNull {
-                val rNorm = normalize(it.name)
-                val cNorm = normalize(it.country)
-                rNorm == norm || cNorm == norm || rNorm.contains(norm) || norm.contains(rNorm) || norm.contains(cNorm)
-            }?.let { return it }
+            if (norm.isNotEmpty()) {
+                RallyPresets.RALLIES.firstOrNull {
+                    val rNorm = normalize(it.name)
+                    val cNorm = normalize(it.country)
+                    rNorm == norm || cNorm == norm ||
+                        (norm.length >= 3 && (rNorm.contains(norm) || norm.contains(rNorm) || norm.contains(cNorm)))
+                }?.let { return it }
+            }
         }
         return null
     }
@@ -259,6 +264,7 @@ class LanSyncServer(
     @Volatile
     private var discoverySocket: DatagramSocket? = null
     private var httpJob: Job? = null
+    private var clientSupervisorJob: Job? = null
     private var udpJob: Job? = null
 
     val isRunning: Boolean
@@ -280,20 +286,33 @@ class LanSyncServer(
             val actualPort = srv.localPort
             onServerStateChanged(true, actualPort, null)
 
+            val clientSupervisor = SupervisorJob(scope.coroutineContext[Job])
+            clientSupervisorJob = clientSupervisor
+
             httpJob = scope.launch(Dispatchers.IO) {
-                while (isActive && running.get()) {
-                    try {
-                        val client = srv.accept()
-                        launch(Dispatchers.IO) {
-                            handleClient(client)
+                try {
+                    while (isActive && running.get()) {
+                        try {
+                            val client = srv.accept()
+                            launch(clientSupervisor + Dispatchers.IO) {
+                                try {
+                                    handleClient(client)
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (_: Exception) {
+                                    // Isolate client I/O errors so the server keeps serving other requests
+                                }
+                            }
+                        } catch (_: SocketTimeoutException) {
+                            // Normal accept timeout to allow clean shutdown polling
+                        } catch (_: SocketException) {
+                            break
+                        } catch (_: Exception) {
+                            if (!running.get()) break
                         }
-                    } catch (_: SocketTimeoutException) {
-                        // Normal accept timeout to allow clean shutdown polling
-                    } catch (_: SocketException) {
-                        break
-                    } catch (_: Exception) {
-                        if (!running.get()) break
                     }
+                } finally {
+                    clientSupervisor.cancel()
                 }
             }
 
@@ -361,8 +380,10 @@ class LanSyncServer(
             return
         }
         httpJob?.cancel()
+        clientSupervisorJob?.cancel()
         udpJob?.cancel()
         httpJob = null
+        clientSupervisorJob = null
         udpJob = null
         closeSockets()
         onServerStateChanged(false, requestedHttpPort, null)

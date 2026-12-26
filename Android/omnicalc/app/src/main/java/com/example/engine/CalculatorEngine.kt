@@ -63,8 +63,8 @@ object CalculatorEngine {
         if (value.isNaN()) return "Undefined"
         if (value.isInfinite()) return if (value > 0) "Infinity" else "-Infinity"
 
-        // Handle exact zero or very close to zero from trig rounding
-        if (abs(value) < 1e-12) return "0"
+        // Handle exact zero (including -0.0)
+        if (value == 0.0) return "0"
 
         return try {
             val bd = BigDecimal(value.toString())
@@ -140,7 +140,7 @@ object CalculatorEngine {
                     eat('*') -> x *= parseUnary()
                     eat('/') -> {
                         val divisor = parseUnary()
-                        if (abs(divisor) < 1e-15) throw ArithmeticException("Cannot divide by zero")
+                        if (divisor == 0.0) throw ArithmeticException("Cannot divide by zero")
                         x /= divisor
                     }
                     ch == '(' || ch in 'a'..'z' || ch in 'A'..'Z' -> {
@@ -229,16 +229,19 @@ object CalculatorEngine {
                 "cbrt" -> cbrt(arg)
                 "sin" -> {
                     val rad = if (angleMode == AngleMode.DEG) Math.toRadians(arg) else arg
-                    sin(rad)
+                    val res = sin(rad)
+                    if (abs(res) < 1e-12) 0.0 else res
                 }
                 "cos" -> {
                     val rad = if (angleMode == AngleMode.DEG) Math.toRadians(arg) else arg
-                    cos(rad)
+                    val res = cos(rad)
+                    if (abs(res) < 1e-12) 0.0 else res
                 }
                 "tan" -> {
                     val rad = if (angleMode == AngleMode.DEG) Math.toRadians(arg) else arg
                     if (abs(cos(rad)) < 1e-12) throw ArithmeticException("Undefined")
-                    tan(rad)
+                    val res = tan(rad)
+                    if (abs(res) < 1e-12) 0.0 else res
                 }
                 "asin" -> {
                     if (arg < -1.0 || arg > 1.0) throw ArithmeticException("Domain error for asin")

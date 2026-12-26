@@ -52,6 +52,7 @@ import com.example.ui.theme.SurfaceDark
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
+import kotlin.math.roundToInt
 
 @Composable
 fun SaveNoteDialog(
@@ -253,10 +254,10 @@ fun FontSettingsDialog(
                     }
 
                     Slider(
-                        value = fontSizeSp.toFloat(),
-                        onValueChange = { onAdjustFontSize((it.toInt() - fontSizeSp)) },
-                        valueRange = 10f..32f,
-                        steps = 22,
+                        value = fontSizeSp.toFloat().coerceIn(10f, 34f),
+                        onValueChange = { onAdjustFontSize(it.roundToInt() - fontSizeSp) },
+                        valueRange = 10f..34f,
+                        steps = 23,
                         colors = SliderDefaults.colors(
                             thumbColor = AccentCyan,
                             activeTrackColor = AccentCyan,

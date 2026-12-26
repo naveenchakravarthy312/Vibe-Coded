@@ -85,52 +85,53 @@ fun RecordTimeSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     // Initial state: uses editingRecord if editing, otherwise defaults to activeSession (remembered from last run)
+    val sheetKey = editingRecord?.id ?: -1L
     val initialRallyId = editingRecord?.rallyId ?: activeSession.rallyId
     val initialRally = RallyPresets.RALLIES.firstOrNull { it.id == initialRallyId } ?: RallyPresets.RALLIES.first()
 
-    var selectedRallyId by remember(editingRecord, activeSession) { mutableStateOf(initialRallyId) }
-    var selectedRallyName by remember(editingRecord, activeSession) { mutableStateOf(editingRecord?.rallyName ?: activeSession.rallyName) }
-    var selectedStageName by remember(editingRecord, activeSession) {
+    var selectedRallyId by remember(sheetKey) { mutableStateOf(initialRallyId) }
+    var selectedRallyName by remember(sheetKey) { mutableStateOf(editingRecord?.rallyName ?: activeSession.rallyName) }
+    var selectedStageName by remember(sheetKey) {
         mutableStateOf(editingRecord?.stageName ?: activeSession.stageName)
     }
-    var stageDistanceKm by remember(editingRecord, activeSession) {
+    var stageDistanceKm by remember(sheetKey) {
         mutableDoubleStateOf(editingRecord?.stageDistanceKm ?: activeSession.stageDistanceKm)
     }
 
     // Time input fields (Minutes, Seconds, Milliseconds)
     val initialTimeMs = editingRecord?.timeMillis ?: prefillTimeMillis ?: 0L
-    var minutesText by remember(editingRecord, prefillTimeMillis) {
+    var minutesText by remember(sheetKey, prefillTimeMillis) {
         mutableStateOf(if (initialTimeMs > 0) "%02d".format(initialTimeMs / 60000) else "")
     }
-    var secondsText by remember(editingRecord, prefillTimeMillis) {
+    var secondsText by remember(sheetKey, prefillTimeMillis) {
         mutableStateOf(if (initialTimeMs > 0) "%02d".format((initialTimeMs % 60000) / 1000) else "")
     }
-    var millisText by remember(editingRecord, prefillTimeMillis) {
+    var millisText by remember(sheetKey, prefillTimeMillis) {
         mutableStateOf(if (initialTimeMs > 0) "%03d".format(initialTimeMs % 1000) else "")
     }
 
     // Weather, Camera, Car
-    var selectedWeather by remember(editingRecord, activeSession) {
+    var selectedWeather by remember(sheetKey) {
         mutableStateOf(editingRecord?.weather ?: activeSession.weather)
     }
-    var selectedCamera by remember(editingRecord, activeSession) {
+    var selectedCamera by remember(sheetKey) {
         mutableStateOf(editingRecord?.camera ?: activeSession.camera)
     }
-    var selectedCar by remember(editingRecord, activeSession) {
+    var selectedCar by remember(sheetKey) {
         mutableStateOf(editingRecord?.carName ?: activeSession.carName)
     }
-    var selectedCarClass by remember(editingRecord, activeSession) {
+    var selectedCarClass by remember(sheetKey) {
         mutableStateOf(editingRecord?.carClass ?: activeSession.carClass)
     }
-    var selectedTransmission by remember(editingRecord, activeSession) {
+    var selectedTransmission by remember(sheetKey) {
         mutableStateOf(editingRecord?.transmission ?: activeSession.transmission)
     }
-    var notesText by remember(editingRecord, activeSession) {
+    var notesText by remember(sheetKey) {
         mutableStateOf(editingRecord?.notes ?: activeSession.notes)
     }
 
     // Toggle for expanding full stage/rally picker if user wants to change from current session
-    var showFullSettings by remember { mutableStateOf(editingRecord != null) }
+    var showFullSettings by remember(sheetKey) { mutableStateOf(editingRecord != null) }
 
     // Current Rally Object & Current Stage
     val currentRally = RallyPresets.RALLIES.firstOrNull { it.id == selectedRallyId } ?: initialRally

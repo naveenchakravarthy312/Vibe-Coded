@@ -10,7 +10,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.vibecoding.vibestore.ui.StoreViewModel
 import com.vibecoding.vibestore.ui.VibeStoreScreen
 import com.vibecoding.vibestore.ui.theme.VibeStoreTheme
@@ -24,11 +27,22 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
+            val lifecycleOwner = LocalLifecycleOwner.current
 
-            LaunchedEffect(Unit) {
-                viewModel.confirmIntentEvents.collect { confirmIntent ->
-                    runCatching {
-                        startActivity(confirmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            LaunchedEffect(lifecycleOwner) {
+                lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                    viewModel.pendingConfirmations.collect { queue ->
+                        if (queue.isNotEmpty()) {
+                            val pending = viewModel.consumeNextPendingConfirmation() ?: return@collect
+                            runCatching {
+                                startActivity(pending.intent)
+                            }.onFailure { err ->
+                                viewModel.onConfirmationLaunchFailed(
+                                    pending.packageId,
+                                    err.message ?: err.javaClass.simpleName
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -40,7 +54,7 @@ class MainActivity : ComponentActivity() {
                 VibeStoreScreen(
                     state = state,
                     onSearchChange = viewModel::setSearchQuery,
-                    onSync = viewModel::syncCatalog,
+                    onSync = { viewModel.syncCatalog(force = false) },
                     onUpdateAll = viewModel::updateAllOutdated,
                     onInstallOrUpdate = viewModel::installOrUpdate,
                     onLaunchApp = { packageId ->

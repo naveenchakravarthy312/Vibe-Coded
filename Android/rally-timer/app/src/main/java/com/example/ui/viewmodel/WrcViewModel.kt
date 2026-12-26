@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -122,7 +123,7 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
     val activeSession: StateFlow<StageSessionConfig> = sessionPreferences.sessionFlow
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
+            started = SharingStarted.Eagerly,
             initialValue = StageSessionConfig()
         )
 
@@ -145,6 +146,9 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _prefillTimeMillis = MutableStateFlow<Long?>(null)
     val prefillTimeMillis: StateFlow<Long?> = _prefillTimeMillis.asStateFlow()
+
+    private val _pendingSheetSession = MutableStateFlow<StageSessionConfig?>(null)
+    val pendingSheetSession: StateFlow<StageSessionConfig?> = _pendingSheetSession.asStateFlow()
 
     private val _isThemeSheetOpen = MutableStateFlow(false)
     val isThemeSheetOpen: StateFlow<Boolean> = _isThemeSheetOpen.asStateFlow()
@@ -445,7 +449,7 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun repeatStageRun(record: StageTimeRecord) {
-        val config = StageSessionConfig(
+        val config = activeSession.value.copy(
             rallyId = record.rallyId,
             rallyName = record.rallyName,
             stageName = record.stageName,
@@ -455,8 +459,7 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
             carName = record.carName,
             carClass = record.carClass,
             transmission = record.transmission,
-            notes = record.notes,
-            stickyEnabled = activeSession.value.stickyEnabled
+            notes = record.notes
         )
         openNewRecordSheet(stageConfig = config)
     }
@@ -476,6 +479,7 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
     fun openNewRecordSheet(prefillMillis: Long? = null, stageConfig: StageSessionConfig? = null) {
         _editingRecord.value = null
         _prefillTimeMillis.value = prefillMillis
+        _pendingSheetSession.value = stageConfig
         if (stageConfig != null) {
             updateActiveSession(stageConfig)
         }
@@ -485,6 +489,7 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
     fun openEditRecordSheet(record: StageTimeRecord) {
         _editingRecord.value = record
         _prefillTimeMillis.value = record.timeMillis
+        _pendingSheetSession.value = null
         _isRecordSheetOpen.value = true
     }
 
@@ -492,6 +497,7 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
         _isRecordSheetOpen.value = false
         _editingRecord.value = null
         _prefillTimeMillis.value = null
+        _pendingSheetSession.value = null
     }
 
     fun saveOrUpdateRecord(
@@ -686,14 +692,33 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
                     val array = JSONArray(jsonStr)
                     val list = mutableListOf<StageTimeRecord>()
                     for (i in 0 until array.length()) {
-                        val obj = array.getJSONObject(i)
+                        val obj = array.optJSONObject(i) ?: continue
+                        val rallyId = obj.optString("rallyId", "").trim()
+                        val stageName = obj.optString("stageName", "").trim()
+                        val timeMillis = obj.optLong("timeMillis", -1L)
+                        val stageDistanceKm = if (obj.has("stageDistanceKm") && !obj.isNull("stageDistanceKm")) {
+                            obj.optDouble("stageDistanceKm", Double.NaN)
+                        } else {
+                            5.0
+                        }
+                        if (timeMillis <= 0L ||
+                            rallyId.isBlank() ||
+                            stageName.isBlank() ||
+                            !stageDistanceKm.isFinite() ||
+                            stageDistanceKm < 0.0
+                        ) {
+                            continue
+                        }
+                        val rallyName = obj.optString("rallyName", "").trim().ifBlank {
+                            RallyPresets.RALLIES.firstOrNull { it.id == rallyId }?.name ?: rallyId
+                        }
                         list.add(
                             StageTimeRecord(
-                                rallyId = obj.optString("rallyId", "monte_carlo"),
-                                rallyName = obj.optString("rallyName", "Rallye Monte-Carlo"),
-                                stageName = obj.optString("stageName", "Stage"),
-                                stageDistanceKm = obj.optDouble("stageDistanceKm", 5.0),
-                                timeMillis = obj.optLong("timeMillis", 0L),
+                                rallyId = rallyId,
+                                rallyName = rallyName,
+                                stageName = stageName,
+                                stageDistanceKm = stageDistanceKm,
+                                timeMillis = timeMillis,
                                 weather = obj.optString("weather", "Clear / Sunny"),
                                 camera = obj.optString("camera", "Cockpit / Dash"),
                                 carName = obj.optString("carName", "Rally Spec 4WD"),
@@ -747,7 +772,7 @@ class WrcViewModel(application: Application) : AndroidViewModel(application) {
             return SyncHandleResult(status = "error", message = "Invalid stage time")
         }
 
-        val session = activeSession.value
+        val session = sessionPreferences.sessionFlow.first()
         val matched = StagePresetMatcher.matchStage(
             rallyId = payload.rallyId,
             rallyName = payload.rallyName,
