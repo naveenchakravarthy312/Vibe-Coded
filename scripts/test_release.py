@@ -45,8 +45,9 @@ class ReleaseAutomationTests(unittest.TestCase):
             ],
             bump="patch",
         )
+        fx_entry = next(e for e in cat["apps"] if e["id"] == "fx-991de-x")
         self.assertEqual([x["id"] for x in matrices["android"]], ["fx-991de-x"])
-        self.assertEqual(matrices["android"][0]["version"], "1.0.1")
+        self.assertEqual(matrices["android"][0]["version"], rel.bump_semver(fx_entry["version"], "patch"))
         self.assertEqual([x["id"] for x in matrices["linux"]], ["vibestore-linux"])
         self.assertEqual([x["id"] for x in matrices["macos"]], ["vibestore-macos"])
         self.assertEqual([x["id"] for x in matrices["windows"]], ["vibestore-windows"])

@@ -414,7 +414,7 @@ def update_app_version_files(entry: dict[str, Any], new_version: str, dry_run: b
                 with plist_path.open("rb") as fh:
                     pl = plistlib.load(fh)
                 pl["CFBundleVersion"] = new_version
-                pl["CFBundleShortVersionString"] = ".".join(new_version.split(".")[:2])
+                pl["CFBundleShortVersionString"] = new_version
                 with plist_path.open("wb") as fh:
                     plistlib.dump(pl, fh)
             touched.append(plist_path)
@@ -743,7 +743,7 @@ def build_macos_zip(entry: dict[str, Any], out_dir: Path) -> Path:
                 "LSMinimumSystemVersion": "12.0",
             }
         plist_data["CFBundleVersion"] = version
-        plist_data["CFBundleShortVersionString"] = ".".join(version.split(".")[:2])
+        plist_data["CFBundleShortVersionString"] = version
 
         # On macOS build runners, convert icon.png -> icon.icns cleanly if tools exist
         icon_png = res_dir / "icon.png"
