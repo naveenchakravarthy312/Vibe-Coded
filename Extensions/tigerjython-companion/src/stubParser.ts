@@ -459,6 +459,43 @@ function findTopLevelChar(text: string, target: string): number {
   return -1;
 }
 
+function hasUnclosedParens(expr: string): boolean {
+  let depth = 0;
+  let i = 0;
+  const len = expr.length;
+  while (i < len) {
+    const ch = expr[i];
+    if (ch === "'" || ch === '"') {
+      const triple = expr.startsWith('"""', i)
+        ? '"""'
+        : expr.startsWith("'''", i)
+        ? "'''"
+        : null;
+      const delim = triple ?? ch;
+      i += delim.length;
+      while (i < len) {
+        if (expr[i] === '\\') {
+          i += 2;
+          continue;
+        }
+        if (expr.startsWith(delim, i)) {
+          i += delim.length;
+          break;
+        }
+        i++;
+      }
+      continue;
+    }
+    if (ch === '(' || ch === '[' || ch === '{') {
+      depth++;
+    } else if (ch === ')' || ch === ']' || ch === '}') {
+      depth = Math.max(0, depth - 1);
+    }
+    i++;
+  }
+  return depth > 0;
+}
+
 function translateLegacyPrintCode(code: string): string | null {
   const m = code.match(/^(\s*)print(?:\s+(.*)|\s*)$/);
   if (!m) {
@@ -469,8 +506,14 @@ function translateLegacyPrintCode(code: string): string | null {
   if (!rest) {
     return `${indent}print()`;
   }
-  // Skip assignments (=), decorators/invalid tokens, or valid Python 3 parenthesized print(...)
-  if (rest.startsWith('=') || isWrappedInSingleParens(rest)) {
+  // Skip line-continued print statements, assignments (=), valid Python 3 parenthesized print(...),
+  // or multi-line `print (` calls with unmatched opening parens on this line.
+  if (
+    rest.endsWith('\\') ||
+    rest.startsWith('=') ||
+    isWrappedInSingleParens(rest) ||
+    (rest.startsWith('(') && hasUnclosedParens(rest))
+  ) {
     return null;
   }
   // Skip statements containing top-level semicolons so multi-statement lines aren't mangled
@@ -516,7 +559,7 @@ export function isTigerJythonDocument(source: string): boolean {
   if (/^\s*(?:from\s+(?:gturtle|gpanel|gamegrid|builtins_tj)\s+import|import\s+(?:gturtle|gpanel|gamegrid|builtins_tj)\b)/m.test(stripped)) {
     return true;
   }
-  if (/^\s*repeat(?:\s*:|\s+(?!=)[^\n]*:)\s*$/m.test(stripped)) {
+  if (/^\s*repeat(?:\s*:\s*$|\s*\([^\n]*?\)\s*:|\s+(?!=)[^\n=]*:)/m.test(stripped)) {
     return true;
   }
   if (/(?<![\w.])(?:makeTurtle|makeGPanel|makeGameGrid|inputInt|inputFloat|inputString|msgDlg|askYesNo|clrscr)\s*\(/.test(stripped)) {
@@ -525,7 +568,38 @@ export function isTigerJythonDocument(source: string): boolean {
   return false;
 }
 
-const REPEAT_CODE_RE = /^(\s*)repeat(?:\s*:|\s+(?!=)(.*?)\s*:)$/;
+function translateRepeatCode(code: string): string | null {
+  const m = code.match(/^(\s*)repeat(?=$|[\s:(])(.*)$/);
+  if (!m) {
+    return null;
+  }
+  const indent = m[1];
+  const afterKeyword = m[2];
+  const trimmedAfter = afterKeyword.trimStart();
+  if (!trimmedAfter || /^[+\-*/%&|^!<>=]*=/.test(trimmedAfter)) {
+    return null;
+  }
+  const colonIdx = findTopLevelChar(afterKeyword, ':');
+  if (colonIdx < 0) {
+    return null;
+  }
+  const headerExpr = afterKeyword.slice(0, colonIdx).trim();
+  const suite = afterKeyword.slice(colonIdx + 1);
+  const trimmedSuite = suite.trim();
+
+  if (!headerExpr) {
+    if (trimmedSuite) {
+      // Ignore Python type annotations such as `repeat: int = 4`
+      const isStatementKeyword = /^(?:pass|break|continue|return|raise)\b/.test(trimmedSuite);
+      if (!isStatementKeyword && !trimmedSuite.includes('(')) {
+        return null;
+      }
+    }
+    return `${indent}while True:${suite}`;
+  }
+
+  return `${indent}for _tj_repeat in range(${headerExpr}):${suite}`;
+}
 
 /**
  * Translate TigerJython `repeat` loop headers and legacy Jython 2 `print` statements into valid
@@ -550,14 +624,9 @@ export function preprocessTigerJythonSyntax(source: string): string {
       const codeBody = trailingWsMatch ? trailingWsMatch[1] : scan.codePart;
       const wsBeforeComment = trailingWsMatch ? trailingWsMatch[2] : '';
 
-      const repeatMatch = codeBody.match(REPEAT_CODE_RE);
-      if (repeatMatch) {
-        const indent = repeatMatch[1];
-        const countExpr = repeatMatch[2]?.trim();
-        const translated = countExpr
-          ? `${indent}for _tj_repeat in range(${countExpr}):`
-          : `${indent}while True:`;
-        const out = `${translated}${wsBeforeComment}${scan.commentPart}`;
+      const repeatTranslated = translateRepeatCode(codeBody);
+      if (repeatTranslated !== null) {
+        const out = `${repeatTranslated}${wsBeforeComment}${scan.commentPart}`;
         return hasCr ? `${out}\r` : out;
       }
 

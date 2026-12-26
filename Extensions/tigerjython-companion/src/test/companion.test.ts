@@ -771,3 +771,83 @@ test('quoteForShell and buildTerminalCommand handle Windows Git Bash, PowerShell
     `"C:\\Java\\java.exe" "foo bar.py"`
   );
 });
+
+test('preprocessTigerJythonSyntax preserves multi-line print( and line-continued print statements', () => {
+  const script = [
+    'print (',
+    '    "hello",',
+    '    "world"',
+    ')',
+    'print ("inline",',
+    '    123)',
+    'print "continued" \\',
+    '    + " string"',
+  ].join('\n');
+
+  const translated = preprocessTigerJythonSyntax(script);
+  const lines = translated.split('\n');
+  assert.equal(lines.length, script.split('\n').length);
+  assert.equal(lines[0], 'print (');
+  assert.equal(lines[4], 'print ("inline",');
+  assert.equal(lines[6], 'print "continued" \\');
+
+  // Verify the multi-line Python 3 print(...) portion parses cleanly in Python 3
+  const py3Part = lines.slice(0, 6).join('\n');
+  const pyRes = spawnSync('python3', ['-c', 'import ast, sys; ast.parse(sys.stdin.read())'], {
+    input: py3Part,
+    encoding: 'utf8',
+  });
+  if (pyRes.error === undefined) {
+    assert.equal(pyRes.status, 0, `Unexpected syntax error: ${pyRes.stderr}`);
+  }
+});
+
+test('isTigerJythonDocument, preprocessTigerJythonSyntax, and grammars support single-line repeat suites and repeat(4):', () => {
+  assert.equal(isTigerJythonDocument('repeat 4: fd(100)\n'), true);
+  assert.equal(isTigerJythonDocument('repeat(4):\n    fd(100)\n'), true);
+  assert.equal(isTigerJythonDocument('repeat(4): fd(100)\n'), true);
+  assert.equal(isTigerJythonDocument('repeat: int = 4\n'), false);
+
+  const script = [
+    'repeat 4: fd(100)',
+    'repeat(4):',
+    '    rt(90)',
+    'repeat(4): fd(50); rt(90)',
+    'repeat: int = 4',
+  ].join('\n');
+
+  const translated = preprocessTigerJythonSyntax(script);
+  const lines = translated.split('\n');
+  assert.equal(lines.length, script.split('\n').length);
+  assert.equal(lines[0], 'for _tj_repeat in range(4): fd(100)');
+  assert.equal(lines[1], 'for _tj_repeat in range((4)):');
+  assert.equal(lines[3], 'for _tj_repeat in range((4)): fd(50); rt(90)');
+  assert.equal(lines[4], 'repeat: int = 4');
+
+  const pyRes = spawnSync('python3', ['-c', 'import ast, sys; ast.parse(sys.stdin.read())'], {
+    input: translated,
+    encoding: 'utf8',
+  });
+  if (pyRes.error === undefined) {
+    assert.equal(pyRes.status, 0, `Unexpected syntax error: ${pyRes.stderr}`);
+  }
+
+  // Verify both TextMate grammars highlight single-line repeat suites and repeat(4):
+  const injectionGrammar = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, '../../syntaxes/tigerjython.tmLanguage.json'), 'utf8')
+  );
+  const langGrammar = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, '../../syntaxes/tigerjython-lang.tmLanguage.json'), 'utf8')
+  );
+  for (const re of [
+    new RegExp(injectionGrammar.repository['repeat-keyword'].match),
+    new RegExp(langGrammar.patterns[0].match),
+  ]) {
+    assert.ok(re.test('repeat 4: fd(100)'));
+    assert.ok(re.test('repeat(4):'));
+    assert.ok(re.test('repeat(4): fd(100)'));
+    assert.ok(!re.test('repeat: int = 4'));
+    assert.ok(!re.test('repeat = {"a": 1}'));
+    assert.ok(!re.test('repeat(4)'));
+  }
+});

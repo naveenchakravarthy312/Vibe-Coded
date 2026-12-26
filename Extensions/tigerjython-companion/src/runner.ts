@@ -34,6 +34,7 @@ export class TigerJythonRunner implements vscode.Disposable {
   private readonly stoppedProcesses = new WeakSet<ChildProcess>();
   private lastDiscovery: DiscoveryResult | undefined;
   private missingJarPromptedThisSession = false;
+  private launchToken = 0;
 
   private readonly outputChannel: vscode.OutputChannel;
   private readonly diagnostics: vscode.DiagnosticCollection;
@@ -270,6 +271,7 @@ export class TigerJythonRunner implements vscode.Disposable {
       if (!jarPath) {
         return;
       }
+      discovery = this.lastDiscovery ?? discovery;
     }
 
     let javaPath = discovery.javaPath;
@@ -380,9 +382,14 @@ export class TigerJythonRunner implements vscode.Disposable {
     discovery: DiscoveryResult,
     javaMajorVersion?: number
   ): Promise<void> {
+    const token = ++this.launchToken;
+
     if (this.activeProcess) {
       this.outputChannel.appendLine('[TigerJython] Stopping previous running script...');
       await this.stop({ silent: true });
+      if (token !== this.launchToken) {
+        return;
+      }
     }
 
     this.diagnostics.clear();
@@ -407,8 +414,12 @@ export class TigerJythonRunner implements vscode.Disposable {
     this.outputChannel.appendLine('─'.repeat(60));
 
     await this.setRunningState(true, discovery);
+    if (token !== this.launchToken) {
+      return;
+    }
 
-    const parser = new TracebackParser(filePath);
+    const stdoutParser = new TracebackParser(filePath);
+    const stderrParser = new TracebackParser(filePath);
     const collectedByFile = new Map<string, vscode.Diagnostic[]>();
     let appletErrorShown = false;
 
@@ -458,7 +469,7 @@ export class TigerJythonRunner implements vscode.Disposable {
       }
       this.outputChannel.append(chunk);
       checkAppletRemovalError(chunk);
-      const diags = parser.push(chunk);
+      const diags = stdoutParser.push(chunk);
       if (diags.length > 0) {
         recordDiagnostics(diags);
       }
@@ -471,7 +482,7 @@ export class TigerJythonRunner implements vscode.Disposable {
       }
       this.outputChannel.append(chunk);
       checkAppletRemovalError(chunk);
-      const diags = parser.push(chunk);
+      const diags = stderrParser.push(chunk);
       if (diags.length > 0) {
         recordDiagnostics(diags);
       }
@@ -499,7 +510,7 @@ export class TigerJythonRunner implements vscode.Disposable {
 
       void this.cleanupJffiTempFiles(cwd);
 
-      const remaining = parser.flush();
+      const remaining = [...stdoutParser.flush(), ...stderrParser.flush()];
       if (remaining.length > 0) {
         recordDiagnostics(remaining);
       }
@@ -526,6 +537,9 @@ export class TigerJythonRunner implements vscode.Disposable {
   }
 
   public async stop(options?: { silent?: boolean }): Promise<void> {
+    if (!options?.silent) {
+      this.launchToken++;
+    }
     const proc = this.activeProcess;
     if (!proc) {
       if (this.activeTerminal && !options?.silent) {
@@ -652,6 +666,7 @@ export class TigerJythonRunner implements vscode.Disposable {
   }
 
   public dispose(): void {
+    this.launchToken++;
     if (this.activeProcess) {
       try {
         this.activeProcess.kill();

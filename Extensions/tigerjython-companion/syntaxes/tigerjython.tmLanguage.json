@@ -10,7 +10,7 @@
   "repository": {
     "repeat-keyword": {
       "name": "meta.control.repeat.tigerjython",
-      "match": "^\\s*\\b(repeat)\\b(?=(?:\\s*:|\\s+(?!=)[^#\\n]*:)\\s*(?:#.*)?$)",
+      "match": "^\\s*\\b(repeat)\\b(?=\\s*:\\s*(?:#.*)?$|\\s*\\([^#\\n]*?\\)\\s*:|\\s+(?!=)[^#\\n=]*:)",
       "captures": {
         "1": {
           "name": "keyword.control.flow.repeat.tigerjython"

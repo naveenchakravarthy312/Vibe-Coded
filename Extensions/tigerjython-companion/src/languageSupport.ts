@@ -259,7 +259,7 @@ class TigerJythonSyntaxValidator implements vscode.Disposable {
     const translated = preprocessTigerJythonSyntax(doc.getText());
     const checkerScript = [
       'import ast, json, sys',
-      'src = sys.stdin.read()',
+      'src = sys.stdin.buffer.read().decode("utf-8")',
       'try:',
       '    ast.parse(src)',
       '    print("OK")',
@@ -268,7 +268,10 @@ class TigerJythonSyntaxValidator implements vscode.Disposable {
     ].join('\n');
 
     const output = await new Promise<string>((resolve) => {
-      const proc = spawn(py, ['-c', checkerScript], { windowsHide: true });
+      const proc = spawn(py, ['-c', checkerScript], {
+        windowsHide: true,
+        env: { ...process.env, PYTHONUTF8: '1' },
+      });
       let out = '';
       proc.stdout.setEncoding('utf8');
       proc.stdout.on('data', (d: string) => {
@@ -276,6 +279,7 @@ class TigerJythonSyntaxValidator implements vscode.Disposable {
       });
       proc.on('error', () => resolve('OK'));
       proc.on('close', () => resolve(out.trim()));
+      proc.stdin.on('error', () => {});
       proc.stdin.end(translated, 'utf8');
     });
 
