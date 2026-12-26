@@ -405,7 +405,7 @@ def format_number(value: float, max_decimals: int = 8) -> str:
         return "undefined"
     if math.isinf(value):
         return "infinity" if value > 0 else "-infinity"
-    if abs(value) < 1e-12:
+    if value == 0.0:
         return "0"
     if abs(value) >= 1e11 or (0.0 < abs(value) < 1e-5):
         formatted = f"{value:.6E}"
@@ -484,7 +484,7 @@ class ExpressionParser:
                 x *= self._parse_unary()
             elif self._eat("/"):
                 divisor = self._parse_unary()
-                if abs(divisor) < 1e-15:
+                if divisor == 0.0:
                     raise ZeroDivisionError("Cannot divide by zero")
                 x /= divisor
             elif self.ch == "(" or self.ch.isalpha() or self.ch == "_":
@@ -496,7 +496,7 @@ class ExpressionParser:
                     for _ in range(len(ident)):
                         self._next_char()
                     divisor = self._parse_unary()
-                    if abs(divisor) < 1e-15:
+                    if divisor == 0.0:
                         raise ZeroDivisionError("Cannot divide by zero")
                     x = math.fmod(x, divisor)
                 else:
@@ -634,15 +634,18 @@ class ExpressionParser:
             return math.copysign(abs(a) ** (1.0 / 3.0), a)
         if name == "sin":
             rad = math.radians(a) if self.angle_mode == "DEG" else a
-            return math.sin(rad)
+            val = math.sin(rad)
+            return 0.0 if abs(val) < 1e-12 else val
         if name == "cos":
             rad = math.radians(a) if self.angle_mode == "DEG" else a
-            return math.cos(rad)
+            val = math.cos(rad)
+            return 0.0 if abs(val) < 1e-12 else val
         if name == "tan":
             rad = math.radians(a) if self.angle_mode == "DEG" else a
             if abs(math.cos(rad)) < 1e-12:
                 raise ValueError("Undefined tangent")
-            return math.tan(rad)
+            val = math.tan(rad)
+            return 0.0 if abs(val) < 1e-12 else val
         if name == "asin":
             if a < -1.0 or a > 1.0:
                 raise ValueError("Domain error for asin")
@@ -728,7 +731,7 @@ class ExpressionParser:
         return float(math.factorial(int(n)))
 
 
-_CONVERSION_SEP_RE = re.compile(r"\s+(?:in|to|as|->|→)\s+", re.IGNORECASE)
+_CONVERSION_SEP_RE = re.compile(r"(?<=\s)(?:in|to|as|->|→)(?=\s)", re.IGNORECASE)
 
 _ASSIGNMENT_PATTERN = re.compile(r"^(?P<var>[a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*(?P<expr>.+)$")
 
@@ -827,8 +830,13 @@ class OmniCalcEngine:
             if assign_match:
                 candidate_var = assign_match.group("var")
                 rhs = assign_match.group("expr").strip()
-                # If rhs is non-empty, treat as assignment; if trailing '=' (e.g. "2 + 2 ="), strip '='
-                if rhs and candidate_var.lower() not in ("pi", "e", "tau", "phi"):
+                if candidate_var.lower() in ("pi", "e", "tau", "phi"):
+                    # Reserved constant with committed "= <result>" (e.g. "pi = 3.14159265")
+                    code_part = candidate_var
+                elif rhs:
+                    # Strip committed "= <result>" from assignment RHS (e.g. "r = 2 + 3 = 5")
+                    if "=" in rhs:
+                        rhs = rhs.split("=", 1)[0].strip()
                     assigned_var = candidate_var
                     code_part = rhs
             elif code_part.endswith("="):
@@ -2027,11 +2035,17 @@ class OmniCalcWindow(QMainWindow):
             ev = self._current_evals[line_idx]
             if ev.display_result:
                 line_text = block.text()
+                code_text = line_text.split("#", 1)[0].split("//", 1)[0]
+                eq_count = code_text.count("=")
                 cursor.movePosition(QTextCursor.MoveOperation.EndOfBlock)
                 if line_text.rstrip().endswith("="):
                     cursor.insertText(f" {ev.display_result}")
-                elif "=" not in line_text or ev.assigned_var is not None:
+                elif eq_count == 0:
                     cursor.insertText(f" = {ev.display_result}")
+                elif ev.assigned_var is not None and eq_count == 1:
+                    rhs_text = code_text.split("=", 1)[1].strip()
+                    if rhs_text != ev.display_result:
+                        cursor.insertText(f" = {ev.display_result}")
                 self.editor.setTextCursor(cursor)
 
     def copy_smart(self) -> None:
@@ -2647,6 +2661,7 @@ class OmniCalcWindow(QMainWindow):
         else:
             self.setWindowFlags(Qt.WindowType.Window)
         self.setGeometry(geom)
+        self.unsetCursor()
         self.show()
         self.editor.setFocus()
 
@@ -2826,6 +2841,9 @@ class OmniCalcWindow(QMainWindow):
         if self._has_closed:
             return
         self._has_closed = True
+        if self._prefs_timer.isActive():
+            self._prefs_timer.stop()
+            self._save_appearance_prefs()
         self._save_draft_state()
         self._wipe_memory()
 
@@ -2868,6 +2886,12 @@ def run_self_tests() -> int:
             "lcm(4, 6, 8)",
             "tan(90)",
             "gcd(4.5, 2)",
+            "a = 2 + 3 = 5",
+            "a * 2",
+            "pi = 3.14159265",
+            "10 in in cm",
+            "1 / 1E-18",
+            "1E-15",
         ]
     )
     evals = OmniCalcEngine.evaluate_document(sample, angle_mode="DEG")
@@ -2896,6 +2920,12 @@ def run_self_tests() -> int:
         21: "24",
         22: None,
         23: None,
+        24: "5",
+        25: "10",
+        26: "3.14159265",
+        27: "25.4 cm",
+        28: "1E18",
+        29: "1E-15",
     }
     for idx, exp_str in expected.items():
         got = evals[idx].display_result
@@ -2937,12 +2967,6 @@ def main() -> int:
     app.setWindowIcon(load_app_icon())
     app.setCursorFlashTime(1000)
 
-    def commit_data_noop(manager: Any) -> None:
-        manager.cancel()
-
-    app.commitDataRequest.connect(commit_data_noop)
-    app.saveStateRequest.connect(lambda manager: None)
-
     start_frameless = "--frameless" in sys.argv or "-f" in sys.argv
     file_args = [
         arg for arg in sys.argv[1:] if not arg.startswith("-") and Path(arg).exists()
@@ -2952,6 +2976,8 @@ def main() -> int:
     window = OmniCalcWindow(
         initial_file=initial_file, start_frameless=start_frameless
     )
+    app.commitDataRequest.connect(lambda _manager: window._save_draft_state())
+    app.saveStateRequest.connect(lambda _manager: None)
     if IS_MACOS:
         file_open_filter = MacFileOpenFilter(window)
         app.installEventFilter(file_open_filter)

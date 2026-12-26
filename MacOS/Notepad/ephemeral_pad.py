@@ -20,12 +20,16 @@ import sys
 
 def _get_daemon_socket_path() -> str:
     if sys.platform == "darwin":
-        return f"/tmp/sp-{os.getuid()}.sock"
+        sock_dir = f"/tmp/scratchpad-{os.getuid()}"
+        os.makedirs(sock_dir, mode=0o700, exist_ok=True)
+        os.chmod(sock_dir, 0o700)
+        return os.path.join(sock_dir, "pad.sock")
     display = os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY") or "default"
     tag = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in display)
     runtime_dir = os.environ.get("XDG_RUNTIME_DIR") or f"/tmp/scratchpad-{os.getuid()}"
     runtime_dir = os.path.join(runtime_dir.rstrip(os.sep), f"scratchpad-{os.getuid()}")
     os.makedirs(runtime_dir, mode=0o700, exist_ok=True)
+    os.chmod(runtime_dir, 0o700)
     return os.path.join(runtime_dir, f"ephemeral-pad-{tag}.sock")
 
 
@@ -66,10 +70,16 @@ def _try_fast_daemon_dispatch() -> int | None:
 
     def _argv_expects_wait(args: list[str]) -> bool:
         skip_next = False
+        after_double_dash = False
         _valued = {"-T", "-r", "-C", "-s", "-o", "-Q", "-X", "-Y"}
         for arg in args:
+            if after_double_dash:
+                return True
             if skip_next:
                 skip_next = False
+                continue
+            if arg == "--":
+                after_double_dash = True
                 continue
             if arg in ("--editor", "-e", "--wait"):
                 return True
@@ -1955,7 +1965,7 @@ class EphemeralPadWindow(QMainWindow):
             if key_str and key_str not in seen:
                 seen.add(key_str)
                 shortcut = QShortcut(seq, self)
-                shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
+                shortcut.setContext(Qt.ShortcutContext.WindowShortcut)
                 shortcut.activated.connect(callback)
 
     def _setup_shortcuts(self) -> None:
@@ -2082,6 +2092,7 @@ class EphemeralPadWindow(QMainWindow):
         else:
             self.setWindowFlags(Qt.WindowType.Window)
         self.setGeometry(geom)
+        self.unsetCursor()
         self.show()
         self.editor.setFocus()
 
@@ -2321,10 +2332,17 @@ def _parse_cli_args(
     file_candidates: list[str] = []
 
     skip_next_val = False
+    after_double_dash = False
     _valued_nano_flags = {"-T", "-r", "-C", "-s", "-o", "-Q", "-X", "-Y"}
     for arg in argv:
+        if after_double_dash:
+            file_candidates.append(arg)
+            continue
         if skip_next_val:
             skip_next_val = False
+            continue
+        if arg == "--":
+            after_double_dash = True
             continue
         if arg in ("--frameless", "-f"):
             start_frameless = True
@@ -2348,6 +2366,7 @@ def _parse_cli_args(
 
     initial_file: str | None = None
     if file_candidates:
+        editor_mode = True
         raw_path = file_candidates[0]
         p = Path(raw_path).expanduser()
         if not p.is_absolute() and cwd:
@@ -2359,24 +2378,59 @@ def _parse_cli_args(
 
 def _run_daemon(app: QApplication) -> int:
     """Keep PyQt6 warm in the background and open Scratchpad windows instantaneously."""
+    import fcntl
     import json
     import socket
 
     app.setQuitOnLastWindowClosed(False)
     sock_path = _get_daemon_socket_path()
+    lock_path = f"{sock_path}.lock"
     try:
-        os.unlink(sock_path)
+        lock_fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
     except OSError:
-        pass
+        return 1
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_EX)
+    except OSError:
+        os.close(lock_fd)
+        return 1
 
     server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
+        if os.path.exists(sock_path):
+            live_daemon = False
+            try:
+                with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as probe:
+                    probe.settimeout(0.5)
+                    probe.connect(sock_path)
+                    probe.sendall(b'{"cmd":"ping"}\n')
+                    live_daemon = True
+            except OSError:
+                live_daemon = False
+            if live_daemon:
+                server.close()
+                return 0
+            try:
+                os.unlink(sock_path)
+            except OSError:
+                pass
+
         server.bind(sock_path)
         os.chmod(sock_path, 0o600)
         server.listen(16)
         server.setblocking(False)
     except OSError:
+        server.close()
         return 1
+    finally:
+        try:
+            fcntl.flock(lock_fd, fcntl.LOCK_UN)
+        except OSError:
+            pass
+        try:
+            os.close(lock_fd)
+        except OSError:
+            pass
 
     active_windows: set[EphemeralPadWindow] = set()
     idle_timer = QTimer()
@@ -2476,7 +2530,14 @@ def _run_daemon(app: QApplication) -> int:
                 chunks.append(data)
                 if b"\n" in data:
                     break
-            req = json.loads(b"".join(chunks).decode("utf-8", errors="ignore").strip() or "{}")
+            raw = b"".join(chunks).decode("utf-8", errors="ignore").strip()
+            if not raw:
+                try:
+                    conn.close()
+                except OSError:
+                    pass
+                return
+            req = json.loads(raw)
         except Exception:
             try:
                 conn.close()
@@ -2485,6 +2546,12 @@ def _run_daemon(app: QApplication) -> int:
             return
 
         cmd = req.get("cmd", "open")
+        if cmd == "ping":
+            try:
+                conn.close()
+            except OSError:
+                pass
+            return
         if cmd == "stop":
             try:
                 conn.sendall(b"0\n")
@@ -2499,7 +2566,14 @@ def _run_daemon(app: QApplication) -> int:
         start_frameless, editor_mode, initial_file, jump_line, jump_col = _parse_cli_args(
             req_argv, cwd=req_cwd
         )
-        wait_for_close = editor_mode or ("--wait" in req_argv)
+        wait_flag = False
+        for arg in req_argv:
+            if arg == "--":
+                break
+            if arg == "--wait":
+                wait_flag = True
+                break
+        wait_for_close = editor_mode or (initial_file is not None) or wait_flag
         _spawn_window(
             start_frameless,
             editor_mode,
@@ -2542,11 +2616,8 @@ def main() -> int:
     app.setWindowIcon(load_app_icon())
     app.setCursorFlashTime(1000)
 
-    def commit_data_noop(manager) -> None:
-        manager.cancel()
-
-    app.commitDataRequest.connect(commit_data_noop)
-    app.saveStateRequest.connect(lambda manager: None)
+    app.commitDataRequest.connect(lambda _manager: None)
+    app.saveStateRequest.connect(lambda _manager: None)
 
     if "--daemon" in sys.argv[1:]:
         return _run_daemon(app)

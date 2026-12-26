@@ -878,6 +878,9 @@ class GlobalMediaKeyListener(QObject):
             msg_long = ctypes.CFUNCTYPE(
                 ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p
             )(("objc_msgSend", objc))
+            msg_short = ctypes.CFUNCTYPE(
+                ctypes.c_short, ctypes.c_void_p, ctypes.c_void_p
+            )(("objc_msgSend", objc))
 
             ns_pool_cls = objc.objc_getClass(b"NSAutoreleasePool")
             sel_alloc = objc.sel_registerName(b"alloc")
@@ -920,7 +923,7 @@ class GlobalMediaKeyListener(QObject):
                             pool = msg_id(msg_id(ns_pool_cls, sel_alloc), sel_init)
                         ns_ev = msg_id_ptr(ns_event_cls, sel_with_cg, event_ref)
                         if ns_ev:
-                            subtype = int(msg_long(ns_ev, sel_subtype))
+                            subtype = int(msg_short(ns_ev, sel_subtype))
                             data1 = int(msg_long(ns_ev, sel_data1))
                             action = decode_macos_nx_media_event(subtype, data1)
                             if action is not None:
@@ -1001,6 +1004,12 @@ class MacOSRemoteCommandService(QObject):
         self.registered = False
         self._callbacks: list[Any] = []
         self._objc: Any = None
+        self._target_instance: int = 0
+        self._registered_commands: list[int] = []
+        self._sel_remove_target: int = 0
+        self._sel_set_enabled: int = 0
+        self._msg_void_bool: Any = None
+        self._msg_void_id: Any = None
         self._info_center: int | None = None
         self._sel_set_pb_state: int | None = None
         self._sel_set_now_playing: int | None = None
@@ -1076,6 +1085,8 @@ class MacOSRemoteCommandService(QObject):
             )(("objc_msgSend", objc))
             self._msg_id = msg_id
             self._msg_void = msg_void
+            self._msg_void_bool = msg_void_bool
+            self._msg_void_id = self._msg_set_info
             self._msg_id_cstr = ctypes.CFUNCTYPE(
                 ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_char_p
             )(("objc_msgSend", objc))
@@ -1126,6 +1137,7 @@ class MacOSRemoteCommandService(QObject):
                 msg_id(target_cls, objc.sel_registerName(b"alloc")),
                 objc.sel_registerName(b"init"),
             )
+            self._target_instance = int(target_instance or 0)
 
             cc_cls = objc.objc_getClass(b"MPRemoteCommandCenter")
             shared_cc = msg_id(cc_cls, objc.sel_registerName(b"sharedCommandCenter"))
@@ -1134,6 +1146,8 @@ class MacOSRemoteCommandService(QObject):
 
             sel_set_enabled = objc.sel_registerName(b"setEnabled:")
             sel_add_target = objc.sel_registerName(b"addTarget:action:")
+            self._sel_set_enabled = int(sel_set_enabled or 0)
+            self._sel_remove_target = int(objc.sel_registerName(b"removeTarget:") or 0)
 
             for sel_bytes, _action_name, cmd_prop in bindings:
                 cmd_obj = msg_id(shared_cc, objc.sel_registerName(cmd_prop))
@@ -1145,6 +1159,7 @@ class MacOSRemoteCommandService(QObject):
                         target_instance,
                         objc.sel_registerName(sel_bytes),
                     )
+                    self._registered_commands.append(int(cmd_obj))
 
             ic_cls = objc.objc_getClass(b"MPNowPlayingInfoCenter")
             if ic_cls:
@@ -1292,6 +1307,36 @@ class MacOSRemoteCommandService(QObject):
                     self._msg_void(pool, self._sel_drain)
                 except Exception:
                     pass
+
+    def stop(self) -> None:
+        """Unregister remote command targets and clear Now Playing metadata."""
+        if not self.registered:
+            return
+        self.registered = False
+        try:
+            if (
+                self._target_instance
+                and self._sel_remove_target
+                and self._msg_void_id is not None
+            ):
+                for cmd_obj in self._registered_commands:
+                    if cmd_obj:
+                        self._msg_void_id(
+                            cmd_obj, self._sel_remove_target, self._target_instance
+                        )
+                        if self._sel_set_enabled and self._msg_void_bool is not None:
+                            self._msg_void_bool(cmd_obj, self._sel_set_enabled, False)
+            if (
+                self._info_center
+                and self._sel_set_now_playing
+                and self._msg_set_info is not None
+            ):
+                self._msg_set_info(self._info_center, self._sel_set_now_playing, None)
+        except Exception:
+            pass
+        self._registered_commands.clear()
+        self._target_instance = 0
+        self._callbacks.clear()
 
 
 # ---------------------------------------------------------------------------
@@ -2618,6 +2663,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._shuffle_pos: int = -1
         self._error_flag: bool = False
         self._last_position_ms: int = 0
+        self._pending_seek_ms: int | None = None
         self._source_loaded: bool = False
         self._metadata_worker: MetadataWorker | None = None
 
@@ -3464,6 +3510,14 @@ class MinimalMusicPlayerWindow(QMainWindow):
         elif self._current_index == target:
             self._current_index = track_index
 
+        if self._shuffle and self._shuffle_order:
+            self._shuffle_order = [
+                target if idx == track_index else (track_index if idx == target else idx)
+                for idx in self._shuffle_order
+            ]
+            if self._current_index in self._shuffle_order:
+                self._shuffle_pos = self._shuffle_order.index(self._current_index)
+
         self._playlist_modified = True
         self.player_canvas.sync_playlist(self._tracks, self._current_index, structure_changed=True)
         if self._switcher_overlay is not None:
@@ -3669,6 +3723,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._current_index = index
         self._error_flag = False
         self._last_position_ms = 0
+        self._pending_seek_ms = None
         self._ensure_track_metadata(index)
         track = self._tracks[index]
 
@@ -3757,6 +3812,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
             if self._media_player is not None:
                 self._media_player.stop()
             self._last_position_ms = 0
+            self._pending_seek_ms = None
             self.player_canvas.set_time(0, self._effective_duration_ms())
             self._update_telemetry()
             self._notify_now_playing()
@@ -3787,10 +3843,13 @@ class MinimalMusicPlayerWindow(QMainWindow):
             player = self._ensure_audio_engine()
             if not self._source_loaded:
                 track = self._tracks[self._current_index]
+                self._pending_seek_ms = (
+                    self._last_position_ms if self._last_position_ms > 0 else None
+                )
                 player.setSource(QUrl.fromLocalFile(str(track.path)))
                 self._source_loaded = True
-                if self._last_position_ms > 0:
-                    player.setPosition(self._last_position_ms)
+                if self._pending_seek_ms is not None:
+                    player.setPosition(self._pending_seek_ms)
             player.play()
         self._update_telemetry()
         self._notify_now_playing()
@@ -3804,6 +3863,8 @@ class MinimalMusicPlayerWindow(QMainWindow):
             target = min(target, max(0, duration - 100))
         self._last_position_ms = target
         if self._media_player is not None and self._source_loaded:
+            if self._pending_seek_ms is not None:
+                self._pending_seek_ms = target
             self._media_player.setPosition(target)
         self.player_canvas.set_time(target, duration)
         self._notify_now_playing()
@@ -3973,10 +4034,25 @@ class MinimalMusicPlayerWindow(QMainWindow):
 
     def _on_media_status_changed(self, status: Any) -> None:
         _, _, QMediaPlayer = _get_qt_multimedia()
-        if status == QMediaPlayer.MediaStatus.EndOfMedia:
+        if (
+            self._pending_seek_ms is not None
+            and self._media_player is not None
+            and status
+            in (
+                QMediaPlayer.MediaStatus.LoadedMedia,
+                QMediaPlayer.MediaStatus.BufferedMedia,
+            )
+        ):
+            target = self._pending_seek_ms
+            self._pending_seek_ms = None
+            self._media_player.setPosition(target)
+            self._last_position_ms = target
+            self.player_canvas.set_time(target, self._effective_duration_ms())
+        elif status == QMediaPlayer.MediaStatus.EndOfMedia:
             self.next_track(from_end_of_media=True)
 
     def _on_media_error(self, _error: Any, _error_string: str) -> None:
+        self._pending_seek_ms = None
         self._error_flag = True
         self._update_telemetry()
 
@@ -4536,6 +4612,8 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self._playback_prefs_timer.stop()
         if hasattr(self, "global_media_keys"):
             self.global_media_keys.stop()
+        if hasattr(self, "macos_remote_service"):
+            self.macos_remote_service.stop()
         self._save_session_state()
         self._stop_metadata_worker()
         if self._media_player is not None:
@@ -4688,14 +4766,23 @@ class MinimalMusicPlayerApp(QApplication):
         super().__init__(argv)
         self.main_window: MinimalMusicPlayerWindow | None = None
         self._pending_open_paths: list[Path] = []
+        self._open_coalesce_timer = QTimer(self)
+        self._open_coalesce_timer.setSingleShot(True)
+        self._open_coalesce_timer.setInterval(75)
+        self._open_coalesce_timer.timeout.connect(self._flush_pending_open_paths)
         self.setAttribute(Qt.ApplicationAttribute.AA_DontUseNativeMenuBar, True)
 
     def bind_window(self, window: MinimalMusicPlayerWindow) -> None:
         self.main_window = window
         if self._pending_open_paths:
-            paths = list(self._pending_open_paths)
-            self._pending_open_paths.clear()
-            window.load_targets(paths, auto_play=True)
+            self._open_coalesce_timer.start()
+
+    def _flush_pending_open_paths(self) -> None:
+        if self.main_window is None or not self._pending_open_paths:
+            return
+        paths = list(self._pending_open_paths)
+        self._pending_open_paths.clear()
+        self.main_window.load_targets(paths, auto_play=True)
 
     def event(self, a0: Any) -> bool:
         ev = a0
@@ -4710,10 +4797,9 @@ class MinimalMusicPlayerApp(QApplication):
             if file_str:
                 path = Path(file_str).expanduser()
                 if path.exists():
+                    self._pending_open_paths.append(path)
                     if self.main_window is not None:
-                        self.main_window.load_targets([path], auto_play=True)
-                    else:
-                        self._pending_open_paths.append(path)
+                        self._open_coalesce_timer.start()
                     return True
         return super().event(ev)
 
@@ -4736,12 +4822,6 @@ def main(argv: list[str] | None = None) -> int:
     app.setWindowIcon(load_app_icon())
     app.setCursorFlashTime(1000)
 
-    def commit_data_noop(manager: Any) -> None:
-        manager.cancel()
-
-    app.commitDataRequest.connect(commit_data_noop)
-    app.saveStateRequest.connect(lambda manager: None)
-
     start_frameless = "--frameless" in args or "-f" in args
     targets = [
         Path(a)
@@ -4753,6 +4833,8 @@ def main(argv: list[str] | None = None) -> int:
         initial_targets=targets,
         start_frameless=start_frameless,
     )
+    app.commitDataRequest.connect(lambda _manager: window._save_session_state())
+    app.saveStateRequest.connect(lambda _manager: None)
     app.bind_window(window)
     window.show()
     return app.exec()
