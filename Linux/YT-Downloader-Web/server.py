@@ -139,7 +139,7 @@ class YtDownloaderRequestHandler(BaseHTTPRequestHandler):
             length = 0
         if length <= 0:
             return {}
-        if length > 1024 * 1024:
+        if length > 2 * 1024 * 1024:
             raise ValueError("Request body too large.")
         raw = self.rfile.read(length)
         data = json.loads(raw.decode("utf-8"))
@@ -382,7 +382,22 @@ class YtDownloaderRequestHandler(BaseHTTPRequestHandler):
                 interval_minutes=body.get("interval_minutes"),
                 default_format=body.get("default_format"),
                 default_dir=body.get("default_dir"),
+                cookies_browser=body.get("cookies_browser"),
+                cookies_file=body.get("cookies_file"),
             )
+            self._send_json(HTTPStatus.OK if ok else HTTPStatus.BAD_REQUEST, {"ok": ok, "message": msg})
+            return
+
+        if path == "/api/cookies":
+            ok, msg = self.manager.save_uploaded_cookies(
+                content=str(body.get("content") or ""),
+                filename=str(body.get("filename") or "cookies.txt"),
+            )
+            self._send_json(HTTPStatus.OK if ok else HTTPStatus.BAD_REQUEST, {"ok": ok, "message": msg})
+            return
+
+        if path == "/api/cookies/clear":
+            ok, msg = self.manager.clear_cookies_file()
             self._send_json(HTTPStatus.OK if ok else HTTPStatus.BAD_REQUEST, {"ok": ok, "message": msg})
             return
 
@@ -458,6 +473,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=os.environ.get("YTDLP_WEB_TOKEN", ""),
         help="Optional shared secret token for LAN access.",
     )
+    parser.add_argument(
+        "--cookies-file",
+        default=os.environ.get("YTDLP_COOKIES_FILE", ""),
+        help="Optional path to a Netscape cookies.txt file for YouTube authentication.",
+    )
+    parser.add_argument(
+        "--cookies-browser",
+        default=os.environ.get("YTDLP_COOKIES_BROWSER", ""),
+        help="Optional browser for yt-dlp --cookies-from-browser (e.g. auto, firefox, chrome, brave).",
+    )
     return parser.parse_args(argv)
 
 
@@ -468,11 +493,15 @@ def create_server(
     root_dir: Path | None = None,
     config_path: Path | None = None,
     auth_token: str = "",
+    default_cookies_browser: str = "",
+    default_cookies_file: str = "",
 ) -> YtDownloaderHTTPServer:
     manager = DownloadManager(
         config_path=config_path,
         default_dir=default_dir or None,
         root_dir=root_dir,
+        default_cookies_browser=default_cookies_browser,
+        default_cookies_file=default_cookies_file,
     )
     return YtDownloaderHTTPServer((host, port), YtDownloaderRequestHandler, manager, auth_token=auth_token)
 
@@ -489,6 +518,8 @@ def main(argv: list[str] | None = None) -> int:
         root_dir=root_dir,
         config_path=config_path,
         auth_token=args.token,
+        default_cookies_browser=args.cookies_browser,
+        default_cookies_file=args.cookies_file,
     )
 
     def _shutdown_handler(signum: int, _frame: Any) -> None:

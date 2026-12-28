@@ -536,6 +536,156 @@ class TestHeadlessWebServer(unittest.TestCase):
             srv.server_close()
             t.join(timeout=3)
 
+    def test_cookies_upload_settings_and_ydl_opts(self) -> None:
+        sample_cookies = (
+            "# Netscape HTTP Cookie File\n"
+            ".youtube.com\tTRUE\t/\tTRUE\t1893456000\tSAPISID\tSUPER_SECRET_COOKIE_VALUE\n"
+            "#HttpOnly_.youtube.com\tTRUE\t/\tTRUE\t1893456000\tLOGIN_INFO\tANOTHER_SECRET_VALUE\n"
+            ".example.com\tTRUE\t/\tFALSE\t1893456000\tPREF\tabc\n"
+        )
+
+        # Validation helpers
+        ok_v, total, yt_cnt, err = engine.validate_netscape_cookies_text(sample_cookies)
+        self.assertTrue(ok_v, err)
+        self.assertEqual(total, 3)
+        self.assertEqual(yt_cnt, 2)
+        bad_ok, _, _, _ = engine.validate_netscape_cookies_text("not a cookies file")
+        self.assertFalse(bad_ok)
+
+        self.assertEqual(
+            engine.parse_cookies_browser_spec("firefox:default-release"),
+            ("firefox", "default-release", None, None),
+        )
+        self.assertIsNone(engine.parse_cookies_browser_spec("notabrowser"))
+
+        srv, t, base = self._start_server()
+        try:
+            # Reject invalid upload
+            st_bad, _, _ = self._request(
+                f"{base}/api/cookies",
+                method="POST",
+                body={"content": "hello world", "filename": "bad.txt"},
+            )
+            self.assertEqual(st_bad, 400)
+
+            # Upload valid cookies.txt
+            st_up, _, raw_up = self._request(
+                f"{base}/api/cookies",
+                method="POST",
+                body={"content": sample_cookies, "filename": "yt-cookies.txt"},
+            )
+            self.assertEqual(st_up, 200, raw_up.decode("utf-8"))
+
+            # Verify /api/state exposes metadata only, never raw cookie secrets
+            st_s, _, raw_s = self._request(f"{base}/api/state")
+            self.assertEqual(st_s, 200)
+            body_text = raw_s.decode("utf-8")
+            self.assertNotIn("SUPER_SECRET_COOKIE_VALUE", body_text)
+            self.assertNotIn("ANOTHER_SECRET_VALUE", body_text)
+            snap = json.loads(body_text)["state"]
+            ci = snap["cookies_info"]
+            self.assertTrue(ci["active"])
+            self.assertEqual(ci["mode"], "file")
+            self.assertTrue(ci["file_exists"])
+            self.assertEqual(ci["yt_cookie_count"], 2)
+            self.assertEqual(ci["total_cookie_count"], 3)
+
+            # Verify saved file has 0600 permissions
+            saved_cookies_path = Path(ci["file_path"])
+            self.assertTrue(saved_cookies_path.is_file())
+            self.assertEqual(saved_cookies_path.stat().st_mode & 0o777, 0o600)
+
+            # Verify DownloadJob applies cookiefile
+            job_file = engine.DownloadJob(
+                url="https://www.youtube.com/watch?v=aaaaaaaaaaa",
+                output_dir=str(self.music_dir),
+                format_choice="Best Audio (Native / No Re-encode)",
+                download_playlist=False,
+                number_playlist=False,
+                sync_mode=False,
+                cookies_browser="firefox",
+                cookies_file=str(saved_cookies_path),
+                on_progress=lambda *a: None,
+                on_log=lambda *a: None,
+                on_metadata=lambda *a: None,
+                on_finished=lambda *a: None,
+            )
+            opts_file = job_file._build_ydl_opts(self.music_dir, engine.HeadlessYtDlpLogger(lambda *a: None))
+            self.assertEqual(opts_file.get("cookiefile"), str(saved_cookies_path))
+            self.assertNotIn("cookiesfrombrowser", opts_file)
+
+            # Clear cookies.txt and configure browser cookies via /api/settings
+            st_clr, _, _ = self._request(f"{base}/api/cookies/clear", method="POST", body={})
+            self.assertEqual(st_clr, 200)
+            self.assertFalse(saved_cookies_path.exists())
+
+            st_set, _, _ = self._request(
+                f"{base}/api/settings",
+                method="POST",
+                body={"cookies_browser": "firefox:default-release"},
+            )
+            self.assertEqual(st_set, 200)
+            _, _, raw_s2 = self._request(f"{base}/api/state")
+            ci2 = json.loads(raw_s2.decode("utf-8"))["state"]["cookies_info"]
+            self.assertTrue(ci2["active"])
+            self.assertEqual(ci2["mode"], "browser")
+            self.assertEqual(ci2["browser"], "firefox:default-release")
+
+            job_browser = engine.DownloadJob(
+                url="https://www.youtube.com/watch?v=aaaaaaaaaaa",
+                output_dir=str(self.music_dir),
+                format_choice="Best Audio (Native / No Re-encode)",
+                download_playlist=False,
+                number_playlist=False,
+                sync_mode=False,
+                cookies_browser="firefox:default-release",
+                cookies_file="",
+                on_progress=lambda *a: None,
+                on_log=lambda *a: None,
+                on_metadata=lambda *a: None,
+                on_finished=lambda *a: None,
+            )
+            opts_browser = job_browser._build_ydl_opts(self.music_dir, engine.HeadlessYtDlpLogger(lambda *a: None))
+            self.assertEqual(opts_browser.get("cookiesfrombrowser"), ("firefox", "default-release", None, None))
+
+            # Verify desktop DownloadWorker applies cookies_browser and cookies_file
+            desktop_dir = str(Path(__file__).resolve().parent.parent / "YT-Downloader")
+            if desktop_dir not in sys.path:
+                sys.path.insert(0, desktop_dir)
+            import yt_downloader  # type: ignore[import-not-found]
+
+            tmp_cookie = self.tmp / "desk_cookies.txt"
+            tmp_cookie.write_text(sample_cookies, encoding="utf-8")
+            w_file = yt_downloader.DownloadWorker(
+                url="https://www.youtube.com/watch?v=aaaaaaaaaaa",
+                output_dir=str(self.music_dir),
+                format_choice="Best Audio (Native / No Re-encode)",
+                download_playlist=False,
+                number_playlist=False,
+                sync_mode=False,
+                cookies_browser="chrome",
+                cookies_file=str(tmp_cookie),
+            )
+            d_opts = w_file._build_ydl_opts(self.music_dir, engine.HeadlessYtDlpLogger(lambda *a: None))
+            self.assertEqual(d_opts.get("cookiefile"), str(tmp_cookie))
+
+            w_browser = yt_downloader.DownloadWorker(
+                url="https://www.youtube.com/watch?v=aaaaaaaaaaa",
+                output_dir=str(self.music_dir),
+                format_choice="Best Audio (Native / No Re-encode)",
+                download_playlist=False,
+                number_playlist=False,
+                sync_mode=False,
+                cookies_browser="brave",
+                cookies_file="",
+            )
+            d_opts2 = w_browser._build_ydl_opts(self.music_dir, engine.HeadlessYtDlpLogger(lambda *a: None))
+            self.assertEqual(d_opts2.get("cookiesfrombrowser"), ("brave", None, None, None))
+        finally:
+            srv.shutdown()
+            srv.server_close()
+            t.join(timeout=3)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

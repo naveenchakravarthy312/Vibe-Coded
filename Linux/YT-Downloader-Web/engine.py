@@ -357,6 +357,292 @@ def move_to_trash_headless(path: Path) -> bool:
 
 
 # ---------------------------------------------------------------------------
+# YouTube Cookies Helpers (Browser & Netscape cookies.txt)
+# ---------------------------------------------------------------------------
+COOKIE_BROWSER_OPTIONS: list[tuple[str, str]] = [
+    ("Off (no browser cookies)", "none"),
+    ("Auto-detect installed browser", "auto"),
+    ("Firefox", "firefox"),
+    ("Chrome", "chrome"),
+    ("Chromium", "chromium"),
+    ("Brave", "brave"),
+    ("Edge", "edge"),
+    ("Vivaldi", "vivaldi"),
+    ("Opera", "opera"),
+]
+
+SUPPORTED_COOKIE_BROWSERS = {
+    "firefox",
+    "chrome",
+    "chromium",
+    "brave",
+    "edge",
+    "vivaldi",
+    "opera",
+    "safari",
+    "whale",
+}
+
+
+class _SilentCookieLogger:
+    def debug(self, msg: str) -> None:
+        pass
+
+    def info(self, msg: str) -> None:
+        pass
+
+    def warning(self, msg: str) -> None:
+        pass
+
+    def error(self, msg: str) -> None:
+        pass
+
+
+def parse_cookies_browser_spec(spec: str) -> tuple[str, str | None, str | None, str | None] | None:
+    """Parse browser spec (e.g. 'firefox', 'chrome:Profile 1') for yt-dlp cookiesfrombrowser."""
+    raw = (spec or "").strip()
+    if not raw or raw.lower() in ("none", "off", "auto"):
+        return None
+    parts = raw.split(":", 2)
+    browser_part = parts[0].strip()
+    profile = parts[1].strip() if len(parts) > 1 and parts[1].strip() else None
+    container = parts[2].strip() if len(parts) > 2 and parts[2].strip() else None
+    keyring: str | None = None
+    if "+" in browser_part:
+        b_name, k_name = browser_part.split("+", 1)
+        browser = b_name.strip().lower()
+        keyring = k_name.strip().upper() or None
+    else:
+        browser = browser_part.lower()
+    if browser not in SUPPORTED_COOKIE_BROWSERS:
+        return None
+    return (browser, profile, keyring, container)
+
+
+def detect_cookie_browser_candidates() -> list[tuple[str, str, str]]:
+    """
+    Find installed Linux browser profiles that have a cookies database on disk.
+    Returns list of (display_label, ytdlp_browser_type, profile_dir_path), covering
+    native, Snap, and Flatpak installs (including Zen, LibreWolf, Waterfox, Floorp,
+    and multi-profile Chrome/Brave/Chromium).
+    """
+    home = Path.home()
+    browser_roots: list[tuple[str, str, list[Path], str]] = [
+        (
+            "firefox",
+            "firefox",
+            [
+                home / ".mozilla" / "firefox",
+                home / "snap" / "firefox" / "common" / ".mozilla" / "firefox",
+                home / ".var" / "app" / "org.mozilla.firefox" / ".mozilla" / "firefox",
+                home / ".var" / "app" / "org.mozilla.firefox" / "config" / "mozilla" / "firefox",
+            ],
+            "cookies.sqlite",
+        ),
+        (
+            "zen",
+            "firefox",
+            [
+                home / ".zen",
+                home / ".var" / "app" / "app.zen_browser.zen" / ".zen",
+            ],
+            "cookies.sqlite",
+        ),
+        (
+            "librewolf",
+            "firefox",
+            [
+                home / ".librewolf",
+                home / ".var" / "app" / "io.gitlab.librewolf-community" / ".librewolf",
+            ],
+            "cookies.sqlite",
+        ),
+        (
+            "waterfox",
+            "firefox",
+            [
+                home / ".waterfox",
+                home / ".var" / "app" / "net.waterfox.waterfox" / ".waterfox",
+            ],
+            "cookies.sqlite",
+        ),
+        (
+            "floorp",
+            "firefox",
+            [
+                home / ".floorp",
+                home / ".var" / "app" / "one.ablaze.floorp" / ".floorp",
+            ],
+            "cookies.sqlite",
+        ),
+        (
+            "brave",
+            "brave",
+            [
+                home / ".config" / "BraveSoftware" / "Brave-Browser",
+                home / "snap" / "brave" / "current" / ".config" / "BraveSoftware" / "Brave-Browser",
+                home / ".var" / "app" / "com.brave.Browser" / "config" / "BraveSoftware" / "Brave-Browser",
+            ],
+            "Cookies",
+        ),
+        (
+            "chrome",
+            "chrome",
+            [
+                home / ".config" / "google-chrome",
+                home / ".config" / "google-chrome-beta",
+                home / ".config" / "google-chrome-unstable",
+                home / ".var" / "app" / "com.google.Chrome" / "config" / "google-chrome",
+                home / ".var" / "app" / "com.google.ChromeDev" / "config" / "google-chrome-unstable",
+            ],
+            "Cookies",
+        ),
+        (
+            "chromium",
+            "chromium",
+            [
+                home / ".config" / "chromium",
+                home / "snap" / "chromium" / "common" / "chromium",
+                home / ".var" / "app" / "org.chromium.Chromium" / "config" / "chromium",
+                home / ".var" / "app" / "io.github.ungoogled_software.ungoogled_chromium" / "config" / "chromium",
+            ],
+            "Cookies",
+        ),
+        ("vivaldi", "vivaldi", [home / ".config" / "vivaldi"], "Cookies"),
+        ("edge", "edge", [home / ".config" / "microsoft-edge"], "Cookies"),
+        ("opera", "opera", [home / ".config" / "opera"], "Cookies"),
+    ]
+
+    found: list[tuple[str, str, str]] = []
+    seen_profiles: set[str] = set()
+    for label, btype, roots, db_name in browser_roots:
+        for root in roots:
+            if not root.is_dir():
+                continue
+            try:
+                children = sorted(root.iterdir())
+            except OSError:
+                continue
+            for child in children:
+                if not child.is_dir():
+                    continue
+                if (child / db_name).is_file() or (child / "Network" / db_name).is_file():
+                    key = str(child)
+                    if key not in seen_profiles:
+                        seen_profiles.add(key)
+                        found.append((f"{label}:{child.name}", btype, key))
+    return found
+
+
+def validate_netscape_cookies_text(text: str) -> tuple[bool, int, int, str]:
+    """
+    Validate Netscape HTTP Cookie File text.
+    Returns (valid, total_cookies, youtube_cookies, error_message).
+    """
+    if not text or not text.strip():
+        return False, 0, 0, "Cookies file is empty."
+
+    total = 0
+    yt_count = 0
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith("#HttpOnly_"):
+            line = line[len("#HttpOnly_"):]
+        elif line.startswith("#"):
+            continue
+        cols = line.split("\t")
+        if len(cols) >= 7:
+            total += 1
+            domain = cols[0].lower()
+            if "youtube.com" in domain or "youtu.be" in domain:
+                yt_count += 1
+
+    if total == 0:
+        return (
+            False,
+            0,
+            0,
+            "No valid Netscape cookie entries found. Export cookies in Netscape cookies.txt format.",
+        )
+    return True, total, yt_count, ""
+
+
+def inspect_cookies_file(path: Path) -> tuple[bool, int, int]:
+    """Return (exists, total_cookie_count, youtube_cookie_count) without exposing secrets."""
+    try:
+        if not path.is_file():
+            return False, 0, 0
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        _, total, yt_count, _ = validate_netscape_cookies_text(text)
+        return True, total, yt_count
+    except Exception:
+        return False, 0, 0
+
+
+def resolve_ytdlp_cookie_options(
+    yt_dlp: Any,
+    cookies_browser: str,
+    cookies_file: str,
+    log_cb: Callable[[str, str], None] | None = None,
+) -> dict[str, Any]:
+    """
+    Resolve cookiefile / cookiesfrombrowser options for yt-dlp.
+    Precedence: explicit cookies_file -> explicit cookies_browser -> auto-detected signed-in browser profile.
+    """
+    def _log(level: str, msg: str) -> None:
+        if log_cb is not None:
+            log_cb(level, msg)
+
+    raw_file = (cookies_file or "").strip()
+    if raw_file:
+        p = Path(raw_file).expanduser()
+        if p.is_file():
+            _log("info", f"[auth] Using cookies file: {p}")
+            return {"cookiefile": str(p)}
+        _log("warning", f"[auth] Configured cookies file not found: {p}")
+
+    raw_browser = (cookies_browser or "").strip()
+    lower = raw_browser.lower()
+    if not lower or lower in ("none", "off"):
+        return {}
+
+    if lower == "auto":
+        candidates = detect_cookie_browser_candidates()
+        if not candidates:
+            _log("info", "[auth] No local browser cookie database detected; continuing without cookies.")
+            return {}
+        try:
+            import yt_dlp.cookies as ytdlp_cookies  # type: ignore[import-not-found,reportMissingImports]
+        except Exception:
+            return {}
+
+        auth_names = {"LOGIN_INFO", "SAPISID", "SID", "__Secure-3PSID", "__Secure-1PSID", "HSID", "SSID"}
+        silent = _SilentCookieLogger()
+        for label, btype, profile_path in candidates:
+            try:
+                jar = ytdlp_cookies.extract_cookies_from_browser(btype, profile=profile_path, logger=silent)
+                yt_cookies = [c for c in jar if "youtube.com" in (getattr(c, "domain", "") or "").lower()]
+                if any(getattr(c, "name", "") in auth_names for c in yt_cookies):
+                    _log("info", f"[auth] Auto-selected signed-in YouTube cookies from {label} ({len(yt_cookies)} cookie(s))")
+                    return {"cookiesfrombrowser": (btype, profile_path, None, None)}
+            except Exception as e:
+                _log("debug", f"[auth] Skipping {label} cookies: {e}")
+
+        _log("info", "[auth] No signed-in YouTube browser session detected; continuing without cookies.")
+        return {}
+
+    spec = parse_cookies_browser_spec(raw_browser)
+    if spec is None:
+        _log("warning", f"[auth] Unsupported cookies browser '{raw_browser}'; ignoring.")
+        return {}
+
+    _log("info", f"[auth] Using cookies from browser: {raw_browser}")
+    return {"cookiesfrombrowser": spec}
+
+
+# ---------------------------------------------------------------------------
 # Headless yt-dlp Logger
 # ---------------------------------------------------------------------------
 class HeadlessYtDlpLogger:
@@ -410,6 +696,8 @@ class DownloadJob:
         on_metadata: Callable[[dict[str, Any]], None],
         on_finished: Callable[[bool, str, str], None],
         prune_removed: bool = True,
+        cookies_browser: str = "",
+        cookies_file: str = "",
     ) -> None:
         self.url = clean_url(url)
         self.output_dir = output_dir
@@ -418,6 +706,10 @@ class DownloadJob:
         self.number_playlist = number_playlist
         self.sync_mode = sync_mode
         self.prune_removed = prune_removed
+        self.cookies_browser = (cookies_browser or "").strip()
+        self.cookies_file = (cookies_file or "").strip()
+        self._cookie_opts_resolved = False
+        self._cookie_opts: dict[str, Any] = {}
 
         self._on_progress = on_progress
         self._on_log = on_log
@@ -429,6 +721,24 @@ class DownloadJob:
         self._last_progress_emit: float = 0.0
         self._title: str = ""
         self._thread: threading.Thread | None = None
+
+    def _get_cookie_opts(self, yt_dlp: Any) -> dict[str, Any]:
+        if not self._cookie_opts_resolved:
+            self._cookie_opts = resolve_ytdlp_cookie_options(
+                yt_dlp,
+                self.cookies_browser,
+                self.cookies_file,
+                log_cb=self._on_log,
+            )
+            self._cookie_opts_resolved = True
+        return dict(self._cookie_opts)
+
+    def _emit_cookie_hint_if_needed(self, errors: list[str]) -> None:
+        if any("sign in to confirm" in e.lower() for e in errors):
+            self._on_log(
+                "warning",
+                "[hint] YouTube requested sign-in. Open Manage -> YouTube Cookies to upload cookies.txt or choose a browser.",
+            )
 
     def start(self) -> None:
         self._thread = threading.Thread(target=self.run, name="yt-dlp-job", daemon=True)
@@ -524,7 +834,7 @@ class DownloadJob:
             self._on_progress(100.0, "", "", f"Finished {pp_name}")
             self._on_log("info", f"[postprocess] Finished {pp_name}")
 
-    def _build_ydl_opts(self, dest_path: Path, logger: Any) -> dict[str, Any]:
+    def _build_ydl_opts(self, dest_path: Path, logger: Any, yt_dlp: Any = None) -> dict[str, Any]:
         has_ffmpeg, _ = check_ffmpeg_available()
 
         ydl_opts: dict[str, Any] = {
@@ -546,6 +856,10 @@ class DownloadJob:
         js_runtimes = detect_js_runtimes()
         if js_runtimes:
             ydl_opts["js_runtimes"] = js_runtimes
+
+        cookie_opts = self._get_cookie_opts(yt_dlp)
+        if cookie_opts:
+            ydl_opts.update(cookie_opts)
 
         if self.format_choice in FFMPEG_TRANSCODE_FORMATS and not has_ffmpeg:
             raise RuntimeError(
@@ -665,7 +979,7 @@ class DownloadJob:
         self._on_log("info", f"[sync:1] Fetching playlist structure: {sync_url}")
         self._on_progress(0.0, "-- MB/s", "--:--", "Sync: Extracting playlist metadata…")
 
-        extract_opts = {
+        extract_opts: dict[str, Any] = {
             "extract_flat": True,
             "dump_single_json": True,
             "noplaylist": False,
@@ -676,6 +990,9 @@ class DownloadJob:
             "extractor_args": {"youtube": {"lang": ["ja", "en"]}},
             "http_headers": {"Accept-Language": "ja,en;q=0.9"},
         }
+        cookie_opts = self._get_cookie_opts(yt_dlp)
+        if cookie_opts:
+            extract_opts.update(cookie_opts)
 
         try:
             with yt_dlp.YoutubeDL(extract_opts) as ydl:
@@ -910,7 +1227,7 @@ class DownloadJob:
         )
         self._on_progress(40.0, "-- MB/s", "--:--", f"Sync: Downloading {len(missing_items)} missing song(s)…")
 
-        ydl_sync_opts = self._build_ydl_opts(dest_path, logger)
+        ydl_sync_opts = self._build_ydl_opts(dest_path, logger, yt_dlp=yt_dlp)
         ydl_sync_opts["noplaylist"] = False
         ydl_sync_opts["playlist_items"] = missing_indices_str
         ydl_sync_opts["outtmpl"] = "%(playlist_index)02d - %(title)s [%(id)s].%(ext)s"
@@ -921,8 +1238,10 @@ class DownloadJob:
         if self._is_cancelled:
             raise DownloadCancelled("Sync cancelled during download.")
 
-        skipped_count = len(logger.errors) - errors_before
+        new_errors = logger.errors[errors_before:]
+        skipped_count = len(new_errors)
         if skipped_count > 0 or ret != 0:
+            self._emit_cookie_hint_if_needed(new_errors)
             warn_msg = (
                 f"Playlist synced with {skipped_count} unavailable/skipped error(s) "
                 f"out of {len(missing_items)} missing track(s)."
@@ -946,7 +1265,7 @@ class DownloadJob:
     ) -> None:
         target_url = normalize_playlist_url(self.url) if self.download_playlist else self.url
 
-        ydl_opts = self._build_ydl_opts(dest_path, logger)
+        ydl_opts = self._build_ydl_opts(dest_path, logger, yt_dlp=yt_dlp)
         if self.download_playlist and self.number_playlist:
             ydl_opts["outtmpl"] = "%(playlist_index&{:02d} - |)s%(title)s.%(ext)s"
         else:
@@ -981,9 +1300,11 @@ class DownloadJob:
             if self._is_cancelled:
                 raise DownloadCancelled("Cancelled during download.")
 
-            skipped_count = len(logger.errors) - errors_before
+            new_errors = logger.errors[errors_before:]
+            skipped_count = len(new_errors)
             if self.download_playlist:
                 if skipped_count > 0 or ret != 0:
+                    self._emit_cookie_hint_if_needed(new_errors)
                     warn_msg = (
                         f"Playlist finished with {skipped_count} unavailable/skipped error(s)."
                         if skipped_count > 0
@@ -994,6 +1315,7 @@ class DownloadJob:
                     self._on_finished(True, warn_msg, final_file)
                     return
             elif ret != 0:
+                self._emit_cookie_hint_if_needed(new_errors)
                 raise RuntimeError(f"yt-dlp exited with non-zero return code: {ret}")
 
         final_file = self._last_filename or str(dest_path)
@@ -1031,6 +1353,7 @@ class DownloadJob:
         except Exception as e:
             err_msg = str(e)
             self._on_log("error", f"[error] {err_msg}")
+            self._emit_cookie_hint_if_needed([err_msg, *logger.errors])
             self._on_finished(False, f"Download failed: {err_msg}", "")
 
 
@@ -1052,6 +1375,8 @@ class DownloadManager:
         config_path: Path | None = None,
         default_dir: str | None = None,
         root_dir: Path | None = None,
+        default_cookies_browser: str = "",
+        default_cookies_file: str = "",
     ) -> None:
         self._lock = threading.RLock()
         self._config_path = config_path or get_default_config_path()
@@ -1092,11 +1417,29 @@ class DownloadManager:
             interval_min = 60
         interval_min = max(self.MIN_INTERVAL_MINUTES, min(self.MAX_INTERVAL_MINUTES, interval_min))
 
+        init_cookies_browser = (
+            (default_cookies_browser or "").strip()
+            or str(saved_settings.get("cookies_browser") or "").strip()
+            or os.environ.get("YTDLP_COOKIES_BROWSER", "").strip()
+            or "none"
+        )
+        init_cookies_file = (
+            (default_cookies_file or "").strip()
+            or str(saved_settings.get("cookies_file") or "").strip()
+            or os.environ.get("YTDLP_COOKIES_FILE", "").strip()
+        )
+        # Auto-pick previously uploaded managed cookies.txt if present and no explicit file set
+        managed_cookies = self._config_path.parent / "cookies.txt"
+        if not init_cookies_file and managed_cookies.is_file():
+            init_cookies_file = str(managed_cookies)
+
         self._settings: dict[str, Any] = {
             "auto_sync_enabled": bool(saved_settings.get("auto_sync_enabled", False)),
             "interval_minutes": interval_min,
             "default_format": default_fmt,
             "default_dir": base_default_dir,
+            "cookies_browser": init_cookies_browser,
+            "cookies_file": init_cookies_file,
         }
 
         self._managed_playlists: list[dict[str, Any]] = []
@@ -1208,9 +1551,54 @@ class DownloadManager:
             },
         )
 
+    def _managed_cookies_path(self) -> Path:
+        return self._config_path.parent / "cookies.txt"
+
+    def _build_cookies_info_locked(self) -> dict[str, Any]:
+        c_file = str(self._settings.get("cookies_file") or "").strip()
+        c_browser = str(self._settings.get("cookies_browser") or "none").strip() or "none"
+        file_exists = False
+        total_count = 0
+        yt_count = 0
+        file_name = ""
+        managed_upload = False
+
+        if c_file:
+            p = Path(c_file).expanduser()
+            file_name = p.name
+            try:
+                managed_upload = p.resolve() == self._managed_cookies_path().resolve()
+            except Exception:
+                managed_upload = False
+            file_exists, total_count, yt_count = inspect_cookies_file(p)
+
+        if file_exists:
+            active = True
+            mode = "file"
+        elif c_browser.lower() not in ("", "none", "off"):
+            active = True
+            mode = "browser"
+        else:
+            active = False
+            mode = "none"
+
+        return {
+            "active": active,
+            "mode": mode,
+            "browser": c_browser,
+            "file_path": c_file,
+            "file_name": file_name,
+            "file_exists": file_exists,
+            "managed_upload": managed_upload,
+            "total_cookie_count": total_count,
+            "yt_cookie_count": yt_count,
+            "browser_options": [{"label": lbl, "value": val} for lbl, val in COOKIE_BROWSER_OPTIONS],
+        }
+
     def _build_state_payload_locked(self) -> dict[str, Any]:
         payload = dict(self._state)
         payload["settings"] = dict(self._settings)
+        payload["cookies_info"] = self._build_cookies_info_locked()
         payload["managed_playlists"] = [dict(p) for p in self._managed_playlists]
         payload["active_playlist_id"] = self._active_playlist_id or ""
         payload["queue_remaining"] = len(self._pending_queue)
@@ -1370,6 +1758,8 @@ class DownloadManager:
             number_playlist=number_playlist,
             sync_mode=sync_mode,
             prune_removed=prune_removed,
+            cookies_browser=str(self._settings.get("cookies_browser") or ""),
+            cookies_file=str(self._settings.get("cookies_file") or ""),
             on_progress=self._on_job_progress,
             on_log=self._append_log,
             on_metadata=self._on_job_metadata,
@@ -1459,6 +1849,8 @@ class DownloadManager:
         interval_minutes: Any = None,
         default_format: Any = None,
         default_dir: Any = None,
+        cookies_browser: Any = None,
+        cookies_file: Any = None,
     ) -> tuple[bool, str]:
         with self._lock:
             if auto_sync_enabled is not None:
@@ -1489,6 +1881,38 @@ class DownloadManager:
                     return False, str(e)
                 self._settings["default_dir"] = resolved
 
+            if cookies_browser is not None:
+                cb = str(cookies_browser).strip()
+                lower_cb = cb.lower()
+                if lower_cb in ("", "none", "off"):
+                    self._settings["cookies_browser"] = "none"
+                elif lower_cb == "auto":
+                    self._settings["cookies_browser"] = "auto"
+                elif parse_cookies_browser_spec(cb) is not None:
+                    self._settings["cookies_browser"] = cb
+                else:
+                    return False, f"Unsupported cookies browser: {cb}"
+
+            if cookies_file is not None:
+                cf = str(cookies_file).strip()
+                if not cf:
+                    self._settings["cookies_file"] = ""
+                else:
+                    expanded = Path(cf).expanduser()
+                    try:
+                        resolved_cf = expanded.resolve()
+                    except Exception:
+                        resolved_cf = expanded
+                    managed_path = self._managed_cookies_path()
+                    try:
+                        is_managed = resolved_cf == managed_path.resolve()
+                    except Exception:
+                        is_managed = False
+                    if self._root_dir is not None and not is_managed:
+                        if resolved_cf != self._root_dir and self._root_dir not in resolved_cf.parents:
+                            return False, "Upload cookies.txt or place it within the server root directory."
+                    self._settings["cookies_file"] = str(resolved_cf)
+
             self._recompute_next_schedule_locked()
             self._persist_locked()
             snapshot_state = self._build_state_payload_locked()
@@ -1496,6 +1920,59 @@ class DownloadManager:
         self._sched_wake.set()
         self._broadcast("state", snapshot_state)
         return True, "Settings saved."
+
+    def save_uploaded_cookies(self, content: str, filename: str = "cookies.txt") -> tuple[bool, str]:
+        """Validate and securely store an uploaded Netscape cookies.txt on the server."""
+        valid, total, yt_count, err = validate_netscape_cookies_text(content)
+        if not valid:
+            return False, err
+
+        target = self._managed_cookies_path()
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            tmp = target.with_suffix(".tmp")
+            tmp.write_text(content, encoding="utf-8")
+            try:
+                os.chmod(tmp, 0o600)
+            except OSError:
+                pass
+            tmp.replace(target)
+            try:
+                os.chmod(target, 0o600)
+            except OSError:
+                pass
+        except OSError as e:
+            return False, f"Could not save cookies file: {e}"
+
+        with self._lock:
+            self._settings["cookies_file"] = str(target)
+            self._persist_locked()
+            snapshot_state = self._build_state_payload_locked()
+
+        self._append_log(
+            "info",
+            f"[auth] Uploaded {Path(filename or 'cookies.txt').name} ({total} cookies, {yt_count} YouTube).",
+        )
+        self._broadcast("state", snapshot_state)
+        return True, f"Saved cookies.txt ({yt_count} YouTube / {total} total cookies)."
+
+    def clear_cookies_file(self) -> tuple[bool, str]:
+        """Clear the configured cookies.txt setting and remove the managed upload if present."""
+        managed = self._managed_cookies_path()
+        try:
+            if managed.is_file():
+                managed.unlink()
+        except OSError:
+            pass
+
+        with self._lock:
+            self._settings["cookies_file"] = ""
+            self._persist_locked()
+            snapshot_state = self._build_state_payload_locked()
+
+        self._append_log("info", "[auth] Cleared cookies.txt.")
+        self._broadcast("state", snapshot_state)
+        return True, "Cookies file cleared."
 
     def add_managed_playlist(
         self,

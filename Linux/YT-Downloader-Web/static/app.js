@@ -58,6 +58,12 @@
     setDefaultFormat: $("set-default-format"),
     setDefaultDir: $("set-default-dir"),
     btnSetDirBrowse: $("btn-set-dir-browse"),
+    cookiesStatus: $("cookies-status"),
+    setCookiesBrowser: $("set-cookies-browser"),
+    setCookiesFile: $("set-cookies-file"),
+    cookiesFileInput: $("cookies-file-input"),
+    btnCookiesUpload: $("btn-cookies-upload"),
+    btnCookiesClear: $("btn-cookies-clear"),
     settingsMsg: $("settings-msg"),
     btnSaveSettings: $("btn-save-settings"),
     btnSyncAll: $("btn-sync-all"),
@@ -216,6 +222,29 @@
     }
   }
 
+  function fillCookiesBrowserSelect(options, selected) {
+    if (!Array.isArray(options) || !options.length) return;
+    const prev = el.setCookiesBrowser.value;
+    if (el.setCookiesBrowser.options.length === 0) {
+      el.setCookiesBrowser.innerHTML = "";
+      for (const item of options) {
+        const opt = document.createElement("option");
+        opt.value = item.value;
+        opt.textContent = item.label;
+        el.setCookiesBrowser.appendChild(opt);
+      }
+    }
+    const desired = selected || prev || "none";
+    const exists = Array.from(el.setCookiesBrowser.options).some((o) => o.value === desired);
+    if (!exists && desired) {
+      const opt = document.createElement("option");
+      opt.value = desired;
+      opt.textContent = desired;
+      el.setCookiesBrowser.appendChild(opt);
+    }
+    el.setCookiesBrowser.value = desired;
+  }
+
   function updateCheckboxDependencies() {
     const pl = el.chkPlaylist.checked;
     const sync = el.chkSync.checked;
@@ -271,6 +300,12 @@
     fillFormatSelect(el.formatSelect, st.format_options, hydrated ? null : st.last_format);
     fillFormatSelect(el.setDefaultFormat, st.format_options, settingsHydrated ? null : st.settings?.default_format);
     fillFormatSelect(el.plFormat, st.format_options, null);
+    if (st.cookies_info?.browser_options) {
+      fillCookiesBrowserSelect(
+        st.cookies_info.browser_options,
+        settingsHydrated ? null : (st.settings?.cookies_browser || "none"),
+      );
+    }
 
     // Hydrate Downloader inputs once on initial load, or when another client starts a job
     if (!hydrated || isInitialSnapshot || (st.running && !prevRunning)) {
@@ -291,6 +326,7 @@
       el.setInterval.value = String(st.settings.interval_minutes || 60);
       if (st.settings.default_format) el.setDefaultFormat.value = st.settings.default_format;
       if (st.settings.default_dir) el.setDefaultDir.value = st.settings.default_dir;
+      el.setCookiesFile.value = st.settings.cookies_file || "";
       highlightIntervalPresets();
       settingsHydrated = true;
     }
@@ -331,7 +367,8 @@
       ? st.js_runtimes.join("/")
       : "no-js";
     const ffTag = st.ffmpeg_ok ? "ffmpeg" : "no-ffmpeg";
-    el.serverInfo.textContent = `${ffTag} · ${jsList}`;
+    const ckTag = st.cookies_info?.active ? " · cookies" : "";
+    el.serverInfo.textContent = `${ffTag} · ${jsList}${ckTag}`;
 
     // Schedule status & Watched Playlists
     renderManagementState(st);
@@ -358,6 +395,21 @@
       }
     } else {
       el.schedStatus.textContent = "Paused";
+    }
+
+    // Cookies status readout
+    const ci = st.cookies_info;
+    if (ci) {
+      if (ci.mode === "file" && ci.file_exists) {
+        el.cookiesStatus.textContent = `${ci.file_name || "cookies.txt"} (${ci.yt_cookie_count} YT)`;
+      } else if (ci.file_path && !ci.file_exists) {
+        el.cookiesStatus.textContent = "cookies.txt not found";
+      } else if (ci.mode === "browser") {
+        el.cookiesStatus.textContent = `Browser: ${ci.browser}`;
+      } else {
+        el.cookiesStatus.textContent = "Not configured";
+      }
+      el.btnCookiesClear.classList.toggle("hidden", !ci.file_path);
     }
 
     el.btnSyncAll.disabled = enabledCount === 0;
@@ -674,11 +726,48 @@
           interval_minutes: Number(el.setInterval.value),
           default_format: el.setDefaultFormat.value,
           default_dir: el.setDefaultDir.value.trim(),
+          cookies_browser: el.setCookiesBrowser.value || "none",
+          cookies_file: el.setCookiesFile.value.trim(),
         }),
       });
       showSettingsMsg(res.message || "Settings saved.");
     } catch (err) {
       showSettingsMsg(err.message || "Could not save settings.", true);
+    }
+  }
+
+  async function uploadCookiesFile(file) {
+    if (!file) return;
+    showSettingsMsg("");
+    if (file.size > 1.8 * 1024 * 1024) {
+      showSettingsMsg("Cookies file is too large (max ~1.8 MB).", true);
+      return;
+    }
+    try {
+      const content = await file.text();
+      const res = await apiFetch("/api/cookies", {
+        method: "POST",
+        body: JSON.stringify({ content, filename: file.name || "cookies.txt" }),
+      });
+      // Sync input box once SSE/state updates
+      const snap = await apiFetch("/api/state");
+      if (snap.state?.settings?.cookies_file !== undefined) {
+        el.setCookiesFile.value = snap.state.settings.cookies_file;
+      }
+      showSettingsMsg(res.message || "cookies.txt uploaded.");
+    } catch (err) {
+      showSettingsMsg(err.message || "Failed to upload cookies.txt.", true);
+    }
+  }
+
+  async function clearCookiesFile() {
+    showSettingsMsg("");
+    try {
+      const res = await apiFetch("/api/cookies/clear", { method: "POST", body: "{}" });
+      el.setCookiesFile.value = "";
+      showSettingsMsg(res.message || "Cookies file cleared.");
+    } catch (err) {
+      showSettingsMsg(err.message || "Failed to clear cookies file.", true);
     }
   }
 
@@ -1042,6 +1131,15 @@
     });
   });
   el.btnSetDirBrowse.addEventListener("click", () => openBrowseModal(el.setDefaultDir));
+  el.btnCookiesUpload.addEventListener("click", () => {
+    el.cookiesFileInput.value = "";
+    el.cookiesFileInput.click();
+  });
+  el.cookiesFileInput.addEventListener("change", () => {
+    const f = el.cookiesFileInput.files && el.cookiesFileInput.files[0];
+    if (f) uploadCookiesFile(f);
+  });
+  el.btnCookiesClear.addEventListener("click", clearCookiesFile);
   el.btnSaveSettings.addEventListener("click", saveSettings);
   el.btnSyncAll.addEventListener("click", syncAllManaged);
 

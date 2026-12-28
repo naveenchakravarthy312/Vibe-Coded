@@ -101,6 +101,10 @@ Open `http://192.168.1.42:8080` (using the IP printed by your server) from any p
 | `--root-dir` | `YTDLP_WEB_ROOT` | *(unrestricted)* | Optional jail restricting folder browsing, downloads, and `/api/file` to this directory tree |
 | `--config` | `YTDLP_WEB_CONFIG` | `~/.config/yt-dlp-downloader-web/state.json` | File where last URL, destination folder, and format are persisted |
 | `--token` | `YTDLP_WEB_TOKEN` | *(disabled)* | Optional shared secret token required to access `/api/*` |
+| `--cookies-file` | `YTDLP_COOKIES_FILE` | *(none)* | Optional path to a Netscape `cookies.txt` file for YouTube authentication (also uploadable from **Manage → YouTube cookies**) |
+| `--cookies-browser` | `YTDLP_COOKIES_BROWSER` | `none` | Optional browser to read cookies from (`auto`, `firefox`, `chrome`, `chromium`, `brave`, `edge`, `vivaldi`, `opera`) |
+
+> **Tip (YouTube "Sign in to confirm you're not a bot"):** On a headless server without a desktop browser, export your YouTube cookies in Netscape `cookies.txt` format from a desktop browser and upload it under **Manage → YouTube cookies** (saved with `0600` permissions next to `state.json`).
 
 **Recommended hardened LAN example** (restricts browsing/downloads to `/srv/media` and prompts devices once for a token):
 

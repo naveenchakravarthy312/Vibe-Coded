@@ -183,6 +183,32 @@
             </div>
           </div>
 
+          <div class="settings-divider"></div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label class="field-label" for="set-cookies-browser">YouTube cookies</label>
+              <span id="cookies-status" class="pane-sub">Not configured</span>
+            </div>
+            <select id="set-cookies-browser"></select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="set-cookies-file">cookies.txt (overrides browser)</label>
+            <div class="field-row">
+              <input
+                id="set-cookies-file"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Upload cookies.txt or enter server path"
+              />
+              <input id="cookies-file-input" type="file" accept=".txt,text/plain" class="hidden" />
+              <button id="btn-cookies-upload" type="button" class="btn">Upload</button>
+              <button id="btn-cookies-clear" type="button" class="btn hidden">Clear</button>
+            </div>
+          </div>
+
           <div id="settings-msg" class="field-msg hidden" role="status"></div>
 
           <div class="settings-actions">

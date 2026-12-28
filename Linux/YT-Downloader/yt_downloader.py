@@ -251,13 +251,37 @@ UI_FONT_SIZE = 13
 DEFAULT_DESTINATION = str(Path.home() / "Music")
 
 SHORTCUTS_HELP_TEXT = (
-    "Enter    Start download          Ctrl+L   Toggle logs\n"
-    "Esc      Cancel / close / quit   Ctrl+K   Clear logs\n"
-    "Ctrl+B   Browse destination      Ctrl+P   Toggle playlist\n"
-    "Ctrl+O   Open destination        Ctrl+N   Toggle track numbers\n"
-    "Ctrl+,   Server URL (LAN first)  Ctrl+S   Toggle sync mode\n"
-    "F1       Toggle shortcuts"
+    "Enter         Start download          Ctrl+L   Toggle logs\n"
+    "Esc           Cancel / close / quit   Ctrl+K   Clear logs\n"
+    "Ctrl+B        Browse destination      Ctrl+P   Toggle playlist\n"
+    "Ctrl+O        Open destination        Ctrl+N   Toggle track numbers\n"
+    "Ctrl+,        Server & cookies        Ctrl+S   Toggle sync mode\n"
+    "Ctrl+Shift+B  Browse cookies.txt      F1       Toggle shortcuts"
 )
+
+COOKIE_BROWSER_OPTIONS: list[tuple[str, str]] = [
+    ("Cookies: Auto", "auto"),
+    ("Cookies: Off", "none"),
+    ("Cookies: Firefox", "firefox"),
+    ("Cookies: Chrome", "chrome"),
+    ("Cookies: Chromium", "chromium"),
+    ("Cookies: Brave", "brave"),
+    ("Cookies: Edge", "edge"),
+    ("Cookies: Vivaldi", "vivaldi"),
+    ("Cookies: Opera", "opera"),
+]
+
+SUPPORTED_COOKIE_BROWSERS = {
+    "firefox",
+    "chrome",
+    "chromium",
+    "brave",
+    "edge",
+    "vivaldi",
+    "opera",
+    "safari",
+    "whale",
+}
 
 FORMAT_OPTIONS = [
     "Best Available (Video + Audio merged)",
@@ -609,6 +633,217 @@ def download_file_from_server(
         raise
 
 
+class _SilentCookieLogger:
+    def debug(self, msg: str) -> None:
+        pass
+
+    def info(self, msg: str) -> None:
+        pass
+
+    def warning(self, msg: str) -> None:
+        pass
+
+    def error(self, msg: str) -> None:
+        pass
+
+
+def parse_cookies_browser_spec(spec: str) -> tuple[str, str | None, str | None, str | None] | None:
+    """Parse browser spec (e.g. 'firefox', 'chrome:Profile 1', 'firefox+gnomekeyring::Work') for yt-dlp."""
+    raw = (spec or "").strip()
+    if not raw or raw.lower() in ("none", "off", "auto"):
+        return None
+    parts = raw.split(":", 2)
+    browser_part = parts[0].strip()
+    profile = parts[1].strip() if len(parts) > 1 and parts[1].strip() else None
+    container = parts[2].strip() if len(parts) > 2 and parts[2].strip() else None
+    keyring: str | None = None
+    if "+" in browser_part:
+        b_name, k_name = browser_part.split("+", 1)
+        browser = b_name.strip().lower()
+        keyring = k_name.strip().upper() or None
+    else:
+        browser = browser_part.lower()
+    if browser not in SUPPORTED_COOKIE_BROWSERS:
+        return None
+    return (browser, profile, keyring, container)
+
+
+def detect_cookie_browser_candidates() -> list[tuple[str, str, str]]:
+    """
+    Find installed Linux browser profiles that have a cookies database on disk.
+    Returns list of (display_label, ytdlp_browser_type, profile_dir_path), covering
+    native, Snap, and Flatpak installs (including Zen, LibreWolf, Waterfox, Floorp,
+    and multi-profile Chrome/Brave/Chromium).
+    """
+    home = Path.home()
+    browser_roots: list[tuple[str, str, list[Path], str]] = [
+        (
+            "firefox",
+            "firefox",
+            [
+                home / ".mozilla" / "firefox",
+                home / "snap" / "firefox" / "common" / ".mozilla" / "firefox",
+                home / ".var" / "app" / "org.mozilla.firefox" / ".mozilla" / "firefox",
+                home / ".var" / "app" / "org.mozilla.firefox" / "config" / "mozilla" / "firefox",
+            ],
+            "cookies.sqlite",
+        ),
+        (
+            "zen",
+            "firefox",
+            [
+                home / ".zen",
+                home / ".var" / "app" / "app.zen_browser.zen" / ".zen",
+            ],
+            "cookies.sqlite",
+        ),
+        (
+            "librewolf",
+            "firefox",
+            [
+                home / ".librewolf",
+                home / ".var" / "app" / "io.gitlab.librewolf-community" / ".librewolf",
+            ],
+            "cookies.sqlite",
+        ),
+        (
+            "waterfox",
+            "firefox",
+            [
+                home / ".waterfox",
+                home / ".var" / "app" / "net.waterfox.waterfox" / ".waterfox",
+            ],
+            "cookies.sqlite",
+        ),
+        (
+            "floorp",
+            "firefox",
+            [
+                home / ".floorp",
+                home / ".var" / "app" / "one.ablaze.floorp" / ".floorp",
+            ],
+            "cookies.sqlite",
+        ),
+        (
+            "brave",
+            "brave",
+            [
+                home / ".config" / "BraveSoftware" / "Brave-Browser",
+                home / "snap" / "brave" / "current" / ".config" / "BraveSoftware" / "Brave-Browser",
+                home / ".var" / "app" / "com.brave.Browser" / "config" / "BraveSoftware" / "Brave-Browser",
+            ],
+            "Cookies",
+        ),
+        (
+            "chrome",
+            "chrome",
+            [
+                home / ".config" / "google-chrome",
+                home / ".config" / "google-chrome-beta",
+                home / ".config" / "google-chrome-unstable",
+                home / ".var" / "app" / "com.google.Chrome" / "config" / "google-chrome",
+                home / ".var" / "app" / "com.google.ChromeDev" / "config" / "google-chrome-unstable",
+            ],
+            "Cookies",
+        ),
+        (
+            "chromium",
+            "chromium",
+            [
+                home / ".config" / "chromium",
+                home / "snap" / "chromium" / "common" / "chromium",
+                home / ".var" / "app" / "org.chromium.Chromium" / "config" / "chromium",
+                home / ".var" / "app" / "io.github.ungoogled_software.ungoogled_chromium" / "config" / "chromium",
+            ],
+            "Cookies",
+        ),
+        ("vivaldi", "vivaldi", [home / ".config" / "vivaldi"], "Cookies"),
+        ("edge", "edge", [home / ".config" / "microsoft-edge"], "Cookies"),
+        ("opera", "opera", [home / ".config" / "opera"], "Cookies"),
+    ]
+
+    found: list[tuple[str, str, str]] = []
+    seen_profiles: set[str] = set()
+    for label, btype, roots, db_name in browser_roots:
+        for root in roots:
+            if not root.is_dir():
+                continue
+            try:
+                children = sorted(root.iterdir())
+            except OSError:
+                continue
+            for child in children:
+                if not child.is_dir():
+                    continue
+                if (child / db_name).is_file() or (child / "Network" / db_name).is_file():
+                    key = str(child)
+                    if key not in seen_profiles:
+                        seen_profiles.add(key)
+                        found.append((f"{label}:{child.name}", btype, key))
+    return found
+
+
+def resolve_ytdlp_cookie_options(
+    yt_dlp: Any,
+    cookies_browser: str,
+    cookies_file: str,
+    log_cb: Any = None,
+) -> dict[str, Any]:
+    """
+    Resolve cookiefile / cookiesfrombrowser options for yt-dlp.
+    Precedence: explicit cookies_file -> explicit cookies_browser -> auto-detected signed-in browser profile.
+    """
+    def _log(level: str, msg: str) -> None:
+        if log_cb is not None:
+            log_cb(level, msg)
+
+    raw_file = (cookies_file or "").strip()
+    if raw_file:
+        p = Path(raw_file).expanduser()
+        if p.is_file():
+            _log("info", f"[auth] Using cookies file: {p}")
+            return {"cookiefile": str(p)}
+        _log("warning", f"[auth] Configured cookies file not found: {p}")
+
+    raw_browser = (cookies_browser or "").strip()
+    lower = raw_browser.lower()
+    if not lower or lower in ("none", "off"):
+        return {}
+
+    if lower == "auto":
+        candidates = detect_cookie_browser_candidates()
+        if not candidates:
+            _log("info", "[auth] No local browser cookie database detected; continuing without cookies.")
+            return {}
+        try:
+            import yt_dlp.cookies as ytdlp_cookies  # type: ignore[import-not-found,reportMissingImports]
+        except Exception:
+            return {}
+
+        auth_names = {"LOGIN_INFO", "SAPISID", "SID", "__Secure-3PSID", "__Secure-1PSID", "HSID", "SSID"}
+        silent = _SilentCookieLogger()
+        for label, btype, profile_path in candidates:
+            try:
+                jar = ytdlp_cookies.extract_cookies_from_browser(btype, profile=profile_path, logger=silent)
+                yt_cookies = [c for c in jar if "youtube.com" in (getattr(c, "domain", "") or "").lower()]
+                if any(getattr(c, "name", "") in auth_names for c in yt_cookies):
+                    _log("info", f"[auth] Auto-selected signed-in YouTube cookies from {label} ({len(yt_cookies)} cookie(s))")
+                    return {"cookiesfrombrowser": (btype, profile_path, None, None)}
+            except Exception as e:
+                _log("debug", f"[auth] Skipping {label} cookies: {e}")
+
+        _log("info", "[auth] No signed-in YouTube browser session detected; continuing without cookies.")
+        return {}
+
+    spec = parse_cookies_browser_spec(raw_browser)
+    if spec is None:
+        _log("warning", f"[auth] Unsupported cookies browser '{raw_browser}'; ignoring.")
+        return {}
+
+    _log("info", f"[auth] Using cookies from browser: {raw_browser}")
+    return {"cookiesfrombrowser": spec}
+
+
 def load_app_icon() -> QIcon:
     """Load desktop application icon."""
     for candidate in [
@@ -688,6 +923,8 @@ class DownloadWorker(QThread):
         sync_mode: bool = False,
         server_url: str = "",
         server_token: str = "",
+        cookies_browser: str = "auto",
+        cookies_file: str = "",
         parent: Any = None,
     ) -> None:
         super().__init__(parent)
@@ -699,11 +936,33 @@ class DownloadWorker(QThread):
         self.sync_mode = sync_mode
         self.server_url = normalize_server_base_url(server_url)
         self.server_token = (server_token or "").strip()
+        self.cookies_browser = (cookies_browser or "").strip()
+        self.cookies_file = (cookies_file or "").strip()
+        self._cookie_opts_resolved = False
+        self._cookie_opts: dict[str, Any] = {}
         self._is_cancelled = False
         self._last_filename: str | None = None
         self._last_progress_emit: float = 0.0
         self._title: str = ""
         self._rename_lock = threading.Lock()
+
+    def _get_cookie_opts(self, yt_dlp: Any) -> dict[str, Any]:
+        if not self._cookie_opts_resolved:
+            self._cookie_opts = resolve_ytdlp_cookie_options(
+                yt_dlp,
+                self.cookies_browser,
+                self.cookies_file,
+                log_cb=self.logEmitted.emit,
+            )
+            self._cookie_opts_resolved = True
+        return dict(self._cookie_opts)
+
+    def _emit_cookie_hint_if_needed(self, errors: list[str]) -> None:
+        if any("sign in to confirm" in e.lower() for e in errors):
+            self.logEmitted.emit(
+                "warning",
+                "[hint] YouTube requested sign-in. Press Ctrl+, to select your logged-in browser (Cookies) or set a cookies.txt file.",
+            )
 
     def cancel(self) -> None:
         """Mark cancellation flag so hooks immediately raise DownloadCancelled."""
@@ -797,7 +1056,7 @@ class DownloadWorker(QThread):
             self.progressUpdated.emit(100.0, "", "", f"Finished {pp_name}")
             self.logEmitted.emit("info", f"[postprocess] Finished {pp_name}")
 
-    def _build_ydl_opts(self, dest_path: Path, logger: YtDlpQtLogger) -> dict[str, Any]:
+    def _build_ydl_opts(self, dest_path: Path, logger: YtDlpQtLogger, yt_dlp: Any = None) -> dict[str, Any]:
         has_ffmpeg, _ = check_ffmpeg_available()
 
         ydl_opts: dict[str, Any] = {
@@ -819,6 +1078,10 @@ class DownloadWorker(QThread):
         js_runtimes = detect_js_runtimes()
         if js_runtimes:
             ydl_opts["js_runtimes"] = js_runtimes
+
+        cookie_opts = self._get_cookie_opts(yt_dlp)
+        if cookie_opts:
+            ydl_opts.update(cookie_opts)
 
         if self.format_choice in FFMPEG_TRANSCODE_FORMATS and not has_ffmpeg:
             raise RuntimeError(
@@ -1155,7 +1418,7 @@ class DownloadWorker(QThread):
         self.logEmitted.emit("info", f"[sync:1] Fetching playlist structure: {sync_url}")
         self.progressUpdated.emit(0.0, "-- MB/s", "--:--", "Sync: Extracting playlist metadata…")
 
-        extract_opts = {
+        extract_opts: dict[str, Any] = {
             "extract_flat": True,
             "dump_single_json": True,
             "noplaylist": False,
@@ -1166,6 +1429,9 @@ class DownloadWorker(QThread):
             "extractor_args": {"youtube": {"lang": ["ja", "en"]}},
             "http_headers": {"Accept-Language": "ja,en;q=0.9"},
         }
+        cookie_opts = self._get_cookie_opts(yt_dlp)
+        if cookie_opts:
+            extract_opts.update(cookie_opts)
 
         try:
             with yt_dlp.YoutubeDL(extract_opts) as ydl:
@@ -1446,7 +1712,7 @@ class DownloadWorker(QThread):
         self.progressUpdated.emit(40.0, "-- MB/s", "--:--", f"Sync: Downloading {len(missing_items)} missing song(s)…")
 
         # Selective download configuration (directory passed via 'paths' in _build_ydl_opts)
-        ydl_sync_opts = self._build_ydl_opts(dest_path, logger)
+        ydl_sync_opts = self._build_ydl_opts(dest_path, logger, yt_dlp=yt_dlp)
         ydl_sync_opts["noplaylist"] = False
         ydl_sync_opts["playlist_items"] = missing_indices_str
         ydl_sync_opts["outtmpl"] = "%(playlist_index)02d - %(title)s [%(id)s].%(ext)s"
@@ -1457,8 +1723,10 @@ class DownloadWorker(QThread):
         if self._is_cancelled:
             raise DownloadCancelled("Sync cancelled during download.")
 
-        skipped_count = len(logger.errors) - errors_before
+        new_errors = logger.errors[errors_before:]
+        skipped_count = len(new_errors)
         if skipped_count > 0 or ret != 0:
+            self._emit_cookie_hint_if_needed(new_errors)
             warn_msg = (
                 f"Playlist synced with {skipped_count} unavailable/skipped error(s) "
                 f"out of {len(missing_items)} missing track(s)."
@@ -1522,7 +1790,7 @@ class DownloadWorker(QThread):
                         except Exception as e:
                             self.logEmitted.emit("warning", f"[server] Copy failed, falling back to YouTube: {e}")
 
-        ydl_opts = self._build_ydl_opts(dest_path, logger)
+        ydl_opts = self._build_ydl_opts(dest_path, logger, yt_dlp=yt_dlp)
         if self.download_playlist and self.number_playlist:
             ydl_opts["outtmpl"] = "%(playlist_index&{:02d} - |)s%(title)s.%(ext)s"
         else:
@@ -1557,9 +1825,11 @@ class DownloadWorker(QThread):
             if self._is_cancelled:
                 raise DownloadCancelled("Cancelled during download.")
 
-            skipped_count = len(logger.errors) - errors_before
+            new_errors = logger.errors[errors_before:]
+            skipped_count = len(new_errors)
             if self.download_playlist:
                 if skipped_count > 0 or ret != 0:
+                    self._emit_cookie_hint_if_needed(new_errors)
                     warn_msg = (
                         f"Playlist finished with {skipped_count} unavailable/skipped error(s)."
                         if skipped_count > 0
@@ -1570,6 +1840,7 @@ class DownloadWorker(QThread):
                     self.downloadFinished.emit(True, warn_msg, final_file)
                     return
             elif ret != 0:
+                self._emit_cookie_hint_if_needed(new_errors)
                 raise RuntimeError(f"yt-dlp exited with non-zero return code: {ret}")
 
         final_file = self._last_filename or str(dest_path)
@@ -1603,6 +1874,7 @@ class DownloadWorker(QThread):
             elif isinstance(e, Exception):
                 err_msg = str(e)
                 self.logEmitted.emit("error", f"[error] {err_msg}")
+                self._emit_cookie_hint_if_needed([err_msg, *logger.errors])
                 self.downloadFinished.emit(False, f"Download failed: {err_msg}", "")
             else:
                 raise
@@ -1730,13 +2002,17 @@ class YtDownloaderWindow(QMainWindow):
         root_layout.addLayout(options_row)
 
         # -------------------------------------------------------------------
-        # Collapsible LAN Server Config Row (Ctrl+, — hidden by default)
+        # Collapsible Settings Drawer: LAN Server + Cookies (Ctrl+,)
         # -------------------------------------------------------------------
         self._server_expanded = False
         self.server_box = QWidget(root)
-        server_layout = QHBoxLayout(self.server_box)
-        server_layout.setContentsMargins(0, 0, 0, 0)
-        server_layout.setSpacing(8)
+        server_outer = QVBoxLayout(self.server_box)
+        server_outer.setContentsMargins(0, 0, 0, 0)
+        server_outer.setSpacing(6)
+
+        server_row = QHBoxLayout()
+        server_row.setContentsMargins(0, 0, 0, 0)
+        server_row.setSpacing(8)
 
         self.txt_server = QLineEdit(self.server_box)
         self.txt_server.setFixedHeight(32)
@@ -1752,8 +2028,32 @@ class YtDownloaderWindow(QMainWindow):
         self.txt_server_token.editingFinished.connect(self._save_server_config)
         self.txt_server_token.returnPressed.connect(self._save_server_config)
 
-        server_layout.addWidget(self.txt_server, 1)
-        server_layout.addWidget(self.txt_server_token, 0)
+        server_row.addWidget(self.txt_server, 1)
+        server_row.addWidget(self.txt_server_token, 0)
+        server_outer.addLayout(server_row)
+
+        cookies_row = QHBoxLayout()
+        cookies_row.setContentsMargins(0, 0, 0, 0)
+        cookies_row.setSpacing(8)
+
+        self.combo_cookies_browser = QComboBox(self.server_box)
+        self.combo_cookies_browser.setFixedHeight(32)
+        self.combo_cookies_browser.setFixedWidth(210)
+        self.combo_cookies_browser.setToolTip("Browser to read YouTube cookies from (prevents bot-check errors)")
+        for label, value in COOKIE_BROWSER_OPTIONS:
+            self.combo_cookies_browser.addItem(label, value)
+        self.combo_cookies_browser.currentIndexChanged.connect(self._on_cookies_browser_changed)
+
+        self.txt_cookies_file = QLineEdit(self.server_box)
+        self.txt_cookies_file.setFixedHeight(32)
+        self.txt_cookies_file.setPlaceholderText("cookies.txt path (optional, Ctrl+Shift+B to browse)")
+        self.txt_cookies_file.editingFinished.connect(self._save_server_config)
+        self.txt_cookies_file.returnPressed.connect(self._save_server_config)
+
+        cookies_row.addWidget(self.combo_cookies_browser, 0)
+        cookies_row.addWidget(self.txt_cookies_file, 1)
+        server_outer.addLayout(cookies_row)
+
         self.server_box.hide()
         root_layout.addWidget(self.server_box)
 
@@ -1851,6 +2151,8 @@ class YtDownloaderWindow(QMainWindow):
         self.chk_sync.setFont(font_ui)
         self.txt_server.setFont(font_ui)
         self.txt_server_token.setFont(font_ui)
+        self.combo_cookies_browser.setFont(font_ui)
+        self.txt_cookies_file.setFont(font_ui)
 
         self.lbl_meta_text.setFont(font_ui)
 
@@ -2013,10 +2315,26 @@ class YtDownloaderWindow(QMainWindow):
     # -----------------------------------------------------------------------
     # Persisted Last-Download State (Destination, URL/Playlist, Format)
     # -----------------------------------------------------------------------
+    def _selected_cookies_browser(self) -> str:
+        data = self.combo_cookies_browser.currentData()
+        return str(data) if isinstance(data, str) else "auto"
+
+    def _set_cookies_browser_value(self, value: str) -> None:
+        v = (value or "auto").strip().lower()
+        idx = self.combo_cookies_browser.findData(v)
+        if idx < 0:
+            # Allow custom specs like "firefox:Profile 1" by adding them on the fly
+            if parse_cookies_browser_spec(value) is not None:
+                self.combo_cookies_browser.addItem(f"Cookies: {value.strip()}", value.strip())
+                idx = self.combo_cookies_browser.count() - 1
+            else:
+                idx = 0
+        self.combo_cookies_browser.blockSignals(True)
+        self.combo_cookies_browser.setCurrentIndex(idx)
+        self.combo_cookies_browser.blockSignals(False)
+
     def _load_saved_state(self) -> None:
         state = load_app_state(self._config_path)
-        if not state:
-            return
 
         saved_dir = state.get("last_output_dir", "").strip()
         if saved_dir and Path(saved_dir).expanduser().exists():
@@ -2050,6 +2368,13 @@ class YtDownloaderWindow(QMainWindow):
         if saved_token:
             self.txt_server_token.setText(saved_token)
 
+        saved_browser = state.get("cookies_browser", "").strip() or os.environ.get("YTDLP_COOKIES_BROWSER", "").strip() or "auto"
+        self._set_cookies_browser_value(saved_browser)
+
+        saved_cookies_file = state.get("cookies_file", "").strip() or os.environ.get("YTDLP_COOKIES_FILE", "").strip()
+        if saved_cookies_file:
+            self.txt_cookies_file.setText(saved_cookies_file)
+
     def _save_last_download_state(self, url: str, output_dir: str, format_choice: str) -> None:
         state = {
             "last_output_dir": output_dir.strip(),
@@ -2057,31 +2382,50 @@ class YtDownloaderWindow(QMainWindow):
             "last_format": format_choice.strip(),
             "server_url": normalize_server_base_url(self.txt_server.text()),
             "server_token": self.txt_server_token.text().strip(),
+            "cookies_browser": self._selected_cookies_browser(),
+            "cookies_file": self.txt_cookies_file.text().strip(),
         }
         save_app_state(self._config_path, state)
 
-    def _save_server_config(self) -> None:
+    def _on_cookies_browser_changed(self, _idx: int) -> None:
+        self._save_server_config(source="cookies")
+
+    def _save_server_config(self, source: str = "all") -> None:
         normalized = normalize_server_base_url(self.txt_server.text())
         if self.txt_server.text().strip() != normalized:
             self.txt_server.blockSignals(True)
             self.txt_server.setText(normalized)
             self.txt_server.blockSignals(False)
+        cookies_browser = self._selected_cookies_browser()
+        cookies_file = self.txt_cookies_file.text().strip()
+
         existing = load_app_state(self._config_path)
         existing["server_url"] = normalized
         existing["server_token"] = self.txt_server_token.text().strip()
+        existing["cookies_browser"] = cookies_browser
+        existing["cookies_file"] = cookies_file
         save_app_state(self._config_path, existing)
-        if normalized:
-            self.show_transient_status(f"server set: {normalized}")
+
+        if source == "cookies":
+            if cookies_file:
+                self.show_transient_status(f"cookies file: {Path(cookies_file).name}")
+            else:
+                self.show_transient_status(f"cookies: {cookies_browser}")
+        elif normalized:
+            self.show_transient_status(f"settings saved · server: {normalized}")
+        elif cookies_file:
+            self.show_transient_status(f"settings saved · cookies: {Path(cookies_file).name}")
         else:
-            self.show_transient_status("server cleared (direct YouTube)")
+            self.show_transient_status(f"settings saved · cookies: {cookies_browser}")
 
     def toggle_server_config(self) -> None:
         self._server_expanded = not self._server_expanded
         self.server_box.setVisible(self._server_expanded)
+        self._adjust_window_height()
         if self._server_expanded:
             self.txt_server.setFocus()
             self.txt_server.selectAll()
-            self.show_transient_status("configure LAN server (Esc to close)")
+            self.show_transient_status("configure server & cookies (Esc to close)")
         else:
             self._save_server_config()
             self.txt_url.setFocus()
@@ -2173,6 +2517,23 @@ class YtDownloaderWindow(QMainWindow):
         if chosen:
             self.txt_path.setText(chosen)
 
+    def browse_cookies_file(self) -> None:
+        raw = self.txt_cookies_file.text().strip()
+        start_dir = str(Path(raw).expanduser().parent) if raw else str(Path.home())
+        chosen, _ = QFileDialog.getOpenFileName(
+            self,
+            "Select YouTube cookies.txt",
+            start_dir,
+            "Cookies Files (*.txt);;All Files (*)",
+        )
+        if chosen:
+            self.txt_cookies_file.setText(chosen)
+            if not self._server_expanded:
+                self._server_expanded = True
+                self.server_box.setVisible(True)
+                self._adjust_window_height()
+            self._save_server_config(source="cookies")
+
     def open_destination_folder(self) -> None:
         target = self._last_completed_target or self.txt_path.text().strip()
         path = Path(target).expanduser()
@@ -2192,6 +2553,9 @@ class YtDownloaderWindow(QMainWindow):
             return
         combo_view = self.combo_format.view()
         if combo_view is not None and combo_view.isVisible():
+            return
+        cookies_view = self.combo_cookies_browser.view()
+        if cookies_view is not None and cookies_view.isVisible():
             return
 
         if not self._validate_input_url():
@@ -2239,6 +2603,8 @@ class YtDownloaderWindow(QMainWindow):
             sync_mode=sync_mode,
             server_url=self.txt_server.text(),
             server_token=self.txt_server_token.text(),
+            cookies_browser=self._selected_cookies_browser(),
+            cookies_file=self.txt_cookies_file.text(),
             parent=self,
         )
         self._active_worker = worker
@@ -2328,11 +2694,13 @@ class YtDownloaderWindow(QMainWindow):
 
     def _adjust_window_height(self) -> None:
         target_h = 260
+        if self._server_expanded:
+            target_h += 76
         if self._help_expanded:
             target_h += 130
         if self._logs_expanded:
             target_h += 230
-        if self.height() < target_h or not (self._help_expanded or self._logs_expanded):
+        if self.height() < target_h or not (self._help_expanded or self._logs_expanded or self._server_expanded):
             self.resize(self.width(), target_h)
 
     def _append_console_log(self, level: str, msg: str) -> None:
@@ -2374,6 +2742,7 @@ class YtDownloaderWindow(QMainWindow):
         bind("Escape", self._handle_escape)
 
         bind("Ctrl+B", self.browse_destination)
+        bind("Ctrl+Shift+B", self.browse_cookies_file)
         bind("Ctrl+O", self.open_destination_folder)
         bind("Ctrl+L", self.toggle_console_expanded)
         bind("Ctrl+K", self.clear_console_logs)
@@ -2388,13 +2757,20 @@ class YtDownloaderWindow(QMainWindow):
 
     def keyPressEvent(self, a0: QKeyEvent | None) -> None:
         if a0 is not None and a0.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-            if self.txt_server.hasFocus() or self.txt_server_token.hasFocus():
+            if (
+                self.txt_server.hasFocus()
+                or self.txt_server_token.hasFocus()
+                or self.txt_cookies_file.hasFocus()
+            ):
                 if self._server_expanded:
                     self.toggle_server_config()
                 a0.accept()
                 return
             combo_view = self.combo_format.view()
-            if combo_view is None or not combo_view.isVisible():
+            cookies_view = self.combo_cookies_browser.view()
+            if (combo_view is None or not combo_view.isVisible()) and (
+                cookies_view is None or not cookies_view.isVisible()
+            ):
                 self.start_download()
                 a0.accept()
                 return
