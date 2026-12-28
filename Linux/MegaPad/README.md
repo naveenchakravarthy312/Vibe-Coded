@@ -57,8 +57,8 @@ QUICK INSERTS
 
 WINDOW & EXIT
   Alt + Left Click Drag   Move window from anywhere on canvas
-  Escape                  Context-aware cancel (closes search/prompt, or prompts exit)
-  Ctrl + Q                Fast Quit (prompts if unsaved changes, wipes memory on exit)
+  Escape                  Context-aware cancel (closes search/prompt, or exits immediately)
+  Ctrl + Q                Fast Quit (exits immediately without saving prompt, wipes memory)
 
 --------------------------------------------------------------------------------
 HOW MEGAPAD HANDLES 10 MILLION WORDS WITHOUT HIGH RAM

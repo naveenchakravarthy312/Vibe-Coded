@@ -1052,10 +1052,8 @@ class EphemeralPadWindow(QMainWindow):
         self._suppress_find_recompute: bool = False
         self._has_closed: bool = False
 
-        # Inline Save Note & Discard prompt state
+        # Inline Save Note prompt state
         self._show_save_prompt: bool = False
-        self._show_discard_prompt: bool = False
-        self._pending_discard_action: Any = None
 
         # Lazily constructed secondary panels & inline bars
         self._find_bar: QWidget | None = None
@@ -1067,8 +1065,6 @@ class EphemeralPadWindow(QMainWindow):
         self._save_bar: QWidget | None = None
         self._lbl_save_key: QLabel | None = None
         self._save_title_input: QLineEdit | None = None
-        self._discard_bar: QWidget | None = None
-        self._discard_lbl: QLabel | None = None
         self._library_view: SavedNotesView | None = None
         self._help_view: ShortcutsHelpView | None = None
 
@@ -1137,9 +1133,7 @@ class EphemeralPadWindow(QMainWindow):
 
         self.editor = EphemeralEditor(self.editor_page)
         self.editor.textChanged.connect(self._on_editor_text_changed)
-        self.editor.fileDropped.connect(
-            lambda p: self._request_discard_confirm(lambda pp=Path(p): self.load_file_from_path(pp))
-        )
+        self.editor.fileDropped.connect(lambda p: self.load_file_from_path(Path(p)))
         self._ed_layout.addWidget(self.editor, 1)
 
         # Whisper-quiet bottom-right metadata counter (#585858)
@@ -1235,57 +1229,6 @@ class EphemeralPadWindow(QMainWindow):
             self._ed_layout.addWidget(self._save_bar)
         return self._save_bar
 
-    def _ensure_discard_bar(self) -> QWidget:
-        if self._discard_bar is None:
-            self._discard_bar = QWidget(self.editor_page)
-            self._discard_bar.setVisible(False)
-            disc_layout = QHBoxLayout(self._discard_bar)
-            disc_layout.setContentsMargins(PADDING_PX, 4, PADDING_PX, 10)
-            disc_layout.setSpacing(8)
-            self._discard_lbl = QLabel(
-                "unsaved file changes · enter save · ctrl+d discard · esc cancel",
-                self._discard_bar,
-            )
-            self._discard_lbl.setFont(self._meta_font)
-            disc_layout.addWidget(self._discard_lbl, 1)
-            self._ed_layout.addWidget(self._discard_bar)
-        return self._discard_bar
-
-    def _request_discard_confirm(self, action: Any) -> None:
-        if not (
-            self._is_modified
-            and (self._active_file_path is not None or self._editor_mode or not self._owns_draft)
-        ):
-            action()
-            return
-        if self._show_find_bar:
-            self.toggle_find_bar()
-        if self._show_save_prompt:
-            self._close_save_prompt()
-        self._pending_discard_action = action
-        self._show_discard_prompt = True
-        bar = self._ensure_discard_bar()
-        target_name = (
-            self._active_file_path.name
-            if self._active_file_path is not None
-            else (self._active_note_title or "unsaved buffer")
-        )
-        if self._discard_lbl is not None:
-            self._discard_lbl.setText(
-                f"unsaved changes in {target_name} · enter save · ctrl+d discard · esc cancel"
-            )
-        bar.setVisible(True)
-        self.setFocus()
-        self._position_word_count()
-
-    def _close_discard_prompt(self) -> None:
-        self._show_discard_prompt = False
-        self._pending_discard_action = None
-        if self._discard_bar is not None:
-            self._discard_bar.setVisible(False)
-        self.editor.setFocus()
-        self._position_word_count()
-
     def _ensure_library_view(self) -> SavedNotesView:
         if self._library_view is None:
             load_bundled_fonts(is_monospace=self._is_monospace, load_all=True)
@@ -1374,7 +1317,6 @@ class EphemeralPadWindow(QMainWindow):
             self._replace_input,
             self._lbl_save_key,
             self._save_title_input,
-            self._discard_lbl,
         ):
             if w is not None:
                 w.setFont(self._meta_font)
@@ -1468,22 +1410,19 @@ class EphemeralPadWindow(QMainWindow):
     # File Open & Save (.txt / .md) + Saved Notes Library Operations
     # -----------------------------------------------------------------------
     def open_file_dialog(self) -> None:
-        def _do_open() -> None:
-            start_dir = (
-                str(self._active_file_path.parent)
-                if self._active_file_path is not None
-                else str(Path.home())
-            )
-            file_path, _ = QFileDialog.getOpenFileName(
-                self,
-                "Open Text or Markdown File",
-                start_dir,
-                "Text & Markdown Files (*.txt *.md *.markdown);;All Files (*)",
-            )
-            if file_path:
-                self.load_file_from_path(Path(file_path))
-
-        self._request_discard_confirm(_do_open)
+        start_dir = (
+            str(self._active_file_path.parent)
+            if self._active_file_path is not None
+            else str(Path.home())
+        )
+        file_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Open Text or Markdown File",
+            start_dir,
+            "Text & Markdown Files (*.txt *.md *.markdown);;All Files (*)",
+        )
+        if file_path:
+            self.load_file_from_path(Path(file_path))
 
     def _init_new_file_path(self, path: Path) -> None:
         """Bind a not-yet-existing file path cleanly without creating it until Ctrl+S."""
@@ -1652,11 +1591,10 @@ class EphemeralPadWindow(QMainWindow):
         self.save_title_input.setFocus()
         self._position_word_count()
 
-    def _close_save_prompt(self, clear_pending: bool = True) -> None:
+    def _close_save_prompt(self) -> None:
         self._show_save_prompt = False
-        if clear_pending:
-            self._pending_discard_action = None
-        self.save_bar.setVisible(False)
+        if self._save_bar is not None:
+            self._save_bar.setVisible(False)
         self.editor.setFocus()
         self._position_word_count()
 
@@ -1676,13 +1614,9 @@ class EphemeralPadWindow(QMainWindow):
         self._active_note_title = final_title
         self._is_modified = False
         self._save_draft_state()
-        action = self._pending_discard_action
-        self._pending_discard_action = None
         if self._show_save_prompt:
-            self._close_save_prompt(clear_pending=False)
+            self._close_save_prompt()
         self.show_status(f"saved {final_title.lower()}")
-        if action is not None:
-            action()
 
     def toggle_saved_notes_view(self) -> None:
         if self._library_view is not None and self.stack.currentWidget() is self._library_view:
@@ -1705,8 +1639,8 @@ class EphemeralPadWindow(QMainWindow):
         self._update_word_count()
 
     def _on_note_selected_from_library(self, note: SavedNote) -> None:
+        self.load_saved_note(note)
         self._return_to_editor()
-        self._request_discard_confirm(lambda n=note: self.load_saved_note(n))
 
     def load_saved_note(self, note: SavedNote) -> None:
         self._suppress_modified = True
@@ -1745,23 +1679,20 @@ class EphemeralPadWindow(QMainWindow):
         return False
 
     def new_scratchpad(self) -> None:
-        def _do_new() -> None:
-            self._suppress_modified = True
-            self.editor.clear()
-            doc = self.editor.document()
-            if doc is not None:
-                doc.clearUndoRedoStacks()
-            self._suppress_modified = False
+        self._suppress_modified = True
+        self.editor.clear()
+        doc = self.editor.document()
+        if doc is not None:
+            doc.clearUndoRedoStacks()
+        self._suppress_modified = False
 
-            self._active_note_id = None
-            self._active_note_title = "Untitled"
-            self._active_file_path = None
-            self._is_modified = False
-            self._save_draft_state()
-            self._return_to_editor()
-            self.show_status("new pad")
-
-        self._request_discard_confirm(_do_new)
+        self._active_note_id = None
+        self._active_note_title = "Untitled"
+        self._active_file_path = None
+        self._is_modified = False
+        self._save_draft_state()
+        self._return_to_editor()
+        self.show_status("new pad")
 
     def wipe_scratchpad_with_undo(self) -> None:
         cursor = self.editor.textCursor()
@@ -2055,7 +1986,7 @@ class EphemeralPadWindow(QMainWindow):
                 shortcut.activated.connect(callback)
 
     def _setup_shortcuts(self) -> None:
-        # Escape & Ctrl+Q: close active overlay/bar first, else quit (with unsaved guard)
+        # Escape & Ctrl+Q: close active overlay/bar first, else instant quit
         self._bind_shortcuts([QKeySequence(Qt.Key.Key_Escape)], self._handle_escape)
         self._bind_shortcuts([QKeySequence("Ctrl+Q")], self.instant_quit)
 
@@ -2123,18 +2054,9 @@ class EphemeralPadWindow(QMainWindow):
             self.toggle_help_view,
         )
 
-    def _needs_discard_confirm(self) -> bool:
-        return bool(
-            self._is_modified
-            and (self._active_file_path is not None or self._editor_mode or not self._owns_draft)
-        )
-
     def _handle_escape(self) -> None:
         if self.stack.currentWidget() is not self.editor_page:
             self._return_to_editor()
-            return
-        if self._show_discard_prompt:
-            self._close_discard_prompt()
             return
         if self._show_save_prompt:
             self._close_save_prompt()
@@ -2142,10 +2064,7 @@ class EphemeralPadWindow(QMainWindow):
         if self._show_find_bar:
             self.toggle_find_bar()
             return
-        if self._needs_discard_confirm():
-            self._request_discard_confirm(self._force_close)
-            return
-        self._force_close()
+        self.instant_quit()
 
     def toggle_frameless(self) -> None:
         """Toggle between standard window decorations and frameless mode."""
@@ -2177,45 +2096,10 @@ class EphemeralPadWindow(QMainWindow):
 
     def eventFilter(self, a0: Any, a1: Any) -> bool:
         watched, event = a0, a1
-        # Handle inline Find & Replace, Save, and Discard prompts keyboard actions
+        # Handle inline Find & Replace and Save prompt keyboard actions
         if event.type() == QEvent.Type.KeyPress:
             key = event.key()
             mods = event.modifiers()
-
-            if self._show_discard_prompt:
-                if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-                    if self._active_file_path is None and self._active_note_id is None:
-                        if self._editor_mode:
-                            self.save_to_file_dialog()
-                            if not self._is_modified:
-                                action = self._pending_discard_action
-                                self._close_discard_prompt()
-                                if action is not None:
-                                    action()
-                        else:
-                            # Hide discard bar while keeping _pending_discard_action so save_current_note() executes it
-                            self._show_discard_prompt = False
-                            if self._discard_bar is not None:
-                                self._discard_bar.setVisible(False)
-                            self._open_save_prompt()
-                    else:
-                        self._handle_ctrl_s()
-                        if not self._is_modified:
-                            action = self._pending_discard_action
-                            self._close_discard_prompt()
-                            if action is not None:
-                                action()
-                    return True
-                if (mods & Qt.KeyboardModifier.ControlModifier) and key == Qt.Key.Key_D:
-                    action = self._pending_discard_action
-                    self._is_modified = False
-                    self._close_discard_prompt()
-                    if action is not None:
-                        action()
-                    return True
-                if key == Qt.Key.Key_Escape:
-                    self._close_discard_prompt()
-                    return True
 
             if self._find_input is not None and watched is self._find_input:
                 if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
@@ -2313,7 +2197,7 @@ class EphemeralPadWindow(QMainWindow):
             self._on_closed = None
             cb()
 
-    def _force_close(self) -> None:
+    def instant_quit(self) -> None:
         self._finalize_close()
         self.close()
         if self._daemon_mode:
@@ -2321,18 +2205,8 @@ class EphemeralPadWindow(QMainWindow):
         else:
             QApplication.quit()
 
-    def instant_quit(self) -> None:
-        if self._needs_discard_confirm():
-            self._request_discard_confirm(self._force_close)
-            return
-        self._force_close()
-
     def closeEvent(self, a0: Any) -> None:
         event = a0
-        if not self._has_closed and self._needs_discard_confirm():
-            event.ignore()
-            self._request_discard_confirm(self._force_close)
-            return
         self._finalize_close()
         event.accept()
         if self._daemon_mode:

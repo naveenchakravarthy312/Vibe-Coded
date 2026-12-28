@@ -944,12 +944,9 @@ class MegaPadWindow(QMainWindow):
         bind("F11", self.toggle_frameless)
         bind("Ctrl+Shift+F", self.toggle_frameless)
         bind("Escape", self._handle_escape)
-        bind("Ctrl+Q", self._request_quit)
+        bind("Ctrl+Q", self.instant_quit)
 
     def _request_quit(self) -> None:
-        if self._is_modified:
-            self._confirm_discard_changes(self.instant_quit)
-            return
         self.instant_quit()
 
     def _handle_escape(self) -> None:
@@ -963,9 +960,6 @@ class MegaPadWindow(QMainWindow):
             self.find_bar.hide()
             self._position_status_label()
             self.editor.setFocus()
-            return
-        if self._is_modified:
-            self._confirm_discard_changes(self.instant_quit)
             return
         self.instant_quit()
 
@@ -1097,11 +1091,6 @@ class MegaPadWindow(QMainWindow):
         QApplication.quit()
 
     def closeEvent(self, a0: Any) -> None:
-        if not self._force_quitting and self._is_modified:
-            if not self.prompt_bar.isVisible():
-                self._confirm_discard_changes(self.instant_quit)
-            a0.ignore()
-            return
         self._debounce_timer.stop()
         self.worker.stop()
         self._suppress_text_changed = True
