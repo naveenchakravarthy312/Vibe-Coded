@@ -12,10 +12,13 @@ The repository emphasizes minimalist interfaces, keyboard-first workflows, local
 | --- | --- |
 | [`deskterm`](Android/deskterm) | SSH terminal client with host and snippet management, an ANSI terminal parser, Room storage, themes, and a keyboard accessory bar. |
 | [`fx-991de-x`](Android/fx-991de-x) | Casio ClassWiz-inspired scientific calculator with natural math rendering, specialized modes, statistics, and symbolic evaluation. |
+| [`music-player`](Android/music-player) | Zero-chrome, zero-cover-art offline music player with a hideable 4-column playlist table, saved playlists, `.m3u8` export/import, background `MediaSession` controls, and hardware keyboard shortcuts. |
 | [`omnicalc`](Android/omnicalc) | Calculator and unit converter with calculation history, Room persistence, and customizable themes. |
 | [`rally-timer`](Android/rally-timer) | WRC 7 stage timing app with sticky sessions, leaderboards, JSON/CSV export, and zero-touch LAN PC Auto-Sync receiver (pairs with [`Cross-Platform/Rally-Sync`](Cross-Platform/Rally-Sync)). |
 | [`scratchpad`](Android/scratchpad) | Distraction-free text editor with find/replace, saved notes, keyboard checklists, themes, Room storage, and file import/export. |
 | [`vibehabits`](Android/vibehabits) | Habit tracker with streaks, completion history, habit details, themes, Room storage, and JSON export/import. |
+| [`vibestore`](Android/vibestore) | Zero-chrome Android micro-store for installing and updating Vibe-Coded APKs via PackageInstaller or Shizuku. |
+| [`yt-downloader`](Android/yt-downloader) | LAN server-first YouTube / playlist downloader and auto-sync companion for Android. |
 
 All Android apps are Jetpack Compose projects with Gradle wrapper files and built APK artifacts in their project directories.
 
