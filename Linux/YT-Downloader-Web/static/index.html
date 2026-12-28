@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#121316" />
+  <title>YT-Downloader</title>
+  <link rel="icon" type="image/png" href="/static/icon.png" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Top Hairline Navigation Bar -->
+    <header class="topbar">
+      <nav class="tabs" role="tablist" aria-label="Views">
+        <button id="tab-download" class="tab active" type="button" role="tab" aria-selected="true" data-tab="download">
+          Download
+        </button>
+        <button id="tab-manage" class="tab" type="button" role="tab" aria-selected="false" data-tab="manage">
+          Manage <span id="manage-count" class="tab-count hidden"></span>
+        </button>
+      </nav>
+      <div class="topbar-meta">
+        <span id="server-info" class="meta-item"></span>
+        <span id="conn-label" class="meta-item meta-conn">connecting</span>
+        <button id="btn-help" type="button" class="btn-link" title="Keyboard shortcuts (F1)">?</button>
+      </div>
+    </header>
+
+    <!-- Non-intrusive FFmpeg warning strip (only shown if missing) -->
+    <div id="ffmpeg-warn" class="banner-warn hidden" role="status"></div>
+
+    <!-- Active Sync Strip (visible on Manage tab while a download/sync runs) -->
+    <div id="active-strip" class="active-strip hidden">
+      <div class="active-strip-info">
+        <span id="strip-status" class="strip-status">Syncing…</span>
+        <span id="strip-percent" class="strip-percent">0.0%</span>
+      </div>
+      <div class="active-strip-actions">
+        <button id="btn-strip-view" type="button" class="btn btn-xs">Logs</button>
+        <button id="btn-strip-cancel" type="button" class="btn btn-danger btn-xs">Cancel</button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: DOWNLOADER                                                   -->
+    <!-- =================================================================== -->
+    <section id="view-download" class="workspace view-download" role="tabpanel">
+      <!-- Left / Top Control Pane -->
+      <div class="pane pane-controls">
+        <div class="field">
+          <label class="field-label" for="url-input">URL</label>
+          <div class="field-row">
+            <input
+              id="url-input"
+              type="url"
+              inputmode="url"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="https://music.youtube.com/playlist?list=..."
+            />
+            <button id="btn-paste" type="button" class="btn">Paste</button>
+          </div>
+          <div id="url-error" class="field-error hidden" role="alert"></div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="path-input">Destination</label>
+          <div class="field-row">
+            <input
+              id="path-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="btn-browse" type="button" class="btn" title="Browse server folders (Ctrl+B)">Browse</button>
+            <button id="btn-files" type="button" class="btn" title="View files in folder (Ctrl+O)">Files</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="format-select">Format</label>
+          <select id="format-select"></select>
+        </div>
+
+        <div class="checks-row">
+          <label class="chk">
+            <input id="chk-playlist" type="checkbox" checked />
+            <span>Playlist</span>
+          </label>
+          <label class="chk" id="lbl-numbering">
+            <input id="chk-numbering" type="checkbox" checked disabled />
+            <span>Number tracks</span>
+          </label>
+          <label class="chk">
+            <input id="chk-sync" type="checkbox" checked />
+            <span>Sync</span>
+          </label>
+        </div>
+
+        <div class="primary-actions">
+          <button id="btn-action" type="button" class="btn btn-primary btn-grow">Download</button>
+          <button id="btn-watch-current" type="button" class="btn" title="Add this URL and folder to Managed Playlists">
+            + Watch
+          </button>
+          <button id="btn-logs-mobile" type="button" class="btn mobile-only" title="Toggle output logs (Ctrl+L)">
+            Logs
+          </button>
+        </div>
+
+        <!-- Transfer Status -->
+        <div class="status-block" aria-live="polite">
+          <div id="meta-strip" class="meta-title hidden"></div>
+          <div class="progress-head">
+            <span id="status-text" class="status-text">Idle</span>
+            <span id="progress-percent" class="percent-text">0.0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <div id="progress-metrics" class="metrics-line"></div>
+        </div>
+      </div>
+
+      <!-- Right / Bottom Output Log Pane -->
+      <div id="pane-logs" class="pane pane-logs">
+        <div class="pane-head">
+          <span class="pane-title">Output <span id="console-count" class="pane-sub">0 lines</span></span>
+          <div class="pane-head-actions">
+            <label class="chk chk-sm">
+              <input id="chk-autoscroll" type="checkbox" checked />
+              <span>Follow</span>
+            </label>
+            <button id="btn-clear-logs" type="button" class="btn-link" title="Clear logs (Ctrl+K)">Clear</button>
+          </div>
+        </div>
+        <div id="console" class="console" role="log"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: MANAGEMENT & AUTO-SYNC                                       -->
+    <!-- =================================================================== -->
+    <section id="view-manage" class="workspace view-manage hidden" role="tabpanel">
+      <!-- Left / Top: Auto-Sync & Server Defaults -->
+      <div class="pane pane-settings">
+        <div class="pane-head">
+          <span class="pane-title">Auto-Sync Schedule</span>
+          <span id="sched-status" class="pane-sub">Paused</span>
+        </div>
+
+        <div class="pane-body">
+          <label class="chk chk-block">
+            <input id="set-auto-sync" type="checkbox" />
+            <span>Keep enabled playlists updated automatically</span>
+          </label>
+
+          <div class="field">
+            <label class="field-label" for="set-interval">Check interval (minutes)</label>
+            <div class="interval-row">
+              <input id="set-interval" type="number" min="5" max="10080" step="5" value="60" />
+              <div class="preset-group" aria-label="Interval presets">
+                <button type="button" class="btn btn-xs preset-btn" data-mins="15">15m</button>
+                <button type="button" class="btn btn-xs preset-btn" data-mins="60">1h</button>
+                <button type="button" class="btn btn-xs preset-btn" data-mins="360">6h</button>
+                <button type="button" class="btn btn-xs preset-btn" data-mins="1440">24h</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="set-default-format">Default format</label>
+            <select id="set-default-format"></select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="set-default-dir">Default base folder</label>
+            <div class="field-row">
+              <input id="set-default-dir" type="text" autocomplete="off" spellcheck="false" />
+              <button id="btn-set-dir-browse" type="button" class="btn">Browse</button>
+            </div>
+          </div>
+
+          <div id="settings-msg" class="field-msg hidden" role="status"></div>
+
+          <div class="settings-actions">
+            <button id="btn-save-settings" type="button" class="btn btn-primary">Save Settings</button>
+            <button id="btn-sync-all" type="button" class="btn">Sync All Now</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right / Bottom: Watched Playlists -->
+      <div class="pane pane-playlists">
+        <div class="pane-head">
+          <span class="pane-title">Watched Playlists <span id="pl-total" class="pane-sub">0</span></span>
+          <div class="pane-head-actions">
+            <button id="btn-pl-toggle-form" type="button" class="btn btn-xs">+ Add Playlist</button>
+          </div>
+        </div>
+
+        <!-- Inline Add / Edit Playlist Form -->
+        <div id="pl-form" class="pl-form hidden">
+          <div class="pl-form-head">
+            <span id="pl-form-title" class="field-label">Add Playlist</span>
+            <button id="btn-pl-fill-current" type="button" class="btn-link">Use current Downloader fields</button>
+          </div>
+          <input id="pl-edit-id" type="hidden" value="" />
+          <div class="pl-form-grid">
+            <div class="field">
+              <label class="field-label" for="pl-name">Name (optional)</label>
+              <input id="pl-name" type="text" placeholder="Offline" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="pl-format">Format</label>
+              <select id="pl-format"></select>
+            </div>
+            <div class="field span-2">
+              <label class="field-label" for="pl-url">Playlist URL</label>
+              <input id="pl-url" type="url" inputmode="url" placeholder="https://music.youtube.com/playlist?list=..." autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="field span-2">
+              <label class="field-label" for="pl-dir">Destination folder</label>
+              <div class="field-row">
+                <input id="pl-dir" type="text" autocomplete="off" spellcheck="false" />
+                <button id="btn-pl-dir-browse" type="button" class="btn">Browse</button>
+              </div>
+            </div>
+          </div>
+          <div class="checks-row">
+            <label class="chk">
+              <input id="pl-prune" type="checkbox" checked />
+              <span>Remove unlisted local files</span>
+            </label>
+            <label class="chk">
+              <input id="pl-enabled" type="checkbox" checked />
+              <span>Included in auto-sync</span>
+            </label>
+          </div>
+          <div id="pl-form-error" class="field-error hidden" role="alert"></div>
+          <div class="pl-form-actions">
+            <button id="btn-pl-save" type="button" class="btn btn-primary">Save Playlist</button>
+            <button id="btn-pl-cancel" type="button" class="btn">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Playlist Items List -->
+        <div id="pl-list" class="pl-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Server Folder Browser Modal -->
+  <div id="modal-browse" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="browse-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="browse-title" class="pane-title">Server Folders</span>
+        <button id="btn-browse-close" type="button" class="btn-link">Close</button>
+      </div>
+      <div class="modal-path-bar">
+        <button id="btn-browse-up" type="button" class="btn btn-xs" title="Parent directory">..</button>
+        <span id="browse-current-path" class="path-crumb"></span>
+      </div>
+      <div class="field-row">
+        <input id="mkdir-input" type="text" placeholder="New subfolder name…" autocomplete="off" spellcheck="false" />
+        <button id="btn-mkdir" type="button" class="btn">Create</button>
+      </div>
+      <div id="browse-error" class="field-error hidden"></div>
+      <div id="browse-list" class="item-list"></div>
+      <div class="modal-foot">
+        <button id="btn-browse-select" type="button" class="btn btn-primary">Use This Folder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Destination Media Files Modal -->
+  <div id="modal-files" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="files-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-head">
+        <span id="files-title" class="pane-title">Destination Files</span>
+        <div class="pane-head-actions">
+          <button id="btn-files-refresh" type="button" class="btn-link">Refresh</button>
+          <button id="btn-files-close" type="button" class="btn-link">Close</button>
+        </div>
+      </div>
+      <div id="files-path" class="path-crumb"></div>
+      <div id="files-error" class="field-error hidden"></div>
+      <div id="files-list" class="item-list"></div>
+    </div>
+  </div>
+
+  <!-- Shortcuts Modal (F1) -->
+  <div id="modal-help" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <span id="help-title" class="pane-title">Shortcuts</span>
+        <button id="btn-help-close" type="button" class="btn-link">Close</button>
+      </div>
+      <pre class="shortcuts-pre">Enter    Start download
+Esc      Close modal / cancel
+Ctrl+B   Browse server folders
+Ctrl+O   View folder files
+Ctrl+L   Toggle output logs (mobile)
+Ctrl+K   Clear output logs
+Ctrl+P   Toggle playlist
+Ctrl+N   Toggle track numbers
+Ctrl+S   Toggle sync mode
+1 / 2    Switch tabs (when not typing)
+F1       Toggle shortcuts</pre>
+    </div>
+  </div>
+
+  <!-- Optional Auth Token Modal -->
+  <div id="modal-auth" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <span id="auth-title" class="pane-title">Server Token</span>
+      </div>
+      <p class="modal-note">Enter the access token configured on this server.</p>
+      <input id="auth-token-input" type="password" placeholder="Token…" autocomplete="current-password" />
+      <div id="auth-error" class="field-error hidden"></div>
+      <div class="modal-foot">
+        <button id="btn-auth-submit" type="button" class="btn btn-primary">Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

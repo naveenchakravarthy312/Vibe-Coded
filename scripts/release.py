@@ -171,6 +171,15 @@ RECIPES: dict[str, BuildRecipe] = {
         icon_rel="icon.png",
         depends=("python3", "python3-pyqt6", "yt-dlp", "ffmpeg"),
     ),
+    "yt-downloader-web-linux": BuildRecipe(
+        entry_id="yt-downloader-web-linux",
+        entrypoint="server.py",
+        bin_name="vibe-yt-downloader-web",
+        desktop_wm_class="YT-Downloader Web",
+        desktop_categories="AudioVideo;Network;",
+        icon_rel="static/icon.png",
+        depends=("python3", "yt-dlp", "ffmpeg"),
+    ),
     "vibestore-linux": BuildRecipe(
         entry_id="vibestore-linux",
         entrypoint="vibestore.py",
@@ -540,7 +549,7 @@ def build_linux_deb(entry: dict[str, Any], out_dir: Path) -> Path:
                 continue
             if item.is_file():
                 shutil.copy2(item, opt_app / item.name)
-            elif item.is_dir() and item.name in ("fonts", "core", "ui"):
+            elif item.is_dir() and item.name in ("fonts", "core", "ui", "static"):
                 shutil.copytree(item, opt_app / item.name)
 
         if recipe.bundle_fonts:

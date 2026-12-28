@@ -1,0 +1,20 @@
+[Unit]
+Description=YT-Downloader Headless LAN Web Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Replace YOUR_USER with the Linux user that owns your media directory
+User=YOUR_USER
+WorkingDirectory=/opt/yt-downloader-web
+ExecStart=/usr/bin/python3 /opt/yt-downloader-web/server.py --host 0.0.0.0 --port 8080
+Environment=YTDLP_WEB_DIR=/srv/media/Music
+# Optional: confine browsing/downloads to a single tree and require a LAN token
+# Environment=YTDLP_WEB_ROOT=/srv/media
+# Environment=YTDLP_WEB_TOKEN=change-me
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
