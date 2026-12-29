@@ -95,6 +95,8 @@ import com.vibecoding.musicplayer.data.PlayerPreferences
 import com.vibecoding.musicplayer.data.RepeatMode
 import com.vibecoding.musicplayer.data.SavedPlaylist
 import com.vibecoding.musicplayer.data.Track
+import com.vibecoding.musicplayer.handoff.HandoffDecider
+import com.vibecoding.musicplayer.handoff.RemotePlaybackState
 import com.vibecoding.musicplayer.ui.theme.JetBrainsMono
 import com.vibecoding.musicplayer.ui.theme.LocalPlayerPalette
 import com.vibecoding.musicplayer.ui.theme.RobotoSans
@@ -149,6 +151,15 @@ fun MusicPlayerApp(
                 onTogglePlaylist = { viewModel.togglePlaylistVisible() },
                 onOpenSettings = { viewModel.openSheet(ActiveSheet.SETTINGS) },
             )
+
+            val remotePb = state.remotePlayback
+            if (state.showHandoffBanner && remotePb != null) {
+                HandoffWhisperBar(
+                    remote = remotePb,
+                    onContinue = { viewModel.continueFromHandoff() },
+                    onDismiss = { viewModel.dismissHandoffBanner() },
+                )
+            }
 
             if (!hasTracks) {
                 Box(
@@ -355,11 +366,15 @@ fun MusicPlayerApp(
             ) {
                 AppearanceSettingsSheet(
                     prefs = state.prefs,
+                    handoffConnected = state.handoffConnected,
                     onSelectTheme = { viewModel.setThemeMode(it) },
                     onToggleMono = { viewModel.toggleMonospace() },
                     onAdjustFont = { viewModel.adjustFontSize(it) },
                     onResetFont = { viewModel.resetFontSize() },
                     onTogglePlaylist = { viewModel.togglePlaylistVisible() },
+                    onSaveHandoff = { url, tok, name ->
+                        viewModel.saveHandoffConfig(url, tok, name)
+                    },
                 )
             }
         }
@@ -1504,19 +1519,82 @@ private fun SheetActionRow(
     }
 }
 
+@Composable
+private fun HandoffWhisperBar(
+    remote: RemotePlaybackState,
+    onContinue: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val palette = LocalPlayerPalette.current
+    val dev = remote.deviceName.ifBlank { "other device" }
+    val title = remote.trackTitle.ifBlank { remote.trackName.ifBlank { "track" } }
+    val pos = HandoffDecider.formatTime(remote.positionSec)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(palette.selBg)
+            .clickable(onClick = onContinue)
+            .padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "continue from $dev · $pos",
+                fontFamily = JetBrainsMono,
+                fontSize = 11.sp,
+                color = palette.selFg,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = title,
+                fontFamily = RobotoSans,
+                fontSize = 12.5.sp,
+                color = palette.selFg.copy(alpha = 0.82f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .clickable(onClick = onDismiss),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Close,
+                contentDescription = "Dismiss handoff",
+                tint = palette.selFg.copy(alpha = 0.75f),
+                modifier = Modifier.size(16.dp),
+            )
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
-// Sheet 4: Appearance & Keyboard Shortcuts
+// Sheet 4: Appearance, Cross-Device Handoff & Keyboard Shortcuts
 // ---------------------------------------------------------------------------
 @Composable
 private fun AppearanceSettingsSheet(
     prefs: PlayerPreferences,
+    handoffConnected: Boolean,
     onSelectTheme: (AppThemeMode) -> Unit,
     onToggleMono: () -> Unit,
     onAdjustFont: (Int) -> Unit,
     onResetFont: () -> Unit,
     onTogglePlaylist: () -> Unit,
+    onSaveHandoff: (serverUrl: String, token: String, deviceName: String) -> Unit,
 ) {
     val palette = LocalPlayerPalette.current
+    var srvUrl by remember(prefs.handoffServerUrl) { mutableStateOf(prefs.handoffServerUrl) }
+    var srvToken by remember(prefs.handoffServerToken) { mutableStateOf(prefs.handoffServerToken) }
+    var devName by remember(prefs.handoffDeviceName) { mutableStateOf(prefs.handoffDeviceName) }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1632,6 +1710,78 @@ private fun AppearanceSettingsSheet(
             color = palette.border,
         )
 
+        // Cross-Device Handoff (LAN server, offline-first)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = "cross-device handoff",
+                fontFamily = JetBrainsMono,
+                fontSize = 12.sp,
+                color = palette.meta,
+            )
+            val statusText = when {
+                prefs.handoffServerUrl.isBlank() -> "off"
+                handoffConnected -> "online"
+                else -> "offline"
+            }
+            Text(
+                text = statusText,
+                fontFamily = JetBrainsMono,
+                fontSize = 11.sp,
+                color = if (handoffConnected) palette.fg else palette.meta,
+            )
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+
+        MinimalSettingInput(
+            value = srvUrl,
+            onValueChange = { srvUrl = it },
+            placeholder = "http://192.168.2.66:8082",
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        MinimalSettingInput(
+            value = srvToken,
+            onValueChange = { srvToken = it },
+            placeholder = "access token (optional)",
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        MinimalSettingInput(
+            value = devName,
+            onValueChange = { devName = it },
+            placeholder = "device name",
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SegmentedChip(
+                label = "Save",
+                selected = true,
+                onClick = { onSaveHandoff(srvUrl, srvToken, devName) },
+            )
+            if (prefs.handoffServerUrl.isNotBlank()) {
+                SegmentedChip(
+                    label = "Disable",
+                    selected = false,
+                    onClick = {
+                        srvUrl = ""
+                        srvToken = ""
+                        onSaveHandoff("", "", devName)
+                    },
+                )
+            }
+        }
+
+        HorizontalDivider(
+            modifier = Modifier.padding(vertical = 18.dp),
+            thickness = 1.dp,
+            color = palette.border,
+        )
+
         Text(
             text = "keyboard shortcuts",
             fontFamily = JetBrainsMono,
@@ -1646,6 +1796,7 @@ private fun AppearanceSettingsSheet(
             "N / P / ↑ / ↓" to "Next / Previous track",
             "S / R" to "Shuffle / Cycle repeat",
             "H" to "Hide / Show playlist table",
+            "Ctrl+H" to "Continue handoff from device",
             "L or /" to "Search queue switcher",
             "Ctrl+L" to "Saved playlists library",
             "Ctrl+S" to "Save current playlist",
@@ -1673,6 +1824,45 @@ private fun AppearanceSettingsSheet(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun MinimalSettingInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+) {
+    val palette = LocalPlayerPalette.current
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(6.dp))
+            .background(palette.surfaceVariant)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        if (value.isEmpty()) {
+            Text(
+                text = placeholder,
+                fontFamily = JetBrainsMono,
+                fontSize = 12.sp,
+                color = palette.meta,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            textStyle = TextStyle(
+                fontFamily = JetBrainsMono,
+                fontSize = 12.sp,
+                color = palette.fg,
+            ),
+            cursorBrush = SolidColor(palette.fg),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

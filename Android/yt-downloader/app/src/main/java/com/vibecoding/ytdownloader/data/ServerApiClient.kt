@@ -1,9 +1,5 @@
 package com.vibecoding.ytdownloader.data
 
-import com.vibecoding.ytdownloader.player.PlaybackJson
-import com.vibecoding.ytdownloader.player.PlaybackResolver
-import com.vibecoding.ytdownloader.player.PlaybackState
-import com.vibecoding.ytdownloader.player.PlaybackTrack
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
@@ -27,56 +23,7 @@ class ServerApiClient {
         ServerSnapshot(
             state = parseServerState(json.getJSONObject("state")),
             logs = parseLogs(json.optJSONArray("logs")),
-            playback = json.optJSONObject("playback")?.let { PlaybackJson.fromJson(it) },
         )
-    }
-
-    suspend fun fetchPlayback(baseUrl: String, token: String): PlaybackState = withContext(Dispatchers.IO) {
-        val json = requestJson(baseUrl, "/api/playback", "GET", token = token)
-        json.optJSONObject("playback")?.let { PlaybackJson.fromJson(it) } ?: PlaybackState()
-    }
-
-    suspend fun pushPlayback(
-        baseUrl: String,
-        token: String,
-        state: PlaybackState,
-        takeover: Boolean = false,
-        forcePersist: Boolean = false,
-        includeQueue: Boolean = true,
-    ): PlaybackState = withContext(Dispatchers.IO) {
-        val body = PlaybackJson.toJson(
-            state = state,
-            takeover = takeover,
-            forcePersist = forcePersist,
-            includeQueue = includeQueue,
-        )
-        val res = requestJson(baseUrl, "/api/playback", "POST", token = token, body = body)
-        res.optJSONObject("playback")?.let { PlaybackJson.fromJson(it) } ?: state
-    }
-
-    suspend fun fetchDirectoryTracks(
-        baseUrl: String,
-        token: String,
-        dirPath: String,
-    ): Pair<String, List<PlaybackTrack>> = withContext(Dispatchers.IO) {
-        val qs = if (dirPath.isNotBlank()) "?path=${URLEncoder.encode(dirPath.trim(), "UTF-8")}" else ""
-        val json = requestJson(baseUrl, "/api/fs$qs", "GET", token = token)
-        val resolvedDir = json.optString("path", dirPath)
-        val filesArr = json.optJSONArray("files") ?: JSONArray()
-        val tracks = buildList {
-            for (i in 0 until filesArr.length()) {
-                val f = filesArr.optJSONObject(i) ?: continue
-                val name = f.optString("name", "")
-                val path = f.optString("path", "")
-                val title = f.optString("title", "").ifBlank { PlaybackResolver.cleanTrackTitle(name) }
-                val tid = f.optString("track_id", "")
-                val idx = if (f.has("index") && !f.isNull("index")) f.optInt("index") else PlaybackResolver.extractLeadingIndex(name)
-                if (path.isNotBlank()) {
-                    add(PlaybackTrack(path = path, name = name, title = title, trackId = tid, index = idx))
-                }
-            }
-        }
-        resolvedDir to tracks
     }
 
     suspend fun fetchLibrary(baseUrl: String, token: String, queryUrl: String = ""): ServerLibraryIndex =
@@ -239,7 +186,6 @@ class ServerApiClient {
         onState: (ServerState) -> Unit,
         onLog: (LogEntry) -> Unit,
         onLogsCleared: () -> Unit,
-        onPlayback: (PlaybackState) -> Unit = {},
     ) = withContext(Dispatchers.IO) {
         val cleanBase = SettingsRepository.normalizeBaseUrl(baseUrl)
         val tokQs = if (token.isNotBlank()) "?token=${URLEncoder.encode(token.trim(), "UTF-8")}" else ""
@@ -276,11 +222,9 @@ class ServerApiClient {
                                             ServerSnapshot(
                                                 state = parseServerState(payload.getJSONObject("state")),
                                                 logs = parseLogs(payload.optJSONArray("logs")),
-                                                playback = payload.optJSONObject("playback")?.let { PlaybackJson.fromJson(it) },
                                             )
                                         )
                                         "state" -> onState(parseServerState(payload))
-                                        "playback" -> onPlayback(PlaybackJson.fromJson(payload))
                                         "log" -> onLog(parseLogEntry(payload))
                                         "logs_cleared" -> onLogsCleared()
                                     }

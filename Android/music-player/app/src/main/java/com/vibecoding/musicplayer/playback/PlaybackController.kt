@@ -139,6 +139,7 @@ class PlaybackController private constructor(private val appContext: Context) {
 
     var onSessionChanged: (() -> Unit)? = null
     var onTrackError: ((String) -> Unit)? = null
+    var onPlaybackEvent: ((String) -> Unit)? = null
 
     private var mediaPlayer: MediaPlayer? = null
     private var prepared = false
@@ -429,7 +430,11 @@ class PlaybackController private constructor(private val appContext: Context) {
         try {
             mp.setAudioAttributes(audioAttributes)
             mp.setWakeMode(appContext, PowerManager.PARTIAL_WAKE_LOCK)
-            mp.setDataSource(appContext, Uri.parse(track.uri))
+            if (track.isRemoteStream) {
+                mp.setDataSource(track.uri)
+            } else {
+                mp.setDataSource(appContext, Uri.parse(track.uri))
+            }
             mp.setOnPreparedListener { player ->
                 if (token != prepareToken) return@setOnPreparedListener
                 preparing = false
@@ -452,6 +457,7 @@ class PlaybackController private constructor(private val appContext: Context) {
                 player.start()
                 startPositionPolling()
                 onSessionChanged?.invoke()
+                onPlaybackEvent?.invoke("track")
             }
             mp.setOnCompletionListener {
                 if (token != prepareToken) return@setOnCompletionListener
@@ -511,6 +517,7 @@ class PlaybackController private constructor(private val appContext: Context) {
             startForegroundPlaybackService()
             startPositionPolling()
             onSessionChanged?.invoke()
+            onPlaybackEvent?.invoke("play")
         } else if (!preparing) {
             playTrackAt(idx, seekMs = cur.positionMs)
         }
@@ -543,6 +550,7 @@ class PlaybackController private constructor(private val appContext: Context) {
             positionMs = pos,
         )
         onSessionChanged?.invoke()
+        onPlaybackEvent?.invoke("pause")
     }
 
     fun stop() {
@@ -572,6 +580,7 @@ class PlaybackController private constructor(private val appContext: Context) {
             pendingSeekMs = target
         }
         _state.value = cur.copy(positionMs = target)
+        onPlaybackEvent?.invoke("seek")
     }
 
     fun seekRelative(deltaMs: Long) {
@@ -661,12 +670,14 @@ class PlaybackController private constructor(private val appContext: Context) {
             shuffleOrder = emptyList()
             shufflePos = -1
         }
+        onPlaybackEvent?.invoke("shuffle")
     }
 
     fun setRepeatMode(mode: RepeatMode) {
         val cur = _state.value
         if (cur.repeatMode == mode) return
         _state.value = cur.copy(repeatMode = mode)
+        onPlaybackEvent?.invoke("repeat")
     }
 
     private fun handleTrackCompletion() {
@@ -716,7 +727,11 @@ class PlaybackController private constructor(private val appContext: Context) {
                         _state.value = cur.copy(positionMs = pos, isPlaying = playing)
                     }
                 }
-                if (!playing) break
+                if (playing) {
+                    onPlaybackEvent?.invoke("tick")
+                } else {
+                    break
+                }
             }
         }
     }

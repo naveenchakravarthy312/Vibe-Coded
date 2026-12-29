@@ -12,8 +12,6 @@ import com.vibecoding.ytdownloader.data.PhoneSyncProgress
 import com.vibecoding.ytdownloader.data.ServerApiClient
 import com.vibecoding.ytdownloader.data.ServerState
 import com.vibecoding.ytdownloader.data.SettingsRepository
-import com.vibecoding.ytdownloader.player.PlaybackCoordinator
-import com.vibecoding.ytdownloader.player.PlayerUiState
 import com.vibecoding.ytdownloader.sync.LocalPhoneSyncEngine
 import com.vibecoding.ytdownloader.sync.SyncPlanner
 import com.vibecoding.ytdownloader.ui.theme.AppThemeMode
@@ -52,30 +50,13 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
     private val _uiState = MutableStateFlow(YtUiState())
     val uiState: StateFlow<YtUiState> = _uiState.asStateFlow()
 
-    private val playbackCoordinator = PlaybackCoordinator(
-        context = application,
-        scope = viewModelScope,
-        api = api,
-        settingsRepo = settingsRepo,
-        phoneSyncEngine = phoneSyncEngine,
-        getPrefs = { _uiState.value.prefs },
-        onNotice = { notify(it) },
-    )
-    val playerState: StateFlow<PlayerUiState> = playbackCoordinator.state
-
     private var sseJob: Job? = null
     private var phoneSyncJob: Job? = null
     private val phoneSyncCancelled = AtomicBoolean(false)
     private var activeServerKey: Pair<String, String> = "" to ""
-    private var lastLoadedFolderUri: String = ""
     private var inputsHydrated = false
-    private var offlineRestored = false
 
     init {
-        viewModelScope.launch {
-            settingsRepo.ensureDeviceId()
-        }
-        playbackCoordinator.ensureConnected()
         viewModelScope.launch {
             settingsRepo.prefsFlow.collect { prefs ->
                 _uiState.update { cur ->
@@ -91,14 +72,6 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
                         formatChoice = nextFmt,
                     )
                 }
-                if (prefs.localFolderUri != lastLoadedFolderUri) {
-                    lastLoadedFolderUri = prefs.localFolderUri
-                    playbackCoordinator.refreshLocalFolder(prefs.localFolderUri)
-                }
-                if (!offlineRestored && prefs.deviceId.isNotBlank()) {
-                    offlineRestored = true
-                    playbackCoordinator.restoreOfflinePlaybackIfIdle()
-                }
                 val key = prefs.serverUrl to prefs.serverToken
                 if (key != activeServerKey) {
                     activeServerKey = key
@@ -106,12 +79,6 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
                 }
             }
         }
-    }
-
-    override fun onCleared() {
-        playbackCoordinator.flushPlaybackOnBackground()
-        playbackCoordinator.release()
-        super.onCleared()
     }
 
     private fun restartServerConnection(serverUrl: String, token: String) {
@@ -129,7 +96,6 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
                         token = token,
                         onSnapshot = { snap ->
                             applyServerState(snap.state)
-                            snap.playback?.let { playbackCoordinator.handleRemotePlayback(it) }
                             _uiState.update {
                                 it.copy(
                                     connected = true,
@@ -151,9 +117,6 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
                         },
                         onLogsCleared = {
                             _uiState.update { it.copy(logs = emptyList()) }
-                        },
-                        onPlayback = { pb ->
-                            playbackCoordinator.handleRemotePlayback(pb)
                         },
                     )
                 } catch (ce: CancellationException) {
@@ -193,45 +156,6 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
             )
         }
     }
-
-    // -----------------------------------------------------------------------
-    // Playback & Handoff Actions
-    // -----------------------------------------------------------------------
-    fun onAppResumed() {
-        playbackCoordinator.ensureConnected()
-        playbackCoordinator.refreshRemotePlayback()
-        val folder = _uiState.value.prefs.localFolderUri
-        if (folder.isNotBlank()) {
-            viewModelScope.launch { playbackCoordinator.refreshLocalFolder(folder) }
-        }
-    }
-
-    fun onAppBackgrounded() {
-        playbackCoordinator.flushPlaybackOnBackground()
-    }
-
-    fun refreshLocalLibrary() {
-        val folder = _uiState.value.prefs.localFolderUri
-        viewModelScope.launch {
-            val docs = playbackCoordinator.refreshLocalFolder(folder)
-            notify("Found ${docs.size} local track(s)")
-        }
-    }
-
-    fun playLocalTrack(index: Int) = playbackCoordinator.playLocalDocs(index)
-
-    fun playManagedPlaylist(playlist: ManagedPlaylist) =
-        playbackCoordinator.playServerFolder(playlist.outputDir, playlist.name, startIndex = 0)
-
-    fun continueFromHandoff() = playbackCoordinator.continueFromHandoff()
-    fun dismissHandoffBanner() = playbackCoordinator.dismissHandoffBanner()
-    fun togglePlayPause() = playbackCoordinator.togglePlayPause()
-    fun seekTo(positionMs: Long) = playbackCoordinator.seekTo(positionMs)
-    fun skipNext() = playbackCoordinator.skipNext()
-    fun skipPrevious() = playbackCoordinator.skipPrevious()
-    fun playQueueIndex(index: Int) = playbackCoordinator.playQueueIndex(index)
-    fun toggleShuffle() = playbackCoordinator.toggleShuffle()
-    fun cycleRepeat() = playbackCoordinator.cycleRepeat()
 
     // -----------------------------------------------------------------------
     // Input & Preferences Mutators
@@ -293,20 +217,16 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
         _uiState.update { it.copy(snackbarMessage = msg) }
     }
 
-    fun saveServerConfig(url: String, token: String, deviceName: String = "") {
+    fun saveServerConfig(url: String, token: String) {
         viewModelScope.launch {
             settingsRepo.saveServerConfig(url, token)
-            if (deviceName.isNotBlank()) {
-                settingsRepo.saveDeviceName(deviceName)
-            }
-            notify("Settings saved")
+            notify("Server settings saved")
         }
     }
 
     fun saveLocalFolder(uri: Uri, label: String) {
         viewModelScope.launch {
             settingsRepo.saveLocalFolder(uri.toString(), label)
-            playbackCoordinator.refreshLocalFolder(uri.toString())
             notify("Phone folder: $label")
         }
     }

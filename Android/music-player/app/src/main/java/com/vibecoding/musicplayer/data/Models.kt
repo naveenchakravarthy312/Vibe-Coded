@@ -45,7 +45,11 @@ data class Track(
     val lastModified: Long = 0L,
     val sizeBytes: Long = 0L,
     val metadataLoaded: Boolean = false,
+    val remotePath: String = "",
 ) {
+    val isRemoteStream: Boolean
+        get() = uri.startsWith("http://", ignoreCase = true) || uri.startsWith("https://", ignoreCase = true)
+
     companion object {
         const val UNKNOWN_ARTIST = "Unknown Artist"
     }
@@ -73,6 +77,10 @@ data class PlayerPreferences(
     val repeatMode: RepeatMode = RepeatMode.OFF,
     val lastFolderUri: String = "",
     val lastFolderLabel: String = "",
+    val handoffServerUrl: String = "",
+    val handoffServerToken: String = "",
+    val handoffDeviceId: String = "",
+    val handoffDeviceName: String = "",
 ) {
     companion object {
         const val DEFAULT_FONT_SIZE_SP = 14

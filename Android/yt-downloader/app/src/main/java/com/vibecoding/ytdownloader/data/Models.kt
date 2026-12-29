@@ -61,7 +61,6 @@ data class ServerState(
 data class ServerSnapshot(
     val state: ServerState,
     val logs: List<LogEntry>,
-    val playback: com.vibecoding.ytdownloader.player.PlaybackState? = null,
 )
 
 data class ServerMediaFile(

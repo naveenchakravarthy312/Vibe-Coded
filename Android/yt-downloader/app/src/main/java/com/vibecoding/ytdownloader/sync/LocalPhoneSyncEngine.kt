@@ -307,10 +307,6 @@ class LocalPhoneSyncEngine(
         "Copied from server: ${serverFile.name}"
     }
 
-    suspend fun listLocalMediaFiles(treeUri: Uri): List<LocalDocFile> = withContext(Dispatchers.IO) {
-        runCatching { listTreeDocuments(treeUri) }.getOrDefault(emptyList())
-    }
-
     private fun listTreeDocuments(treeUri: Uri): List<LocalDocFile> {
         val treeDocId = DocumentsContract.getTreeDocumentId(treeUri)
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, treeDocId)

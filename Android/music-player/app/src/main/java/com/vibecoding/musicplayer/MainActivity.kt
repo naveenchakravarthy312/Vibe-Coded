@@ -130,9 +130,19 @@ class MainActivity : ComponentActivity() {
         handleIncomingIntent(intent)
     }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.onAppResumed()
+    }
+
     override fun onPause() {
         viewModel.persistSessionNow()
         super.onPause()
+    }
+
+    override fun onStop() {
+        viewModel.onAppBackgrounded()
+        super.onStop()
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
@@ -171,6 +181,10 @@ class MainActivity : ComponentActivity() {
 
         if (ctrl) {
             when (keyCode) {
+                KeyEvent.KEYCODE_H -> if (!shift) {
+                    viewModel.continueFromHandoff()
+                    return true
+                }
                 KeyEvent.KEYCODE_L -> {
                     viewModel.openSheet(ActiveSheet.PLAYLISTS)
                     return true

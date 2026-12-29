@@ -14,9 +14,16 @@ import com.vibecoding.musicplayer.data.PlayerFormatting
 import com.vibecoding.musicplayer.data.PlayerPreferences
 import com.vibecoding.musicplayer.data.RepeatMode
 import com.vibecoding.musicplayer.data.SavedPlaylist
-import com.vibecoding.musicplayer.data.Track
-import com.vibecoding.musicplayer.playback.PlaybackController
 import com.vibecoding.musicplayer.data.SettingsRepository
+import com.vibecoding.musicplayer.data.Track
+import com.vibecoding.musicplayer.handoff.HandoffApiClient
+import com.vibecoding.musicplayer.handoff.HandoffDecider
+import com.vibecoding.musicplayer.handoff.HandoffTrackResolver
+import com.vibecoding.musicplayer.handoff.RemotePlaybackState
+import com.vibecoding.musicplayer.handoff.RemoteTrackEntry
+import com.vibecoding.musicplayer.handoff.ServerLibraryPaths
+import com.vibecoding.musicplayer.playback.PlaybackController
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -26,6 +33,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -65,6 +73,9 @@ data class MusicPlayerUiState(
     val showSaveDialog: Boolean = false,
     val transientStatus: String? = null,
     val undoAction: UndoAction? = null,
+    val remotePlayback: RemotePlaybackState? = null,
+    val showHandoffBanner: Boolean = false,
+    val handoffConnected: Boolean = false,
 )
 
 class MusicPlayerViewModel(application: Application) : AndroidViewModel(application) {
@@ -74,6 +85,7 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     private val settings = SettingsRepository(appContext)
     private val scanner = LibraryScanner(appContext, database)
     private val controller = PlaybackController.getInstance(appContext)
+    private val handoffApi = HandoffApiClient()
 
     private data class LocalUiState(
         val savedPlaylists: List<SavedPlaylist> = emptyList(),
@@ -85,6 +97,9 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         val showSaveDialog: Boolean = false,
         val transientStatus: String? = null,
         val undoAction: UndoAction? = null,
+        val remotePlayback: RemotePlaybackState? = null,
+        val showHandoffBanner: Boolean = false,
+        val handoffConnected: Boolean = false,
     )
 
     private val localState = MutableStateFlow(LocalUiState())
@@ -106,6 +121,9 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
             showSaveDialog = local.showSaveDialog,
             transientStatus = local.transientStatus,
             undoAction = local.undoAction,
+            remotePlayback = local.remotePlayback,
+            showHandoffBanner = local.showHandoffBanner,
+            handoffConnected = local.handoffConnected,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -117,14 +135,41 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     private var statusJob: Job? = null
     private var undoJob: Job? = null
     private var saveSessionJob: Job? = null
+    private var sseJob: Job? = null
     private var pendingExportTracks: List<Track>? = null
+
+    private var latestPrefs: PlayerPreferences = PlayerPreferences()
+    private var activeServerKey: Pair<String, String> = "" to ""
+    @Volatile
+    private var serverLibraryPaths: ServerLibraryPaths = ServerLibraryPaths()
+    private var lastPushMs: Long = 0L
+    private var lastLocalUpdateSec: Double = 0.0
+    private var dismissedRemoteTs: Double = 0.0
+    private var suppressPausePush: Boolean = false
 
     init {
         controller.onSessionChanged = { scheduleSessionSave() }
         controller.onTrackError = { msg -> showStatus(msg) }
+        controller.onPlaybackEvent = { event -> handleControllerPlaybackEvent(event) }
+
+        viewModelScope.launch {
+            settings.ensureDeviceId()
+        }
+
+        viewModelScope.launch {
+            settings.preferencesFlow.collect { prefs ->
+                latestPrefs = prefs
+                val key = prefs.handoffServerUrl to prefs.handoffServerToken
+                if (key != activeServerKey) {
+                    activeServerKey = key
+                    restartHandoffStream(prefs.handoffServerUrl, prefs.handoffServerToken)
+                }
+            }
+        }
 
         viewModelScope.launch {
             val prefs = settings.preferencesFlow.first()
+            latestPrefs = prefs
             controller.applyInitialPreferences(prefs.shuffle, prefs.repeatMode)
             refreshSavedPlaylists()
 
@@ -154,16 +199,25 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
 
     override fun onCleared() {
         persistSessionNow()
+        flushPlaybackOnBackground()
+        sseJob?.cancel()
         super.onCleared()
     }
 
     fun persistSessionNow() {
         val pb = controller.state.value
         val local = localState.value
-        if (pb.tracks.isEmpty()) return
+        val offlineTracks = pb.tracks.filter { !it.isRemoteStream }
+        if (offlineTracks.isEmpty()) return
+        val curTrack = pb.currentTrack
+        val mappedIdx = if (curTrack != null && !curTrack.isRemoteStream) {
+            offlineTracks.indexOfFirst { it.uri == curTrack.uri }.coerceAtLeast(0)
+        } else {
+            0
+        }
         val snapshot = MusicDatabase.SessionSnapshot(
-            tracks = pb.tracks,
-            currentIndex = pb.currentIndex.coerceIn(0, pb.tracks.lastIndex),
+            tracks = offlineTracks,
+            currentIndex = mappedIdx.coerceIn(0, offlineTracks.lastIndex),
             positionMs = pb.positionMs,
             activePlaylistId = local.activePlaylistId,
             activePlaylistName = local.activePlaylistName,
@@ -179,6 +233,310 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         saveSessionJob = viewModelScope.launch {
             delay(400L)
             persistSessionNow()
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Cross-Device Playback Handoff (Offline-First)
+    // -----------------------------------------------------------------------
+    fun saveHandoffConfig(serverUrl: String, token: String, deviceName: String) {
+        viewModelScope.launch {
+            settings.saveHandoffConfig(serverUrl, token, deviceName)
+            val norm = HandoffTrackResolver.normalizeServerUrl(serverUrl)
+            showStatus(if (norm.isNotEmpty()) "handoff server saved" else "handoff disabled")
+        }
+    }
+
+    fun onAppResumed() {
+        val prefs = latestPrefs
+        if (prefs.handoffServerUrl.isBlank()) return
+        viewModelScope.launch {
+            runCatching { handoffApi.fetchPlayback(prefs.handoffServerUrl, prefs.handoffServerToken) }
+                .onSuccess { pb -> handleRemotePlayback(pb) }
+        }
+    }
+
+    fun onAppBackgrounded() {
+        persistSessionNow()
+        flushPlaybackOnBackground()
+    }
+
+    fun dismissHandoffBanner() {
+        val remote = localState.value.remotePlayback
+        if (remote != null && remote.updatedAt > 0.0) {
+            dismissedRemoteTs = maxOf(dismissedRemoteTs, remote.updatedAt)
+        }
+        localState.value = localState.value.copy(showHandoffBanner = false)
+    }
+
+    fun continueFromHandoff() {
+        val remote = localState.value.remotePlayback ?: return
+        dismissedRemoteTs = maxOf(dismissedRemoteTs, remote.updatedAt, System.currentTimeMillis() / 1000.0)
+        localState.value = localState.value.copy(showHandoffBanner = false)
+        val prefs = latestPrefs
+
+        viewModelScope.launch {
+            val localTracks = collectLocalLibraryTracks()
+            var entries = remote.queue
+            if (entries.isEmpty() && remote.playlistDir.isNotBlank() && prefs.handoffServerUrl.isNotBlank()) {
+                runCatching {
+                    handoffApi.fetchDirectoryTracks(prefs.handoffServerUrl, prefs.handoffServerToken, remote.playlistDir)
+                }.onSuccess { entries = it }
+            }
+            if (entries.isEmpty() && (remote.trackPath.isNotBlank() || remote.trackId.isNotBlank() || remote.trackName.isNotBlank())) {
+                entries = listOf(
+                    RemoteTrackEntry(
+                        path = remote.trackPath,
+                        name = remote.trackName.ifBlank { remote.trackPath.substringAfterLast('/') },
+                        title = remote.trackTitle.ifBlank { remote.trackName },
+                        trackId = remote.trackId,
+                    )
+                )
+            }
+
+            val resolved = HandoffTrackResolver.resolveQueue(
+                entries = entries,
+                localTracks = localTracks,
+                serverUrl = prefs.handoffServerUrl,
+                serverToken = prefs.handoffServerToken,
+            )
+            if (resolved.isEmpty()) {
+                showStatus("track not found locally or on server")
+                return@launch
+            }
+
+            var targetIdx = remote.queueIndex
+            if (remote.trackId.isNotBlank()) {
+                val byId = resolved.indexOfFirst { HandoffTrackResolver.extractVideoId(it.displayName) == remote.trackId }
+                if (byId >= 0) targetIdx = byId
+            } else if (remote.trackPath.isNotBlank()) {
+                val byPath = resolved.indexOfFirst { it.remotePath == remote.trackPath }
+                if (byPath >= 0) targetIdx = byPath
+            }
+            targetIdx = targetIdx.coerceIn(0, resolved.lastIndex)
+
+            controller.setShuffle(remote.shuffle)
+            controller.setRepeatMode(remote.repeat)
+            settings.setShuffle(remote.shuffle)
+            settings.setRepeatMode(remote.repeat)
+
+            localState.value = localState.value.copy(
+                activePlaylistId = null,
+                activePlaylistName = remote.playlistName,
+                playlistModified = false,
+            )
+
+            val posMs = (remote.positionSec * 1000.0).toLong().coerceAtLeast(0L)
+            suppressPausePush = false
+            controller.setQueue(
+                tracks = resolved,
+                startIndex = targetIdx,
+                autoPlay = true,
+                initialPositionMs = posMs,
+            )
+            enqueueMetadataHydration(resolved)
+
+            val activeTrack = resolved[targetIdx]
+            val srcTag = if (activeTrack.isRemoteStream) "lan" else "local"
+            val dev = remote.deviceName.ifBlank { "other device" }
+            showStatus("continued from $dev ($srcTag)")
+            pushPlaybackState(force = true, takeover = true, includeQueue = true, overridePlaying = true)
+        }
+    }
+
+    private suspend fun collectLocalLibraryTracks(): List<Track> = withContext(Dispatchers.IO) {
+        val out = ArrayList<Track>()
+        val seenUris = HashSet<String>()
+        fun addUnique(list: List<Track>) {
+            for (t in list) {
+                if (!t.isRemoteStream && seenUris.add(t.uri)) out.add(t)
+            }
+        }
+        // 1. Current queue
+        addUnique(controller.state.value.tracks)
+        // 2. Last opened SAF folder (e.g., folder synced by YT-Downloader)
+        val folderUri = latestPrefs.lastFolderUri
+        if (folderUri.isNotBlank()) {
+            runCatching { scanner.scanSafFolder(Uri.parse(folderUri)) }.onSuccess { addUnique(it) }
+        }
+        // 3. Saved playlists
+        runCatching { database.listPlaylists() }.onSuccess { playlists ->
+            for (pl in playlists) addUnique(pl.tracks)
+        }
+        // 4. Device MediaStore audio (if audio permission already granted)
+        runCatching { scanner.scanMediaStoreAudio() }.onSuccess { addUnique(it) }
+        out
+    }
+
+    private fun restartHandoffStream(serverUrl: String, token: String) {
+        sseJob?.cancel()
+        serverLibraryPaths = ServerLibraryPaths()
+        if (serverUrl.isBlank()) {
+            localState.value = localState.value.copy(
+                handoffConnected = false,
+                remotePlayback = null,
+                showHandoffBanner = false,
+            )
+            return
+        }
+        sseJob = viewModelScope.launch {
+            var backoffMs = 5_000L
+            while (isActive) {
+                try {
+                    handoffApi.streamPlaybackEvents(
+                        baseUrl = serverUrl,
+                        token = token,
+                        onConnected = {
+                            backoffMs = 5_000L
+                            localState.value = localState.value.copy(handoffConnected = true)
+                            viewModelScope.launch(Dispatchers.IO) {
+                                runCatching { handoffApi.fetchLibraryPaths(serverUrl, token) }
+                                    .onSuccess { serverLibraryPaths = it }
+                            }
+                        },
+                        onPlayback = { pb ->
+                            viewModelScope.launch { handleRemotePlayback(pb) }
+                        },
+                    )
+                } catch (ce: CancellationException) {
+                    throw ce
+                } catch (_: Exception) {
+                    // Offline or server powered off — stay silent & back off gracefully
+                }
+                localState.value = localState.value.copy(handoffConnected = false)
+                delay(backoffMs)
+                backoffMs = (backoffMs * 2L).coerceAtMost(30_000L)
+            }
+        }
+    }
+
+    private fun handleRemotePlayback(incoming: RemotePlaybackState) {
+        val myId = latestPrefs.handoffDeviceId
+        val pb = controller.state.value
+
+        if (HandoffDecider.shouldPauseLocal(incoming, myId, pb.isPlaying)) {
+            suppressPausePush = true
+            controller.pause()
+            val dev = incoming.deviceName.ifBlank { "another device" }
+            showStatus("paused by $dev")
+        }
+
+        if (incoming.deviceId.isNotBlank() && incoming.deviceId != myId) {
+            val show = HandoffDecider.shouldShowHandoff(
+                remote = incoming,
+                myDeviceId = myId,
+                localIsPlaying = controller.state.value.isPlaying,
+                lastLocalUpdateSec = lastLocalUpdateSec,
+                dismissedRemoteTs = dismissedRemoteTs,
+            )
+            localState.value = localState.value.copy(
+                remotePlayback = incoming,
+                showHandoffBanner = show,
+            )
+        } else if (incoming.deviceId == myId) {
+            localState.value = localState.value.copy(showHandoffBanner = false)
+        }
+    }
+
+    private fun handleControllerPlaybackEvent(event: String) {
+        when (event) {
+            "track", "play" -> {
+                suppressPausePush = false
+                pushPlaybackState(force = true, takeover = true, includeQueue = true, overridePlaying = true)
+            }
+            "pause" -> {
+                if (suppressPausePush) {
+                    suppressPausePush = false
+                } else {
+                    pushPlaybackState(force = true, takeover = false, forcePersist = true, overridePlaying = false)
+                }
+            }
+            "seek", "shuffle", "repeat" -> {
+                pushPlaybackState(force = true, takeover = false, includeQueue = false)
+            }
+            "tick" -> {
+                pushPlaybackState(force = false, takeover = false, includeQueue = false)
+            }
+        }
+    }
+
+    private fun flushPlaybackOnBackground() {
+        if (controller.state.value.currentTrack == null) return
+        if (!localState.value.handoffConnected) return
+        pushPlaybackState(force = true, takeover = false, forcePersist = true)
+    }
+
+    private fun buildCurrentPlaybackState(overridePlaying: Boolean? = null): RemotePlaybackState? {
+        val pb = controller.state.value
+        val cur = pb.currentTrack ?: return null
+        val prefs = latestPrefs
+        val devId = prefs.handoffDeviceId.ifBlank { return null }
+        val lib = serverLibraryPaths
+        val curId = HandoffTrackResolver.extractVideoId(cur.displayName)
+        val curRemotePath = cur.remotePath.ifBlank { lib.lookup(curId, cur.displayName) }
+        val plDir = if (curRemotePath.contains('/')) curRemotePath.substringBeforeLast('/') else ""
+        val plName = localState.value.activePlaylistName.ifBlank {
+            prefs.lastFolderLabel.ifBlank { plDir.substringAfterLast('/') }
+        }
+        val queueEntries = pb.tracks.take(1000).mapIndexed { i, t ->
+            val tid = HandoffTrackResolver.extractVideoId(t.displayName)
+            val rpath = t.remotePath.ifBlank { lib.lookup(tid, t.displayName) }
+            RemoteTrackEntry(
+                path = rpath,
+                name = t.displayName,
+                title = t.title,
+                trackId = tid,
+                index = i + 1,
+            )
+        }
+        return RemotePlaybackState(
+            deviceId = devId,
+            deviceName = prefs.handoffDeviceName.ifBlank { "Android" },
+            trackId = curId,
+            trackTitle = cur.title,
+            trackName = cur.displayName,
+            trackPath = curRemotePath,
+            playlistDir = plDir,
+            playlistName = plName,
+            queue = queueEntries,
+            queueIndex = pb.currentIndex.coerceAtLeast(0),
+            positionSec = pb.positionMs / 1000.0,
+            durationSec = pb.durationMs / 1000.0,
+            isPlaying = overridePlaying ?: pb.isPlaying,
+            shuffle = pb.shuffle,
+            repeat = pb.repeatMode,
+            updatedAt = System.currentTimeMillis() / 1000.0,
+        )
+    }
+
+    private fun pushPlaybackState(
+        force: Boolean,
+        takeover: Boolean,
+        includeQueue: Boolean = false,
+        forcePersist: Boolean = false,
+        overridePlaying: Boolean? = null,
+    ) {
+        val prefs = latestPrefs
+        if (prefs.handoffServerUrl.isBlank()) return
+        val now = System.currentTimeMillis()
+        if (!force && !takeover && (now - lastPushMs) < 6_000L) return
+        val state = buildCurrentPlaybackState(overridePlaying) ?: return
+        lastPushMs = now
+        lastLocalUpdateSec = state.updatedAt
+        if (takeover || state.isPlaying) {
+            localState.value = localState.value.copy(showHandoffBanner = false)
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching {
+                handoffApi.pushPlayback(
+                    baseUrl = prefs.handoffServerUrl,
+                    token = prefs.handoffServerToken,
+                    state = state,
+                    takeover = takeover,
+                    forcePersist = forcePersist,
+                    includeQueue = includeQueue,
+                )
+            }
         }
     }
 
@@ -557,7 +915,7 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     // Background Metadata Hydration (Batched, Text-Only, Zero Cover Art)
     // -----------------------------------------------------------------------
     private fun enqueueMetadataHydration(tracks: List<Track>) {
-        val pending = tracks.filter { !it.metadataLoaded }
+        val pending = tracks.filter { !it.metadataLoaded && !it.isRemoteStream }
         if (pending.isEmpty()) return
         metadataJob?.cancel()
         metadataJob = viewModelScope.launch(Dispatchers.IO) {
