@@ -26,12 +26,17 @@ import os
 import random
 import re
 import select
+import socket
 import sqlite3
 import struct
 import sys
 import threading
 import time
+import unicodedata
+import urllib.error
 import urllib.parse
+import urllib.request
+import uuid
 import wave
 from dataclasses import dataclass
 from pathlib import Path
@@ -243,6 +248,8 @@ SHORTCUT_TABLE: list[tuple[str, str]] = [
     ("save playlist", "ctrl+s  (inline save as)"),
     ("export .m3u/.m3u8", "ctrl+shift+s"),
     ("clear queue", "ctrl+n / ctrl+w  (ctrl+z undo)"),
+    ("continue handoff", "ctrl+h  (resume from other device)"),
+    ("sync server", "ctrl+shift+h  (set/clear handoff server)"),
     ("cycle telemetry", "ctrl+i"),
     ("font size", "ctrl+= / ctrl+- / ctrl+0"),
     ("font family", "ctrl+m  (mono / sans)"),
@@ -351,6 +358,9 @@ class Track:
     artist: str = "Unknown Artist"
     duration_ms: int = 0
     metadata_loaded: bool = False
+    track_id: str = ""
+    stream_url: str = ""
+    remote_path: str = ""
 
 
 @dataclass(slots=True)
@@ -749,7 +759,7 @@ class MetadataWorker(QThread):
         indexed: list[tuple[int, Path]] = [
             (i, t.path)
             for i, t in enumerate(tracks)
-            if not t.metadata_loaded
+            if not t.metadata_loaded and not t.stream_url
         ]
         if start_index > 0:
             indexed.sort(key=lambda pair: (pair[0] < start_index, pair[0]))
@@ -775,6 +785,596 @@ class MetadataWorker(QThread):
                 batch = []
         if batch and not self.isInterruptionRequested():
             self.batchReady.emit(batch)
+
+
+# ---------------------------------------------------------------------------
+# Cross-Device Playback Handoff (Offline-First Local Resolver + LAN Sync)
+# ---------------------------------------------------------------------------
+_VIDEO_ID_BRACKET_RE = re.compile(r"[\[\(]([A-Za-z0-9_-]{11})[\]\)]")
+_LEADING_TRACK_INDEX_RE = re.compile(r"^\d{1,4}\s*[-._)\s]+")
+_TRAILING_ID_BRACKET_RE = re.compile(r"\s*[\[\(][A-Za-z0-9_-]{11}[\]\)]\s*$")
+_NON_WORD_RE = re.compile(r"[^\w]+", re.UNICODE)
+
+PLAYBACK_PUSH_INTERVAL_SEC = 6.0
+
+
+def extract_video_id(text: str) -> str:
+    """Extract an 11-char YouTube video/track ID from [ID] or (ID) in a filename/stem."""
+    if not text:
+        return ""
+    stem = Path(text).stem if "." in Path(text).name else text
+    matches = _VIDEO_ID_BRACKET_RE.findall(stem)
+    return matches[-1] if matches else ""
+
+
+def normalize_track_title(text: str) -> str:
+    """Normalize a track title or filename for language-independent offline matching."""
+    if not text:
+        return ""
+    s = unicodedata.normalize("NFKC", text)
+    if "." in Path(s).name and Path(s).suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS:
+        s = Path(s).stem
+    s = _LEADING_TRACK_INDEX_RE.sub("", s)
+    s = _TRAILING_ID_BRACKET_RE.sub("", s)
+    s = s.lower()
+    return _NON_WORD_RE.sub("", s)
+
+
+def normalize_server_base_url(raw: str) -> str:
+    """Normalize an HTTP(S) server base URL (empty string if blank)."""
+    s = (raw or "").strip().rstrip("/")
+    if not s:
+        return ""
+    if not s.startswith(("http://", "https://")):
+        s = "http://" + s
+    return s
+
+
+def discover_yt_downloader_server_config(
+    config_path: Path | None = None,
+) -> tuple[str, str, str]:
+    """
+    Auto-discover (server_url, server_token, last_output_dir) from YT-Downloader's
+    XDG state.json (with YTDLP_SERVER_URL / YTDLP_SERVER_TOKEN env fallbacks).
+    """
+    cfg_path = config_path
+    if cfg_path is None:
+        config_home = Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config"))
+        cfg_path = config_home / "yt-dlp-downloader" / "state.json"
+
+    data: dict[str, Any] = {}
+    try:
+        if cfg_path.is_file():
+            loaded = json.loads(cfg_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                data = loaded
+    except Exception:
+        data = {}
+
+    url = normalize_server_base_url(
+        str(data.get("server_url") or os.environ.get("YTDLP_SERVER_URL") or "")
+    )
+    token = str(data.get("server_token") or os.environ.get("YTDLP_SERVER_TOKEN") or "").strip()
+    last_dir = str(data.get("last_output_dir") or "").strip()
+    return url, token, last_dir
+
+
+def build_server_stream_url(server_url: str, token: str, remote_path: str) -> str:
+    """Build a LAN /api/file stream URL for fallback when a track is missing locally."""
+    base = normalize_server_base_url(server_url)
+    rpath = (remote_path or "").strip()
+    if not base or not rpath:
+        return ""
+    q = f"path={urllib.parse.quote(rpath, safe='')}"
+    if token:
+        q += f"&token={urllib.parse.quote(token.strip(), safe='')}"
+    return f"{base}/api/file?{q}"
+
+
+def index_local_audio_files(
+    search_roots: list[Path],
+) -> tuple[dict[str, Path], dict[str, Path], dict[str, Path]]:
+    """
+    Index local audio files across search_roots for fast offline-first matching.
+    Returns (by_id, by_name_lower, by_norm_title).
+    """
+    by_id: dict[str, Path] = {}
+    by_name: dict[str, Path] = {}
+    by_title: dict[str, Path] = {}
+    visited_dirs: set[Path] = set()
+
+    for root in search_roots:
+        try:
+            resolved = root.expanduser().resolve()
+        except OSError:
+            continue
+        if not resolved.is_dir() or resolved in visited_dirs:
+            continue
+        visited_dirs.add(resolved)
+        try:
+            for cur_root, dirs, files in os.walk(resolved):
+                dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+                root_p = Path(cur_root)
+                for fname in sorted(files, key=str.lower):
+                    if fname.startswith(".") or fname.startswith("__tmp_sync_"):
+                        continue
+                    dot = fname.rfind(".")
+                    if dot <= 0 or fname[dot:].lower() not in SUPPORTED_AUDIO_EXTENSIONS:
+                        continue
+                    fpath = root_p / fname
+                    tid = extract_video_id(fname)
+                    if tid and tid not in by_id:
+                        by_id[tid] = fpath
+                    lname = fname.lower()
+                    if lname not in by_name:
+                        by_name[lname] = fpath
+                    ntitle = normalize_track_title(fname)
+                    if ntitle and ntitle not in by_title:
+                        by_title[ntitle] = fpath
+        except OSError:
+            continue
+
+    return by_id, by_name, by_title
+
+
+def resolve_handoff_track(
+    entry: dict[str, Any],
+    *,
+    local_index: tuple[dict[str, Path], dict[str, Path], dict[str, Path]],
+    server_url: str = "",
+    server_token: str = "",
+) -> Track | None:
+    """
+    Resolve a remote playback queue entry strictly offline-first:
+      1. Exact local file path if it exists on disk
+      2. Local file matched by 11-char YouTube track_id
+      3. Local file matched by exact filename (case-insensitive)
+      4. Local file matched by normalized title
+      5. LAN HTTP stream fallback (/api/file) when server_url + remote path exist
+    """
+    by_id, by_name, by_title = local_index
+    rpath = str(entry.get("path") or "").strip()
+    rname = str(entry.get("name") or (Path(rpath).name if rpath else "")).strip()
+    rtitle = str(entry.get("title") or "").strip()
+    rtid = str(entry.get("track_id") or entry.get("video_id") or "").strip()
+    if not rtid and rname:
+        rtid = extract_video_id(rname)
+
+    local_hit: Path | None = None
+    if rpath and os.path.isfile(rpath):
+        cand = Path(rpath)
+        if cand.suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS:
+            local_hit = cand
+
+    if local_hit is None and rtid and rtid in by_id:
+        local_hit = by_id[rtid]
+
+    if local_hit is None and rname:
+        local_hit = by_name.get(rname.lower())
+
+    if local_hit is None:
+        nt = normalize_track_title(rtitle or rname)
+        if nt:
+            local_hit = by_title.get(nt)
+
+    if local_hit is not None:
+        return Track(
+            path=local_hit,
+            title=rtitle or clean_filename_title(local_hit),
+            track_id=rtid or extract_video_id(local_hit.name),
+            remote_path=rpath,
+        )
+
+    # Fallback: LAN stream via server /api/file
+    stream_url = build_server_stream_url(server_url, server_token, rpath)
+    if stream_url:
+        virtual_path = Path(rname or Path(rpath).name or (rtitle or "Stream"))
+        return Track(
+            path=virtual_path,
+            title=rtitle or clean_filename_title(virtual_path),
+            artist="LAN Stream",
+            metadata_loaded=True,
+            track_id=rtid,
+            stream_url=stream_url,
+            remote_path=rpath,
+        )
+
+    return None
+
+
+def should_pause_for_remote(
+    incoming: dict[str, Any],
+    my_device_id: str,
+    local_is_playing: bool,
+) -> bool:
+    """Return True if an incoming playback event should pause local playback."""
+    if not local_is_playing or not my_device_id:
+        return False
+    cmd = str(incoming.get("command") or "").strip().lower()
+    target = str(incoming.get("command_target_device_id") or "").strip()
+    if cmd == "pause" and target == my_device_id:
+        return True
+    dev_id = str(incoming.get("device_id") or "").strip()
+    return bool(dev_id and dev_id != my_device_id and incoming.get("is_playing"))
+
+
+def should_show_handoff_banner(
+    remote: dict[str, Any] | None,
+    my_device_id: str,
+    local_is_playing: bool,
+    last_local_update_sec: float,
+    dismissed_remote_ts: float,
+) -> bool:
+    """Return True if the whisper-quiet handoff banner should be displayed."""
+    if not isinstance(remote, dict):
+        return False
+    dev_id = str(remote.get("device_id") or "").strip()
+    if not dev_id or dev_id == my_device_id:
+        return False
+    if not (
+        str(remote.get("track_path") or "").strip()
+        or str(remote.get("track_id") or "").strip()
+        or str(remote.get("track_name") or "").strip()
+    ):
+        return False
+    try:
+        updated_at = float(remote.get("updated_at") or 0.0)
+    except (TypeError, ValueError):
+        updated_at = 0.0
+    if updated_at > 0.0 and updated_at <= dismissed_remote_ts:
+        return False
+    if local_is_playing and updated_at <= last_local_update_sec:
+        return False
+    return True
+
+
+def format_handoff_time(seconds: float) -> str:
+    """Format playback position seconds as MM:SS (or H:MM:SS)."""
+    try:
+        total = max(0, int(float(seconds)))
+    except (TypeError, ValueError):
+        total = 0
+    hrs = total // 3600
+    mins = (total % 3600) // 60
+    secs = total % 60
+    if hrs > 0:
+        return f"{hrs}:{mins:02d}:{secs:02d}"
+    return f"{mins:02d}:{secs:02d}"
+
+
+class PlaybackHandoffClient(QObject):
+    """
+    Zero-dependency background SSE + HTTP client for cross-device playback handoff.
+    Never blocks the Qt UI thread and degrades silently when offline.
+    """
+
+    playbackReceived = pyqtSignal(dict)
+    connectionChanged = pyqtSignal(bool)
+
+    def __init__(self, parent: QObject | None = None) -> None:
+        super().__init__(parent)
+        self._lock = threading.Lock()
+        self._server_url: str = ""
+        self._server_token: str = ""
+        self._connected: bool = False
+        self._stop_event = threading.Event()
+        self._push_event = threading.Event()
+        self._pending_push: dict[str, Any] | None = None
+        self._active_sse_resp: Any = None
+        self._sse_thread: threading.Thread | None = None
+        self._push_thread: threading.Thread | None = None
+        # Cached server library lookup so local plays publish valid server paths for Web/Android
+        self._lib_by_id: dict[str, str] = {}
+        self._lib_by_name: dict[str, str] = {}
+        self._lib_loaded_at: float = 0.0
+
+    @property
+    def server_url(self) -> str:
+        with self._lock:
+            return self._server_url
+
+    @property
+    def server_token(self) -> str:
+        with self._lock:
+            return self._server_token
+
+    @property
+    def is_connected(self) -> bool:
+        with self._lock:
+            return self._connected
+
+    def configure(self, server_url: str, server_token: str = "") -> None:
+        norm = normalize_server_base_url(server_url)
+        tok = (server_token or "").strip()
+        self.stop()
+        with self._lock:
+            self._server_url = norm
+            self._server_token = tok
+            self._connected = False
+            self._lib_by_id.clear()
+            self._lib_by_name.clear()
+            self._lib_loaded_at = 0.0
+        if norm:
+            self.start()
+
+    def start(self) -> None:
+        with self._lock:
+            if not self._server_url:
+                return
+            if self._sse_thread is not None and self._sse_thread.is_alive():
+                return
+            self._stop_event.clear()
+            self._sse_thread = threading.Thread(
+                target=self._sse_loop, name="mmp-handoff-sse", daemon=True
+            )
+            self._push_thread = threading.Thread(
+                target=self._push_loop, name="mmp-handoff-push", daemon=True
+            )
+            self._sse_thread.start()
+            self._push_thread.start()
+
+    def stop(self) -> None:
+        self._stop_event.set()
+        self._push_event.set()
+        with self._lock:
+            resp = self._active_sse_resp
+            self._active_sse_resp = None
+        if resp is not None:
+            try:
+                raw_sock = getattr(getattr(getattr(resp, "fp", None), "raw", None), "_sock", None)
+                if raw_sock is not None:
+                    raw_sock.shutdown(socket.SHUT_RDWR)
+            except Exception:
+                pass
+            try:
+                resp.close()
+            except Exception:
+                pass
+        sse_t = self._sse_thread
+        push_t = self._push_thread
+        self._sse_thread = None
+        self._push_thread = None
+        if sse_t is not None and sse_t.is_alive():
+            sse_t.join(timeout=0.4)
+        if push_t is not None and push_t.is_alive():
+            push_t.join(timeout=0.4)
+        with self._lock:
+            self._connected = False
+
+    def lookup_server_path(self, track_id: str, filename: str) -> str:
+        with self._lock:
+            if track_id and track_id in self._lib_by_id:
+                return self._lib_by_id[track_id]
+            if filename:
+                hit = self._lib_by_name.get(filename.lower())
+                if hit:
+                    return hit
+        return ""
+
+    def push_state(self, payload: dict[str, Any], *, sync_timeout: float = 0.0) -> None:
+        with self._lock:
+            base = self._server_url
+            tok = self._server_token
+        if not base:
+            return
+        if sync_timeout > 0.0:
+            self._post_json(base, tok, "/api/playback", payload, timeout=sync_timeout)
+            return
+        with self._lock:
+            self._pending_push = dict(payload)
+        self._push_event.set()
+
+    def fetch_directory_tracks(self, dir_path: str) -> list[dict[str, Any]]:
+        """Fetch server folder tracks via /api/fs when remote state omits an inline queue."""
+        with self._lock:
+            base = self._server_url
+            tok = self._server_token
+        if not base or not dir_path:
+            return []
+        url = f"{base}/api/fs?path={urllib.parse.quote(dir_path, safe='')}"
+        data = self._get_json(url, tok, timeout=3.5)
+        if not isinstance(data, dict):
+            return []
+        files = data.get("files")
+        if not isinstance(files, list):
+            return []
+        out: list[dict[str, Any]] = []
+        for f in files:
+            if not isinstance(f, dict):
+                continue
+            name = str(f.get("name") or "")
+            ext = str(f.get("ext") or Path(name).suffix).lower()
+            if ext and ext not in SUPPORTED_AUDIO_EXTENSIONS:
+                continue
+            out.append(
+                {
+                    "path": str(f.get("path") or ""),
+                    "name": name,
+                    "title": str(f.get("title") or ""),
+                    "track_id": str(f.get("track_id") or ""),
+                    "index": f.get("index"),
+                }
+            )
+        return out
+
+    def _headers(self, token: str, *, json_body: bool = False) -> dict[str, str]:
+        hdrs: dict[str, str] = {"Accept": "application/json"}
+        if json_body:
+            hdrs["Content-Type"] = "application/json"
+        if token:
+            hdrs["X-Auth-Token"] = token
+        return hdrs
+
+    def _get_json(self, url: str, token: str, timeout: float = 4.0) -> dict[str, Any] | None:
+        try:
+            req = urllib.request.Request(url, headers=self._headers(token))
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+            obj = json.loads(raw)
+            return obj if isinstance(obj, dict) else None
+        except Exception:
+            return None
+
+    def _post_json(
+        self,
+        base: str,
+        token: str,
+        path: str,
+        payload: dict[str, Any],
+        timeout: float = 3.0,
+    ) -> bool:
+        try:
+            body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            req = urllib.request.Request(
+                f"{base}{path}",
+                data=body,
+                headers=self._headers(token, json_body=True),
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                resp.read(256)
+            return True
+        except Exception:
+            return False
+
+    def _refresh_library_cache_async(self, base: str, token: str) -> None:
+        now = time.monotonic()
+        with self._lock:
+            if now - self._lib_loaded_at < 120.0 and self._lib_by_id:
+                return
+            self._lib_loaded_at = now
+
+        def _worker() -> None:
+            data = self._get_json(f"{base}/api/library", token, timeout=5.0)
+            if not isinstance(data, dict):
+                return
+            by_id_map: dict[str, str] = {}
+            by_name_map: dict[str, str] = {}
+            raw_by_id = data.get("by_id")
+            if isinstance(raw_by_id, dict):
+                for vid, entries in raw_by_id.items():
+                    if isinstance(entries, list) and entries:
+                        first = entries[0]
+                        if isinstance(first, dict) and first.get("path"):
+                            by_id_map[str(vid)] = str(first["path"])
+                            if first.get("name"):
+                                by_name_map[str(first["name"]).lower()] = str(first["path"])
+            playlists = data.get("playlists")
+            if isinstance(playlists, list):
+                for pl in playlists:
+                    if not isinstance(pl, dict):
+                        continue
+                    for f in pl.get("files") or []:
+                        if not isinstance(f, dict) or not f.get("path"):
+                            continue
+                        p_str = str(f["path"])
+                        vid = str(f.get("video_id") or "")
+                        nm = str(f.get("name") or "")
+                        if vid and vid not in by_id_map:
+                            by_id_map[vid] = p_str
+                        if nm and nm.lower() not in by_name_map:
+                            by_name_map[nm.lower()] = p_str
+            with self._lock:
+                self._lib_by_id = by_id_map
+                self._lib_by_name = by_name_map
+
+        threading.Thread(target=_worker, name="mmp-handoff-lib", daemon=True).start()
+
+    def _set_connected(self, value: bool) -> None:
+        changed = False
+        with self._lock:
+            if self._connected != value:
+                self._connected = value
+                changed = True
+        if changed:
+            self.connectionChanged.emit(value)
+
+    def _push_loop(self) -> None:
+        while not self._stop_event.is_set():
+            self._push_event.wait(timeout=1.0)
+            self._push_event.clear()
+            if self._stop_event.is_set():
+                break
+            with self._lock:
+                payload = self._pending_push
+                self._pending_push = None
+                base = self._server_url
+                tok = self._server_token
+            if payload is not None and base:
+                self._post_json(base, tok, "/api/playback", payload, timeout=3.0)
+
+    def _sse_loop(self) -> None:
+        backoff = 5.0
+        while not self._stop_event.is_set():
+            with self._lock:
+                base = self._server_url
+                tok = self._server_token
+            if not base:
+                return
+            resp = None
+            try:
+                hdrs = {"Accept": "text/event-stream", "Cache-Control": "no-cache"}
+                if tok:
+                    hdrs["X-Auth-Token"] = tok
+                req = urllib.request.Request(f"{base}/api/events", headers=hdrs)
+                resp = urllib.request.urlopen(req, timeout=35.0)
+                with self._lock:
+                    self._active_sse_resp = resp
+                backoff = 5.0
+                self._set_connected(True)
+                self._refresh_library_cache_async(base, tok)
+
+                event_name = ""
+                data_lines: list[str] = []
+                while not self._stop_event.is_set():
+                    raw_line = resp.readline()
+                    if not raw_line:
+                        break
+                    line = raw_line.decode("utf-8", errors="replace").rstrip("\r\n")
+                    if line == "":
+                        if data_lines:
+                            raw_data = "\n".join(data_lines)
+                            self._dispatch_sse_event(event_name or "message", raw_data)
+                        event_name = ""
+                        data_lines = []
+                    elif line.startswith(":"):
+                        continue
+                    elif line.startswith("event:"):
+                        event_name = line[6:].strip()
+                    elif line.startswith("data:"):
+                        data_lines.append(line[5:].lstrip(" "))
+            except Exception:
+                pass
+            finally:
+                with self._lock:
+                    if self._active_sse_resp is resp:
+                        self._active_sse_resp = None
+                if resp is not None:
+                    try:
+                        resp.close()
+                    except Exception:
+                        pass
+                self._set_connected(False)
+
+            if not self._stop_event.is_set():
+                self._stop_event.wait(timeout=backoff)
+                backoff = min(30.0, backoff * 1.7)
+
+    def _dispatch_sse_event(self, event_name: str, raw_data: str) -> None:
+        if event_name not in ("playback", "snapshot"):
+            return
+        try:
+            obj = json.loads(raw_data)
+        except Exception:
+            return
+        if not isinstance(obj, dict):
+            return
+        if event_name == "playback":
+            self.playbackReceived.emit(obj)
+        elif event_name == "snapshot":
+            pb = obj.get("playback")
+            if isinstance(pb, dict):
+                self.playbackReceived.emit(pb)
 
 
 # ---------------------------------------------------------------------------
@@ -1754,6 +2354,25 @@ class ZeroChromePlaylistTable(QTableView):
         self._recompute_column_widths()
 
 
+class _ClickableHandoffLabel(QLabel):
+    """Zero-chrome clickable whisper line for cross-device playback handoff."""
+
+    clicked = pyqtSignal()
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__("", parent)
+        self.setTextFormat(Qt.TextFormat.PlainText)
+        self.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def mousePressEvent(self, ev: Any) -> None:
+        if ev is not None and ev.button() == Qt.MouseButton.LeftButton:
+            self.clicked.emit()
+            ev.accept()
+            return
+        super().mousePressEvent(ev)
+
+
 class PlaybackCanvas(QWidget):
     """
     Main playback canvas displaying the Now Playing header (Track Name, Artist,
@@ -1763,6 +2382,7 @@ class PlaybackCanvas(QWidget):
     """
 
     trackActivated = pyqtSignal(int)
+    handoffActivated = pyqtSignal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -1857,7 +2477,13 @@ class PlaybackCanvas(QWidget):
         self._outer_layout.addWidget(self.bottom_clearance, 0)
         self._outer_layout.addStretch(0)
 
-        # Index 6: Scratchpad-style zero-chrome inline 'save as' prompt (hidden unless Ctrl+S)
+        # Index 6: Zero-chrome cross-device handoff whisper strip (hidden unless active)
+        self.handoff_label = _ClickableHandoffLabel(self)
+        self.handoff_label.setVisible(False)
+        self.handoff_label.clicked.connect(self.handoffActivated.emit)
+        self._outer_layout.addWidget(self.handoff_label, 0)
+
+        # Index 7: Scratchpad-style zero-chrome inline 'save as' prompt (hidden unless Ctrl+S)
         self.save_bar = QWidget(self)
         self.save_bar.setVisible(False)
         self.save_bar.setMouseTracking(True)
@@ -1875,6 +2501,30 @@ class PlaybackCanvas(QWidget):
         save_layout.addWidget(self.save_name_input, 1)
 
         self._outer_layout.addWidget(self.save_bar, 0)
+
+        # Index 8: Zero-chrome inline 'sync server' prompt (hidden unless Ctrl+Shift+H)
+        self.sync_bar = QWidget(self)
+        self.sync_bar.setVisible(False)
+        self.sync_bar.setMouseTracking(True)
+        sync_layout = QHBoxLayout(self.sync_bar)
+        sync_layout.setContentsMargins(0, 4, 0, 0)
+        sync_layout.setSpacing(8)
+
+        self.lbl_sync_key = QLabel("sync server", self.sync_bar)
+        self.lbl_sync_key.setTextFormat(Qt.TextFormat.PlainText)
+        sync_layout.addWidget(self.lbl_sync_key)
+
+        self.sync_server_input = QLineEdit(self.sync_bar)
+        self.sync_server_input.setFrame(False)
+        self.sync_server_input.setPlaceholderText("http://192.168.2.66:8082 (optional |token, empty to disable)")
+        sync_layout.addWidget(self.sync_server_input, 1)
+
+        self._outer_layout.addWidget(self.sync_bar, 0)
+
+    def set_handoff_text(self, text: str) -> None:
+        clean = (text or "").strip()
+        self.handoff_label.setText(clean)
+        self.handoff_label.setVisible(bool(clean))
 
     def set_playlist_visible(self, visible: bool) -> None:
         self._playlist_visible = visible
@@ -1937,6 +2587,13 @@ class PlaybackCanvas(QWidget):
         self.playlist_gap.setStyleSheet("background: transparent; border: none;")
         self.bottom_clearance.setStyleSheet("background: transparent; border: none;")
         self.save_bar.setStyleSheet("background: transparent; border: none;")
+        self.sync_bar.setStyleSheet("background: transparent; border: none;")
+
+        self.handoff_label.setFont(prompt_font)
+        self.handoff_label.setStyleSheet(
+            f"background-color: {palette['sel_bg']}; color: {palette['sel_fg']}; "
+            f"padding: 4px 8px; border: none;"
+        )
 
         self.title_label.setFont(title_font)
         self.title_label.setStyleSheet(
@@ -1962,9 +2619,12 @@ class PlaybackCanvas(QWidget):
         self.lbl_save_key.setStyleSheet(
             f"color: {palette['meta']}; background: transparent; border: none;"
         )
+        self.lbl_sync_key.setFont(prompt_font)
+        self.lbl_sync_key.setStyleSheet(
+            f"color: {palette['meta']}; background: transparent; border: none;"
+        )
 
-        self.save_name_input.setFont(prompt_font)
-        self.save_name_input.setStyleSheet(
+        line_edit_css = (
             f"""
             QLineEdit {{
                 background-color: {palette['canvas']};
@@ -1975,6 +2635,10 @@ class PlaybackCanvas(QWidget):
             }}
             """
         )
+        self.save_name_input.setFont(prompt_font)
+        self.save_name_input.setStyleSheet(line_edit_css)
+        self.sync_server_input.setFont(prompt_font)
+        self.sync_server_input.setStyleSheet(line_edit_css)
 
         self.progress_bar.set_colors(palette["meta"], palette["active"])
         self.playlist_table.apply_style(palette, list_font, timer_font)
@@ -2673,9 +3337,46 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._shuffle_pos: int = -1
         self._error_flag: bool = False
         self._last_position_ms: int = 0
+        self._pending_seek_ms: int = 0
         self._source_loaded: bool = False
         self._metadata_worker: MetadataWorker | None = None
         self._retired_metadata_workers: set[MetadataWorker] = set()
+
+        # Cross-device playback handoff state (offline-first, zero-chrome)
+        dev_id = prefs.get("handoff_device_id", "").strip()
+        if not dev_id:
+            dev_id = f"linux-{uuid.uuid4().hex[:12]}"
+            self.repo.set_pref("handoff_device_id", dev_id)
+        self._device_id: str = dev_id
+        self._device_name: str = (
+            prefs.get("handoff_device_name", "").strip()
+            or socket.gethostname()
+            or "Linux"
+        )
+        self._handoff_disabled: bool = prefs.get("handoff_disabled", "0") == "1"
+        saved_srv_url = normalize_server_base_url(prefs.get("handoff_server_url", ""))
+        saved_srv_tok = prefs.get("handoff_server_token", "").strip()
+        yt_srv_url, yt_srv_tok, yt_last_dir = discover_yt_downloader_server_config()
+        self._yt_last_dir: str = yt_last_dir
+        if self._handoff_disabled:
+            self._handoff_server_url = ""
+            self._handoff_server_token = ""
+        elif saved_srv_url:
+            self._handoff_server_url = saved_srv_url
+            self._handoff_server_token = saved_srv_tok
+        else:
+            self._handoff_server_url = yt_srv_url
+            self._handoff_server_token = yt_srv_tok
+
+        self._remote_playback: dict[str, Any] | None = None
+        self._handoff_visible: bool = False
+        self._dismissed_remote_ts: float = 0.0
+        self._last_local_update_sec: float = 0.0
+        self._last_push_mono: float = 0.0
+        self._suppress_pause_push: bool = False
+        self._show_sync_prompt: bool = False
+        self._handoff_client = PlaybackHandoffClient(self)
+        self._handoff_client.playbackReceived.connect(self._on_remote_playback_received)
 
         # Active playlist metadata & undo state (mirroring Scratchpad)
         self._active_playlist_id: int | None = None
@@ -2708,9 +3409,11 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self.player_canvas = PlaybackCanvas(self.stack)
         self.player_canvas.set_playlist_visible(self._show_playlist)
         self.player_canvas.save_name_input.installEventFilter(self)
+        self.player_canvas.sync_server_input.installEventFilter(self)
         self.player_canvas.trackActivated.connect(
             lambda idx: self._load_track_at(idx, auto_play=True)
         )
+        self.player_canvas.handoffActivated.connect(self.continue_from_handoff)
 
         self._switcher_overlay: TrackSwitcherOverlay | None = None
         self._playlists_view: SavedPlaylistsView | None = None
@@ -2758,6 +3461,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
         )
         self.global_media_keys.actionTriggered.connect(self.dispatch_media_action)
         QTimer.singleShot(80, self._start_deferred_media_keys)
+        QTimer.singleShot(250, self._start_handoff_sync)
 
         # Application-level event filter for frameless drag/resize, wheel zoom & global Ctrl keys
         app = QApplication.instance()
@@ -2777,6 +3481,12 @@ class MinimalMusicPlayerWindow(QMainWindow):
     def _start_deferred_media_keys(self) -> None:
         if not self._has_closed:
             self.global_media_keys.start(mpris_registered=self.mpris_service.registered)
+
+    def _start_handoff_sync(self) -> None:
+        if not self._has_closed and self._handoff_server_url:
+            self._handoff_client.configure(
+                self._handoff_server_url, self._handoff_server_token
+            )
 
     # -----------------------------------------------------------------------
     # Lazy Overlays & Lazy Audio Engine
@@ -3049,6 +3759,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
         visible = (
             self.stack.currentIndex() == self.VIEW_PLAYER
             and not self._show_save_prompt
+            and not self._show_sync_prompt
         )
         self.telemetry_label.setVisible(visible)
         if not visible:
@@ -3080,6 +3791,12 @@ class MinimalMusicPlayerWindow(QMainWindow):
     def _save_session_state(self) -> None:
         if self._playback_prefs_timer.isActive():
             self._playback_prefs_timer.stop()
+        local_paths = [str(t.path) for t in self._tracks if not t.stream_url]
+        local_idx = 0
+        if 0 <= self._current_index < len(self._tracks) and not self._tracks[self._current_index].stream_url:
+            cur_path_str = str(self._tracks[self._current_index].path)
+            if cur_path_str in local_paths:
+                local_idx = local_paths.index(cur_path_str)
         self.repo.set_prefs(
             {
                 "volume_pct": str(self._volume_pct),
@@ -3087,8 +3804,9 @@ class MinimalMusicPlayerWindow(QMainWindow):
                 "shuffle": "1" if self._shuffle else "0",
                 "repeat_mode_idx": str(self._repeat_mode_idx),
                 "last_folder": self._last_folder,
-                "session_tracks": json.dumps([str(t.path) for t in self._tracks], ensure_ascii=False),
-                "session_index": str(self._current_index),
+                "session_tracks": json.dumps(local_paths, ensure_ascii=False),
+                "session_index": str(local_idx if local_paths else -1),
+                "session_position_ms": str(max(0, int(self._last_position_ms))),
                 "session_playlist_id": (
                     str(self._active_playlist_id) if self._active_playlist_id is not None else ""
                 ),
@@ -3128,6 +3846,10 @@ class MinimalMusicPlayerWindow(QMainWindow):
             saved_idx = int(src.get("session_index", "0"))
         except ValueError:
             saved_idx = 0
+        try:
+            saved_pos_ms = max(0, int(src.get("session_position_ms", "0")))
+        except ValueError:
+            saved_pos_ms = 0
 
         self._active_playlist_id = int(saved_id) if saved_id.isdigit() else None
         self._active_playlist_name = saved_name
@@ -3136,6 +3858,10 @@ class MinimalMusicPlayerWindow(QMainWindow):
 
         start_idx = max(0, min(saved_idx, len(existing) - 1))
         self._set_queue_paths(existing, start_index=start_idx, auto_play=False, persist=False)
+        if saved_pos_ms > 0:
+            self._last_position_ms = saved_pos_ms
+            self._pending_seek_ms = saved_pos_ms
+            self.player_canvas.set_time(saved_pos_ms, self._effective_duration_ms())
 
     # -----------------------------------------------------------------------
     # Library, Folder & Playlist Loading / Editing
@@ -3360,6 +4086,9 @@ class MinimalMusicPlayerWindow(QMainWindow):
         if not (0 <= index < len(self._tracks)):
             return
         track = self._tracks[index]
+        if track.stream_url:
+            track.metadata_loaded = True
+            return
         if not track.metadata_loaded:
             try:
                 st = os.stat(track.path)
@@ -3591,6 +4320,8 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._open_save_prompt()
 
     def _open_save_prompt(self) -> None:
+        if self._show_sync_prompt:
+            self._close_sync_prompt()
         if self.stack.currentIndex() != self.VIEW_PLAYER:
             self.stack.setCurrentIndex(self.VIEW_PLAYER)
         self._show_save_prompt = True
@@ -3740,6 +4471,386 @@ class MinimalMusicPlayerWindow(QMainWindow):
         return True
 
     # -----------------------------------------------------------------------
+    # Cross-Device Playback Handoff (Offline-First + Zero-Chrome)
+    # -----------------------------------------------------------------------
+    def _track_qurl(self, track: Track) -> QUrl:
+        if track.stream_url:
+            return QUrl(track.stream_url)
+        return QUrl.fromLocalFile(str(track.path))
+
+    def _collect_local_search_roots(self) -> list[Path]:
+        roots: list[Path] = []
+        seen: set[str] = set()
+
+        def _add(p: Path) -> None:
+            try:
+                key = str(p.expanduser().resolve())
+            except OSError:
+                return
+            if key not in seen and os.path.isdir(key):
+                seen.add(key)
+                roots.append(Path(key))
+
+        # 1. Current queue's parent folder(s)
+        for t in self._tracks:
+            if not t.stream_url:
+                _add(t.path.parent)
+                if len(roots) >= 4:
+                    break
+        # 2. Last opened folder
+        if self._last_folder:
+            _add(Path(self._last_folder))
+        # 3. YT-Downloader's last output folder and its parent music root
+        if self._yt_last_dir:
+            yt_p = Path(self._yt_last_dir)
+            _add(yt_p)
+            if yt_p.parent != yt_p and yt_p.parent != Path("/"):
+                _add(yt_p.parent)
+        # 4. Saved playlists' parent folders
+        try:
+            for pl in self.repo.list_playlists():
+                for raw in pl.track_paths[:16]:
+                    _add(Path(raw).parent)
+        except Exception:
+            pass
+        # 5. Default ~/Music fallback
+        _add(Path.home() / "Music")
+        return roots
+
+    def _build_playback_payload(
+        self,
+        *,
+        is_playing: bool | None = None,
+        takeover: bool = False,
+        include_queue: bool = False,
+        force_persist: bool = False,
+    ) -> dict[str, Any] | None:
+        if not (0 <= self._current_index < len(self._tracks)):
+            return None
+        cur = self._tracks[self._current_index]
+        cur_name = cur.path.name
+        cur_tid = cur.track_id or extract_video_id(cur_name)
+        cur_remote = cur.remote_path or self._handoff_client.lookup_server_path(
+            cur_tid, cur_name
+        )
+        playlist_dir = str(Path(cur_remote).parent) if cur_remote else ""
+        playlist_name = (
+            self._active_playlist_name
+            or (Path(playlist_dir).name if playlist_dir else "")
+            or (cur.path.parent.name if not cur.stream_url else "")
+        )
+        repeat_wire = REPEAT_MODES[self._repeat_mode_idx].lower()
+        dur_ms = self._effective_duration_ms()
+        now_sec = round(time.time(), 3)
+
+        payload: dict[str, Any] = {
+            "device_id": self._device_id,
+            "device_name": self._device_name,
+            "track_id": cur_tid,
+            "track_title": cur.title or clean_filename_title(cur.path),
+            "track_name": cur_name,
+            "track_path": cur_remote,
+            "playlist_dir": playlist_dir,
+            "playlist_name": playlist_name,
+            "queue_index": self._current_index,
+            "position_sec": round(max(0, self._last_position_ms) / 1000.0, 2),
+            "duration_sec": round(max(0, dur_ms) / 1000.0, 2),
+            "is_playing": self._is_playing() if is_playing is None else bool(is_playing),
+            "shuffle": bool(self._shuffle),
+            "repeat": repeat_wire,
+            "updated_at": now_sec,
+        }
+        if takeover:
+            payload["takeover"] = True
+        if force_persist:
+            payload["force_persist"] = True
+        if include_queue:
+            q_items: list[dict[str, Any]] = []
+            for idx, tr in enumerate(self._tracks[:1000]):
+                nm = tr.path.name
+                tid = tr.track_id or extract_video_id(nm)
+                rpath = tr.remote_path or self._handoff_client.lookup_server_path(tid, nm)
+                q_items.append(
+                    {
+                        "path": rpath,
+                        "name": nm,
+                        "title": tr.title or clean_filename_title(tr.path),
+                        "track_id": tid,
+                        "index": idx + 1,
+                    }
+                )
+            payload["queue"] = q_items
+        return payload
+
+    def _push_playback_state(
+        self,
+        *,
+        force: bool = False,
+        takeover: bool = False,
+        include_queue: bool = False,
+        force_persist: bool = False,
+        is_playing: bool | None = None,
+        sync_timeout: float = 0.0,
+    ) -> None:
+        if not self._handoff_server_url:
+            return
+        now_mono = time.monotonic()
+        if not force and not takeover and (now_mono - self._last_push_mono) < PLAYBACK_PUSH_INTERVAL_SEC:
+            return
+        payload = self._build_playback_payload(
+            is_playing=is_playing,
+            takeover=takeover,
+            include_queue=include_queue,
+            force_persist=force_persist,
+        )
+        if payload is None:
+            return
+        self._last_push_mono = now_mono
+        self._last_local_update_sec = float(payload["updated_at"])
+        if takeover or payload.get("is_playing"):
+            self._set_handoff_banner_visible(False)
+        self._handoff_client.push_state(payload, sync_timeout=sync_timeout)
+
+    def _set_handoff_banner_visible(self, visible: bool, text: str = "") -> None:
+        self._handoff_visible = bool(visible and text)
+        self.player_canvas.set_handoff_text(text if self._handoff_visible else "")
+        self._position_telemetry()
+
+    def _update_handoff_banner(self) -> None:
+        remote = self._remote_playback
+        if should_show_handoff_banner(
+            remote,
+            my_device_id=self._device_id,
+            local_is_playing=self._is_playing(),
+            last_local_update_sec=self._last_local_update_sec,
+            dismissed_remote_ts=self._dismissed_remote_ts,
+        ):
+            assert remote is not None
+            dev = str(remote.get("device_name") or "other device").strip()
+            title = str(
+                remote.get("track_title")
+                or remote.get("track_name")
+                or "track"
+            ).strip()
+            pos = format_handoff_time(float(remote.get("position_sec") or 0.0))
+            self._set_handoff_banner_visible(
+                True, f"continue from {dev} · {title} ({pos})"
+            )
+        else:
+            self._set_handoff_banner_visible(False)
+
+    def _dismiss_handoff(self) -> None:
+        remote = self._remote_playback
+        if isinstance(remote, dict):
+            try:
+                ts = float(remote.get("updated_at") or 0.0)
+            except (TypeError, ValueError):
+                ts = 0.0
+            self._dismissed_remote_ts = max(self._dismissed_remote_ts, ts, time.time())
+        self._set_handoff_banner_visible(False)
+
+    @pyqtSlot(dict)
+    def _on_remote_playback_received(self, incoming: dict[str, Any]) -> None:
+        if self._has_closed or not isinstance(incoming, dict):
+            return
+        if should_pause_for_remote(incoming, self._device_id, self._is_playing()):
+            self._suppress_pause_push = True
+            if self._media_player is not None:
+                self._media_player.pause()
+            dev = str(incoming.get("device_name") or "another device").strip()
+            self.show_status(f"paused by {dev}")
+            self._notify_mpris_state()
+
+        dev_id = str(incoming.get("device_id") or "").strip()
+        if dev_id and dev_id != self._device_id:
+            self._remote_playback = dict(incoming)
+            self._update_handoff_banner()
+        elif dev_id == self._device_id:
+            self._set_handoff_banner_visible(False)
+
+    def continue_from_handoff(self) -> None:
+        """Resume playback from another device, resolving tracks offline-first."""
+        remote = self._remote_playback
+        if not isinstance(remote, dict):
+            self.show_status("no active remote playback")
+            return
+
+        raw_queue = remote.get("queue")
+        entries: list[dict[str, Any]] = (
+            [e for e in raw_queue if isinstance(e, dict)]
+            if isinstance(raw_queue, list)
+            else []
+        )
+        pl_dir = str(remote.get("playlist_dir") or "").strip()
+        if not entries and pl_dir and self._handoff_server_url:
+            entries = self._handoff_client.fetch_directory_tracks(pl_dir)
+
+        if not entries and (
+            remote.get("track_path") or remote.get("track_id") or remote.get("track_name")
+        ):
+            entries = [
+                {
+                    "path": str(remote.get("track_path") or ""),
+                    "name": str(remote.get("track_name") or ""),
+                    "title": str(remote.get("track_title") or ""),
+                    "track_id": str(remote.get("track_id") or ""),
+                }
+            ]
+
+        local_index = index_local_audio_files(self._collect_local_search_roots())
+        resolved_tracks: list[Track] = []
+        for entry in entries:
+            tr = resolve_handoff_track(
+                entry,
+                local_index=local_index,
+                server_url=self._handoff_server_url,
+                server_token=self._handoff_server_token,
+            )
+            if tr is not None:
+                resolved_tracks.append(tr)
+
+        if not resolved_tracks:
+            self.show_status("track not found locally or on server")
+            return
+
+        # Locate active track in the resolved queue
+        target_idx = 0
+        try:
+            target_idx = int(remote.get("queue_index", 0))
+        except (TypeError, ValueError):
+            target_idx = 0
+        target_tid = str(remote.get("track_id") or "").strip()
+        target_path = str(remote.get("track_path") or "").strip()
+        target_name = str(remote.get("track_name") or "").strip().lower()
+        if target_tid:
+            for i, tr in enumerate(resolved_tracks):
+                if (tr.track_id or extract_video_id(tr.path.name)) == target_tid:
+                    target_idx = i
+                    break
+        elif target_path:
+            for i, tr in enumerate(resolved_tracks):
+                if tr.remote_path == target_path or str(tr.path) == target_path:
+                    target_idx = i
+                    break
+        elif target_name:
+            for i, tr in enumerate(resolved_tracks):
+                if tr.path.name.lower() == target_name:
+                    target_idx = i
+                    break
+        target_idx = max(0, min(len(resolved_tracks) - 1, target_idx))
+
+        try:
+            pos_ms = max(0, int(round(float(remote.get("position_sec") or 0.0) * 1000.0)))
+        except (TypeError, ValueError):
+            pos_ms = 0
+
+        # Apply remote shuffle & repeat preferences
+        self._shuffle = bool(remote.get("shuffle", self._shuffle))
+        rep_str = str(remote.get("repeat") or "").strip().lower()
+        rep_map = {"off": 0, "all": 1, "one": 2}
+        if rep_str in rep_map:
+            self._repeat_mode_idx = rep_map[rep_str]
+
+        self._dismiss_handoff()
+        self._stop_metadata_worker()
+        if self._media_player is not None:
+            self._media_player.stop()
+        self._source_loaded = False
+
+        self._tracks = resolved_tracks
+        local_only = [t for t in self._tracks if not t.stream_url]
+        uncached = self._hydrate_tracks_from_cache(local_only) if local_only else 0
+        self._active_playlist_id = None
+        self._active_playlist_name = str(remote.get("playlist_name") or "").strip()
+        self._active_m3u_path = None
+        self._playlist_modified = False
+
+        if self._shuffle:
+            self._rebuild_shuffle_order(anchor_index=target_idx)
+        else:
+            self._shuffle_order.clear()
+            self._shuffle_pos = -1
+
+        if uncached > 0:
+            self._start_metadata_worker(start_index=target_idx)
+
+        self._load_track_at(
+            target_idx,
+            auto_play=True,
+            structure_changed=True,
+            start_position_ms=pos_ms,
+            takeover=True,
+            include_queue_push=True,
+        )
+        self._save_session_state()
+
+        cur_tr = self._tracks[target_idx]
+        dev = str(remote.get("device_name") or "other device").strip()
+        src_tag = "stream" if cur_tr.stream_url else "local"
+        self.show_status(f"continued from {dev} ({src_tag})")
+
+    def _open_sync_prompt(self) -> None:
+        if self._show_save_prompt:
+            self._close_save_prompt()
+        if self.stack.currentIndex() != self.VIEW_PLAYER:
+            self.stack.setCurrentIndex(self.VIEW_PLAYER)
+        self._show_sync_prompt = True
+        self.player_canvas.sync_bar.setVisible(True)
+        prefill = self._handoff_server_url
+        if prefill and self._handoff_server_token:
+            prefill = f"{prefill}|{self._handoff_server_token}"
+        self.player_canvas.sync_server_input.setText(prefill)
+        self.player_canvas.sync_server_input.selectAll()
+        self.player_canvas.sync_server_input.setFocus()
+        self._position_telemetry()
+
+    def _close_sync_prompt(self) -> None:
+        self._show_sync_prompt = False
+        self.player_canvas.sync_bar.setVisible(False)
+        self.setFocus()
+        self._position_telemetry()
+
+    def apply_sync_server_input(self, raw_text: str) -> None:
+        text = (raw_text or "").strip()
+        if not text:
+            self._handoff_disabled = True
+            self._handoff_server_url = ""
+            self._handoff_server_token = ""
+            self._handoff_client.stop()
+            self._remote_playback = None
+            self._set_handoff_banner_visible(False)
+            self.repo.set_prefs(
+                {
+                    "handoff_disabled": "1",
+                    "handoff_server_url": "",
+                    "handoff_server_token": "",
+                }
+            )
+            self._close_sync_prompt()
+            self.show_status("handoff sync disabled")
+            return
+
+        if "|" in text:
+            url_part, tok_part = text.split("|", 1)
+        else:
+            url_part, tok_part = text, ""
+        norm_url = normalize_server_base_url(url_part)
+        tok = tok_part.strip()
+        self._handoff_disabled = False
+        self._handoff_server_url = norm_url
+        self._handoff_server_token = tok
+        self.repo.set_prefs(
+            {
+                "handoff_disabled": "0",
+                "handoff_server_url": norm_url,
+                "handoff_server_token": tok,
+            }
+        )
+        self._close_sync_prompt()
+        self._handoff_client.configure(norm_url, tok)
+        self.show_status(f"sync server: {norm_url}")
+
+    # -----------------------------------------------------------------------
     # Playback Controls
     # -----------------------------------------------------------------------
     def _load_track_at(
@@ -3748,6 +4859,9 @@ class MinimalMusicPlayerWindow(QMainWindow):
         auto_play: bool = True,
         *,
         structure_changed: bool = False,
+        start_position_ms: int = 0,
+        takeover: bool = False,
+        include_queue_push: bool = False,
     ) -> None:
         if not (0 <= index < len(self._tracks)):
             return
@@ -3755,7 +4869,9 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._current_index = index
         self._mpris_track_gen += 1
         self._error_flag = False
-        self._last_position_ms = 0
+        pos_ms = max(0, int(start_position_ms))
+        self._last_position_ms = pos_ms
+        self._pending_seek_ms = pos_ms
         self._ensure_track_metadata(index)
         track = self._tracks[index]
 
@@ -3766,16 +4882,24 @@ class MinimalMusicPlayerWindow(QMainWindow):
                 self._rebuild_shuffle_order(anchor_index=index)
 
         self.player_canvas.set_track_info(track.title, track.artist, track.duration_ms)
-        self.player_canvas.set_time(0, track.duration_ms)
+        self.player_canvas.set_time(pos_ms, track.duration_ms)
         self.player_canvas.sync_playlist(
             self._tracks, self._current_index, structure_changed=structure_changed
         )
 
         if auto_play:
             player = self._ensure_audio_engine()
-            player.setSource(QUrl.fromLocalFile(str(track.path)))
+            player.setSource(self._track_qurl(track))
             self._source_loaded = True
+            if pos_ms > 0:
+                player.setPosition(pos_ms)
             player.play()
+            self._push_playback_state(
+                force=True,
+                takeover=True if takeover else False,
+                include_queue=include_queue_push or structure_changed,
+                is_playing=True,
+            )
         else:
             if self._media_player is not None:
                 self._media_player.stop()
@@ -3812,7 +4936,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
         meta: dict[str, Any] = {
             "xesam:title": track.title,
             "xesam:artist": [track.artist],
-            "xesam:url": QUrl.fromLocalFile(str(track.path)).toString(),
+            "xesam:url": self._track_qurl(track).toString(),
             "mpris:length": int(max(0, dur_ms) * 1000),
         }
         if _HAS_QTDBUS:
@@ -3932,16 +5056,24 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self._media_player.pause()
         else:
             if self._current_index < 0:
-                self._load_track_at(0, auto_play=True)
+                self._load_track_at(0, auto_play=True, takeover=True, include_queue_push=True)
                 return
             player = self._ensure_audio_engine()
             if not self._source_loaded:
                 track = self._tracks[self._current_index]
-                player.setSource(QUrl.fromLocalFile(str(track.path)))
+                player.setSource(self._track_qurl(track))
                 self._source_loaded = True
                 if self._last_position_ms > 0:
+                    self._pending_seek_ms = self._last_position_ms
                     player.setPosition(self._last_position_ms)
+            self._suppress_pause_push = False
             player.play()
+            self._push_playback_state(
+                force=True,
+                takeover=True,
+                include_queue=True,
+                is_playing=True,
+            )
         self._update_telemetry()
         self._notify_mpris_state()
 
@@ -3953,11 +5085,13 @@ class MinimalMusicPlayerWindow(QMainWindow):
         if duration > 0:
             target = min(target, max(0, duration - 100))
         self._last_position_ms = target
+        self._pending_seek_ms = 0
         if self._media_player is not None and self._source_loaded:
             self._media_player.setPosition(target)
         self.player_canvas.set_time(target, duration)
         if hasattr(self, "mpris_service"):
             self.mpris_service.emit_seeked(int(target * 1000))
+        self._push_playback_state(force=True, takeover=False, include_queue=False)
 
     def seek_relative(self, delta_ms: int) -> None:
         if not self._tracks or self._current_index < 0:
@@ -4004,6 +5138,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
             player.play()
             if hasattr(self, "mpris_service"):
                 self.mpris_service.emit_seeked(0)
+            self._push_playback_state(force=True, is_playing=True)
             return
 
         if self._shuffle:
@@ -4056,6 +5191,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self.player_canvas.set_time(0, self._effective_duration_ms())
             if hasattr(self, "mpris_service"):
                 self.mpris_service.emit_seeked(0)
+            self._push_playback_state(force=True)
             return
 
         if self._shuffle:
@@ -4116,6 +5252,8 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._update_telemetry()
         if hasattr(self, "mpris_service"):
             self.mpris_service.emit_properties_changed({"Shuffle": self._shuffle})
+        if self._tracks:
+            self._push_playback_state(force=True)
 
     def cycle_repeat(self) -> None:
         self._repeat_mode_idx = (self._repeat_mode_idx + 1) % len(REPEAT_MODES)
@@ -4125,13 +5263,35 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self.mpris_service.emit_properties_changed(
                 {"LoopStatus": self.mpris_loop_status()}
             )
+        if self._tracks:
+            self._push_playback_state(force=True)
 
     # -----------------------------------------------------------------------
     # Media Player Signals
     # -----------------------------------------------------------------------
+    def _apply_pending_seek_if_ready(self) -> None:
+        if (
+            self._pending_seek_ms > 0
+            and self._media_player is not None
+            and self._source_loaded
+        ):
+            target = self._pending_seek_ms
+            dur = self._effective_duration_ms()
+            if dur > 0:
+                target = min(target, max(0, dur - 100))
+            self._pending_seek_ms = 0
+            self._last_position_ms = target
+            self._media_player.setPosition(target)
+            self.player_canvas.set_time(target, dur)
+
     def _on_position_changed(self, position_ms: int) -> None:
+        if self._pending_seek_ms > 0 and position_ms < 500:
+            self._apply_pending_seek_if_ready()
+            return
         self._last_position_ms = position_ms
         self.player_canvas.set_time(position_ms, self._effective_duration_ms())
+        if self._is_playing():
+            self._push_playback_state(force=False, takeover=False, include_queue=False)
 
     def _on_duration_changed(self, duration_ms: int) -> None:
         if duration_ms > 0 and 0 <= self._current_index < len(self._tracks):
@@ -4140,15 +5300,31 @@ class MinimalMusicPlayerWindow(QMainWindow):
                 track.duration_ms = duration_ms
                 self.player_canvas.refresh_playlist_data()
                 self._notify_mpris_state()
+            self._apply_pending_seek_if_ready()
         self.player_canvas.set_time(self._last_position_ms, self._effective_duration_ms())
 
     def _on_playback_state_changed(self, _state: Any) -> None:
         self._update_telemetry()
         self._notify_mpris_state()
+        if self._is_playing():
+            self._suppress_pause_push = False
+            self._push_playback_state(force=True, takeover=True, is_playing=True)
+        elif self._is_paused():
+            if self._suppress_pause_push:
+                self._suppress_pause_push = False
+            else:
+                self._push_playback_state(
+                    force=True, takeover=False, force_persist=True, is_playing=False
+                )
 
     def _on_media_status_changed(self, status: Any) -> None:
         _, _, QMediaPlayer = _get_qt_multimedia()
-        if status == QMediaPlayer.MediaStatus.EndOfMedia:
+        if status in (
+            QMediaPlayer.MediaStatus.LoadedMedia,
+            QMediaPlayer.MediaStatus.BufferedMedia,
+        ):
+            self._apply_pending_seek_if_ready()
+        elif status == QMediaPlayer.MediaStatus.EndOfMedia:
             self.next_track(from_end_of_media=True)
 
     def _on_media_error(self, _error: Any, _error_string: str) -> None:
@@ -4166,6 +5342,8 @@ class MinimalMusicPlayerWindow(QMainWindow):
     def toggle_help_overlay(self) -> None:
         if self._show_save_prompt:
             self._close_save_prompt()
+        if self._show_sync_prompt:
+            self._close_sync_prompt()
         if self.stack.currentIndex() == self.VIEW_HELP:
             self._return_to_player()
         else:
@@ -4177,6 +5355,8 @@ class MinimalMusicPlayerWindow(QMainWindow):
     def toggle_track_switcher(self) -> None:
         if self._show_save_prompt:
             self._close_save_prompt()
+        if self._show_sync_prompt:
+            self._close_sync_prompt()
         if self.stack.currentIndex() == self.VIEW_SWITCHER:
             self._return_to_player()
         else:
@@ -4187,6 +5367,8 @@ class MinimalMusicPlayerWindow(QMainWindow):
     def toggle_saved_playlists(self) -> None:
         if self._show_save_prompt:
             self._close_save_prompt()
+        if self._show_sync_prompt:
+            self._close_sync_prompt()
         if self.stack.currentIndex() == self.VIEW_PLAYLISTS:
             self._return_to_player()
         else:
@@ -4202,8 +5384,14 @@ class MinimalMusicPlayerWindow(QMainWindow):
         if self._show_save_prompt:
             self._close_save_prompt()
             return
+        if self._show_sync_prompt:
+            self._close_sync_prompt()
+            return
         if self.stack.currentIndex() != self.VIEW_PLAYER:
             self._return_to_player()
+            return
+        if self._handoff_visible:
+            self._dismiss_handoff()
             return
         self.instant_quit()
 
@@ -4410,6 +5598,14 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self.clear_queue()
             return True
 
+        if ctrl and shift and key == Qt.Key.Key_H:
+            self._open_sync_prompt()
+            return True
+
+        if ctrl and not shift and key == Qt.Key.Key_H:
+            self.continue_from_handoff()
+            return True
+
         return False
 
     def keyPressEvent(self, a0: Any) -> None:
@@ -4580,6 +5776,15 @@ class MinimalMusicPlayerWindow(QMainWindow):
                     self._close_save_prompt()
                     return True
 
+            # Inline Sync Server prompt (Ctrl+Shift+H)
+            if watched is self.player_canvas.sync_server_input:
+                if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                    self.apply_sync_server_input(self.player_canvas.sync_server_input.text())
+                    return True
+                if key == Qt.Key.Key_Escape:
+                    self._close_sync_prompt()
+                    return True
+
             # Ensure global shortcuts work even when a child QLineEdit has focus
             if watched is not self:
                 if self._handle_global_key(key, mods):
@@ -4694,6 +5899,16 @@ class MinimalMusicPlayerWindow(QMainWindow):
             return
         self._has_closed = True
         self._status_timer.stop()
+        if hasattr(self, "_handoff_client"):
+            if self._handoff_client.is_connected and 0 <= self._current_index < len(self._tracks):
+                self._push_playback_state(
+                    force=True,
+                    takeover=False,
+                    force_persist=True,
+                    is_playing=False,
+                    sync_timeout=0.6,
+                )
+            self._handoff_client.stop()
         if hasattr(self, "global_media_keys"):
             self.global_media_keys.stop()
         if hasattr(self, "mpris_service"):

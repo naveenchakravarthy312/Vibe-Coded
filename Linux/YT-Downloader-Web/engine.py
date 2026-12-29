@@ -1369,6 +1369,8 @@ class DownloadManager:
     MAX_LOG_LINES = 1000
     MIN_INTERVAL_MINUTES = 5
     MAX_INTERVAL_MINUTES = 10080  # 7 days
+    PLAYBACK_PERSIST_INTERVAL_SEC = 10.0
+    MAX_PLAYBACK_QUEUE = 1000
 
     def __init__(
         self,
@@ -1452,6 +1454,20 @@ class DownloadManager:
                 if item is not None:
                     self._managed_playlists.append(item)
 
+        self._playback: dict[str, Any] = self._empty_playback_state()
+        raw_playback = saved.get("playback")
+        if isinstance(raw_playback, dict):
+            try:
+                loaded_pb = self._sanitize_playback_payload(raw_playback, strict_paths=False)
+                if loaded_pb.get("device_id") or loaded_pb.get("track_path") or loaded_pb.get("track_id"):
+                    # Server just booted; mark persisted playback as paused until a client resumes
+                    loaded_pb["is_playing"] = False
+                    self._playback = loaded_pb
+            except Exception:
+                pass
+        self._last_playback_persist_mono: float = 0.0
+        self._playback_dirty: bool = False
+
         has_ffmpeg, ffmpeg_msg = check_ffmpeg_available()
 
         self._active_job: DownloadJob | None = None
@@ -1503,8 +1519,265 @@ class DownloadManager:
     def shutdown(self) -> None:
         self._stop_event.set()
         self._sched_wake.set()
+        with self._lock:
+            if self._playback_dirty:
+                self._persist_locked()
         if self._scheduler_thread.is_alive():
             self._scheduler_thread.join(timeout=2.0)
+
+    @staticmethod
+    def _empty_playback_state() -> dict[str, Any]:
+        return {
+            "device_id": "",
+            "device_name": "",
+            "track_id": "",
+            "track_title": "",
+            "track_name": "",
+            "track_path": "",
+            "playlist_dir": "",
+            "playlist_name": "",
+            "queue": [],
+            "queue_index": 0,
+            "position_sec": 0.0,
+            "duration_sec": 0.0,
+            "is_playing": False,
+            "shuffle": False,
+            "repeat": "all",
+            "updated_at": 0.0,
+        }
+
+    def _copy_playback_locked(self) -> dict[str, Any]:
+        pb = dict(self._playback)
+        pb["queue"] = [dict(item) for item in (self._playback.get("queue") or [])]
+        return pb
+
+    def _sanitize_playback_payload(self, raw: dict[str, Any], *, strict_paths: bool) -> dict[str, Any]:
+        device_id = str(raw.get("device_id") or "").strip()[:120]
+        device_name = str(raw.get("device_name") or "").strip()[:120] or device_id
+        track_id = str(raw.get("track_id") or "").strip()[:64]
+        track_title = str(raw.get("track_title") or "").strip()[:300]
+        track_name = str(raw.get("track_name") or "").strip()[:300]
+
+        raw_track_path = str(raw.get("track_path") or "").strip()
+        track_path = ""
+        if raw_track_path:
+            try:
+                track_path = str(self._resolve_allowed_path(raw_track_path))
+            except ValueError:
+                if strict_paths:
+                    raise
+                track_path = ""
+
+        raw_playlist_dir = str(raw.get("playlist_dir") or "").strip()
+        playlist_dir = ""
+        if raw_playlist_dir:
+            try:
+                playlist_dir = str(self._resolve_allowed_path(raw_playlist_dir))
+            except ValueError:
+                if strict_paths:
+                    raise
+                playlist_dir = ""
+        elif track_path:
+            playlist_dir = str(Path(track_path).parent)
+
+        playlist_name = str(raw.get("playlist_name") or "").strip()[:200]
+        if not playlist_name and playlist_dir:
+            playlist_name = Path(playlist_dir).name
+
+        queue_out: list[dict[str, Any]] = []
+        raw_queue = raw.get("queue")
+        if isinstance(raw_queue, list):
+            for entry in raw_queue[: self.MAX_PLAYBACK_QUEUE]:
+                if not isinstance(entry, dict):
+                    continue
+                q_path_raw = str(entry.get("path") or "").strip()
+                q_path = ""
+                if q_path_raw:
+                    try:
+                        q_path = str(self._resolve_allowed_path(q_path_raw))
+                    except ValueError:
+                        if strict_paths:
+                            raise
+                        continue
+                q_name = str(entry.get("name") or (Path(q_path).name if q_path else "")).strip()[:300]
+                q_title = str(entry.get("title") or "").strip()[:300]
+                q_tid = str(entry.get("track_id") or entry.get("video_id") or "").strip()[:64]
+                if not q_tid and q_name:
+                    m_id = re.findall(r"[\[\(]([a-zA-Z0-9_-]{11})[\]\)]", Path(q_name).stem)
+                    if m_id:
+                        q_tid = m_id[-1]
+                if not q_title and q_name:
+                    q_title = re.sub(r"^\d+\s*[-._\s]*", "", Path(q_name).stem)
+                    q_title = re.sub(r"\s*\[[a-zA-Z0-9_-]{11}\]\s*$", "", q_title).strip() or Path(q_name).stem
+                idx_val = entry.get("index")
+                q_idx = int(idx_val) if isinstance(idx_val, (int, float)) and int(idx_val) > 0 else None
+                if not (q_path or q_name or q_tid):
+                    continue
+                queue_out.append({
+                    "path": q_path,
+                    "name": q_name,
+                    "title": q_title,
+                    "track_id": q_tid,
+                    "index": q_idx,
+                })
+
+        try:
+            queue_index = int(raw.get("queue_index", 0))
+        except (TypeError, ValueError):
+            queue_index = 0
+        if queue_out:
+            queue_index = max(0, min(len(queue_out) - 1, queue_index))
+        else:
+            queue_index = max(0, queue_index)
+
+        try:
+            position_sec = max(0.0, float(raw.get("position_sec", 0.0) or 0.0))
+        except (TypeError, ValueError):
+            position_sec = 0.0
+        try:
+            duration_sec = max(0.0, float(raw.get("duration_sec", 0.0) or 0.0))
+        except (TypeError, ValueError):
+            duration_sec = 0.0
+
+        repeat_raw = str(raw.get("repeat") or "all").strip().lower()
+        if repeat_raw not in ("off", "all", "one"):
+            repeat_raw = "all"
+
+        try:
+            updated_at = float(raw.get("updated_at") or 0.0)
+        except (TypeError, ValueError):
+            updated_at = 0.0
+        if updated_at <= 0.0:
+            updated_at = time.time()
+
+        if not track_name and track_path:
+            track_name = Path(track_path).name
+        if not track_id and track_name:
+            m_id = re.findall(r"[\[\(]([a-zA-Z0-9_-]{11})[\]\)]", Path(track_name).stem)
+            if m_id:
+                track_id = m_id[-1]
+        if not track_title and track_name:
+            clean_t = re.sub(r"^\d+\s*[-._\s]*", "", Path(track_name).stem)
+            track_title = re.sub(r"\s*\[[a-zA-Z0-9_-]{11}\]\s*$", "", clean_t).strip() or Path(track_name).stem
+
+        return {
+            "device_id": device_id,
+            "device_name": device_name,
+            "track_id": track_id,
+            "track_title": track_title,
+            "track_name": track_name,
+            "track_path": track_path,
+            "playlist_dir": playlist_dir,
+            "playlist_name": playlist_name,
+            "queue": queue_out,
+            "queue_index": queue_index,
+            "position_sec": round(position_sec, 2),
+            "duration_sec": round(duration_sec, 2),
+            "is_playing": bool(raw.get("is_playing", False)),
+            "shuffle": bool(raw.get("shuffle", False)),
+            "repeat": repeat_raw,
+            "updated_at": round(updated_at, 3),
+        }
+
+    def get_playback_state(self) -> dict[str, Any]:
+        with self._lock:
+            return self._copy_playback_locked()
+
+    def update_playback_state(self, payload: dict[str, Any]) -> tuple[bool, str, dict[str, Any] | None]:
+        if not isinstance(payload, dict):
+            return False, "Playback payload must be a JSON object.", None
+
+        command_in = str(payload.get("command") or "").strip().lower()
+        target_dev = str(payload.get("command_target_device_id") or "").strip()
+
+        # Lightweight remote pause command without replacing track metadata
+        if command_in == "pause" and not payload.get("track_path") and not payload.get("track_id"):
+            with self._lock:
+                if not target_dev:
+                    target_dev = str(self._playback.get("device_id") or "")
+                if target_dev and self._playback.get("device_id") == target_dev:
+                    self._playback["is_playing"] = False
+                    self._playback["updated_at"] = round(time.time(), 3)
+                    self._persist_locked()
+                event_payload = self._copy_playback_locked()
+                event_payload["command"] = "pause"
+                event_payload["command_target_device_id"] = target_dev
+            self._broadcast("playback", event_payload)
+            return True, "Pause command sent.", event_payload
+
+        device_id = str(payload.get("device_id") or "").strip()
+        if not device_id:
+            return False, "device_id is required.", None
+
+        try:
+            sanitized = self._sanitize_playback_payload(payload, strict_paths=True)
+        except ValueError as e:
+            return False, str(e), None
+
+        takeover = bool(payload.get("takeover", False))
+        force_persist = bool(payload.get("force_persist", False))
+        now_server = round(time.time(), 3)
+        # Keep server clock monotonic so devices with slight clock skew don't fight
+        sanitized["updated_at"] = now_server
+
+        with self._lock:
+            prev = self._playback
+            prev_dev = str(prev.get("device_id") or "")
+            prev_playing = bool(prev.get("is_playing", False))
+
+            # If a non-playing stale update comes from another device while current device is playing, ignore unless takeover
+            if (
+                prev_dev
+                and prev_dev != device_id
+                and prev_playing
+                and not sanitized["is_playing"]
+                and not takeover
+            ):
+                return True, "Ignored inactive update while another device is playing.", self._copy_playback_locked()
+
+            # Preserve existing queue if client sent a lightweight position tick omitting queue for same playlist
+            if (
+                not sanitized["queue"]
+                and prev.get("queue")
+                and (
+                    (sanitized["playlist_dir"] and sanitized["playlist_dir"] == prev.get("playlist_dir"))
+                    or (sanitized["track_path"] and sanitized["track_path"] == prev.get("track_path"))
+                )
+            ):
+                sanitized["queue"] = [dict(x) for x in prev["queue"]]
+                if sanitized["queue_index"] >= len(sanitized["queue"]):
+                    sanitized["queue_index"] = min(int(prev.get("queue_index", 0)), len(sanitized["queue"]) - 1)
+
+            significant = (
+                force_persist
+                or takeover
+                or prev_dev != device_id
+                or prev.get("track_path") != sanitized["track_path"]
+                or prev.get("track_id") != sanitized["track_id"]
+                or prev_playing != sanitized["is_playing"]
+                or prev.get("shuffle") != sanitized["shuffle"]
+                or prev.get("repeat") != sanitized["repeat"]
+                or len(prev.get("queue") or []) != len(sanitized["queue"])
+                or abs(float(prev.get("position_sec") or 0.0) - sanitized["position_sec"]) > 15.0
+            )
+
+            self._playback = sanitized
+            self._playback_dirty = True
+
+            now_mono = time.monotonic()
+            if significant or (now_mono - self._last_playback_persist_mono) >= self.PLAYBACK_PERSIST_INTERVAL_SEC:
+                self._persist_locked()
+
+            event_payload = self._copy_playback_locked()
+            if prev_dev and prev_dev != device_id and (takeover or (sanitized["is_playing"] and prev_playing)):
+                event_payload["command"] = "pause"
+                event_payload["command_target_device_id"] = prev_dev
+            else:
+                event_payload["command"] = ""
+                event_payload["command_target_device_id"] = ""
+
+        self._broadcast("playback", event_payload)
+        return True, "Playback state updated.", event_payload
 
     def _sanitize_saved_playlist(self, raw: dict[str, Any]) -> dict[str, Any] | None:
         url = clean_url(str(raw.get("url") or ""))
@@ -1540,6 +1813,8 @@ class DownloadManager:
         return datetime.fromtimestamp(epoch_ts).strftime("%Y-%m-%d %H:%M:%S")
 
     def _persist_locked(self) -> None:
+        self._last_playback_persist_mono = time.monotonic()
+        self._playback_dirty = False
         save_app_state(
             self._config_path,
             {
@@ -1548,6 +1823,7 @@ class DownloadManager:
                 "last_format": self._state["last_format"],
                 "settings": dict(self._settings),
                 "managed_playlists": [dict(p) for p in self._managed_playlists],
+                "playback": self._copy_playback_locked(),
             },
         )
 
@@ -1711,6 +1987,7 @@ class DownloadManager:
             return {
                 "state": self._build_state_payload_locked(),
                 "logs": list(self._logs),
+                "playback": self._copy_playback_locked(),
             }
 
     def clear_logs(self) -> None:
@@ -2257,9 +2534,20 @@ class DownloadManager:
                         dirs.append({"name": entry.name, "path": str(entry)})
                     elif entry.is_file() and entry.suffix.lower() in SUPPORTED_EXTENSIONS:
                         st = entry.stat()
+                        stem = entry.stem
+                        id_matches = re.findall(r"[\[\(]([a-zA-Z0-9_-]{11})[\]\)]", stem)
+                        track_id = id_matches[-1] if id_matches else ""
+                        idx_m = re.match(r"^(\d+)\s*[-._\s]+", stem)
+                        track_idx = int(idx_m.group(1)) if idx_m else None
+                        clean_title = re.sub(r"^\d+\s*[-._\s]*", "", stem)
+                        clean_title = re.sub(r"\s*\[[a-zA-Z0-9_-]{11}\]\s*$", "", clean_title).strip() or stem
                         files.append({
                             "name": entry.name,
                             "path": str(entry),
+                            "title": clean_title,
+                            "track_id": track_id,
+                            "ext": entry.suffix.lower(),
+                            "index": track_idx,
                             "size": st.st_size,
                             "mtime": int(st.st_mtime),
                         })

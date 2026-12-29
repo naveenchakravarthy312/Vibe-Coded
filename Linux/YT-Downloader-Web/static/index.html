@@ -42,6 +42,15 @@
       </div>
     </div>
 
+    <!-- Cross-Device Playback Handoff Strip -->
+    <div id="handoff-bar" class="handoff-bar hidden" role="status" aria-live="polite">
+      <span id="handoff-text" class="handoff-text"></span>
+      <div class="handoff-actions">
+        <button id="btn-handoff-continue" type="button" class="btn btn-primary btn-xs">Continue here</button>
+        <button id="btn-handoff-dismiss" type="button" class="btn-link" title="Dismiss" aria-label="Dismiss">&times;</button>
+      </div>
+    </div>
+
     <!-- =================================================================== -->
     <!-- TAB 1: DOWNLOADER                                                   -->
     <!-- =================================================================== -->
@@ -209,6 +218,13 @@
             </div>
           </div>
 
+          <div class="settings-divider"></div>
+
+          <div class="field">
+            <label class="field-label" for="set-device-name">This device name (for playback handoff)</label>
+            <input id="set-device-name" type="text" autocomplete="off" placeholder="e.g. hphouse, MacBook, Surface" />
+          </div>
+
           <div id="settings-msg" class="field-msg hidden" role="status"></div>
 
           <div class="settings-actions">
@@ -276,6 +292,34 @@
         <div id="pl-list" class="pl-list"></div>
       </div>
     </section>
+
+    <!-- Persistent Bottom Audio Player Bar -->
+    <footer id="player-bar" class="player-bar hidden" aria-label="Audio Player">
+      <audio id="audio-el" preload="metadata"></audio>
+      <div class="player-seek-row">
+        <span id="player-cur" class="player-time">0:00</span>
+        <input id="player-seek" class="player-seek" type="range" min="0" max="1000" value="0" aria-label="Seek position" />
+        <span id="player-dur" class="player-time">0:00</span>
+      </div>
+      <div class="player-main-row">
+        <div class="player-track">
+          <div id="player-title" class="player-title">Not playing</div>
+          <div id="player-sub" class="player-sub"></div>
+        </div>
+        <div class="player-transport">
+          <button id="btn-player-prev" type="button" class="btn btn-xs" title="Previous track">&laquo;</button>
+          <button id="btn-player-toggle" type="button" class="btn btn-primary btn-xs player-play-btn" title="Play / Pause (Space)">Play</button>
+          <button id="btn-player-next" type="button" class="btn btn-xs" title="Next track">&raquo;</button>
+        </div>
+        <div class="player-extras">
+          <button id="btn-player-shuffle" type="button" class="btn btn-xs" title="Toggle shuffle">Shuf</button>
+          <button id="btn-player-repeat" type="button" class="btn btn-xs" title="Cycle repeat mode">Rep: All</button>
+          <input id="player-vol" class="player-vol" type="range" min="0" max="1" step="0.02" value="1" title="Volume" aria-label="Volume" />
+          <button id="btn-player-queue" type="button" class="btn btn-xs" title="View queue">Queue</button>
+          <button id="btn-player-close" type="button" class="btn-link" title="Close player" aria-label="Close player">&times;</button>
+        </div>
+      </div>
+    </footer>
   </div>
 
   <!-- Server Folder Browser Modal -->
@@ -307,6 +351,7 @@
       <div class="modal-head">
         <span id="files-title" class="pane-title">Destination Files</span>
         <div class="pane-head-actions">
+          <button id="btn-files-play-all" type="button" class="btn btn-primary btn-xs">Play Folder</button>
           <button id="btn-files-refresh" type="button" class="btn-link">Refresh</button>
           <button id="btn-files-close" type="button" class="btn-link">Close</button>
         </div>
@@ -314,6 +359,17 @@
       <div id="files-path" class="path-crumb"></div>
       <div id="files-error" class="field-error hidden"></div>
       <div id="files-list" class="item-list"></div>
+    </div>
+  </div>
+
+  <!-- Playback Queue Modal -->
+  <div id="modal-queue" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="queue-title">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-head">
+        <span id="queue-title" class="pane-title">Queue <span id="queue-count" class="pane-sub">0</span></span>
+        <button id="btn-queue-close" type="button" class="btn-link">Close</button>
+      </div>
+      <div id="queue-list" class="item-list"></div>
     </div>
   </div>
 

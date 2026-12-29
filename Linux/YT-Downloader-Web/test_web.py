@@ -686,6 +686,182 @@ class TestHeadlessWebServer(unittest.TestCase):
             srv.server_close()
             t.join(timeout=3)
 
+    def test_playback_handoff_sse_root_dir_auth_and_throttled_writes(self) -> None:
+        token = "handoff-secret-42"
+        track1 = self.music_dir / "01 - Track One [aaaaaaaaaaa].mp3"
+        track2 = self.music_dir / "02 - Track Two [bbbbbbbbbbb].mp3"
+        track1.write_bytes(b"mp3data1")
+        track2.write_bytes(b"mp3data2")
+
+        srv, t, base = self._start_server(auth_token=token, root_dir=self.root_dir)
+        try:
+            # 1. Token auth enforced on GET & POST /api/playback
+            st_no_auth, _, _ = self._request(f"{base}/api/playback")
+            self.assertEqual(st_no_auth, 401)
+            st_no_auth_post, _, _ = self._request(
+                f"{base}/api/playback",
+                method="POST",
+                body={"device_id": "web-1"},
+            )
+            self.assertEqual(st_no_auth_post, 401)
+
+            hdrs = {"X-Auth-Token": token}
+
+            # 2. Root-dir path validation rejects escaping paths
+            outside_path = str(self.tmp / "outside.mp3")
+            st_esc, _, _ = self._request(
+                f"{base}/api/playback",
+                method="POST",
+                headers=hdrs,
+                body={
+                    "device_id": "web-hphouse",
+                    "device_name": "hphouse",
+                    "track_path": outside_path,
+                    "playlist_dir": str(self.music_dir),
+                    "is_playing": True,
+                },
+            )
+            self.assertEqual(st_esc, 400)
+
+            st_esc_q, _, _ = self._request(
+                f"{base}/api/playback",
+                method="POST",
+                headers=hdrs,
+                body={
+                    "device_id": "web-hphouse",
+                    "device_name": "hphouse",
+                    "track_path": str(track1),
+                    "playlist_dir": str(self.music_dir),
+                    "queue": [{"path": outside_path, "name": "outside.mp3"}],
+                    "is_playing": True,
+                },
+            )
+            self.assertEqual(st_esc_q, 400)
+
+            # 3. Subscribe to manager SSE queue to verify live playback event broadcast
+            sub_q = srv.manager.subscribe()
+            try:
+                # Device A starts playing track1
+                st_p1, _, raw_p1 = self._request(
+                    f"{base}/api/playback",
+                    method="POST",
+                    headers=hdrs,
+                    body={
+                        "device_id": "web-hphouse",
+                        "device_name": "hphouse",
+                        "track_id": "aaaaaaaaaaa",
+                        "track_title": "Track One",
+                        "track_name": track1.name,
+                        "track_path": str(track1),
+                        "playlist_dir": str(self.music_dir),
+                        "playlist_name": "Music",
+                        "queue": [
+                            {"path": str(track1), "name": track1.name, "title": "Track One", "track_id": "aaaaaaaaaaa", "index": 1},
+                            {"path": str(track2), "name": track2.name, "title": "Track Two", "track_id": "bbbbbbbbbbb", "index": 2},
+                        ],
+                        "queue_index": 0,
+                        "position_sec": 42.5,
+                        "duration_sec": 180.0,
+                        "is_playing": True,
+                        "takeover": True,
+                    },
+                )
+                self.assertEqual(st_p1, 200, raw_p1.decode("utf-8"))
+                ev_name, ev_payload = sub_q.get(timeout=2.0)
+                self.assertEqual(ev_name, "playback")
+                self.assertEqual(ev_payload["device_id"], "web-hphouse")
+                self.assertEqual(ev_payload["position_sec"], 42.5)
+                self.assertEqual(ev_payload["command"], "")
+
+                # 4. Throttled disk writes: routine position ticks within 10s should NOT hit disk
+                with patch.object(engine, "save_app_state", wraps=engine.save_app_state) as spy_save:
+                    st_tick1, _, _ = self._request(
+                        f"{base}/api/playback",
+                        method="POST",
+                        headers=hdrs,
+                        body={
+                            "device_id": "web-hphouse",
+                            "device_name": "hphouse",
+                            "track_id": "aaaaaaaaaaa",
+                            "track_path": str(track1),
+                            "playlist_dir": str(self.music_dir),
+                            "queue_index": 0,
+                            "position_sec": 48.0,
+                            "duration_sec": 180.0,
+                            "is_playing": True,
+                        },
+                    )
+                    self.assertEqual(st_tick1, 200)
+                    self.assertEqual(spy_save.call_count, 0)
+
+                    # Query-param token works (used by navigator.sendBeacon on tab unload) & force_persist flushes immediately
+                    st_beacon, _, _ = self._request(
+                        f"{base}/api/playback?token={token}",
+                        method="POST",
+                        body={
+                            "device_id": "web-hphouse",
+                            "device_name": "hphouse",
+                            "track_id": "aaaaaaaaaaa",
+                            "track_path": str(track1),
+                            "playlist_dir": str(self.music_dir),
+                            "queue_index": 0,
+                            "position_sec": 51.2,
+                            "duration_sec": 180.0,
+                            "is_playing": True,
+                            "force_persist": True,
+                        },
+                    )
+                    self.assertEqual(st_beacon, 200)
+                    self.assertEqual(spy_save.call_count, 1)
+
+                # Drain two SSE events from ticks
+                sub_q.get(timeout=2.0)
+                sub_q.get(timeout=2.0)
+
+                # 5. Device B takes over playback -> SSE broadcasts command='pause' targeting Device A
+                st_p2, _, raw_p2 = self._request(
+                    f"{base}/api/playback",
+                    method="POST",
+                    headers=hdrs,
+                    body={
+                        "device_id": "android-pixel",
+                        "device_name": "Pixel 8",
+                        "track_id": "aaaaaaaaaaa",
+                        "track_title": "Track One",
+                        "track_name": track1.name,
+                        "track_path": str(track1),
+                        "playlist_dir": str(self.music_dir),
+                        "playlist_name": "Music",
+                        "queue_index": 0,
+                        "position_sec": 51.2,
+                        "duration_sec": 180.0,
+                        "is_playing": True,
+                        "takeover": True,
+                    },
+                )
+                self.assertEqual(st_p2, 200, raw_p2.decode("utf-8"))
+                ev_name2, ev_payload2 = sub_q.get(timeout=2.0)
+                self.assertEqual(ev_name2, "playback")
+                self.assertEqual(ev_payload2["device_id"], "android-pixel")
+                self.assertEqual(ev_payload2["command"], "pause")
+                self.assertEqual(ev_payload2["command_target_device_id"], "web-hphouse")
+                # Queue preserved from previous state when omitted
+                self.assertEqual(len(ev_payload2["queue"]), 2)
+
+                # 6. GET /api/playback returns latest state
+                st_get, _, raw_get = self._request(f"{base}/api/playback", headers=hdrs)
+                self.assertEqual(st_get, 200)
+                pb_get = json.loads(raw_get.decode("utf-8"))["playback"]
+                self.assertEqual(pb_get["device_id"], "android-pixel")
+                self.assertEqual(pb_get["device_name"], "Pixel 8")
+                self.assertAlmostEqual(pb_get["position_sec"], 51.2, places=1)
+            finally:
+                srv.manager.unsubscribe(sub_q)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+            t.join(timeout=3)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

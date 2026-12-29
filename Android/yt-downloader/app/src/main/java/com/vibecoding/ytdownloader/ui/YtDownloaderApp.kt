@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -90,13 +92,17 @@ fun YtDownloaderApp(
     onPickPhoneFolder: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val playerState by viewModel.playerState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Download, 1 = Manage
+    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Download, 1 = Manage, 2 = Library
     var showSettingsSheet by remember { mutableStateOf(false) }
+    var showNowPlayingSheet by remember { mutableStateOf(false) }
     var editingPlaylist by remember { mutableStateOf<ManagedPlaylist?>(null) }
     var showPlaylistSheet by remember { mutableStateOf(false) }
     var prefillPlaylistFromDownload by remember { mutableStateOf(false) }
+
+    val hasMiniPlayer = playerState.currentTrack != null
 
     LaunchedEffect(state.snackbarMessage) {
         val msg = state.snackbarMessage
@@ -120,6 +126,16 @@ fun YtDownloaderApp(
                 onOpenSettings = { showSettingsSheet = true },
             )
         },
+        bottomBar = {
+            if (hasMiniPlayer) {
+                MiniPlayerBar(
+                    playerState = playerState,
+                    onTogglePlay = viewModel::togglePlayPause,
+                    onNext = viewModel::skipNext,
+                    onOpenSheet = { showNowPlayingSheet = true },
+                )
+            }
+        },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -141,9 +157,19 @@ fun YtDownloaderApp(
                 )
             }
 
-            if (selectedTab == 0) {
-                DownloadTab(
+            val remotePb = playerState.remotePlayback
+            if (playerState.showHandoffBanner && remotePb != null) {
+                HandoffBanner(
+                    remote = remotePb,
+                    onContinue = viewModel::continueFromHandoff,
+                    onDismiss = viewModel::dismissHandoffBanner,
+                )
+            }
+
+            when (selectedTab) {
+                0 -> DownloadTab(
                     state = state,
+                    hasBottomBar = hasMiniPlayer,
                     onUrlChange = viewModel::onUrlChange,
                     onServerDestChange = viewModel::onServerDestChange,
                     onFormatChange = viewModel::onFormatChange,
@@ -162,9 +188,9 @@ fun YtDownloaderApp(
                         showPlaylistSheet = true
                     },
                 )
-            } else {
-                ManageTab(
+                1 -> ManageTab(
                     state = state,
+                    hasBottomBar = hasMiniPlayer,
                     onSaveSchedule = viewModel::updateServerSchedule,
                     onSyncAllServer = { viewModel.syncManagedOnServer(allEnabled = true) },
                     onAddPlaylist = {
@@ -181,8 +207,35 @@ fun YtDownloaderApp(
                     onDeletePlaylist = viewModel::deleteManagedPlaylist,
                     onSyncPlaylistServer = { pl -> viewModel.syncManagedOnServer(playlistId = pl.id) },
                     onSyncPlaylistPhone = viewModel::syncManagedPlaylistToPhone,
+                    onPlayPlaylist = viewModel::playManagedPlaylist,
+                )
+                else -> LibraryTab(
+                    state = state,
+                    playerState = playerState,
+                    onPickPhoneFolder = onPickPhoneFolder,
+                    onRefreshLocal = viewModel::refreshLocalLibrary,
+                    onPlayLocalTrack = viewModel::playLocalTrack,
+                    onPlayManagedPlaylist = viewModel::playManagedPlaylist,
                 )
             }
+        }
+    }
+
+    if (showNowPlayingSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showNowPlayingSheet = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            NowPlayingSheetContent(
+                playerState = playerState,
+                onTogglePlay = viewModel::togglePlayPause,
+                onPrev = viewModel::skipPrevious,
+                onNext = viewModel::skipNext,
+                onSeekTo = viewModel::seekTo,
+                onToggleShuffle = viewModel::toggleShuffle,
+                onCycleRepeat = viewModel::cycleRepeat,
+                onSelectQueueIndex = viewModel::playQueueIndex,
+            )
         }
     }
 
@@ -193,8 +246,8 @@ fun YtDownloaderApp(
         ) {
             SettingsSheetContent(
                 state = state,
-                onSaveServer = { url, tok ->
-                    viewModel.saveServerConfig(url, tok)
+                onSaveServer = { url, tok, devName ->
+                    viewModel.saveServerConfig(url, tok, devName)
                     showSettingsSheet = false
                 },
                 onPickPhoneFolder = onPickPhoneFolder,
@@ -241,7 +294,7 @@ private fun CompactTopBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TopTabButton(
@@ -249,11 +302,15 @@ private fun CompactTopBar(
                 selected = selectedTab == 0,
                 onClick = { onSelectTab(0) },
             )
-            Spacer(Modifier.width(4.dp))
             TopTabButton(
                 label = if (playlistCount > 0) "Manage ($playlistCount)" else "Manage",
                 selected = selectedTab == 1,
                 onClick = { onSelectTab(1) },
+            )
+            TopTabButton(
+                label = "Library",
+                selected = selectedTab == 2,
+                onClick = { onSelectTab(2) },
             )
             Spacer(Modifier.weight(1f))
             Text(
@@ -326,6 +383,7 @@ private fun NoticeStrip(text: String, actionLabel: String?, onAction: () -> Unit
 @Composable
 private fun DownloadTab(
     state: YtUiState,
+    hasBottomBar: Boolean,
     onUrlChange: (String) -> Unit,
     onServerDestChange: (String) -> Unit,
     onFormatChange: (String) -> Unit,
@@ -349,7 +407,7 @@ private fun DownloadTab(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
-            .navigationBarsPadding(),
+            .let { if (!hasBottomBar) it.navigationBarsPadding() else it },
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // URL input
@@ -558,6 +616,7 @@ private fun DownloadTab(
 @Composable
 private fun ManageTab(
     state: YtUiState,
+    hasBottomBar: Boolean,
     onSaveSchedule: (Boolean, Int, String, String) -> Unit,
     onSyncAllServer: () -> Unit,
     onAddPlaylist: () -> Unit,
@@ -566,6 +625,7 @@ private fun ManageTab(
     onDeletePlaylist: (ManagedPlaylist) -> Unit,
     onSyncPlaylistServer: (ManagedPlaylist) -> Unit,
     onSyncPlaylistPhone: (ManagedPlaylist) -> Unit,
+    onPlayPlaylist: (ManagedPlaylist) -> Unit,
 ) {
     val srvSettings = state.serverState.settings
     var autoSync by remember(srvSettings.autoSyncEnabled) { mutableStateOf(srvSettings.autoSyncEnabled) }
@@ -576,7 +636,7 @@ private fun ManageTab(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .navigationBarsPadding(),
+            .let { if (!hasBottomBar) it.navigationBarsPadding() else it },
     ) {
         item {
             Column(
@@ -716,6 +776,7 @@ private fun ManageTab(
                     playlist = pl,
                     isRunning = isRunning,
                     phoneSyncActive = state.phoneSync.active,
+                    onPlay = { onPlayPlaylist(pl) },
                     onToPhone = { onSyncPlaylistPhone(pl) },
                     onSyncServer = { onSyncPlaylistServer(pl) },
                     onToggleEnabled = { onToggleEnabled(pl) },
@@ -733,6 +794,7 @@ private fun ManagedPlaylistRow(
     playlist: ManagedPlaylist,
     isRunning: Boolean,
     phoneSyncActive: Boolean,
+    onPlay: () -> Unit,
     onToPhone: () -> Unit,
     onSyncServer: () -> Unit,
     onToggleEnabled: () -> Unit,
@@ -791,9 +853,20 @@ private fun ManagedPlaylistRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Button(
+                onClick = onPlay,
+                shape = RoundedCornerShape(4.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+            ) {
+                Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(2.dp))
+                Text("Play", fontSize = 12.sp)
+            }
+            OutlinedButton(
                 onClick = onToPhone,
                 enabled = !phoneSyncActive,
                 shape = RoundedCornerShape(4.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
             ) {
                 Text("To Phone", fontSize = 12.sp)
             }
@@ -802,17 +875,18 @@ private fun ManagedPlaylistRow(
                 enabled = !isRunning,
                 shape = RoundedCornerShape(4.dp),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
             ) {
                 Text("Server", fontSize = 12.sp)
             }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onToggleEnabled) {
+            TextButton(onClick = onToggleEnabled, contentPadding = PaddingValues(horizontal = 6.dp)) {
                 Text(if (playlist.enabled) "Pause" else "Enable", fontSize = 12.sp)
             }
-            IconButton(onClick = onEdit, modifier = Modifier.size(34.dp)) {
+            IconButton(onClick = onEdit, modifier = Modifier.size(32.dp)) {
                 Icon(Icons.Outlined.Edit, contentDescription = "Edit", modifier = Modifier.size(18.dp))
             }
-            IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
+            IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
                 Icon(
                     Icons.Outlined.DeleteOutline,
                     contentDescription = "Remove",
@@ -932,16 +1006,18 @@ private fun LogConsoleBox(logs: List<LogEntry>, onClear: () -> Unit) {
 @Composable
 private fun SettingsSheetContent(
     state: YtUiState,
-    onSaveServer: (String, String) -> Unit,
+    onSaveServer: (String, String, String) -> Unit,
     onPickPhoneFolder: () -> Unit,
     onThemeSelect: (AppThemeMode) -> Unit,
 ) {
     var url by remember(state.prefs.serverUrl) { mutableStateOf(state.prefs.serverUrl) }
     var token by remember(state.prefs.serverToken) { mutableStateOf(state.prefs.serverToken) }
+    var deviceName by remember(state.prefs.deviceName) { mutableStateOf(state.prefs.deviceName) }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 8.dp)
             .navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -970,12 +1046,23 @@ private fun SettingsSheetContent(
             colors = fieldColors(),
         )
 
+        OutlinedTextField(
+            value = deviceName,
+            onValueChange = { deviceName = it },
+            label = { Text("Device Name (for playback handoff)") },
+            placeholder = { Text("Pixel / Phone") },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.fillMaxWidth(),
+            colors = fieldColors(),
+        )
+
         Button(
-            onClick = { onSaveServer(url, token) },
+            onClick = { onSaveServer(url, token, deviceName) },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(4.dp),
         ) {
-            Text("Save Server Connection")
+            Text("Save Server & Device")
         }
 
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)

@@ -319,6 +319,9 @@ class YtDownloaderRequestHandler(BaseHTTPRequestHandler):
                 lib = self.manager.get_library_index(query_url=query_url)
                 self._send_json(HTTPStatus.OK, {"ok": True, **lib})
                 return
+            if path == "/api/playback":
+                self._send_json(HTTPStatus.OK, {"ok": True, "playback": self.manager.get_playback_state()})
+                return
             if path == "/api/file":
                 self._handle_file_download(query)
                 return
@@ -399,6 +402,16 @@ class YtDownloaderRequestHandler(BaseHTTPRequestHandler):
         if path == "/api/cookies/clear":
             ok, msg = self.manager.clear_cookies_file()
             self._send_json(HTTPStatus.OK if ok else HTTPStatus.BAD_REQUEST, {"ok": ok, "message": msg})
+            return
+
+        if path == "/api/playback":
+            ok, msg, pb = self.manager.update_playback_state(body)
+            resp: dict[str, Any] = {"ok": ok, "message": msg}
+            if pb is not None:
+                resp["playback"] = pb
+            if not ok:
+                resp["error"] = msg
+            self._send_json(HTTPStatus.OK if ok else HTTPStatus.BAD_REQUEST, resp)
             return
 
         if path == "/api/managed/add":
