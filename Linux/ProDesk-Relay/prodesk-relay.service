@@ -1,0 +1,35 @@
+[Unit]
+Description=ProDesk Relay — Headless LAN Inbox & Shared Clipboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=prodesk
+Group=prodesk
+WorkingDirectory=/home/prodesk/prodesk-relay
+StateDirectory=prodesk-relay
+ExecStart=/usr/bin/python3 /home/prodesk/prodesk-relay/server.py --host 0.0.0.0 --port 8083 --data-dir /var/lib/prodesk-relay
+Environment=PYTHONUNBUFFERED=1
+Environment=RELAY_RETENTION_DAYS=14
+Environment=RELAY_DONE_RETENTION_HOURS=24
+Environment=RELAY_MAX_UPLOAD_MB=50
+Environment=RELAY_YTDLP_URL=http://192.168.2.66:8082
+# Optional: enable shared LAN token auth
+# Environment=RELAY_TOKEN=change-me
+# Optional: if YT-Downloader-Web uses a token
+# Environment=RELAY_YTDLP_TOKEN=change-me
+Restart=on-failure
+RestartSec=3
+
+# Lightweight hardening (compatible with non-root user + Wake-on-LAN UDP + ICMP ping)
+NoNewPrivileges=true
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/prodesk-relay
+
+[Install]
+WantedBy=multi-user.target

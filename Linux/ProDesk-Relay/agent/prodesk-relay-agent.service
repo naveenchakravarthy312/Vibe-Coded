@@ -1,0 +1,14 @@
+[Unit]
+Description=ProDesk Relay Desktop Companion Agent
+After=network-online.target graphical-session.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/share/prodesk-relay-agent/relay_agent.py run
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

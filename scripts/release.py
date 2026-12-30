@@ -56,6 +56,7 @@ class BuildRecipe:
     mac_bundle_name: str = ""
     mac_exec_name: str = ""
     win_add_data: tuple[str, ...] = ()
+    extra_sources: tuple[str, ...] = ()
 
 
 RECIPES: dict[str, BuildRecipe] = {
@@ -180,6 +181,15 @@ RECIPES: dict[str, BuildRecipe] = {
         icon_rel="static/icon.png",
         depends=("python3", "yt-dlp", "ffmpeg"),
     ),
+    "prodesk-relay-linux": BuildRecipe(
+        entry_id="prodesk-relay-linux",
+        entrypoint="app/relay_app.py",
+        bin_name="vibe-prodesk-relay",
+        desktop_wm_class="ProDesk Relay",
+        desktop_categories="Network;Utility;",
+        icon_rel="app/icon.svg",
+        depends=("python3", "python3-pyqt6", "wl-clipboard", "libnotify-bin"),
+    ),
     "vibestore-linux": BuildRecipe(
         entry_id="vibestore-linux",
         entrypoint="vibestore.py",
@@ -223,6 +233,19 @@ RECIPES: dict[str, BuildRecipe] = {
         mac_exec_name="OmniCalc",
         icon_rel="icon.png",
         bundle_fonts=True,
+    ),
+    "prodesk-relay-macos": BuildRecipe(
+        entry_id="prodesk-relay-macos",
+        entrypoint="relay_app.py",
+        mac_bundle_name="ProDesk Relay.app",
+        mac_exec_name="prodesk-relay",
+        icon_rel="",
+        extra_sources=(
+            "Linux/ProDesk-Relay/app/relay_app.py",
+            "Linux/ProDesk-Relay/app/clipboard_detect.py",
+            "Linux/ProDesk-Relay/app/icon.svg",
+            "Linux/ProDesk-Relay/agent/relay_agent.py",
+        ),
     ),
     "vibestore-macos": BuildRecipe(
         entry_id="vibestore-macos",
@@ -549,8 +572,8 @@ def build_linux_deb(entry: dict[str, Any], out_dir: Path) -> Path:
                 continue
             if item.is_file():
                 shutil.copy2(item, opt_app / item.name)
-            elif item.is_dir() and item.name in ("fonts", "core", "ui", "static"):
-                shutil.copytree(item, opt_app / item.name)
+            elif item.is_dir() and item.name in ("fonts", "core", "ui", "static", "agent", "app"):
+                shutil.copytree(item, opt_app / item.name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "test_*"))
 
         if recipe.bundle_fonts:
             _copy_bundled_fonts(opt_app / "fonts")
@@ -732,6 +755,10 @@ def build_macos_zip(entry: dict[str, Any], out_dir: Path) -> Path:
             candidate = src_dir / asset_name
             if candidate.is_file():
                 shutil.copy2(candidate, res_dir / asset_name)
+        for extra_rel in recipe.extra_sources:
+            extra_src = REPO_ROOT / extra_rel
+            if extra_src.is_file():
+                shutil.copy2(extra_src, res_dir / extra_src.name)
         if recipe.bundle_fonts:
             _copy_bundled_fonts(res_dir / "fonts")
 

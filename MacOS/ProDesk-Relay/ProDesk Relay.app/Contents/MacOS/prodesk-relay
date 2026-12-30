@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_SUPPORT="$HOME/.local/share/prodesk-relay-app"
+BUNDLE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+APP_SCRIPT="$APP_SUPPORT/relay_app.py"
+
+if [ ! -f "$APP_SCRIPT" ] && [ -f "$BUNDLE_DIR/../../Linux/ProDesk-Relay/app/relay_app.py" ]; then
+  APP_SCRIPT="$BUNDLE_DIR/../../Linux/ProDesk-Relay/app/relay_app.py"
+fi
+
+# Prefer local venv if present, else system python3
+PY_BIN=""
+for cand in "$APP_SUPPORT/.venv/bin/python3" "/opt/homebrew/bin/python3" "/usr/local/bin/python3" "$(command -v python3 || true)"; do
+  if [ -n "$cand" ] && [ -x "$cand" ]; then
+    PY_BIN="$cand"
+    break
+  fi
+done
+
+if [ -z "$PY_BIN" ]; then
+  osascript -e 'display notification "python3 not found" with title "ProDesk Relay"'
+  exit 1
+fi
+
+MODE="--popup"
+if [ "${1:-}" = "--tray" ] || [ "${1:-}" = "--popup" ]; then
+  MODE="$1"
+  shift
+fi
+
+exec "$PY_BIN" "$APP_SCRIPT" "$MODE" "$@"

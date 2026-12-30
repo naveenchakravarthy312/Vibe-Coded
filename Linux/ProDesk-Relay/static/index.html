@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#121316" />
+  <title>ProDesk Relay</title>
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Top Hairline Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand" title="ProDesk Relay — LAN Inbox &amp; Clipboard">
+          <img src="/static/icon.svg" alt="" class="brand-icon" />
+          <span class="brand-name">Relay</span>
+        </span>
+        <nav class="tabs" role="tablist" aria-label="Views">
+          <button id="tab-inbox" class="tab active" type="button" role="tab" aria-selected="true" data-tab="inbox">
+            Inbox <span id="inbox-badge" class="tab-count hidden">0</span>
+          </button>
+          <button id="tab-history" class="tab" type="button" role="tab" aria-selected="false" data-tab="history">
+            History <span id="history-count" class="tab-count hidden">0</span>
+          </button>
+          <button id="tab-devices" class="tab" type="button" role="tab" aria-selected="false" data-tab="devices">
+            Devices
+          </button>
+        </nav>
+      </div>
+
+      <div class="topbar-meta">
+        <label class="device-pill" title="Identity of this browser / device">
+          <span class="device-pill-label">This device</span>
+          <select id="my-device-select" aria-label="This device"></select>
+        </label>
+        <span id="conn-label" class="meta-item meta-conn" title="Server-Sent Events live stream">connecting</span>
+        <button id="btn-notify" type="button" class="icon-btn" title="Toggle browser notifications for incoming inbox items" aria-label="Toggle notifications">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 7a5 5 0 1 0-10 0c0 5-2 6-2 6h14s-2-1-2-6Z"/>
+            <path d="M8.5 16a1.7 1.7 0 0 0 3 0"/>
+          </svg>
+        </button>
+        <button id="btn-settings" type="button" class="icon-btn" title="Relay settings" aria-label="Settings">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="2.8"/>
+            <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/>
+          </svg>
+        </button>
+        <button id="btn-help" type="button" class="btn-link" title="Keyboard shortcuts (?)">?</button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: INBOX (Composer + Live Inbox for This Device)                -->
+    <!-- =================================================================== -->
+    <section id="view-inbox" class="workspace view-inbox" role="tabpanel">
+      <!-- Left / Top Composer Pane -->
+      <aside class="pane pane-composer">
+        <div class="pane-head-inline">
+          <span class="section-label">Send Drop</span>
+          <span class="hint-mono">Ctrl+Enter</span>
+        </div>
+
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="field-label" for="target-select">To device</label>
+            <select id="target-select"></select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="sender-input">From</label>
+            <input id="sender-input" type="text" maxlength="80" autocomplete="off" spellcheck="false" placeholder="This device" />
+          </div>
+        </div>
+
+        <div id="drop-zone" class="composer-box">
+          <textarea
+            id="composer-input"
+            rows="6"
+            placeholder="Paste a link, note, snippet, image, or drop a file here…"
+            spellcheck="true"
+          ></textarea>
+          <div id="attached-file-bar" class="attached-file hidden">
+            <div class="attached-file-meta">
+              <img id="attached-preview" class="attached-thumb hidden" alt="" />
+              <span id="attached-name" class="attached-name"></span>
+              <span id="attached-size" class="attached-size"></span>
+            </div>
+            <button id="btn-clear-file" type="button" class="btn-link" title="Remove attached file" aria-label="Remove file">&times;</button>
+          </div>
+          <div class="drop-overlay">Drop file to attach</div>
+        </div>
+
+        <div class="composer-footer">
+          <div class="composer-tools">
+            <input id="file-input" type="file" class="hidden" />
+            <button id="btn-attach" type="button" class="btn btn-sm" title="Attach file">Attach file</button>
+            <label class="chk" title="Exempt this item from automatic expiry cleanup">
+              <input id="chk-pin-new" type="checkbox" />
+              <span>Pin</span>
+            </label>
+          </div>
+          <div class="composer-submit">
+            <button id="btn-clear-composer" type="button" class="btn btn-sm" title="Clear input">Clear</button>
+            <button id="btn-send" type="button" class="btn btn-primary">Send</button>
+          </div>
+        </div>
+
+        <div id="composer-status" class="composer-status hidden" role="status"></div>
+
+        <!-- Quick target chips for one-tap switching -->
+        <div class="quick-targets">
+          <span class="field-label">Quick target</span>
+          <div id="quick-target-chips" class="chip-row"></div>
+        </div>
+      </aside>
+
+      <!-- Right / Bottom Live Inbox Pane -->
+      <div class="pane pane-list">
+        <div class="list-toolbar">
+          <div class="list-title-group">
+            <h2 id="inbox-heading" class="pane-title">Inbox</h2>
+            <span id="inbox-subtitle" class="pane-subtitle"></span>
+          </div>
+          <div class="list-controls">
+            <label class="chk chk-sm" title="Show items sent to Any / Shared alongside direct inbox items">
+              <input id="chk-include-shared" type="checkbox" checked />
+              <span>+ Shared</span>
+            </label>
+            <label class="chk chk-sm" title="Show items already marked done">
+              <input id="chk-inbox-done" type="checkbox" />
+              <span>Show done</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="inbox-list" class="item-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: HISTORY (Shared Clipboard & Searchable Snippet Feed)         -->
+    <!-- =================================================================== -->
+    <section id="view-history" class="workspace view-history hidden" role="tabpanel">
+      <div class="pane pane-full">
+        <div class="history-toolbar">
+          <div class="search-wrap">
+            <input
+              id="history-search"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Search notes, URLs, filenames, sender, target…  ( / )"
+            />
+          </div>
+          <div id="history-filters" class="chip-row">
+            <button type="button" class="chip active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter="active">Active</button>
+            <button type="button" class="chip" data-filter="url">Links</button>
+            <button type="button" class="chip" data-filter="text">Notes</button>
+            <button type="button" class="chip" data-filter="file">Files</button>
+            <button type="button" class="chip" data-filter="pinned">Pinned</button>
+            <button type="button" class="chip" data-filter="done">Done</button>
+          </div>
+        </div>
+        <div id="history-list" class="item-list"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: DEVICES (Reachability + Wake-on-LAN + Device Management)     -->
+    <!-- =================================================================== -->
+    <section id="view-devices" class="workspace view-devices hidden" role="tabpanel">
+      <div class="pane pane-full">
+        <div class="devices-toolbar">
+          <div class="list-title-group">
+            <h2 class="pane-title">Devices &amp; Wake-on-LAN</h2>
+            <span class="pane-subtitle">Reachability cached every ~45s only while a browser is open.</span>
+          </div>
+          <div class="devices-actions">
+            <button id="btn-refresh-devices" type="button" class="btn btn-sm">Refresh status</button>
+            <button id="btn-add-device" type="button" class="btn btn-primary btn-sm">+ Add device</button>
+          </div>
+        </div>
+        <div id="devices-grid" class="devices-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: Add / Edit Device                                              -->
+  <!-- ===================================================================== -->
+  <div id="modal-device" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-device-title">
+    <div class="modal-backdrop" data-close="modal-device"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="modal-device-title">Add device</h3>
+        <button type="button" class="btn-link" data-close="modal-device" aria-label="Close">&times;</button>
+      </div>
+      <form id="form-device" class="modal-body">
+        <input id="dev-id" type="hidden" />
+        <div class="field">
+          <label class="field-label" for="dev-name">Device name</label>
+          <input id="dev-name" type="text" required maxlength="80" placeholder="e.g. hphouse" />
+        </div>
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="field-label" for="dev-ip">IP / hostname <span class="opt">(optional)</span></label>
+            <input id="dev-ip" type="text" placeholder="192.168.2.50" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="dev-port">TCP probe port <span class="opt">(0 = ping)</span></label>
+            <input id="dev-port" type="number" min="0" max="65535" value="0" />
+          </div>
+        </div>
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="field-label" for="dev-mac">MAC address <span class="opt">(for Wake-on-LAN)</span></label>
+            <input id="dev-mac" type="text" placeholder="AA:BB:CC:DD:EE:FF" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="dev-broadcast">Broadcast IP</label>
+            <input id="dev-broadcast" type="text" value="255.255.255.255" placeholder="192.168.2.255" spellcheck="false" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button id="btn-delete-device" type="button" class="btn btn-danger hidden">Delete</button>
+          <div class="modal-foot-right">
+            <button type="button" class="btn" data-close="modal-device">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: Settings                                                       -->
+  <!-- ===================================================================== -->
+  <div id="modal-settings" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+    <div class="modal-backdrop" data-close="modal-settings"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="modal-settings-title">Settings</h3>
+        <button type="button" class="btn-link" data-close="modal-settings" aria-label="Close">&times;</button>
+      </div>
+      <form id="form-settings" class="modal-body">
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="field-label" for="set-retention-days">Item expiry (days)</label>
+            <input id="set-retention-days" type="number" min="1" max="3650" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="set-done-hours">Done item grace (hours)</label>
+            <input id="set-done-hours" type="number" min="0" max="8760" required />
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="set-max-upload">Max file upload size (MB)</label>
+          <input id="set-max-upload" type="number" min="1" max="2048" required />
+        </div>
+        <div class="field-divider"></div>
+        <div class="field">
+          <label class="field-label" for="set-ytdlp-url">YT-Downloader-Web URL <span class="opt">(optional)</span></label>
+          <input id="set-ytdlp-url" type="url" placeholder="http://192.168.2.66:8082" spellcheck="false" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="set-ytdlp-token">
+            YT-Downloader-Web token <span id="set-ytdlp-token-hint" class="opt">(optional)</span>
+          </label>
+          <input id="set-ytdlp-token" type="password" autocomplete="off" placeholder="Leave blank to keep unchanged" />
+        </div>
+        <div class="field-divider"></div>
+        <div class="settings-row">
+          <span id="settings-server-meta" class="meta-item"></span>
+          <button id="btn-run-cleanup" type="button" class="btn btn-sm">Run cleanup now</button>
+        </div>
+        <div class="modal-foot">
+          <button id="btn-forget-token" type="button" class="btn btn-sm hidden">Forget auth token</button>
+          <div class="modal-foot-right">
+            <button type="button" class="btn" data-close="modal-settings">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: Image Preview                                                  -->
+  <!-- ===================================================================== -->
+  <div id="modal-image" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-image-title">
+    <div class="modal-backdrop" data-close="modal-image"></div>
+    <div class="modal-panel modal-panel-wide">
+      <div class="modal-head">
+        <h3 id="modal-image-title">Preview</h3>
+        <button type="button" class="btn-link" data-close="modal-image" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body image-preview-body">
+        <img id="preview-img" src="" alt="" />
+        <div class="modal-foot">
+          <span id="preview-meta" class="meta-item"></span>
+          <div class="modal-foot-right">
+            <a id="preview-download" class="btn btn-primary btn-sm" href="#" download>Download</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: Token Auth Prompt                                              -->
+  <!-- ===================================================================== -->
+  <div id="modal-auth" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-auth-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-panel modal-panel-narrow">
+      <div class="modal-head">
+        <h3 id="modal-auth-title">Authentication required</h3>
+      </div>
+      <form id="form-auth" class="modal-body">
+        <p class="modal-note">This ProDesk Relay instance is protected with a shared LAN token.</p>
+        <div class="field">
+          <label class="field-label" for="auth-token-input">Relay token</label>
+          <input id="auth-token-input" type="password" required autocomplete="current-password" placeholder="Enter RELAY_TOKEN" />
+        </div>
+        <div id="auth-error" class="field-error hidden"></div>
+        <div class="modal-foot">
+          <span></span>
+          <button type="submit" class="btn btn-primary">Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: Keyboard Shortcuts                                             -->
+  <!-- ===================================================================== -->
+  <div id="modal-help" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-help-title">
+    <div class="modal-backdrop" data-close="modal-help"></div>
+    <div class="modal-panel modal-panel-narrow">
+      <div class="modal-head">
+        <h3 id="modal-help-title">Keyboard shortcuts</h3>
+        <button type="button" class="btn-link" data-close="modal-help" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <dl class="shortcut-list">
+          <div><dt>Ctrl + Enter</dt><dd>Send drop from composer</dd></div>
+          <div><dt>Ctrl + V</dt><dd>Paste text or screenshot image anywhere in Inbox</dd></div>
+          <div><dt>/</dt><dd>Jump to History search</dd></div>
+          <div><dt>1 / 2 / 3</dt><dd>Switch tabs (Inbox / History / Devices)</dd></div>
+          <div><dt>Esc</dt><dd>Close modal</dd></div>
+          <div><dt>?</dt><dd>Show this help</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
