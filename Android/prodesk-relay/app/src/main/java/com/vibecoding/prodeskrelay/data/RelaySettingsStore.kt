@@ -30,6 +30,9 @@ class RelaySettingsStore(private val context: Context) {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val NOTIFIED_IDS_JSON = stringPreferencesKey("notified_ids_json")
+        val SCREENTIME_ENABLED = booleanPreferencesKey("screentime_enabled")
+        val SCREENTIME_HASHES_JSON = stringPreferencesKey("screentime_hashes_json")
+        val SCREENTIME_LAST_SYNC = stringPreferencesKey("screentime_last_sync")
     }
 
     private fun detectDefaultDeviceName(): String {
@@ -53,6 +56,7 @@ class RelaySettingsStore(private val context: Context) {
             serviceEnabled = prefs[Keys.SERVICE_ENABLED] ?: true,
             themeMode = AppThemeMode.fromName(prefs[Keys.THEME_MODE]),
             dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: true,
+            screentimeEnabled = prefs[Keys.SCREENTIME_ENABLED] ?: false,
         )
     }
 
@@ -69,6 +73,7 @@ class RelaySettingsStore(private val context: Context) {
             prefs[Keys.SERVICE_ENABLED] = settings.serviceEnabled
             prefs[Keys.THEME_MODE] = settings.themeMode.name
             prefs[Keys.DYNAMIC_COLOR] = settings.dynamicColor
+            prefs[Keys.SCREENTIME_ENABLED] = settings.screentimeEnabled
         }
     }
 
@@ -96,6 +101,24 @@ class RelaySettingsStore(private val context: Context) {
     suspend fun setNotifiedIdsJson(json: String) {
         context.relayDataStore.edit { prefs ->
             prefs[Keys.NOTIFIED_IDS_JSON] = json
+        }
+    }
+
+    suspend fun getScreenTimeHashesJson(): String =
+        context.relayDataStore.data.first()[Keys.SCREENTIME_HASHES_JSON] ?: "{}"
+
+    suspend fun setScreenTimeHashesJson(json: String) {
+        context.relayDataStore.edit { prefs ->
+            prefs[Keys.SCREENTIME_HASHES_JSON] = json
+        }
+    }
+
+    suspend fun getScreenTimeLastSync(): String =
+        context.relayDataStore.data.first()[Keys.SCREENTIME_LAST_SYNC] ?: ""
+
+    suspend fun setScreenTimeLastSync(iso: String) {
+        context.relayDataStore.edit { prefs ->
+            prefs[Keys.SCREENTIME_LAST_SYNC] = iso
         }
     }
 }

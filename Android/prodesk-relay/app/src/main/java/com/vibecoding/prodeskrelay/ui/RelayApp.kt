@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -200,6 +202,15 @@ fun RelayApp(
                     icon = { Icon(Icons.Outlined.Devices, contentDescription = null) },
                     label = { Text("Devices") },
                 )
+                NavigationBarItem(
+                    selected = activeTab == 2,
+                    onClick = {
+                        activeTab = 2
+                        viewModel.loadScreenTime(state.screenTimeDays)
+                    },
+                    icon = { Icon(Icons.Outlined.Schedule, contentDescription = null) },
+                    label = { Text("Screen Time") },
+                )
             }
         },
     ) { innerPadding ->
@@ -208,8 +219,8 @@ fun RelayApp(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            if (activeTab == 0) {
-                InboxScreen(
+            when (activeTab) {
+                0 -> InboxScreen(
                     state = state,
                     deviceNames = deviceNames,
                     onSendText = { text, target, clear ->
@@ -228,13 +239,26 @@ fun RelayApp(
                     onTogglePin = viewModel::togglePin,
                     onDelete = viewModel::deleteItem,
                 )
-            } else {
-                DevicesScreen(
+                1 -> DevicesScreen(
                     devices = state.devices,
                     onWake = viewModel::wakeDevice,
                     onSendToDevice = { devName ->
                         viewModel.setTargetDevice(devName)
                         activeTab = 0
+                    },
+                )
+                else -> ScreenTimeScreen(
+                    state = state,
+                    onSelectDays = { viewModel.loadScreenTime(it) },
+                    onSyncNow = { viewModel.syncScreenTimeNow(force = true) },
+                    onOpenUsageSettings = {
+                        try {
+                            context.startActivity(
+                                Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        } catch (_: Exception) {
+                            Toast.makeText(context, "Open Usage Access in Android Settings", Toast.LENGTH_SHORT).show()
+                        }
                     },
                 )
             }
@@ -676,8 +700,11 @@ private fun SettingsBottomSheet(
     var includeShared by remember { mutableStateOf(current.includeShared) }
     var autoSendShare by remember { mutableStateOf(current.autoSendShare) }
     var serviceEnabled by remember { mutableStateOf(current.serviceEnabled) }
+    var screentimeEnabled by remember { mutableStateOf(current.screentimeEnabled) }
     var themeMode by remember { mutableStateOf(current.themeMode) }
     var dynamicColor by remember { mutableStateOf(current.dynamicColor) }
+    val context = LocalContext.current
+    val hasUsage = remember { com.vibecoding.prodeskrelay.screentime.ScreenTimeCollector.hasUsageAccess(context) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -749,6 +776,23 @@ private fun SettingsBottomSheet(
             SettingsSwitchRow("Include Any / Shared in inbox", includeShared) { includeShared = it }
             SettingsSwitchRow("Auto-send Share Sheet to default", autoSendShare) { autoSendShare = it }
             SettingsSwitchRow("Background SSE listener", serviceEnabled) { serviceEnabled = it }
+            SettingsSwitchRow("Sync screen time to ProDesk Relay", screentimeEnabled) { screentimeEnabled = it }
+            if (screentimeEnabled && !hasUsage) {
+                OutlinedButton(
+                    onClick = {
+                        try {
+                            context.startActivity(
+                                Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        } catch (_: Exception) {
+                            Toast.makeText(context, "Open Usage Access in Android Settings", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Grant Usage Access permission")
+                }
+            }
 
             Text("Theme", style = MaterialTheme.typography.labelMedium)
             Row(
@@ -785,6 +829,7 @@ private fun SettingsBottomSheet(
                                 serviceEnabled = serviceEnabled,
                                 themeMode = themeMode,
                                 dynamicColor = dynamicColor,
+                                screentimeEnabled = screentimeEnabled,
                             ),
                         )
                     },
@@ -815,6 +860,215 @@ private fun SettingsSwitchRow(
             modifier = Modifier.weight(1f),
         )
         Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@Composable
+private fun ScreenTimeScreen(
+    state: RelayUiState,
+    onSelectDays: (Int) -> Unit,
+    onSyncNow: () -> Unit,
+    onOpenUsageSettings: () -> Unit,
+) {
+    val context = LocalContext.current
+    val hasUsage = remember { com.vibecoding.prodeskrelay.screentime.ScreenTimeCollector.hasUsageAccess(context) }
+    val report = state.screenTimeReport
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item(key = "controls") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(1 to "Today", 7 to "7d", 30 to "30d").forEach { (days, label) ->
+                        FilterChip(
+                            selected = state.screenTimeDays == days,
+                            onClick = { onSelectDays(days) },
+                            label = { Text(label, style = MaterialTheme.typography.labelSmall) },
+                        )
+                    }
+                }
+                Button(
+                    enabled = !state.syncingScreenTime,
+                    onClick = if (hasUsage) onSyncNow else onOpenUsageSettings,
+                ) {
+                    Text(
+                        when {
+                            !hasUsage -> "Grant access"
+                            state.syncingScreenTime -> "Syncing…"
+                            else -> "Sync now"
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+            }
+        }
+
+        if (report == null) {
+            item(key = "empty") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                ) {
+                    Text(
+                        text = "Loading Screen Time from ${state.settings.normalizedServerUrl}…",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(20.dp),
+                    )
+                }
+            }
+        } else {
+            item(key = "summary") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = if (report.days == 1) "TOTAL TODAY (${report.date})" else "TOTAL (${report.days}D)",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = com.vibecoding.prodeskrelay.model.formatDuration(report.totalSeconds),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        if (report.devices.isNotEmpty()) {
+                            val totalAll = report.devices.sumOf { it.totalSeconds }.coerceAtLeast(1)
+                            report.devices.forEach { dev ->
+                                val frac = (dev.totalSeconds.toFloat() / totalAll.toFloat()).coerceIn(0f, 1f)
+                                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                    ) {
+                                        Text(
+                                            text = dev.deviceName,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        Text(
+                                            text = com.vibecoding.prodeskrelay.model.formatDuration(dev.totalSeconds),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(5.dp)
+                                            .clip(RoundedCornerShape(3.dp))
+                                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth(frac)
+                                                .height(5.dp)
+                                                .background(MaterialTheme.colorScheme.primary),
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            Text(
+                                text = "No devices have synced yet. Enable Sync screen time in Settings.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (report.apps.isNotEmpty()) {
+                val maxAppSec = report.apps.maxOf { it.seconds }.coerceAtLeast(1)
+                items(report.apps.take(25), key = { "${it.appId}:${it.appName}" }) { app ->
+                    val parsedColor = remember(app.color) {
+                        try {
+                            Color(android.graphics.Color.parseColor(app.color))
+                        } catch (_: Exception) {
+                            Color(0xFF6C7086)
+                        }
+                    }
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(8.dp)
+                                            .clip(CircleShape)
+                                            .background(parsedColor),
+                                    )
+                                    Text(
+                                        text = app.appName,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = app.category,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Text(
+                                    text = com.vibecoding.prodeskrelay.model.formatDuration(app.seconds),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(4.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth((app.seconds.toFloat() / maxAppSec.toFloat()).coerceIn(0f, 1f))
+                                        .height(4.dp)
+                                        .background(parsedColor),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

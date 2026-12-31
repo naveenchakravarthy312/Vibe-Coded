@@ -250,6 +250,41 @@ class RelayApiClient {
         "Wake packet sent to ${obj.optString("device_name", deviceId)}"
     }
 
+    suspend fun postScreenTime(
+        settings: RelaySettings,
+        days: List<com.vibecoding.prodeskrelay.screentime.DayScreenTimeSnapshot>,
+        source: String = "android_usage_stats",
+    ): List<String> = withContext(Dispatchers.IO) {
+        val body = JSONObject().apply {
+            put("device_name", settings.deviceName)
+            put("source", source)
+            put(
+                "days",
+                org.json.JSONArray().apply {
+                    days.forEach { put(it.toJson()) }
+                },
+            )
+        }
+        val raw = requestJson(settings, "/api/screentime", method = "POST", body = body)
+        val arr = JSONObject(raw).optJSONArray("dates") ?: return@withContext emptyList()
+        (0 until arr.length()).map { arr.optString(it) }
+    }
+
+    suspend fun getScreenTime(
+        settings: RelaySettings,
+        days: Int = 1,
+        date: String = "",
+        device: String = "",
+    ): com.vibecoding.prodeskrelay.model.ScreenTimeReport = withContext(Dispatchers.IO) {
+        val qs = buildString {
+            append("?days=").append(days)
+            if (date.isNotBlank()) append("&date=").append(URLEncoder.encode(date, "UTF-8"))
+            if (device.isNotBlank()) append("&device=").append(URLEncoder.encode(device, "UTF-8"))
+        }
+        val raw = requestJson(settings, "/api/screentime$qs")
+        RelayJson.parseScreenTimeReport(raw)
+    }
+
     suspend fun downloadFileToDownloads(
         context: Context,
         settings: RelaySettings,

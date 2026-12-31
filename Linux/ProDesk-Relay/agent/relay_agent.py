@@ -31,6 +31,7 @@ import secrets
 import shutil
 import signal
 import socket
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -40,7 +41,7 @@ import urllib.parse
 import urllib.request
 import webbrowser
 from dataclasses import asdict, dataclass, field
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Callable
 
@@ -104,6 +105,13 @@ class AgentConfig:
     quiet_hours_end: int = 6
     normal_backoff_max_seconds: float = 30.0
     quiet_backoff_max_seconds: float = 120.0
+    screentime_enabled: bool = False
+    screentime_source: str = "auto"
+    screentime_sync_interval_minutes: int = 15
+    screentime_lookback_days: int = 7
+    vibewatch_db_path: str = "~/.local/share/vibewatch/activity.db"
+    vibewatch_categories_path: str = "~/.config/vibewatch/categories.json"
+    macos_poll_state_path: str = "~/Library/Application Support/ProDeskRelay/macos_poll.json"
 
     def normalized(self) -> "AgentConfig":
         url = (self.server_url or DEFAULT_SERVER_URL).strip().rstrip("/")
@@ -123,6 +131,14 @@ class AgentConfig:
         self.quiet_hours_end = int(self.quiet_hours_end) % 24
         self.normal_backoff_max_seconds = max(2.0, float(self.normal_backoff_max_seconds or 30.0))
         self.quiet_backoff_max_seconds = max(5.0, float(self.quiet_backoff_max_seconds or 120.0))
+        self.screentime_enabled = bool(self.screentime_enabled)
+        src = (self.screentime_source or "auto").strip().lower()
+        self.screentime_source = src if src in ("auto", "vibewatch", "macos_knowledgec", "macos_poll") else "auto"
+        self.screentime_sync_interval_minutes = max(1, min(1440, int(self.screentime_sync_interval_minutes or 15)))
+        self.screentime_lookback_days = max(1, min(31, int(self.screentime_lookback_days or 7)))
+        self.vibewatch_db_path = (self.vibewatch_db_path or "~/.local/share/vibewatch/activity.db").strip()
+        self.vibewatch_categories_path = (self.vibewatch_categories_path or "~/.config/vibewatch/categories.json").strip()
+        self.macos_poll_state_path = (self.macos_poll_state_path or "~/Library/Application Support/ProDeskRelay/macos_poll.json").strip()
         return self
 
 
@@ -719,10 +735,531 @@ class RelayClient:
         tmp.replace(dest_path)
         return dest_path
 
+    def post_screentime(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return self._request_json("POST", "/api/screentime", payload)
+
     def open_sse(self, timeout: float = 45.0) -> Any:
         url = f"{self.server_url}/api/events"
         req = urllib.request.Request(url, headers=self._headers({"Accept": "text/event-stream"}))
         return urllib.request.urlopen(req, timeout=timeout)
+
+
+# ---------------------------------------------------------------------------
+# Screen Time Sync Engine (Privacy-first: NO raw window titles uploaded)
+# ---------------------------------------------------------------------------
+APPLE_COCOA_EPOCH_OFFSET = 978307200.0
+DEFAULT_CATEGORY_COLOR = "#6C7086"
+
+# Matches Linux/VibeWatch/vibewatch_core.py FRIENDLY_APP_ALIASES
+VIBEWATCH_FRIENDLY_ALIASES: dict[str, str] = {
+    "aces": "War Thunder",
+    "steam_app_236390": "War Thunder",
+    "steam_app_1172620": "Sea of Thieves",
+    "steam_app_517630": "Just Cause 4",
+    "steam_app_621830": "WRC 7",
+    "steam_app_2357570": "Overwatch",
+    "steam_app_1273400": "ConSim",
+    "steam_app_3240220": "GTA V",
+}
+
+DEFAULT_VIBEWATCH_CATEGORIES: list[tuple[str, str, re.Pattern[str]]] = [
+    ("Coding", "#88C0D0", re.compile(r"code|antigravity|agy|cursor|nvim|lazygit|pycharm|android-studio|qtcreator", re.IGNORECASE)),
+    ("Browsing", "#826cb6", re.compile(r"zen|firefox|brave|chromium|chrome|safari", re.IGNORECASE)),
+    ("Gaming", "#D08770", re.compile(r"steam_app_|war thunder|aces|beamng|ksp|minecraft|heroic|prism", re.IGNORECASE)),
+    ("Terminal", "#98C379", re.compile(r"konsole|ghostty|kitty|alacritty|zsh|bash|terminal|iterm", re.IGNORECASE)),
+    ("Media", "#EBCB8B", re.compile(r"vlc|elisa|mpv|spotify|youtube|music_player", re.IGNORECASE)),
+    ("Uncategorized", DEFAULT_CATEGORY_COLOR, re.compile(r".*", re.IGNORECASE)),
+]
+
+_macos_fda_warned = False
+
+
+def load_category_rules(categories_path: Path | None) -> list[tuple[str, str, re.Pattern[str]]]:
+    """Load VibeWatch categories.json regex rules (first match wins)."""
+    if not categories_path:
+        return list(DEFAULT_VIBEWATCH_CATEGORIES)
+    p = categories_path.expanduser()
+    if not p.is_file():
+        return list(DEFAULT_VIBEWATCH_CATEGORIES)
+    try:
+        raw = json.loads(p.read_text(encoding="utf-8"))
+        entries = raw.get("categories") if isinstance(raw, dict) else None
+        if not isinstance(entries, list):
+            return list(DEFAULT_VIBEWATCH_CATEGORIES)
+        rules: list[tuple[str, str, re.Pattern[str]]] = []
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            name = str(entry.get("name") or "").strip()
+            color = str(entry.get("color") or DEFAULT_CATEGORY_COLOR).strip()
+            if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+                color = DEFAULT_CATEGORY_COLOR
+            pattern = str(entry.get("pattern") or "").strip()
+            if not name or not pattern:
+                continue
+            try:
+                compiled = re.compile(pattern, re.IGNORECASE)
+            except re.error:
+                compiled = re.compile(re.escape(pattern), re.IGNORECASE)
+            rules.append((name, color, compiled))
+        return rules or list(DEFAULT_VIBEWATCH_CATEGORIES)
+    except (OSError, ValueError):
+        return list(DEFAULT_VIBEWATCH_CATEGORIES)
+
+
+def categorize_app(
+    app_id: str,
+    app_name: str,
+    rules: list[tuple[str, str, re.Pattern[str]]],
+) -> tuple[str, str]:
+    hay = f"{app_id} {app_name}"
+    for name, color, pat in rules:
+        if pat.search(hay):
+            return name, color
+    return "Uncategorized", DEFAULT_CATEGORY_COLOR
+
+
+def normalize_vibewatch_app(app_binary: str, wm_class: str = "") -> tuple[str, str]:
+    """Normalize VibeWatch binary/wm_class into (app_id, friendly_app_name) without reading window_title."""
+    raw = (app_binary or "").strip() or (wm_class or "").strip() or "desktop"
+    app_id = raw
+
+    if not raw.lower().endswith(".exe") and not raw.startswith("steam_app_"):
+        parts = raw.split(".")
+        if len(parts) >= 3 or (
+            len(parts) == 2 and parts[0].lower() in {"org", "com", "net", "io", "dev", "app", "de", "uk", "fr", "me"}
+        ):
+            tail = parts[-1]
+            if len(tail) >= 2:
+                raw = tail
+
+    lower = raw.lower()
+    if lower in VIBEWATCH_FRIENDLY_ALIASES:
+        return app_id, VIBEWATCH_FRIENDLY_ALIASES[lower]
+    if lower.endswith(".exe"):
+        stem = raw[:-4]
+        return app_id, VIBEWATCH_FRIENDLY_ALIASES.get(stem.lower(), stem)
+    if lower in {"aces", "dagor"} or "war thunder" in lower:
+        return app_id, "War Thunder"
+    return app_id, raw
+
+
+def _local_midnight_ts(d: date) -> float:
+    return datetime(d.year, d.month, d.day, 0, 0, 0).timestamp()
+
+
+def split_event_by_local_day_hour(
+    start_ts: float,
+    end_ts: float,
+    window_start_ts: float,
+    window_end_ts: float,
+) -> list[tuple[str, int, float]]:
+    """Clip [start_ts, end_ts] to [window_start_ts, window_end_ts] and split into (date_iso, hour, seconds)."""
+    s = max(float(start_ts), float(window_start_ts))
+    e = min(float(end_ts), float(window_end_ts))
+    if e <= s:
+        return []
+
+    out: list[tuple[str, int, float]] = []
+    cur = s
+    while cur < e:
+        dt = datetime.fromtimestamp(cur)
+        next_hour = datetime(dt.year, dt.month, dt.day, dt.hour, 0, 0) + timedelta(hours=1)
+        nxt = min(e, next_hour.timestamp())
+        if nxt <= cur:
+            # Guard against rare DST backward transitions
+            nxt = min(e, cur + 3600.0)
+        out.append((dt.date().isoformat(), dt.hour, nxt - cur))
+        cur = nxt
+    return out
+
+
+def _finalize_day_buckets(
+    all_dates: list[str],
+    day_totals: dict[str, float],
+    day_afk: dict[str, float],
+    day_hourly: dict[str, list[float]],
+    day_apps: dict[str, dict[str, dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    days_out: list[dict[str, Any]] = []
+    for d_iso in all_dates:
+        hourly_int = [int(round(x)) for x in day_hourly[d_iso]]
+        apps_list: list[dict[str, Any]] = []
+        for entry in day_apps[d_iso].values():
+            secs = int(round(entry["seconds"]))
+            if secs <= 0:
+                continue
+            apps_list.append({
+                "app_id": entry["app_id"],
+                "app_name": entry["app_name"],
+                "category": entry["category"],
+                "color": entry["color"],
+                "seconds": secs,
+            })
+        apps_list.sort(key=lambda x: (-x["seconds"], x["app_name"].lower()))
+        days_out.append({
+            "date": d_iso,
+            "total_seconds": int(round(day_totals[d_iso])),
+            "afk_seconds": int(round(day_afk[d_iso])),
+            "hourly": hourly_int,
+            "apps": apps_list[:300],
+        })
+    return days_out
+
+
+def collect_vibewatch_days(
+    db_path: Path,
+    categories_path: Path | None = None,
+    *,
+    lookback_days: int = 7,
+    end_date: date | None = None,
+) -> list[dict[str, Any]]:
+    """Read VibeWatch SQLite WAL DB strictly read-only and aggregate per-app/hour totals without window_title."""
+    resolved = db_path.expanduser()
+    if not resolved.is_file():
+        raise FileNotFoundError(f"VibeWatch DB not found: {resolved}")
+
+    span = max(1, min(31, int(lookback_days)))
+    end_d = end_date or date.today()
+    start_d = end_d - timedelta(days=span - 1)
+    all_dates = [(start_d + timedelta(days=i)).isoformat() for i in range(span)]
+    win_start = _local_midnight_ts(start_d)
+    win_end = _local_midnight_ts(end_d + timedelta(days=1))
+
+    rules = load_category_rules(categories_path)
+    day_totals = {d: 0.0 for d in all_dates}
+    day_afk = {d: 0.0 for d in all_dates}
+    day_hourly = {d: [0.0] * 24 for d in all_dates}
+    day_apps: dict[str, dict[str, dict[str, Any]]] = {d: {} for d in all_dates}
+
+    # Strictly read-only URI connection — never locks or mutates VibeWatch WAL
+    uri = f"file:{urllib.parse.quote(str(resolved))}?mode=ro"
+    conn = sqlite3.connect(uri, uri=True, timeout=5.0)
+    try:
+        # Privacy: explicitly NEVER select window_title
+        rows = conn.execute(
+            """
+            SELECT start_ts, end_ts, app_binary, wm_class, is_afk
+            FROM events
+            WHERE end_ts >= ? AND start_ts <= ?
+            """,
+            (win_start, win_end),
+        ).fetchall()
+    finally:
+        conn.close()
+
+    for start_ts, end_ts, app_binary, wm_class, is_afk in rows:
+        if start_ts is None or end_ts is None or end_ts <= start_ts:
+            continue
+        slices = split_event_by_local_day_hour(start_ts, end_ts, win_start, win_end)
+        if not slices:
+            continue
+        if int(is_afk or 0) == 1:
+            for d_iso, _hr, dur in slices:
+                if d_iso in day_afk:
+                    day_afk[d_iso] += dur
+            continue
+
+        app_id, app_name = normalize_vibewatch_app(str(app_binary or ""), str(wm_class or ""))
+        category, color = categorize_app(app_id, app_name, rules)
+        for d_iso, hr, dur in slices:
+            if d_iso not in day_totals:
+                continue
+            day_totals[d_iso] += dur
+            if 0 <= hr < 24:
+                day_hourly[d_iso][hr] += dur
+            bucket = day_apps[d_iso].get(app_id)
+            if bucket is None:
+                bucket = {
+                    "app_id": app_id,
+                    "app_name": app_name,
+                    "category": category,
+                    "color": color,
+                    "seconds": 0.0,
+                }
+                day_apps[d_iso][app_id] = bucket
+            bucket["seconds"] += dur
+
+    return _finalize_day_buckets(all_dates, day_totals, day_afk, day_hourly, day_apps)
+
+
+def collect_macos_knowledgec_days(
+    *,
+    lookback_days: int = 7,
+    end_date: date | None = None,
+    db_path: Path | None = None,
+    categories_path: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Read-only attempt on macOS knowledgeC.db (/app/usage), filtering to local device rows only."""
+    global _macos_fda_warned
+    target_db = (db_path or (Path.home() / "Library" / "Application Support" / "Knowledge" / "knowledgeC.db")).expanduser()
+    if not target_db.is_file():
+        if not _macos_fda_warned:
+            print(
+                f"[screentime] macOS knowledgeC.db not found at {target_db}. "
+                "Consider using screentime_source='macos_poll'.",
+                file=sys.stderr,
+                flush=True,
+            )
+            _macos_fda_warned = True
+        return []
+
+    span = max(1, min(31, int(lookback_days)))
+    end_d = end_date or date.today()
+    start_d = end_d - timedelta(days=span - 1)
+    all_dates = [(start_d + timedelta(days=i)).isoformat() for i in range(span)]
+    win_start = _local_midnight_ts(start_d)
+    win_end = _local_midnight_ts(end_d + timedelta(days=1))
+    cocoa_start = win_start - APPLE_COCOA_EPOCH_OFFSET
+    cocoa_end = win_end - APPLE_COCOA_EPOCH_OFFSET
+
+    try:
+        uri = f"file:{urllib.parse.quote(str(target_db))}?mode=ro"
+        conn = sqlite3.connect(uri, uri=True, timeout=5.0)
+    except (OSError, sqlite3.Error) as e:
+        if not _macos_fda_warned:
+            print(
+                f"[screentime] Cannot read knowledgeC.db ({e}). Grant Full Disk Access to Python/Terminal "
+                "or switch to screentime_source='macos_poll' (zero TCC permissions).",
+                file=sys.stderr,
+                flush=True,
+            )
+            _macos_fda_warned = True
+        return []
+
+    try:
+        # Filter to local device when ZSOURCE.ZDEVICEID column exists so iCloud Screen Time isn't double-counted
+        cols = {str(r[1]) for r in conn.execute("PRAGMA table_info(ZSOURCE)").fetchall()}
+        local_filter = "AND (s.ZDEVICEID IS NULL OR s.ZDEVICEID = '')" if "ZDEVICEID" in cols else ""
+        rows = conn.execute(
+            f"""
+            SELECT o.ZSTARTDATE, o.ZENDDATE, o.ZVALUESTRING
+            FROM ZOBJECT o
+            LEFT JOIN ZSOURCE s ON o.ZSOURCE = s.Z_PK
+            WHERE o.ZSTREAMNAME = '/app/usage'
+              AND o.ZENDDATE >= ? AND o.ZSTARTDATE <= ?
+              {local_filter}
+            """,
+            (cocoa_start, cocoa_end),
+        ).fetchall()
+    except (OSError, sqlite3.Error) as e:
+        if not _macos_fda_warned:
+            print(
+                f"[screentime] Failed querying knowledgeC.db ({e}). "
+                "Grant Full Disk Access or switch to screentime_source='macos_poll'.",
+                file=sys.stderr,
+                flush=True,
+            )
+            _macos_fda_warned = True
+        return []
+    finally:
+        conn.close()
+
+    rules = load_category_rules(categories_path)
+    day_totals = {d: 0.0 for d in all_dates}
+    day_afk = {d: 0.0 for d in all_dates}
+    day_hourly = {d: [0.0] * 24 for d in all_dates}
+    day_apps: dict[str, dict[str, dict[str, Any]]] = {d: {} for d in all_dates}
+
+    for zstart, zend, bundle_id in rows:
+        if zstart is None or zend is None or zend <= zstart or not bundle_id:
+            continue
+        start_ts = float(zstart) + APPLE_COCOA_EPOCH_OFFSET
+        end_ts = float(zend) + APPLE_COCOA_EPOCH_OFFSET
+        slices = split_event_by_local_day_hour(start_ts, end_ts, win_start, win_end)
+        if not slices:
+            continue
+        app_id, app_name = normalize_vibewatch_app(str(bundle_id), "")
+        category, color = categorize_app(app_id, app_name, rules)
+        for d_iso, hr, dur in slices:
+            if d_iso not in day_totals:
+                continue
+            day_totals[d_iso] += dur
+            if 0 <= hr < 24:
+                day_hourly[d_iso][hr] += dur
+            bucket = day_apps[d_iso].get(app_id)
+            if bucket is None:
+                bucket = {
+                    "app_id": app_id,
+                    "app_name": app_name,
+                    "category": category,
+                    "color": color,
+                    "seconds": 0.0,
+                }
+                day_apps[d_iso][app_id] = bucket
+            bucket["seconds"] += dur
+
+    return _finalize_day_buckets(all_dates, day_totals, day_afk, day_hourly, day_apps)
+
+
+def collect_macos_poll_days(
+    poll_path: Path,
+    *,
+    lookback_days: int = 7,
+    end_date: date | None = None,
+) -> list[dict[str, Any]]:
+    """Read optional zero-TCC macos_poll JSON rollup file."""
+    p = poll_path.expanduser()
+    if not p.is_file():
+        return []
+    try:
+        raw = json.loads(p.read_text(encoding="utf-8"))
+        days_map = raw.get("days") if isinstance(raw, dict) else None
+        if not isinstance(days_map, dict):
+            return []
+    except (OSError, ValueError):
+        return []
+
+    span = max(1, min(31, int(lookback_days)))
+    end_d = end_date or date.today()
+    start_d = end_d - timedelta(days=span - 1)
+    all_dates = [(start_d + timedelta(days=i)).isoformat() for i in range(span)]
+    out: list[dict[str, Any]] = []
+    for d_iso in all_dates:
+        rec = days_map.get(d_iso)
+        if not isinstance(rec, dict):
+            continue
+        hourly = rec.get("hourly")
+        if not isinstance(hourly, list) or len(hourly) != 24:
+            hourly = [0] * 24
+        apps = rec.get("apps") if isinstance(rec.get("apps"), list) else []
+        out.append({
+            "date": d_iso,
+            "total_seconds": int(round(float(rec.get("total_seconds") or 0))),
+            "afk_seconds": int(round(float(rec.get("afk_seconds") or 0))),
+            "hourly": [int(round(float(x or 0))) for x in hourly],
+            "apps": apps[:300],
+        })
+    return out
+
+
+class ScreenTimeHashTracker:
+    """Tracks per-day SHA-256 hashes so unchanged snapshots are never re-uploaded."""
+
+    def __init__(self, path: Path | None = None) -> None:
+        self.path = (path or (default_state_path().parent / "screentime_hashes.json")).expanduser()
+        self._hashes: dict[str, str] = {}
+        self._load()
+
+    def _load(self) -> None:
+        if not self.path.is_file():
+            return
+        try:
+            data = json.loads(self.path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                self._hashes = {str(k): str(v) for k, v in data.items()}
+        except (OSError, ValueError):
+            pass
+
+    def _save(self) -> None:
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            # Keep last 60 days to stay tiny
+            keys = sorted(self._hashes.keys())[-60:]
+            trimmed = {k: self._hashes[k] for k in keys}
+            tmp = self.path.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(trimmed), encoding="utf-8")
+            tmp.replace(self.path)
+        except OSError:
+            pass
+
+    @staticmethod
+    def compute_day_hash(day_obj: dict[str, Any]) -> str:
+        blob = json.dumps(day_obj, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return hashlib.sha256(blob).hexdigest()
+
+    def filter_changed(self, days: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, str]]:
+        changed: list[dict[str, Any]] = []
+        pending_hashes: dict[str, str] = {}
+        for d in days:
+            d_iso = str(d.get("date") or "")
+            if not d_iso:
+                continue
+            digest = self.compute_day_hash(d)
+            if self._hashes.get(d_iso) != digest:
+                changed.append(d)
+                pending_hashes[d_iso] = digest
+        return changed, pending_hashes
+
+    def commit(self, pending_hashes: dict[str, str]) -> None:
+        if pending_hashes:
+            self._hashes.update(pending_hashes)
+            self._save()
+
+
+def collect_screentime_payload(
+    cfg: AgentConfig,
+    *,
+    days_override: int | None = None,
+    end_date: date | None = None,
+) -> dict[str, Any]:
+    lookback = max(1, min(31, int(days_override or cfg.screentime_lookback_days)))
+    source = cfg.screentime_source
+    if source == "auto":
+        source = "macos_knowledgec" if platform.system() == "Darwin" else "vibewatch"
+
+    if source == "vibewatch":
+        days = collect_vibewatch_days(
+            Path(cfg.vibewatch_db_path),
+            Path(cfg.vibewatch_categories_path),
+            lookback_days=lookback,
+            end_date=end_date,
+        )
+    elif source == "macos_knowledgec":
+        days = collect_macos_knowledgec_days(
+            lookback_days=lookback,
+            end_date=end_date,
+            categories_path=Path(cfg.vibewatch_categories_path),
+        )
+    elif source == "macos_poll":
+        days = collect_macos_poll_days(
+            Path(cfg.macos_poll_state_path),
+            lookback_days=lookback,
+            end_date=end_date,
+        )
+    else:
+        raise ValueError(f"Unsupported screentime_source: {source}")
+
+    return {
+        "device_name": cfg.device_name,
+        "source": source,
+        "days": days,
+    }
+
+
+def sync_screentime_once(
+    cfg: AgentConfig,
+    client: RelayClient,
+    *,
+    days_override: int | None = None,
+    dry_run: bool = False,
+    hashes_path: Path | None = None,
+) -> dict[str, Any]:
+    payload = collect_screentime_payload(cfg, days_override=days_override)
+    days = payload.get("days") or []
+    if dry_run:
+        return {"dry_run": True, "payload": payload, "uploaded_dates": []}
+    if not days:
+        return {"dry_run": False, "skipped": True, "reason": "no_data", "uploaded_dates": []}
+
+    tracker = ScreenTimeHashTracker(hashes_path)
+    changed_days, pending_hashes = tracker.filter_changed(days)
+    if not changed_days:
+        return {"dry_run": False, "skipped": True, "reason": "unchanged", "uploaded_dates": []}
+
+    upload_payload = {
+        "device_name": payload["device_name"],
+        "source": payload["source"],
+        "days": changed_days,
+    }
+    resp = client.post_screentime(upload_payload)
+    tracker.commit(pending_hashes)
+    return {
+        "dry_run": False,
+        "skipped": False,
+        "source": payload["source"],
+        "uploaded_dates": list(resp.get("dates") or [d["date"] for d in changed_days]),
+    }
 
 
 def iter_sse_events(stream: Any) -> Any:
@@ -912,6 +1449,25 @@ class RelayAgent:
             except Exception as e:
                 print(f"[clipboard] push failed: {e}", file=sys.stderr, flush=True)
 
+    def _screentime_loop(self) -> None:
+        interval = max(60.0, float(self.cfg.screentime_sync_interval_minutes) * 60.0)
+        last_err_log = 0.0
+        while not self._stop.is_set():
+            try:
+                res = sync_screentime_once(self.cfg, self.client)
+                if not res.get("skipped") and res.get("uploaded_dates"):
+                    print(
+                        f"[screentime] synced {len(res['uploaded_dates'])} day(s) ({res.get('source')})",
+                        flush=True,
+                    )
+            except Exception as e:
+                now = time.monotonic()
+                quiet = is_in_quiet_hours(datetime.now().hour, self.cfg.quiet_hours_start, self.cfg.quiet_hours_end)
+                if not quiet and (now - last_err_log) > 300.0:
+                    print(f"[screentime] sync deferred ({e})", file=sys.stderr, flush=True)
+                    last_err_log = now
+            self._stop.wait(timeout=interval)
+
     def run_forever(self) -> int:
         print(
             f"ProDesk Relay Agent v{VERSION} ({self.cfg.device_name}) -> {self.cfg.server_url}",
@@ -920,6 +1476,12 @@ class RelayAgent:
         if self.cfg.auto_push_clipboard:
             print("  Clipboard auto-push: ENABLED -> Any / Shared", flush=True)
             threading.Thread(target=self._clipboard_loop, name="relay-clipboard", daemon=True).start()
+        if self.cfg.screentime_enabled:
+            print(
+                f"  Screen Time sync:    ENABLED ({self.cfg.screentime_source}, every {self.cfg.screentime_sync_interval_minutes}m)",
+                flush=True,
+            )
+            threading.Thread(target=self._screentime_loop, name="relay-screentime", daemon=True).start()
 
         attempt = 0
         last_err_log = 0.0
@@ -1003,6 +1565,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_wake = sub.add_parser("wake", help="Trigger Wake-on-LAN for a device.")
     p_wake.add_argument("device", help="Device name or ID (e.g. hphouse).")
 
+    p_st = sub.add_parser("sync-screentime", help="Aggregate and upload Screen Time snapshots.")
+    p_st.add_argument("--days", type=int, default=None, help="Lookback days (default: config screentime_lookback_days).")
+    p_st.add_argument("--dry-run", action="store_true", help="Print JSON payload without uploading.")
+
     return parser
 
 
@@ -1077,6 +1643,17 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "wake":
         res = client.wake_device(args.device)
         print(f"Wake packet sent to {res.get('device_name', args.device)} ({res.get('mac', '')})")
+        return 0
+
+    if args.command == "sync-screentime":
+        res = sync_screentime_once(cfg, client, days_override=args.days, dry_run=args.dry_run)
+        if args.dry_run:
+            print(json.dumps(res["payload"], indent=2))
+            return 0
+        if res.get("skipped"):
+            print(f"Screen Time sync skipped ({res.get('reason')}).")
+            return 0
+        print(f"Synced {len(res['uploaded_dates'])} day(s) via {res['source']}: {', '.join(res['uploaded_dates'])}")
         return 0
 
     return 1

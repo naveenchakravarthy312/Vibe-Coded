@@ -36,6 +36,11 @@
     sseTimer: null,
     snapshotLoaded: false,
     sending: false,
+    stDays: 1,
+    stDate: "",
+    stDevice: "",
+    stData: null,
+    stDebounceTimer: null,
   };
 
   // -------------------------------------------------------------------
@@ -317,6 +322,17 @@
 
     es.addEventListener("cleanup", () => {
       refreshSnapshot();
+    });
+
+    es.addEventListener("screentime_updated", () => {
+      if (state.stDebounceTimer) clearTimeout(state.stDebounceTimer);
+      state.stDebounceTimer = setTimeout(() => {
+        if (state.activeTab === "screentime") {
+          fetchScreenTime(true);
+        } else {
+          state.stData = null;
+        }
+      }, 600);
     });
 
     es.onerror = async () => {
@@ -1140,11 +1156,272 @@
   }
 
   // -------------------------------------------------------------------
+  // Screen Time Dashboard
+  // -------------------------------------------------------------------
+  const ST_DEV_COLORS = ["#88c0d0", "#98c379", "#d08770", "#ebcb8b", "#b48ead", "#81a1c1"];
+
+  function formatDuration(sec) {
+    const total = Math.max(0, Math.round(Number(sec) || 0));
+    if (total === 0) return "0m";
+    if (total < 60) return "< 1m";
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
+    return `${m}m`;
+  }
+
+  function todayLocalIso() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  async function fetchScreenTime(silent = false) {
+    if (!state.stDate) {
+      state.stDate = todayLocalIso();
+      $("st-date-picker").value = state.stDate;
+    }
+    const qs = new URLSearchParams({
+      days: String(state.stDays),
+      date: state.stDate,
+    });
+    if (state.stDevice) qs.set("device", state.stDevice);
+    try {
+      const data = await apiFetch(`/api/screentime?${qs.toString()}`);
+      state.stData = data;
+      renderScreenTime();
+    } catch (e) {
+      if (!silent) toast(e.message || "Failed to load Screen Time", "err");
+    }
+  }
+
+  function renderScreenTime() {
+    const data = state.stData;
+    const pills = $("st-device-pills");
+    const sumGrid = $("st-summary-grid");
+    const chartCard = $("st-chart-card");
+    const catCard = $("st-categories-card");
+    const appsCard = $("st-apps-card");
+    const datePicker = $("st-date-picker");
+
+    datePicker.classList.toggle("hidden", state.stDays !== 1);
+
+    if (!data) {
+      sumGrid.replaceChildren(
+        el("div", { className: "empty-state", textContent: "Loading screen time…" })
+      );
+      chartCard.replaceChildren();
+      catCard.replaceChildren();
+      appsCard.replaceChildren();
+      return;
+    }
+
+    const devices = Array.isArray(data.devices) ? data.devices : [];
+    const totalSec = Number(data.total_seconds) || 0;
+    const afkSec = Number(data.afk_seconds) || 0;
+    const categories = Array.isArray(data.categories) ? data.categories : [];
+    const apps = Array.isArray(data.apps) ? data.apps : [];
+    const daily = Array.isArray(data.daily) ? data.daily : [];
+    const hourly = Array.isArray(data.hourly) ? data.hourly : [];
+
+    $("st-subtitle").textContent = state.stDays === 1
+      ? `${data.date} · no window titles uploaded`
+      : `${data.start_date} → ${data.end_date} · no window titles uploaded`;
+
+    // Device filter pills
+    const pillNodes = [
+      el("button", {
+        type: "button",
+        className: `chip ${!state.stDevice ? "active" : ""}`,
+        textContent: "All Devices",
+        onclick: () => {
+          state.stDevice = "";
+          fetchScreenTime();
+        },
+      }),
+      ...devices.map((d) => {
+        const rel = d.last_synced ? formatRelativeTime(d.last_synced) : "never";
+        return el("button", {
+          type: "button",
+          className: `chip ${state.stDevice && state.stDevice.toLowerCase() === d.device_name.toLowerCase() ? "active" : ""}`,
+          textContent: `${d.device_name} · ${rel}`,
+          title: `Source: ${d.source || "unknown"} · Last synced: ${formatExactTime(d.last_synced)}`,
+          onclick: () => {
+            state.stDevice = d.device_name;
+            fetchScreenTime();
+          },
+        });
+      }),
+    ];
+    pills.replaceChildren(...pillNodes);
+
+    if (devices.length === 0) {
+      sumGrid.replaceChildren(
+        el("div", { className: "empty-state" }, [
+          el("strong", { textContent: "No screen time data yet" }),
+          "Enable screentime_enabled in relay_agent config.json on Linux/macOS or toggle Screen Time sync in the Android app.",
+        ])
+      );
+      chartCard.classList.add("hidden");
+      catCard.classList.add("hidden");
+      appsCard.classList.add("hidden");
+      return;
+    }
+
+    chartCard.classList.remove("hidden");
+    catCard.classList.remove("hidden");
+    appsCard.classList.remove("hidden");
+
+    // Summary cards
+    const topCat = categories[0];
+    const allDevTotal = devices.reduce((acc, d) => acc + (Number(d.total_seconds) || 0), 0);
+    const shareSegs = devices
+      .filter((d) => (Number(d.total_seconds) || 0) > 0)
+      .map((d, idx) =>
+        el("div", {
+          className: "st-share-seg",
+          style: `width:${((d.total_seconds / Math.max(1, allDevTotal)) * 100).toFixed(2)}%;background:${ST_DEV_COLORS[idx % ST_DEV_COLORS.length]}`,
+          title: `${d.device_name}: ${formatDuration(d.total_seconds)}`,
+        })
+      );
+    const shareLegend = devices
+      .filter((d) => (Number(d.total_seconds) || 0) > 0)
+      .map((d, idx) =>
+        el("span", { className: "st-legend-item" }, [
+          el("span", { className: "st-dot", style: `background:${ST_DEV_COLORS[idx % ST_DEV_COLORS.length]}` }),
+          `${d.device_name} (${formatDuration(d.total_seconds)})`,
+        ])
+      );
+
+    sumGrid.replaceChildren(
+      el("div", { className: "st-card" }, [
+        el("span", { className: "st-card-title", textContent: state.stDevice ? `${state.stDevice} Active` : "Total Active" }),
+        el("span", { className: "st-big-value", textContent: formatDuration(totalSec) }),
+        el("span", { className: "st-sub-value", textContent: `AFK / idle excluded: ${formatDuration(afkSec)}` }),
+      ]),
+      el("div", { className: "st-card" }, [
+        el("span", { className: "st-card-title", textContent: "Top Category" }),
+        el("span", { className: "st-big-value", textContent: topCat ? topCat.category : "—" }),
+        el("span", {
+          className: "st-sub-value",
+          textContent: topCat ? `${formatDuration(topCat.seconds)} (${Math.round((topCat.seconds / Math.max(1, totalSec)) * 100)}%)` : "No active usage",
+        }),
+      ]),
+      el("div", { className: "st-card" }, [
+        el("span", { className: "st-card-title", textContent: "Device Share" }),
+        el("div", { className: "st-share-bar" }, shareSegs),
+        el("div", { className: "st-share-legend" }, shareLegend.length ? shareLegend : [el("span", { textContent: "No activity in range" })]),
+      ])
+    );
+
+    // Trend chart: 24h bars for Today, daily bars for 7d / 30d
+    if (state.stDays === 1) {
+      const maxH = Math.max(1, ...hourly);
+      const cols = hourly.map((sec, hr) => {
+        const pct = sec > 0 ? Math.max(4, Math.round((sec / maxH) * 100)) : 0;
+        const hideSm = hr % 3 !== 0 ? "hide-sm" : "";
+        return el("div", { className: "st-bar-col", title: `${String(hr).padStart(2, "0")}:00 — ${formatDuration(sec)}` }, [
+          el("div", { className: "st-bar-track" }, [
+            el("div", {
+              className: `st-bar-fill ${sec === 0 ? "is-zero" : ""}`,
+              style: `height:${pct}%`,
+            }),
+          ]),
+          el("span", { className: `st-bar-label ${hideSm}`, textContent: String(hr).padStart(2, "0") }),
+        ]);
+      });
+      chartCard.replaceChildren(
+        el("span", { className: "st-card-title", textContent: `24-Hour Activity (${data.date})` }),
+        el("div", { className: "st-chart" }, cols)
+      );
+    } else {
+      const maxD = Math.max(1, ...daily.map((d) => Number(d.total_seconds) || 0));
+      const cols = daily.map((d, idx) => {
+        const sec = Number(d.total_seconds) || 0;
+        const pct = sec > 0 ? Math.max(4, Math.round((sec / maxD) * 100)) : 0;
+        const label = d.date.slice(5);
+        const showLbl = state.stDays <= 7 || idx % 5 === 0 || idx === daily.length - 1;
+        return el("div", { className: "st-bar-col", title: `${d.date} — ${formatDuration(sec)}` }, [
+          el("div", { className: "st-bar-track" }, [
+            el("div", {
+              className: `st-bar-fill ${sec === 0 ? "is-zero" : ""}`,
+              style: `height:${pct}%`,
+            }),
+          ]),
+          el("span", { className: `st-bar-label ${showLbl ? "" : "hide-sm"}`, textContent: showLbl ? label : "" }),
+        ]);
+      });
+      chartCard.replaceChildren(
+        el("span", { className: "st-card-title", textContent: `Daily Trend (${state.stDays}d)` }),
+        el("div", { className: "st-chart" }, cols)
+      );
+    }
+
+    // Category chips
+    catCard.replaceChildren(
+      el("span", { className: "st-card-title", textContent: "Categories" }),
+      el(
+        "div",
+        { className: "st-cat-row" },
+        categories.length
+          ? categories.map((c) =>
+              el("span", { className: "st-cat-chip" }, [
+                el("span", { className: "st-dot", style: `background:${c.color || "#6C7086"}` }),
+                c.category,
+                el("span", { className: "muted", textContent: formatDuration(c.seconds) }),
+              ])
+            )
+          : [el("span", { className: "st-sub-value", textContent: "No categories in range." })]
+      )
+    );
+
+    // Top apps list
+    const maxAppSec = apps.length ? Math.max(1, ...apps.map((a) => a.seconds)) : 1;
+    appsCard.replaceChildren(
+      el("span", { className: "st-card-title", textContent: `Top Apps (${apps.length})` }),
+      el(
+        "div",
+        { className: "st-apps-list" },
+        apps.length
+          ? apps.map((app) => {
+              const pctAll = Math.round((app.seconds / Math.max(1, totalSec)) * 100);
+              const pctBar = Math.max(2, Math.round((app.seconds / maxAppSec) * 100));
+              const devBadges = Object.entries(app.by_device || {}).map(([dn, ds]) =>
+                el("span", { className: "st-dev-badge", textContent: `${dn}: ${formatDuration(ds)}` })
+              );
+              return el("div", { className: "st-app-row" }, [
+                el("div", { className: "st-app-head" }, [
+                  el("div", { className: "st-app-name-group" }, [
+                    el("span", { className: "st-dot", style: `background:${app.color || "#6C7086"}` }),
+                    el("span", { className: "st-app-name", textContent: app.app_name }),
+                    el("span", { className: "st-app-cat", textContent: app.category }),
+                  ]),
+                  el("span", { className: "st-app-dur", textContent: `${formatDuration(app.seconds)} · ${pctAll}%` }),
+                ]),
+                el("div", { className: "st-app-bar-track" }, [
+                  el("div", {
+                    className: "st-app-bar-fill",
+                    style: `width:${pctBar}%;background:${app.color || "#6C7086"}`,
+                  }),
+                ]),
+                devBadges.length > 1 || !state.stDevice
+                  ? el("div", { className: "st-app-devices" }, devBadges)
+                  : null,
+              ]);
+            })
+          : [el("span", { className: "st-sub-value", textContent: "No app usage recorded in this range." })]
+      )
+    );
+  }
+
+  // -------------------------------------------------------------------
   // Tabs
   // -------------------------------------------------------------------
   function switchTab(tab) {
     state.activeTab = tab;
-    for (const name of ["inbox", "history", "devices"]) {
+    for (const name of ["inbox", "history", "devices", "screentime"]) {
       const btn = $(`tab-${name}`);
       const view = $(`view-${name}`);
       const active = name === tab;
@@ -1154,6 +1431,9 @@
     }
     if (tab === "devices") {
       renderDevicesGrid();
+    } else if (tab === "screentime") {
+      renderScreenTime();
+      fetchScreenTime(false);
     }
   }
 
@@ -1283,6 +1563,22 @@
     $("btn-refresh-devices").addEventListener("click", refreshDevicesStatus);
     $("btn-add-device").addEventListener("click", () => openDeviceModal(null));
 
+    // Screen Time controls
+    document.querySelectorAll("#st-range-chips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        state.stDays = Number(chip.dataset.days || 1);
+        document.querySelectorAll("#st-range-chips .chip").forEach((c) => {
+          c.classList.toggle("active", c === chip);
+        });
+        fetchScreenTime();
+      });
+    });
+    $("st-date-picker").addEventListener("change", (ev) => {
+      state.stDate = ev.target.value || todayLocalIso();
+      fetchScreenTime();
+    });
+    $("btn-st-refresh").addEventListener("click", () => fetchScreenTime(false));
+
     // Device modal form
     $("form-device").addEventListener("submit", async (ev) => {
       ev.preventDefault();
@@ -1408,6 +1704,8 @@
         switchTab("history");
       } else if (ev.key === "3") {
         switchTab("devices");
+      } else if (ev.key === "4") {
+        switchTab("screentime");
       }
     });
 

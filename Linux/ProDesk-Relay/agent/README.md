@@ -114,6 +114,43 @@ Uses native WinRT toast notifications (with automatic `NotifyIcon` balloon fallb
 
 ---
 
+## Screen Time Sync (Privacy-First)
+
+Aggregates **only** per-app durations, category/color, AFK total, and 24-hour bins — **never uploads `window_title` strings**.
+
+Add to `config.json`:
+```json
+"screentime_enabled": true,
+"screentime_source": "auto",
+"screentime_sync_interval_minutes": 15,
+"screentime_lookback_days": 7,
+"vibewatch_db_path": "~/.local/share/vibewatch/activity.db",
+"vibewatch_categories_path": "~/.config/vibewatch/categories.json"
+```
+
+Preview the exact JSON payload before enabling:
+```bash
+python3 relay_agent.py sync-screentime --days 7 --dry-run
+```
+
+- **Linux (`vibewatch`):** Opens `~/.local/share/vibewatch/activity.db` strictly read-only (`?mode=ro`), reuses `~/.config/vibewatch/categories.json`, applies `VibeWatch` aliases (`aces` / `steam_app_236390` → `War Thunder`), clips at local midnight, splits into 24h bins, excludes `is_afk=1`, and skips uploading unchanged days via local SHA-256 hashes.
+- **macOS (`macos_knowledgec`):** Read-only attempt on `~/Library/Application Support/Knowledge/knowledgeC.db` (`/app/usage`, local rows only so iCloud Screen Time isn't double-counted). Requires Full Disk Access; if denied, logs one clear warning instead of spamming.
+- **macOS zero-TCC fallback (`macos_poll`):** Set `"screentime_source": "macos_poll"` and periodically roll up your frontmost app (via `osascript` `tell application "System Events"` or `NSWorkspace.sharedWorkspace().frontmostApplication()`, no Screen Recording TCC needed) into `~/Library/Application Support/ProDeskRelay/macos_poll.json`:
+  ```json
+  {
+    "days": {
+      "2026-12-31": {
+        "total_seconds": 3600,
+        "afk_seconds": 0,
+        "hourly": [0, 0, ...],
+        "apps": [{"app_id": "com.apple.Safari", "app_name": "Safari", "category": "Browsing", "color": "#826cb6", "seconds": 3600}]
+      }
+    }
+  }
+  ```
+
+---
+
 ## Tests
 
 ```bash

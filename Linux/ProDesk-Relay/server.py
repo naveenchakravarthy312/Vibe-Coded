@@ -440,6 +440,40 @@ class RelayStore:
                     key TEXT PRIMARY KEY,
                     value TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS screentime_daily (
+                    device_name TEXT NOT NULL,
+                    date_iso TEXT NOT NULL,
+                    total_seconds INTEGER NOT NULL DEFAULT 0,
+                    afk_seconds INTEGER NOT NULL DEFAULT 0,
+                    source TEXT NOT NULL DEFAULT '',
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY (device_name, date_iso)
+                );
+
+                CREATE TABLE IF NOT EXISTS screentime_apps (
+                    device_name TEXT NOT NULL,
+                    date_iso TEXT NOT NULL,
+                    app_id TEXT NOT NULL,
+                    app_name TEXT NOT NULL,
+                    category TEXT NOT NULL DEFAULT 'Uncategorized',
+                    color TEXT NOT NULL DEFAULT '#6C7086',
+                    seconds INTEGER NOT NULL DEFAULT 0,
+                    PRIMARY KEY (device_name, date_iso, app_id)
+                );
+
+                CREATE TABLE IF NOT EXISTS screentime_hourly (
+                    device_name TEXT NOT NULL,
+                    date_iso TEXT NOT NULL,
+                    hour INTEGER NOT NULL,
+                    seconds INTEGER NOT NULL DEFAULT 0,
+                    PRIMARY KEY (device_name, date_iso, hour)
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_screentime_daily_date
+                    ON screentime_daily(date_iso DESC);
+                CREATE INDEX IF NOT EXISTS idx_screentime_apps_date
+                    ON screentime_apps(date_iso DESC, device_name);
                 """
             )
 
@@ -1240,6 +1274,357 @@ class RelayStore:
             raise RuntimeError(f"Could not reach YT-Downloader-Web at {base_url}: {e}") from e
 
     # -------------------------------------------------------------------
+    # Screen Time Aggregation (Privacy-first: aggregated counts only)
+    # -------------------------------------------------------------------
+    @staticmethod
+    def _validate_date_iso(raw: Any) -> str:
+        s = str(raw or "").strip()
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
+            raise ValueError(f"Invalid date format '{s}'. Expected YYYY-MM-DD.")
+        try:
+            datetime.strptime(s, "%Y-%m-%d")
+        except ValueError as e:
+            raise ValueError(f"Invalid calendar date '{s}'.") from e
+        return s
+
+    @staticmethod
+    def _validate_nonneg_int(raw: Any, field: str, max_val: int = 7 * 86400) -> int:
+        if isinstance(raw, bool):
+            raise ValueError(f"{field} must be a non-negative integer.")
+        try:
+            val = int(round(float(raw)))
+        except (TypeError, ValueError) as e:
+            raise ValueError(f"{field} must be a non-negative integer.") from e
+        if val < 0 or val > max_val:
+            raise ValueError(f"{field} out of bounds (0..{max_val}).")
+        return val
+
+    @staticmethod
+    def _validate_hex_color(raw: Any) -> str:
+        s = str(raw or "").strip()
+        if re.fullmatch(r"#[0-9a-fA-F]{6}", s):
+            return s
+        return "#6C7086"
+
+    def upsert_screentime(self, payload: dict[str, Any]) -> dict[str, Any]:
+        device_name = str(payload.get("device_name") or "").strip()[:80]
+        if not device_name:
+            raise ValueError("device_name is required.")
+        source = str(payload.get("source") or "").strip()[:48]
+        days = payload.get("days")
+        if not isinstance(days, list) or len(days) == 0:
+            raise ValueError("days must be a non-empty list.")
+        if len(days) > 31:
+            raise ValueError("days cannot contain more than 31 entries per request.")
+
+        now_str = iso_utc(utc_now()) or ""
+        normalized_days: list[tuple[str, int, int, list[int], list[tuple[str, str, str, str, int]]]] = []
+
+        for entry in days:
+            if not isinstance(entry, dict):
+                raise ValueError("Each entry in days must be an object.")
+            date_iso = self._validate_date_iso(entry.get("date"))
+            total_sec = self._validate_nonneg_int(entry.get("total_seconds", 0), "total_seconds", 24 * 3600 * 2)
+            afk_sec = self._validate_nonneg_int(entry.get("afk_seconds", 0), "afk_seconds", 24 * 3600 * 2)
+
+            hourly_raw = entry.get("hourly")
+            if hourly_raw is None:
+                hourly = [0] * 24
+            else:
+                if not isinstance(hourly_raw, list) or len(hourly_raw) != 24:
+                    raise ValueError(f"hourly for {date_iso} must be a list of exactly 24 integers.")
+                hourly = [self._validate_nonneg_int(h, "hourly[]", 3600 * 2) for h in hourly_raw]
+
+            apps_raw = entry.get("apps") or []
+            if not isinstance(apps_raw, list):
+                raise ValueError(f"apps for {date_iso} must be a list.")
+            if len(apps_raw) > 300:
+                raise ValueError(f"apps for {date_iso} cannot exceed 300 entries.")
+
+            apps_dedup: dict[str, tuple[str, str, str, str, int]] = {}
+            for app in apps_raw:
+                if not isinstance(app, dict):
+                    raise ValueError("Each app entry must be an object.")
+                app_id = str(app.get("app_id") or "").strip()[:160]
+                if not app_id:
+                    continue
+                app_name = str(app.get("app_name") or app_id).strip()[:120]
+                category = str(app.get("category") or "Uncategorized").strip()[:60] or "Uncategorized"
+                color = self._validate_hex_color(app.get("color"))
+                secs = self._validate_nonneg_int(app.get("seconds", 0), "apps[].seconds", 24 * 3600 * 2)
+                if secs <= 0:
+                    continue
+                if app_id in apps_dedup:
+                    prev = apps_dedup[app_id]
+                    apps_dedup[app_id] = (app_id, prev[1], prev[2], prev[3], prev[4] + secs)
+                else:
+                    apps_dedup[app_id] = (app_id, app_name, category, color, secs)
+
+            normalized_days.append((date_iso, total_sec, afk_sec, hourly, list(apps_dedup.values())))
+
+        dates_updated: list[str] = []
+        with self._lock:
+            try:
+                self._conn.execute("BEGIN")
+                for date_iso, total_sec, afk_sec, hourly, apps in normalized_days:
+                    self._conn.execute(
+                        """
+                        INSERT INTO screentime_daily (device_name, date_iso, total_seconds, afk_seconds, source, updated_at)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                        ON CONFLICT(device_name, date_iso) DO UPDATE SET
+                            total_seconds = excluded.total_seconds,
+                            afk_seconds = excluded.afk_seconds,
+                            source = excluded.source,
+                            updated_at = excluded.updated_at
+                        """,
+                        (device_name, date_iso, total_sec, afk_sec, source, now_str),
+                    )
+                    self._conn.execute(
+                        "DELETE FROM screentime_apps WHERE device_name = ? AND date_iso = ?",
+                        (device_name, date_iso),
+                    )
+                    if apps:
+                        self._conn.executemany(
+                            """
+                            INSERT INTO screentime_apps (device_name, date_iso, app_id, app_name, category, color, seconds)
+                            VALUES (?, ?, ?, ?, ?, ?, ?)
+                            """,
+                            [(device_name, date_iso, a[0], a[1], a[2], a[3], a[4]) for a in apps],
+                        )
+                    self._conn.execute(
+                        "DELETE FROM screentime_hourly WHERE device_name = ? AND date_iso = ?",
+                        (device_name, date_iso),
+                    )
+                    hourly_rows = [(device_name, date_iso, hr, sec) for hr, sec in enumerate(hourly) if sec > 0]
+                    if hourly_rows:
+                        self._conn.executemany(
+                            """
+                            INSERT INTO screentime_hourly (device_name, date_iso, hour, seconds)
+                            VALUES (?, ?, ?, ?)
+                            """,
+                            hourly_rows,
+                        )
+                    dates_updated.append(date_iso)
+                self._conn.commit()
+            except Exception:
+                self._conn.rollback()
+                raise
+
+        self.publish("screentime_updated", {"device_name": device_name, "dates": dates_updated})
+        return {"device_name": device_name, "source": source, "dates": dates_updated, "updated_at": now_str}
+
+    def get_screentime(
+        self,
+        days: int = 7,
+        anchor_date: str = "",
+        device: str = "",
+    ) -> dict[str, Any]:
+        span = 1 if days <= 1 else (30 if days >= 15 else 7)
+        if anchor_date.strip():
+            end_str = self._validate_date_iso(anchor_date)
+            end_dt = datetime.strptime(end_str, "%Y-%m-%d").date()
+        else:
+            # Default to server's local calendar date
+            end_dt = datetime.now().date()
+            end_str = end_dt.isoformat()
+        start_dt = end_dt - timedelta(days=span - 1)
+        start_str = start_dt.isoformat()
+        all_dates = [(start_dt + timedelta(days=i)).isoformat() for i in range(span)]
+
+        device_filter = device.strip()
+
+        with self._lock:
+            # Always gather known reporting devices + latest sync metadata across DB
+            all_dev_rows = self._conn.execute(
+                """
+                SELECT device_name,
+                       MAX(updated_at) AS last_synced,
+                       (SELECT source FROM screentime_daily d2
+                        WHERE d2.device_name = d1.device_name
+                        ORDER BY d2.updated_at DESC LIMIT 1) AS source
+                FROM screentime_daily d1
+                GROUP BY device_name
+                ORDER BY device_name COLLATE NOCASE ASC
+                """
+            ).fetchall()
+
+            daily_rows = self._conn.execute(
+                """
+                SELECT device_name, date_iso, total_seconds, afk_seconds, source, updated_at
+                FROM screentime_daily
+                WHERE date_iso >= ? AND date_iso <= ?
+                ORDER BY date_iso ASC
+                """,
+                (start_str, end_str),
+            ).fetchall()
+
+            if device_filter:
+                app_rows = self._conn.execute(
+                    """
+                    SELECT device_name, app_id, app_name, category, color, seconds
+                    FROM screentime_apps
+                    WHERE date_iso >= ? AND date_iso <= ? AND LOWER(device_name) = LOWER(?)
+                    """,
+                    (start_str, end_str, device_filter),
+                ).fetchall()
+                hourly_rows = self._conn.execute(
+                    """
+                    SELECT hour, SUM(seconds) AS secs
+                    FROM screentime_hourly
+                    WHERE date_iso >= ? AND date_iso <= ? AND LOWER(device_name) = LOWER(?)
+                    GROUP BY hour
+                    """,
+                    (start_str, end_str, device_filter),
+                ).fetchall()
+            else:
+                app_rows = self._conn.execute(
+                    """
+                    SELECT device_name, app_id, app_name, category, color, seconds
+                    FROM screentime_apps
+                    WHERE date_iso >= ? AND date_iso <= ?
+                    """,
+                    (start_str, end_str),
+                ).fetchall()
+                hourly_rows = self._conn.execute(
+                    """
+                    SELECT hour, SUM(seconds) AS secs
+                    FROM screentime_hourly
+                    WHERE date_iso >= ? AND date_iso <= ?
+                    GROUP BY hour
+                    """,
+                    (start_str, end_str),
+                ).fetchall()
+
+        # Build per-device summary (always unfiltered so UI pills show all reporting devices)
+        dev_map: dict[str, dict[str, Any]] = {}
+        for r in all_dev_rows:
+            dname = str(r["device_name"])
+            dev_map[dname.lower()] = {
+                "device_name": dname,
+                "total_seconds": 0,
+                "afk_seconds": 0,
+                "source": str(r["source"] or ""),
+                "last_synced": str(r["last_synced"] or ""),
+                "daily": {d: 0 for d in all_dates},
+            }
+
+        combined_daily: dict[str, dict[str, int]] = {d: {"total_seconds": 0, "afk_seconds": 0} for d in all_dates}
+        total_seconds = 0
+        afk_seconds = 0
+
+        for r in daily_rows:
+            dname = str(r["device_name"])
+            d_iso = str(r["date_iso"])
+            t_sec = int(r["total_seconds"] or 0)
+            a_sec = int(r["afk_seconds"] or 0)
+            key = dname.lower()
+            if key in dev_map:
+                dev_map[key]["total_seconds"] += t_sec
+                dev_map[key]["afk_seconds"] += a_sec
+                if d_iso in dev_map[key]["daily"]:
+                    dev_map[key]["daily"][d_iso] += t_sec
+
+            if not device_filter or key == device_filter.lower():
+                total_seconds += t_sec
+                afk_seconds += a_sec
+                if d_iso in combined_daily:
+                    combined_daily[d_iso]["total_seconds"] += t_sec
+                    combined_daily[d_iso]["afk_seconds"] += a_sec
+
+        devices_out = sorted(dev_map.values(), key=lambda x: (-x["total_seconds"], x["device_name"].lower()))
+        daily_out = [
+            {
+                "date": d,
+                "total_seconds": combined_daily[d]["total_seconds"],
+                "afk_seconds": combined_daily[d]["afk_seconds"],
+            }
+            for d in all_dates
+        ]
+
+        hourly = [0] * 24
+        for r in hourly_rows:
+            hr = int(r["hour"])
+            if 0 <= hr < 24:
+                hourly[hr] = int(r["secs"] or 0)
+
+        # Merge top apps across selected scope (group by normalized app_name + category)
+        apps_merged: dict[str, dict[str, Any]] = {}
+        cat_totals: dict[str, dict[str, Any]] = {}
+        for r in app_rows:
+            dname = str(r["device_name"])
+            app_name = str(r["app_name"] or r["app_id"])
+            category = str(r["category"] or "Uncategorized")
+            color = str(r["color"] or "#6C7086")
+            secs = int(r["seconds"] or 0)
+            if secs <= 0:
+                continue
+
+            merge_key = app_name.lower()
+            entry = apps_merged.get(merge_key)
+            if entry is None:
+                entry = {
+                    "app_id": str(r["app_id"]),
+                    "app_name": app_name,
+                    "category": category,
+                    "color": color,
+                    "seconds": 0,
+                    "by_device": {},
+                }
+                apps_merged[merge_key] = entry
+            entry["seconds"] += secs
+            entry["by_device"][dname] = entry["by_device"].get(dname, 0) + secs
+            if entry["category"] == "Uncategorized" and category != "Uncategorized":
+                entry["category"] = category
+                entry["color"] = color
+
+            cat_entry = cat_totals.get(category)
+            if cat_entry is None:
+                cat_entry = {"category": category, "color": color, "seconds": 0}
+                cat_totals[category] = cat_entry
+            cat_entry["seconds"] += secs
+
+        apps_out = sorted(apps_merged.values(), key=lambda x: (-x["seconds"], x["app_name"].lower()))[:100]
+        categories_out = sorted(cat_totals.values(), key=lambda x: (-x["seconds"], x["category"].lower()))
+
+        return {
+            "days": span,
+            "date": end_str,
+            "start_date": start_str,
+            "end_date": end_str,
+            "device": device_filter,
+            "total_seconds": total_seconds,
+            "afk_seconds": afk_seconds,
+            "devices": devices_out,
+            "daily": daily_out,
+            "hourly": hourly,
+            "categories": categories_out,
+            "apps": apps_out,
+        }
+
+    def delete_screentime(self, device_name: str) -> dict[str, Any]:
+        target = (device_name or "").strip()
+        if not target:
+            raise ValueError("device_name is required.")
+        with self._lock:
+            cur = self._conn.execute(
+                "DELETE FROM screentime_daily WHERE LOWER(device_name) = LOWER(?)",
+                (target,),
+            )
+            removed_days = cur.rowcount or 0
+            self._conn.execute(
+                "DELETE FROM screentime_apps WHERE LOWER(device_name) = LOWER(?)",
+                (target,),
+            )
+            self._conn.execute(
+                "DELETE FROM screentime_hourly WHERE LOWER(device_name) = LOWER(?)",
+                (target,),
+            )
+            self._conn.commit()
+        if removed_days > 0:
+            self.publish("screentime_updated", {"device_name": target, "dates": [], "deleted": True})
+        return {"device_name": target, "removed_days": removed_days}
+
+    # -------------------------------------------------------------------
     # Snapshot
     # -------------------------------------------------------------------
     def get_snapshot(self) -> dict[str, Any]:
@@ -1532,6 +1917,20 @@ class RelayRequestHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.OK, {"ok": True, "settings": self.store.get_settings()})
             return
 
+        if path == "/api/screentime":
+            try:
+                days = int((query.get("days") or ["7"])[0])
+            except ValueError:
+                days = 7
+            anchor_date = (query.get("date") or [""])[0]
+            device_filter = (query.get("device") or [""])[0]
+            try:
+                report = self.store.get_screentime(days=days, anchor_date=anchor_date, device=device_filter)
+                self._send_json(HTTPStatus.OK, {"ok": True, **report})
+            except ValueError as e:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(e)})
+            return
+
         self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Not found"})
 
     def do_POST(self) -> None:  # noqa: N802
@@ -1662,6 +2061,13 @@ class RelayRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.OK, {"ok": True, **stats})
                 return
 
+            # Screen Time idempotent upsert: /api/screentime
+            if path == "/api/screentime":
+                body = self._read_json_body(max_bytes=4 * 1024 * 1024)
+                result = self.store.upsert_screentime(body)
+                self._send_json(HTTPStatus.OK, {"ok": True, **result})
+                return
+
         except PayloadTooLargeError as e:
             self._send_json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"ok": False, "error": str(e)})
             return
@@ -1743,6 +2149,17 @@ class RelayRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Device not found."})
                 return
             self._send_json(HTTPStatus.OK, {"ok": True, "id": dev_id})
+            return
+
+        m_st = re.fullmatch(r"/api/screentime/([^/]+)", path)
+        if m_st:
+            dev_name = urllib.parse.unquote(m_st.group(1))
+            try:
+                res = self.store.delete_screentime(dev_name)
+            except ValueError as e:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(e)})
+                return
+            self._send_json(HTTPStatus.OK, {"ok": True, **res})
             return
 
         self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Not found"})

@@ -27,6 +27,9 @@
           <button id="tab-devices" class="tab" type="button" role="tab" aria-selected="false" data-tab="devices">
             Devices
           </button>
+          <button id="tab-screentime" class="tab" type="button" role="tab" aria-selected="false" data-tab="screentime">
+            Screen Time
+          </button>
         </nav>
       </div>
 
@@ -184,6 +187,36 @@
           </div>
         </div>
         <div id="devices-grid" class="devices-grid"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: SCREEN TIME (Aggregated across Linux, Android, macOS)        -->
+    <!-- =================================================================== -->
+    <section id="view-screentime" class="workspace view-screentime hidden" role="tabpanel">
+      <div class="pane pane-full">
+        <div class="st-toolbar">
+          <div class="list-title-group">
+            <h2 class="pane-title">Screen Time</h2>
+            <span id="st-subtitle" class="pane-subtitle">Aggregated per-app totals (no window titles uploaded)</span>
+          </div>
+          <div class="st-controls">
+            <div id="st-range-chips" class="chip-row">
+              <button type="button" class="chip active" data-days="1">Today</button>
+              <button type="button" class="chip" data-days="7">7d</button>
+              <button type="button" class="chip" data-days="30">30d</button>
+            </div>
+            <input id="st-date-picker" class="st-date-input" type="date" aria-label="Select date" />
+            <button id="btn-st-refresh" type="button" class="btn btn-sm">Refresh</button>
+          </div>
+        </div>
+        <div id="st-body" class="st-body">
+          <div id="st-device-pills" class="st-device-pills"></div>
+          <div id="st-summary-grid" class="st-summary-grid"></div>
+          <div id="st-chart-card" class="st-card"></div>
+          <div id="st-categories-card" class="st-card"></div>
+          <div id="st-apps-card" class="st-card"></div>
+        </div>
       </div>
     </section>
   </div>
@@ -351,7 +384,7 @@
           <div><dt>Ctrl + Enter</dt><dd>Send drop from composer</dd></div>
           <div><dt>Ctrl + V</dt><dd>Paste text or screenshot image anywhere in Inbox</dd></div>
           <div><dt>/</dt><dd>Jump to History search</dd></div>
-          <div><dt>1 / 2 / 3</dt><dd>Switch tabs (Inbox / History / Devices)</dd></div>
+          <div><dt>1 / 2 / 3 / 4</dt><dd>Switch tabs (Inbox / History / Devices / Screen Time)</dd></div>
           <div><dt>Esc</dt><dd>Close modal</dd></div>
           <div><dt>?</dt><dd>Show this help</dd></div>
         </dl>

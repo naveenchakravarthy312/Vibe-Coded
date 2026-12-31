@@ -299,5 +299,114 @@ class MockRelayIntegrationTests(unittest.TestCase):
             self.assertEqual(self.woken, ["/api/devices/hphouse/wake"])
 
 
+class ScreenTimeSyncTests(unittest.TestCase):
+    def test_vibewatch_readonly_midnight_hourly_afk_categories_and_privacy(self) -> None:
+        import sqlite3
+        from datetime import date, datetime
+
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "activity.db"
+            cat_path = Path(tmp) / "categories.json"
+            cat_path.write_text(json.dumps({
+                "categories": [
+                    {"name": "Gaming", "color": "#D08770", "pattern": "aces|war thunder"},
+                    {"name": "Browsing", "color": "#826cb6", "pattern": "zen|firefox"},
+                    {"name": "Uncategorized", "color": "#6C7086", "pattern": ".*"},
+                ]
+            }), encoding="utf-8")
+
+            conn = sqlite3.connect(str(db_path))
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute(
+                """
+                CREATE TABLE events (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    start_ts REAL NOT NULL,
+                    end_ts REAL NOT NULL,
+                    app_binary TEXT NOT NULL,
+                    wm_class TEXT NOT NULL,
+                    window_title TEXT NOT NULL,
+                    is_afk INTEGER NOT NULL DEFAULT 0
+                )
+                """
+            )
+            # Event spanning midnight 2026-12-29 23:30 -> 2026-12-30 00:30 (aces -> War Thunder)
+            t1 = datetime(2026, 12, 29, 23, 30, 0).timestamp()
+            t2 = datetime(2026, 12, 30, 0, 30, 0).timestamp()
+            # Event spanning hour boundary 2026-12-30 10:45 -> 11:15 (zen)
+            t3 = datetime(2026, 12, 30, 10, 45, 0).timestamp()
+            t4 = datetime(2026, 12, 30, 11, 15, 0).timestamp()
+            # AFK event 2026-12-30 12:00 -> 12:20 (must NOT count in total_seconds)
+            t5 = datetime(2026, 12, 30, 12, 0, 0).timestamp()
+            t6 = datetime(2026, 12, 30, 12, 20, 0).timestamp()
+
+            conn.executemany(
+                "INSERT INTO events (start_ts, end_ts, app_binary, wm_class, window_title, is_afk) VALUES (?, ?, ?, ?, ?, ?)",
+                [
+                    (t1, t2, "aces", "aces", "TOP_SECRET_WINDOW_TITLE_1", 0),
+                    (t3, t4, "zen-bin", "zen", "TOP_SECRET_BANK_PAGE", 0),
+                    (t5, t6, "zen-bin", "zen", "IDLE_SECRET", 1),
+                ],
+            )
+            conn.commit()
+            conn.close()
+
+            days = agent.collect_vibewatch_days(
+                db_path,
+                cat_path,
+                lookback_days=2,
+                end_date=date(2026, 12, 30),
+            )
+            self.assertEqual([d["date"] for d in days], ["2026-12-29", "2026-12-30"])
+
+            d29, d30 = days[0], days[1]
+            # Midnight split verification
+            self.assertEqual(d29["total_seconds"], 1800)
+            self.assertEqual(d29["hourly"][23], 1800)
+            self.assertEqual(d29["apps"][0]["app_name"], "War Thunder")
+            self.assertEqual(d29["apps"][0]["category"], "Gaming")
+
+            # Hourly split + AFK exclusion verification
+            self.assertEqual(d30["total_seconds"], 3600)
+            self.assertEqual(d30["afk_seconds"], 1200)
+            self.assertEqual(d30["hourly"][0], 1800)
+            self.assertEqual(d30["hourly"][10], 900)
+            self.assertEqual(d30["hourly"][11], 900)
+            self.assertEqual(d30["hourly"][12], 0)
+
+            # Privacy: NO window_title text may appear anywhere in payload
+            serialized = json.dumps(days)
+            self.assertNotIn("TOP_SECRET", serialized)
+            self.assertNotIn("IDLE_SECRET", serialized)
+
+            # Day-hash dedup tracker
+            tracker = agent.ScreenTimeHashTracker(Path(tmp) / "hashes.json")
+            changed, pending = tracker.filter_changed(days)
+            self.assertEqual(len(changed), 2)
+            tracker.commit(pending)
+            # Reload from disk and verify unchanged days are skipped
+            tracker2 = agent.ScreenTimeHashTracker(Path(tmp) / "hashes.json")
+            changed2, _ = tracker2.filter_changed(days)
+            self.assertEqual(changed2, [])
+
+            # --dry-run CLI outputs valid JSON without uploading
+            cfg_path = Path(tmp) / "config.json"
+            agent.save_config(agent.AgentConfig(
+                server_url="http://127.0.0.1:9",  # unreachable — proves dry-run makes zero network calls
+                device_name="hphouse",
+                screentime_source="vibewatch",
+                vibewatch_db_path=str(db_path),
+                vibewatch_categories_path=str(cat_path),
+            ), cfg_path)
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = agent.main(["--config", str(cfg_path), "sync-screentime", "--days", "2", "--dry-run"])
+            self.assertEqual(rc, 0)
+            dry_json = json.loads(buf.getvalue())
+            self.assertEqual(dry_json["source"], "vibewatch")
+            self.assertEqual(dry_json["device_name"], "hphouse")
+            self.assertNotIn("TOP_SECRET", buf.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

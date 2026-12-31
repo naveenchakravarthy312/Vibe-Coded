@@ -33,6 +33,9 @@ data class RelayUiState(
     val statusMessage: String? = null,
     val errorMessage: String? = null,
     val loadedSettings: Boolean = false,
+    val screenTimeReport: com.vibecoding.prodeskrelay.model.ScreenTimeReport? = null,
+    val screenTimeDays: Int = 1,
+    val syncingScreenTime: Boolean = false,
 )
 
 class RelayViewModel(application: Application) : AndroidViewModel(application) {
@@ -264,6 +267,52 @@ class RelayViewModel(application: Application) : AndroidViewModel(application) {
                 )
             }
             refresh(silent = false)
+        }
+    }
+
+    fun loadScreenTime(days: Int = _state.value.screenTimeDays) {
+        _state.update { it.copy(screenTimeDays = days) }
+        viewModelScope.launch {
+            val st = _state.value
+            try {
+                val report = api.getScreenTime(st.settings, days = days)
+                _state.update { it.copy(screenTimeReport = report, online = true) }
+            } catch (e: Exception) {
+                _state.update { it.copy(errorMessage = e.message ?: "Failed to load Screen Time") }
+            }
+        }
+    }
+
+    fun syncScreenTimeNow(force: Boolean = true) {
+        if (_state.value.syncingScreenTime) return
+        viewModelScope.launch {
+            val st = _state.value
+            _state.update { it.copy(syncingScreenTime = true, errorMessage = null) }
+            try {
+                val res = com.vibecoding.prodeskrelay.screentime.ScreenTimeSyncHelper.syncOnce(
+                    context = getApplication<Application>(),
+                    settings = st.settings,
+                    store = store,
+                    api = api,
+                    lookbackDays = 7,
+                    force = force,
+                )
+                _state.update {
+                    it.copy(
+                        syncingScreenTime = false,
+                        statusMessage = res.message,
+                        errorMessage = if (!res.synced && res.message.contains("permission", ignoreCase = true)) res.message else null,
+                    )
+                }
+                if (res.synced) loadScreenTime(st.screenTimeDays)
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        syncingScreenTime = false,
+                        errorMessage = e.message ?: "Screen Time sync failed",
+                    )
+                }
+            }
         }
     }
 }

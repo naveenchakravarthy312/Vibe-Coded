@@ -420,6 +420,112 @@ class RelayServerTests(unittest.TestCase):
             mock_thread.join(timeout=3)
 
 
+    def test_screentime_upsert_idempotency_aggregation_and_sse(self) -> None:
+        sub_q = self.srv.store.subscribe()
+        try:
+            payload = {
+                "device_name": "hphouse",
+                "source": "vibewatch",
+                "days": [
+                    {
+                        "date": "2026-12-30",
+                        "total_seconds": 3600,
+                        "afk_seconds": 600,
+                        "hourly": [0] * 10 + [1800, 1800] + [0] * 12,
+                        "apps": [
+                            {"app_id": "zen-bin", "app_name": "Zen", "category": "Browsing", "color": "#826cb6", "seconds": 2400},
+                            {"app_id": "aces", "app_name": "War Thunder", "category": "Gaming", "color": "#D08770", "seconds": 1200},
+                        ],
+                    }
+                ],
+            }
+            st, resp = self._json_req("POST", "/api/screentime", payload)
+            self.assertEqual(st, 200)
+            self.assertEqual(resp["dates"], ["2026-12-30"])
+
+            # Verify SSE event published
+            ev_name, ev_data = sub_q.get(timeout=2.0)
+            self.assertEqual(ev_name, "screentime_updated")
+            self.assertEqual(ev_data["device_name"], "hphouse")
+
+            # Re-posting same day replaces (NEVER double-counts)
+            st, _ = self._json_req("POST", "/api/screentime", payload)
+            self.assertEqual(st, 200)
+            st, agg = self._json_req("GET", "/api/screentime?days=1&date=2026-12-30")
+            self.assertEqual(st, 200)
+            self.assertEqual(agg["total_seconds"], 3600)
+            self.assertEqual(agg["afk_seconds"], 600)
+            self.assertEqual(agg["hourly"][10], 1800)
+
+            # Second device merges cleanly
+            payload2 = {
+                "device_name": "Redmi Note 13",
+                "source": "android_usage_stats",
+                "days": [
+                    {
+                        "date": "2026-12-30",
+                        "total_seconds": 1800,
+                        "afk_seconds": 0,
+                        "hourly": [0] * 10 + [900] + [0] * 9 + [900] + [0] * 3,
+                        "apps": [
+                            {"app_id": "org.mozilla.firefox", "app_name": "Zen", "category": "Browsing", "color": "#826cb6", "seconds": 1800},
+                        ],
+                    }
+                ],
+            }
+            st, _ = self._json_req("POST", "/api/screentime", payload2)
+            self.assertEqual(st, 200)
+
+            st, agg_all = self._json_req("GET", "/api/screentime?days=7&date=2026-12-30")
+            self.assertEqual(agg_all["total_seconds"], 5400)
+            self.assertEqual(len(agg_all["devices"]), 2)
+            self.assertEqual(agg_all["hourly"][10], 2700)
+            zen = next(a for a in agg_all["apps"] if a["app_name"] == "Zen")
+            self.assertEqual(zen["seconds"], 4200)
+            self.assertEqual(zen["by_device"]["hphouse"], 2400)
+            self.assertEqual(zen["by_device"]["Redmi Note 13"], 1800)
+
+            # Filter by single device
+            st, agg_hp = self._json_req("GET", "/api/screentime?days=1&date=2026-12-30&device=hphouse")
+            self.assertEqual(agg_hp["total_seconds"], 3600)
+            self.assertEqual(len(agg_hp["apps"]), 2)
+
+            # Bounds validation
+            st, _ = self._json_req("POST", "/api/screentime", {
+                "device_name": "bad",
+                "days": [{"date": "2026-12-30", "hourly": [0] * 5}],
+            })
+            self.assertEqual(st, 400)
+            st, _ = self._json_req("POST", "/api/screentime", {
+                "device_name": "bad",
+                "days": [{"date": "2026-12-30", "total_seconds": -5}],
+            })
+            self.assertEqual(st, 400)
+            st, _ = self._json_req("POST", "/api/screentime", {
+                "device_name": "bad",
+                "days": [{"date": f"2026-12-{(i % 28) + 1:02d}"} for i in range(32)],
+            })
+            self.assertEqual(st, 400)
+            st, _ = self._json_req("POST", "/api/screentime", {
+                "device_name": "bad",
+                "days": [{
+                    "date": "2026-12-30",
+                    "apps": [{"app_id": f"app-{i}", "seconds": 1} for i in range(301)],
+                }],
+            })
+            self.assertEqual(st, 400)
+
+            # Delete device data
+            st, del_resp = self._json_req("DELETE", "/api/screentime/Redmi%20Note%2013")
+            self.assertEqual(st, 200)
+            self.assertEqual(del_resp["removed_days"], 1)
+            st, agg_after = self._json_req("GET", "/api/screentime?days=7&date=2026-12-30")
+            self.assertEqual(agg_after["total_seconds"], 3600)
+            self.assertEqual(len(agg_after["devices"]), 1)
+        finally:
+            self.srv.store.unsubscribe(sub_q)
+
+
 class RelayTokenAuthTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -456,10 +562,12 @@ class RelayTokenAuthTests(unittest.TestCase):
 
         # Missing & wrong token rejected
         self.assertEqual(self._status("/api/items"), 401)
+        self.assertEqual(self._status("/api/screentime"), 401)
         self.assertEqual(self._status("/api/items", {"Authorization": "Bearer wrong"}), 401)
 
         # Valid tokens accepted across all three mechanisms
         self.assertEqual(self._status("/api/items", {"Authorization": "Bearer super-secret-lan-token"}), 200)
+        self.assertEqual(self._status("/api/screentime", {"Authorization": "Bearer super-secret-lan-token"}), 200)
         self.assertEqual(self._status("/api/items", {"X-Auth-Token": "super-secret-lan-token"}), 200)
         self.assertEqual(self._status("/api/items?token=super-secret-lan-token"), 200)
 

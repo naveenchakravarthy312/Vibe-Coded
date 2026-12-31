@@ -80,6 +80,7 @@ data class RelaySettings(
     val serviceEnabled: Boolean = true,
     val themeMode: AppThemeMode = AppThemeMode.DARK,
     val dynamicColor: Boolean = true,
+    val screentimeEnabled: Boolean = false,
 ) {
     val normalizedServerUrl: String
         get() {
@@ -167,6 +168,80 @@ object RelayJson {
         }
         return out
     }
+
+    fun parseScreenTimeReport(json: String): ScreenTimeReport {
+        val root = JSONObject(json)
+        val devicesArr = root.optJSONArray("devices") ?: JSONArray()
+        val devices = ArrayList<ScreenTimeDeviceSummary>(devicesArr.length())
+        for (i in 0 until devicesArr.length()) {
+            val o = devicesArr.optJSONObject(i) ?: continue
+            devices.add(
+                ScreenTimeDeviceSummary(
+                    deviceName = o.optCleanString("device_name"),
+                    totalSeconds = o.optInt("total_seconds", 0),
+                    afkSeconds = o.optInt("afk_seconds", 0),
+                    source = o.optCleanString("source"),
+                    lastSynced = o.optCleanString("last_synced"),
+                ),
+            )
+        }
+        val appsArr = root.optJSONArray("apps") ?: JSONArray()
+        val apps = ArrayList<ScreenTimeAppRow>(appsArr.length())
+        for (i in 0 until appsArr.length()) {
+            val o = appsArr.optJSONObject(i) ?: continue
+            apps.add(
+                ScreenTimeAppRow(
+                    appId = o.optCleanString("app_id"),
+                    appName = o.optCleanString("app_name"),
+                    category = o.optCleanString("category", "Uncategorized"),
+                    color = o.optCleanString("color", "#6C7086"),
+                    seconds = o.optInt("seconds", 0),
+                ),
+            )
+        }
+        return ScreenTimeReport(
+            days = root.optInt("days", 1),
+            date = root.optCleanString("date"),
+            totalSeconds = root.optInt("total_seconds", 0),
+            afkSeconds = root.optInt("afk_seconds", 0),
+            devices = devices,
+            apps = apps,
+        )
+    }
+}
+
+data class ScreenTimeDeviceSummary(
+    val deviceName: String,
+    val totalSeconds: Int,
+    val afkSeconds: Int,
+    val source: String,
+    val lastSynced: String,
+)
+
+data class ScreenTimeAppRow(
+    val appId: String,
+    val appName: String,
+    val category: String,
+    val color: String,
+    val seconds: Int,
+)
+
+data class ScreenTimeReport(
+    val days: Int = 1,
+    val date: String = "",
+    val totalSeconds: Int = 0,
+    val afkSeconds: Int = 0,
+    val devices: List<ScreenTimeDeviceSummary> = emptyList(),
+    val apps: List<ScreenTimeAppRow> = emptyList(),
+)
+
+fun formatDuration(seconds: Int): String {
+    val total = seconds.coerceAtLeast(0)
+    if (total == 0) return "0m"
+    if (total < 60) return "< 1m"
+    val h = total / 3600
+    val m = (total % 3600) / 60
+    return if (h > 0) String.format(Locale.US, "%dh %02dm", h, m) else "${m}m"
 }
 
 private val YOUTUBE_HOSTS = setOf(

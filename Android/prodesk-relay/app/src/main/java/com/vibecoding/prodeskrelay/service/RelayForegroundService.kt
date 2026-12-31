@@ -41,6 +41,7 @@ class RelayForegroundService : Service() {
     private var listenerJob: Job? = null
     @Volatile private var activeConn: HttpURLConnection? = null
     private var didStartupCatchup = false
+    private var lastScreenTimeSyncMs = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -156,6 +157,7 @@ class RelayForegroundService : Service() {
                 val isStartup = !didStartupCatchup
                 didStartupCatchup = true
                 catchUpUnread(settings, isStartup)
+                maybeSyncScreenTime(settings)
 
                 var eventName = "message"
                 val dataBuf = StringBuilder()
@@ -169,7 +171,8 @@ class RelayForegroundService : Service() {
                         }
                         eventName = "message"
                     } else if (line.startsWith(":")) {
-                        // keepalive comment
+                        // keepalive comment (~20s) — piggyback 20m Screen Time sync check
+                        maybeSyncScreenTime(settings)
                     } else if (line.startsWith("event:")) {
                         eventName = line.substring(6).trim().ifEmpty { "message" }
                     } else if (line.startsWith("data:")) {
@@ -252,9 +255,31 @@ class RelayForegroundService : Service() {
         }
     }
 
+    private suspend fun maybeSyncScreenTime(settings: RelaySettings) {
+        if (!settings.screentimeEnabled) return
+        val now = System.currentTimeMillis()
+        if (now - lastScreenTimeSyncMs < SCREENTIME_INTERVAL_MS) return
+        lastScreenTimeSyncMs = now
+        try {
+            com.vibecoding.prodeskrelay.screentime.ScreenTimeSyncHelper.syncOnce(
+                context = applicationContext,
+                settings = settings,
+                store = store,
+                api = api,
+                lookbackDays = 7,
+                force = false,
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Retry on next interval
+        }
+    }
+
     companion object {
         const val ACTION_STOP = "com.vibecoding.prodeskrelay.STOP_SERVICE"
         const val ACTION_RECONNECT = "com.vibecoding.prodeskrelay.RECONNECT_SERVICE"
+        private const val SCREENTIME_INTERVAL_MS = 20L * 60L * 1000L
 
         fun start(context: Context) {
             val intent = Intent(context, RelayForegroundService::class.java)
