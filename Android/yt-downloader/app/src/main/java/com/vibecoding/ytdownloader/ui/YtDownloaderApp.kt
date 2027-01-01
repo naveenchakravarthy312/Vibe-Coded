@@ -31,14 +31,22 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.AudioFile
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -76,6 +84,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vibecoding.ytdownloader.data.LogEntry
 import com.vibecoding.ytdownloader.data.ManagedPlaylist
+import com.vibecoding.ytdownloader.data.ServerDirectoryListing
+import com.vibecoding.ytdownloader.data.ServerMediaFile
+import com.vibecoding.ytdownloader.data.ServerPlaylistLibrary
 import com.vibecoding.ytdownloader.ui.theme.AppThemeMode
 import com.vibecoding.ytdownloader.ui.theme.ConsoleDark
 import com.vibecoding.ytdownloader.ui.theme.JetBrainsMono
@@ -92,7 +103,7 @@ fun YtDownloaderApp(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Download, 1 = Manage
+    var selectedTab by remember { mutableIntStateOf(0) } // 0 = Copy, 1 = Manage
     var showSettingsSheet by remember { mutableStateOf(false) }
     var editingPlaylist by remember { mutableStateOf<ManagedPlaylist?>(null) }
     var showPlaylistSheet by remember { mutableStateOf(false) }
@@ -129,7 +140,7 @@ fun YtDownloaderApp(
         ) {
             if (state.prefs.serverUrl.isBlank()) {
                 NoticeStrip(
-                    text = "Set your headless server URL in Settings to enable LAN-first sync.",
+                    text = "Set your headless server URL in Settings to copy music over LAN.",
                     actionLabel = "Settings",
                     onAction = { showSettingsSheet = true },
                 )
@@ -142,8 +153,16 @@ fun YtDownloaderApp(
             }
 
             if (selectedTab == 0) {
-                DownloadTab(
+                ServerCopyTab(
                     state = state,
+                    onPickPhoneFolder = onPickPhoneFolder,
+                    onRefreshLibrary = { viewModel.refreshServerLibrary(silent = false) },
+                    onBrowseServer = { viewModel.browseServerDirectory() },
+                    onPruneOnCopyToggle = viewModel::onPruneOnCopyToggle,
+                    onCopyPlaylist = viewModel::copyServerPlaylistToPhone,
+                    onSyncManagedPlaylistPhone = viewModel::syncManagedPlaylistToPhone,
+                    onUpdatePlaylistOnServer = { id -> viewModel.syncManagedOnServer(playlistId = id) },
+                    onToggleUrlSection = { viewModel.toggleUrlSection() },
                     onUrlChange = viewModel::onUrlChange,
                     onServerDestChange = viewModel::onServerDestChange,
                     onFormatChange = viewModel::onFormatChange,
@@ -155,7 +174,6 @@ fun YtDownloaderApp(
                     onDownloadOnServer = viewModel::startDownloadOnServer,
                     onCancelServer = viewModel::cancelServerDownload,
                     onClearLogs = viewModel::clearServerLogs,
-                    onPickPhoneFolder = onPickPhoneFolder,
                     onWatchCurrent = {
                         editingPlaylist = null
                         prefillPlaylistFromDownload = true
@@ -183,6 +201,29 @@ fun YtDownloaderApp(
                     onSyncPlaylistPhone = viewModel::syncManagedPlaylistToPhone,
                 )
             }
+        }
+    }
+
+    if (state.serverBrowser != null || state.serverBrowserLoading) {
+        ModalBottomSheet(
+            onDismissRequest = { viewModel.closeServerBrowser() },
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            ServerFolderBrowserSheet(
+                listing = state.serverBrowser,
+                loading = state.serverBrowserLoading,
+                phoneSyncActive = state.phoneSync.active,
+                pruneOnCopy = state.pruneOnCopy,
+                onNavigate = { path -> viewModel.browseServerDirectory(path) },
+                onCopyFolder = { listing ->
+                    viewModel.copyServerFolderToPhone(listing.path, listing.files)
+                    viewModel.closeServerBrowser()
+                },
+                onCopyFile = { file ->
+                    viewModel.copySingleServerFileToPhone(file)
+                    viewModel.closeServerBrowser()
+                },
+            )
         }
     }
 
@@ -245,7 +286,7 @@ private fun CompactTopBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TopTabButton(
-                label = "Download",
+                label = "Copy",
                 selected = selectedTab == 0,
                 onClick = { onSelectTab(0) },
             )
@@ -324,8 +365,16 @@ private fun NoticeStrip(text: String, actionLabel: String?, onAction: () -> Unit
 }
 
 @Composable
-private fun DownloadTab(
+private fun ServerCopyTab(
     state: YtUiState,
+    onPickPhoneFolder: () -> Unit,
+    onRefreshLibrary: () -> Unit,
+    onBrowseServer: () -> Unit,
+    onPruneOnCopyToggle: (Boolean) -> Unit,
+    onCopyPlaylist: (ServerPlaylistLibrary) -> Unit,
+    onSyncManagedPlaylistPhone: (ManagedPlaylist) -> Unit,
+    onUpdatePlaylistOnServer: (String) -> Unit,
+    onToggleUrlSection: () -> Unit,
     onUrlChange: (String) -> Unit,
     onServerDestChange: (String) -> Unit,
     onFormatChange: (String) -> Unit,
@@ -337,7 +386,6 @@ private fun DownloadTab(
     onDownloadOnServer: () -> Unit,
     onCancelServer: () -> Unit,
     onClearLogs: () -> Unit,
-    onPickPhoneFolder: () -> Unit,
     onWatchCurrent: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -352,32 +400,12 @@ private fun DownloadTab(
             .navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // URL input
-        OutlinedTextField(
-            value = state.urlInput,
-            onValueChange = onUrlChange,
-            label = { Text("URL") },
-            placeholder = { Text("https://music.youtube.com/playlist?list=...") },
-            singleLine = true,
-            textStyle = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.fillMaxWidth(),
-            trailingIcon = {
-                IconButton(onClick = {
-                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    val clip = cm?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()?.trim()
-                    if (!clip.isNullOrBlank()) onUrlChange(clip)
-                }) {
-                    Icon(Icons.Outlined.ContentPaste, contentDescription = "Paste", modifier = Modifier.size(18.dp))
-                }
-            },
-            colors = fieldColors(),
-        )
-
-        // Phone folder selector row
+        // 1. Phone destination folder selector
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp))
+                .background(MaterialTheme.colorScheme.surface)
                 .clickable(onClick = onPickPhoneFolder)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -398,140 +426,333 @@ private fun DownloadTab(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text("Change", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Change", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
 
-        // Server destination folder
-        OutlinedTextField(
-            value = state.serverDestInput,
-            onValueChange = onServerDestChange,
-            label = { Text("Server Folder") },
-            singleLine = true,
-            textStyle = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.fillMaxWidth(),
-            colors = fieldColors(),
-        )
-
-        // Format dropdown
-        Box(modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(
-                onClick = { showFormatMenu = true },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(4.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = state.formatChoice,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text("▾", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            DropdownMenu(
-                expanded = showFormatMenu,
-                onDismissRequest = { showFormatMenu = false },
-                containerColor = MaterialTheme.colorScheme.surface,
-            ) {
-                state.serverState.formatOptions.forEach { fmt ->
-                    DropdownMenuItem(
-                        text = { Text(fmt, style = MaterialTheme.typography.bodySmall) },
-                        onClick = {
-                            onFormatChange(fmt)
-                            showFormatMenu = false
-                        },
-                    )
-                }
-            }
-        }
-
-        // Options checkboxes
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            CompactCheck("Playlist", state.downloadPlaylist, true, onPlaylistToggle)
-            CompactCheck("Number", state.numberPlaylist, state.downloadPlaylist && !state.syncMode, onNumberingToggle)
-            CompactCheck("Sync", state.syncMode, true, onSyncToggle)
-        }
-
-        // Action Buttons
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (state.phoneSync.active) {
-                Button(
-                    onClick = onCancelPhoneSync,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(4.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                ) {
-                    Text("Cancel Phone Sync")
-                }
-            } else {
-                Button(
-                    onClick = onSyncToPhone,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(4.dp),
-                ) {
-                    Text("Sync to Phone")
-                }
-            }
-
-            if (state.serverState.running) {
-                OutlinedButton(
-                    onClick = onCancelServer,
-                    shape = RoundedCornerShape(4.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-                ) {
-                    Text("Stop Server", color = MaterialTheme.colorScheme.error)
-                }
-            } else {
-                OutlinedButton(
-                    onClick = onDownloadOnServer,
-                    shape = RoundedCornerShape(4.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                ) {
-                    Text("On Server")
-                }
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = onWatchCurrent) {
-                Text("+ Add to Watched Playlists")
-            }
-            TextButton(onClick = { showLogs = !showLogs }) {
-                Text(if (showLogs) "Hide Logs (${state.logs.size})" else "Show Logs (${state.logs.size})")
-            }
-        }
-
-        // Phone Sync Progress Block
-        if (state.phoneSync.status.isNotBlank()) {
+        // 2. Active Phone Sync Progress
+        if (state.phoneSync.active || state.phoneSync.status.isNotBlank()) {
             ProgressPanel(
-                label = "Phone Sync",
+                label = "Phone Copy / Sync",
                 title = "",
                 status = state.phoneSync.status,
                 percent = state.phoneSync.percent,
                 metrics = state.phoneSync.speed,
                 isError = state.phoneSync.isError,
             )
+            if (state.phoneSync.active) {
+                Button(
+                    onClick = onCancelPhoneSync,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(4.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                ) {
+                    Text("Cancel Phone Sync")
+                }
+            }
         }
 
-        // Live Server Progress Block
+        // 3. Primary Section: Copy & Sync from Server (no URL needed)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp))
+                .background(MaterialTheme.colorScheme.surface),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("From Server", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        text = "Copies missing tracks & renames/re-indexes existing files",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                OutlinedButton(
+                    onClick = onBrowseServer,
+                    enabled = state.prefs.serverUrl.isNotBlank(),
+                    shape = RoundedCornerShape(4.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                ) {
+                    Icon(Icons.Outlined.Folder, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Folders", fontSize = 12.sp)
+                }
+                IconButton(
+                    onClick = onRefreshLibrary,
+                    enabled = state.prefs.serverUrl.isNotBlank() && !state.libraryLoading,
+                ) {
+                    if (state.libraryLoading) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    } else {
+                        Icon(
+                            Icons.Outlined.Refresh,
+                            contentDescription = "Refresh server library",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CompactCheck(
+                    label = "Prune unlisted phone files",
+                    checked = state.pruneOnCopy,
+                    enabled = true,
+                    onCheckedChange = onPruneOnCopyToggle,
+                )
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+
+            when {
+                state.serverPlaylists.isNotEmpty() -> {
+                    state.serverPlaylists.forEachIndexed { idx, pl ->
+                        val isServerSyncing = state.serverState.running && state.serverState.activePlaylistId == pl.id
+                        ServerPlaylistCopyRow(
+                            name = pl.name.ifBlank { pl.outputDir.trimEnd('/').substringAfterLast('/') },
+                            subtitle = "${pl.files.size} track(s) · ${pl.outputDir}",
+                            copyEnabled = !state.phoneSync.active,
+                            updateEnabled = pl.id.isNotBlank() && !isServerSyncing,
+                            isServerSyncing = isServerSyncing,
+                            onCopy = { onCopyPlaylist(pl) },
+                            onUpdateServer = { onUpdatePlaylistOnServer(pl.id) },
+                        )
+                        if (idx < state.serverPlaylists.lastIndex) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                        }
+                    }
+                }
+                state.serverState.managedPlaylists.isNotEmpty() -> {
+                    state.serverState.managedPlaylists.forEachIndexed { idx, pl ->
+                        val isServerSyncing = state.serverState.running && state.serverState.activePlaylistId == pl.id
+                        ServerPlaylistCopyRow(
+                            name = pl.name,
+                            subtitle = pl.outputDir,
+                            copyEnabled = !state.phoneSync.active,
+                            updateEnabled = !isServerSyncing,
+                            isServerSyncing = isServerSyncing,
+                            onCopy = { onSyncManagedPlaylistPhone(pl) },
+                            onUpdateServer = { onUpdatePlaylistOnServer(pl.id) },
+                        )
+                        if (idx < state.serverState.managedPlaylists.lastIndex) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                        }
+                    }
+                }
+                else -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = if (state.connected) {
+                                "No playlists indexed on server yet. Browse server folders to copy files directly, or add a URL below."
+                            } else {
+                                "Connect to your server to browse playlists and folders."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (state.connected) {
+                            OutlinedButton(
+                                onClick = onBrowseServer,
+                                shape = RoundedCornerShape(4.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                            ) {
+                                Icon(Icons.Outlined.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Browse Server Folders")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 4. Optional Collapsible Internet Download Section (URL bar)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp))
+                .background(MaterialTheme.colorScheme.surface),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onToggleUrlSection)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Outlined.Download,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Download from URL", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        text = if (state.urlSectionExpanded) {
+                            "Optional · checks server first, then fetches from YouTube"
+                        } else if (state.urlInput.isNotBlank()) {
+                            state.urlInput
+                        } else {
+                            "Optional · fetch new tracks or playlists from the internet"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Icon(
+                    imageVector = if (state.urlSectionExpanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                    contentDescription = if (state.urlSectionExpanded) "Collapse URL download" else "Expand URL download",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            if (state.urlSectionExpanded) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    OutlinedTextField(
+                        value = state.urlInput,
+                        onValueChange = onUrlChange,
+                        label = { Text("URL (optional)") },
+                        placeholder = { Text("https://music.youtube.com/playlist?list=...") },
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.fillMaxWidth(),
+                        trailingIcon = {
+                            IconButton(onClick = {
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                val clip = cm?.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()?.trim()
+                                if (!clip.isNullOrBlank()) onUrlChange(clip)
+                            }) {
+                                Icon(Icons.Outlined.ContentPaste, contentDescription = "Paste", modifier = Modifier.size(18.dp))
+                            }
+                        },
+                        colors = fieldColors(),
+                    )
+
+                    OutlinedTextField(
+                        value = state.serverDestInput,
+                        onValueChange = onServerDestChange,
+                        label = { Text("Server Folder") },
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = fieldColors(),
+                    )
+
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(
+                            onClick = { showFormatMenu = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(4.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = state.formatChoice,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text("▾", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        DropdownMenu(
+                            expanded = showFormatMenu,
+                            onDismissRequest = { showFormatMenu = false },
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ) {
+                            state.serverState.formatOptions.forEach { fmt ->
+                                DropdownMenuItem(
+                                    text = { Text(fmt, style = MaterialTheme.typography.bodySmall) },
+                                    onClick = {
+                                        onFormatChange(fmt)
+                                        showFormatMenu = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CompactCheck("Playlist", state.downloadPlaylist, true, onPlaylistToggle)
+                        CompactCheck("Number", state.numberPlaylist, state.downloadPlaylist && !state.syncMode, onNumberingToggle)
+                        CompactCheck("Sync", state.syncMode, true, onSyncToggle)
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Button(
+                            onClick = onSyncToPhone,
+                            enabled = !state.phoneSync.active,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(4.dp),
+                        ) {
+                            Text("Sync to Phone")
+                        }
+
+                        if (state.serverState.running) {
+                            OutlinedButton(
+                                onClick = onCancelServer,
+                                shape = RoundedCornerShape(4.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                            ) {
+                                Text("Stop Server", color = MaterialTheme.colorScheme.error)
+                            }
+                        } else {
+                            OutlinedButton(
+                                onClick = onDownloadOnServer,
+                                shape = RoundedCornerShape(4.dp),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                            ) {
+                                Text("On Server")
+                            }
+                        }
+                    }
+
+                    TextButton(onClick = onWatchCurrent) {
+                        Text("+ Add to Watched Playlists")
+                    }
+                }
+            }
+        }
+
+        // 5. Server Progress & Collapsible Logs
         val srv = state.serverState
         val srvMetrics = buildList {
             if (srv.running && srv.speed.isNotBlank() && srv.speed != "-- MB/s") add(srv.speed)
@@ -539,19 +760,237 @@ private fun DownloadTab(
             if (srv.queueRemaining > 0) add("+${srv.queueRemaining} queued")
         }.joinToString(" · ")
 
-        ProgressPanel(
-            label = "Server",
-            title = srv.title,
-            status = srv.status,
-            percent = srv.percent,
-            metrics = srvMetrics,
-            isError = srv.statusKind == "error",
-        )
+        if (srv.running || (srv.status.isNotBlank() && !srv.status.equals("Idle", ignoreCase = true)) || showLogs) {
+            ProgressPanel(
+                label = "Server",
+                title = srv.title,
+                status = srv.status,
+                percent = srv.percent,
+                metrics = srvMetrics,
+                isError = srv.statusKind == "error",
+            )
+            if (srv.running && !state.urlSectionExpanded) {
+                OutlinedButton(
+                    onClick = onCancelServer,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(4.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                ) {
+                    Text("Stop Server Task", color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
 
-        // Collapsible Server Logs Console
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(onClick = { showLogs = !showLogs }) {
+                Text(if (showLogs) "Hide Logs (${state.logs.size})" else "Show Logs (${state.logs.size})")
+            }
+        }
+
         if (showLogs) {
             LogConsoleBox(logs = state.logs, onClear = onClearLogs)
         }
+    }
+}
+
+@Composable
+private fun ServerPlaylistCopyRow(
+    name: String,
+    subtitle: String,
+    copyEnabled: Boolean,
+    updateEnabled: Boolean,
+    isServerSyncing: Boolean,
+    onCopy: () -> Unit,
+    onUpdateServer: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = name,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = if (isServerSyncing) "Updating on server…" else subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (updateEnabled || isServerSyncing) {
+            OutlinedButton(
+                onClick = onUpdateServer,
+                enabled = updateEnabled,
+                shape = RoundedCornerShape(4.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            ) {
+                Text(if (isServerSyncing) "…" else "Update", fontSize = 12.sp)
+            }
+        }
+        Button(
+            onClick = onCopy,
+            enabled = copyEnabled,
+            shape = RoundedCornerShape(4.dp),
+        ) {
+            Text("Copy", fontSize = 12.sp)
+        }
+    }
+}
+
+@Composable
+private fun ServerFolderBrowserSheet(
+    listing: ServerDirectoryListing?,
+    loading: Boolean,
+    phoneSyncActive: Boolean,
+    pruneOnCopy: Boolean,
+    onNavigate: (String) -> Unit,
+    onCopyFolder: (ServerDirectoryListing) -> Unit,
+    onCopyFile: (ServerMediaFile) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .navigationBarsPadding(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Server Folders", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = listing?.path?.ifBlank { "/" } ?: "Loading…",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (!listing?.parent.isNullOrBlank()) {
+                OutlinedButton(
+                    onClick = { onNavigate(listing!!.parent) },
+                    enabled = !loading,
+                    shape = RoundedCornerShape(4.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                ) {
+                    Icon(Icons.Outlined.ArrowUpward, contentDescription = "Up", modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Up", fontSize = 12.sp)
+                }
+            }
+        }
+
+        if (listing != null && listing.files.isNotEmpty()) {
+            Button(
+                onClick = { onCopyFolder(listing) },
+                enabled = !phoneSyncActive && !loading,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(4.dp),
+            ) {
+                val suffix = if (pruneOnCopy) "Sync & Rename" else "Copy & Rename"
+                Text("$suffix Folder (${listing.files.size} files)")
+            }
+        }
+
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+
+        if (loading && listing == null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(140.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+            }
+        } else if (listing != null) {
+            if (listing.dirs.isEmpty() && listing.files.isEmpty()) {
+                Text(
+                    text = "Empty folder on server.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 20.dp),
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 380.dp),
+                ) {
+                    items(listing.dirs, key = { "dir:${it.path}" }) { dir ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(enabled = !loading) { onNavigate(dir.path) }
+                                .padding(vertical = 10.dp, horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                Icons.Outlined.Folder,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                text = dir.name,
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    }
+                    items(listing.files, key = { "file:${it.path}" }) { file ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(enabled = !phoneSyncActive) { onCopyFile(file) }
+                                .padding(vertical = 10.dp, horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                Icons.Outlined.AudioFile,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = file.name,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Text(
+                                text = "Copy",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
     }
 }
 

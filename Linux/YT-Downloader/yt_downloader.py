@@ -251,11 +251,12 @@ UI_FONT_SIZE = 13
 DEFAULT_DESTINATION = str(Path.home() / "Music")
 
 SHORTCUTS_HELP_TEXT = (
-    "Enter         Start download          Ctrl+L   Toggle logs\n"
+    "Enter         Copy from server / DL   Ctrl+L   Toggle logs\n"
     "Esc           Cancel / close / quit   Ctrl+K   Clear logs\n"
-    "Ctrl+B        Browse destination      Ctrl+P   Toggle playlist\n"
-    "Ctrl+O        Open destination        Ctrl+N   Toggle track numbers\n"
-    "Ctrl+,        Server & cookies        Ctrl+S   Toggle sync mode\n"
+    "Ctrl+U        Toggle optional URL     Ctrl+P   Toggle playlist\n"
+    "Ctrl+R        Refresh server list     Ctrl+N   Toggle track numbers\n"
+    "Ctrl+B        Browse destination      Ctrl+S   Toggle sync (prune)\n"
+    "Ctrl+O        Open destination        Ctrl+,   Server & cookies\n"
     "Ctrl+Shift+B  Browse cookies.txt      F1       Toggle shortcuts"
 )
 
@@ -556,16 +557,44 @@ def is_server_file_compatible(ext: str, format_choice: str) -> bool:
 
 def query_server_library(
     server_url: str,
-    target_url: str,
+    target_url: str = "",
     token: str = "",
     timeout: float = 3.0,
 ) -> dict[str, Any] | None:
-    """Query the headless LAN server's /api/library index before contacting YouTube."""
+    """Query the headless LAN server's /api/library index (optionally matching target_url)."""
     base = normalize_server_base_url(server_url)
     if not base:
         return None
-    qs = urllib.parse.urlencode({"url": clean_url(target_url)})
-    req = urllib.request.Request(f"{base}/api/library?{qs}", method="GET")
+    cleaned = clean_url(target_url) if target_url else ""
+    url_str = f"{base}/api/library?{urllib.parse.urlencode({'url': cleaned})}" if cleaned else f"{base}/api/library"
+    req = urllib.request.Request(url_str, method="GET")
+    if token.strip():
+        req.add_header("X-Auth-Token", token.strip())
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if resp.status != 200:
+                return None
+            data = json.loads(resp.read().decode("utf-8"))
+            if isinstance(data, dict) and data.get("ok"):
+                return data
+    except Exception:
+        return None
+    return None
+
+
+def query_server_directory(
+    server_url: str,
+    dir_path: str = "",
+    token: str = "",
+    timeout: float = 3.0,
+) -> dict[str, Any] | None:
+    """List subdirectories and media files in a folder on the headless LAN server via /api/fs."""
+    base = normalize_server_base_url(server_url)
+    if not base:
+        return None
+    path_clean = (dir_path or "").strip()
+    url_str = f"{base}/api/fs?{urllib.parse.urlencode({'path': path_clean})}" if path_clean else f"{base}/api/fs"
+    req = urllib.request.Request(url_str, method="GET")
     if token.strip():
         req.add_header("X-Auth-Token", token.strip())
     try:
@@ -900,12 +929,42 @@ class YtDlpQtLogger:
 
 
 # ---------------------------------------------------------------------------
+# Background Server Library Loader (QThread)
+# ---------------------------------------------------------------------------
+class ServerLibraryLoader(QThread):
+    """Asynchronously fetches playlists (/api/library) and folders (/api/fs) from the LAN server."""
+
+    libraryLoaded = pyqtSignal(dict)
+
+    def __init__(self, server_url: str, server_token: str = "", parent: Any = None) -> None:
+        super().__init__(parent)
+        self.server_url = normalize_server_base_url(server_url)
+        self.server_token = (server_token or "").strip()
+
+    def run(self) -> None:
+        if not self.server_url:
+            self.libraryLoaded.emit({"ok": False, "playlists": [], "root_dir": None, "server_url": ""})
+            return
+        lib = query_server_library(self.server_url, "", token=self.server_token, timeout=4.0)
+        root_dir = query_server_directory(self.server_url, "", token=self.server_token, timeout=4.0)
+        ok = lib is not None or root_dir is not None
+        playlists = list((lib or {}).get("playlists") or [])
+        self.libraryLoaded.emit({
+            "ok": ok,
+            "playlists": playlists,
+            "root_dir": root_dir,
+            "server_url": self.server_url,
+        })
+
+
+# ---------------------------------------------------------------------------
 # Dedicated Background Download Worker (QThread)
 # ---------------------------------------------------------------------------
 class DownloadWorker(QThread):
     """
-    Dedicated QThread worker executing yt_dlp extraction, download,
-    and post-processing pipelines asynchronously without blocking the Qt UI.
+    Dedicated QThread worker executing server-first LAN copy/sync and yt_dlp
+    extraction, download, and post-processing pipelines asynchronously without
+    blocking the Qt UI.
     """
 
     progressUpdated = pyqtSignal(float, str, str, str)  # percent, speed, eta, status_message
@@ -915,20 +974,22 @@ class DownloadWorker(QThread):
 
     def __init__(
         self,
-        url: str,
-        output_dir: str,
-        format_choice: str,
-        download_playlist: bool,
-        number_playlist: bool,
+        url: str = "",
+        output_dir: str = "",
+        format_choice: str = FORMAT_OPTIONS[0],
+        download_playlist: bool = True,
+        number_playlist: bool = True,
         sync_mode: bool = False,
         server_url: str = "",
         server_token: str = "",
         cookies_browser: str = "auto",
         cookies_file: str = "",
+        server_playlist: dict[str, Any] | None = None,
+        server_folder: str = "",
         parent: Any = None,
     ) -> None:
         super().__init__(parent)
-        self.url = clean_url(url)
+        self.url = clean_url(url) if url else ""
         self.output_dir = output_dir
         self.format_choice = format_choice
         self.download_playlist = download_playlist
@@ -938,6 +999,8 @@ class DownloadWorker(QThread):
         self.server_token = (server_token or "").strip()
         self.cookies_browser = (cookies_browser or "").strip()
         self.cookies_file = (cookies_file or "").strip()
+        self.server_playlist = server_playlist
+        self.server_folder = (server_folder or "").strip()
         self._cookie_opts_resolved = False
         self._cookie_opts: dict[str, Any] = {}
         self._is_cancelled = False
@@ -1200,36 +1263,51 @@ class DownloadWorker(QThread):
                 return cand
         return None
 
-    def _try_sync_from_server_playlist(
+    def _sync_files_from_server(
         self,
         dest_path: Path,
-        matched_pl: dict[str, Any],
+        source_name: str,
+        raw_files: list[dict[str, Any]],
         DownloadCancelled: type[BaseException],
+        prune_unlisted: bool,
+        rename_matched: bool,
     ) -> bool:
         """
-        Sync local folder directly from a matched server playlist over LAN without
-        querying YouTube at all. Returns True if handled completely by the server.
+        Copy missing files from a list of server media entries, match existing local
+        files by YouTube ID and normalized title, optionally prune unlisted files,
+        and apply collision-safe two-pass renaming/re-indexing.
         """
-        raw_files = [
-            f for f in (matched_pl.get("files") or [])
-            if is_server_file_compatible(str(f.get("ext") or Path(str(f.get("name") or "")).suffix), self.format_choice)
-        ]
         if not raw_files:
             return False
 
-        pl_name = str(matched_pl.get("name") or "Playlist")
-        self._title = pl_name
-        self.metadataLoaded.emit({"_type": "playlist", "title": pl_name, "entries": raw_files})
+        self._title = source_name
+        self.metadataLoaded.emit({"_type": "playlist", "title": source_name, "entries": raw_files})
         self.logEmitted.emit(
             "info",
-            f"[server] Matched '{pl_name}' on server ({len(raw_files)} compatible track(s)) — syncing from LAN before YouTube.",
+            f"[server] Syncing '{source_name}' from server ({len(raw_files)} track(s))…",
         )
 
         playlist_items: list[dict[str, Any]] = []
-        for fallback_idx, sf in enumerate(raw_files, 1):
-            idx = sf.get("index") if isinstance(sf.get("index"), int) else fallback_idx
-            vid = str(sf.get("video_id") or "")
-            title = str(sf.get("title") or Path(str(sf.get("name") or f"Track {idx}")).stem)
+        used_indices: set[int] = set()
+        next_fallback = 1
+        for sf in raw_files:
+            raw_idx = sf.get("index")
+            if isinstance(raw_idx, int) and raw_idx > 0 and raw_idx not in used_indices:
+                idx = raw_idx
+            else:
+                while next_fallback in used_indices:
+                    next_fallback += 1
+                idx = next_fallback
+                next_fallback += 1
+            used_indices.add(idx)
+
+            vid = str(sf.get("video_id") or sf.get("track_id") or "")
+            sf_name = str(sf.get("name") or "")
+            if not vid and sf_name:
+                id_matches = re.findall(r"[\[\(]([a-zA-Z0-9_-]{11})[\]\)]", Path(sf_name).stem)
+                if id_matches:
+                    vid = id_matches[-1]
+            title = str(sf.get("title") or Path(sf_name or f"Track {idx}").stem)
             nt = normalize_title(title)
             pt = get_primary_title(title)
             playlist_items.append({
@@ -1243,7 +1321,7 @@ class DownloadWorker(QThread):
             })
 
         # Match existing local files
-        self.progressUpdated.emit(10.0, "-- MB/s", "--:--", "Server Sync: Scanning local files…")
+        self.progressUpdated.emit(10.0, "-- MB/s", "--:--", "Server: Scanning local files…")
         local_files = [
             p for p in dest_path.iterdir()
             if p.is_file() and p.suffix.lower() in SUPPORTED_EXTENSIONS and not p.name.startswith("__tmp_sync_")
@@ -1251,8 +1329,23 @@ class DownloadWorker(QThread):
         matched_file_to_item: dict[Path, dict[str, Any]] = {}
         matched_item_indices: set[int] = set()
         id_to_item = {item["id"]: item for item in playlist_items if item["id"]}
+        name_to_item = {
+            str(item["server_file"].get("name") or "").lower(): item
+            for item in playlist_items
+            if item["server_file"].get("name")
+        }
 
+        # Pass A0: Exact filename match (case-insensitive)
         for f in local_files:
+            exact = name_to_item.get(f.name.lower())
+            if exact is not None and exact["index"] not in matched_item_indices:
+                matched_file_to_item[f] = exact
+                matched_item_indices.add(exact["index"])
+
+        # Pass A1: YouTube ID match
+        for f in local_files:
+            if f in matched_file_to_item:
+                continue
             id_matches = re.findall(r"[\[\(]([a-zA-Z0-9_-]{11})[\]\)]", f.stem)
             matched = None
             for vid in id_matches:
@@ -1263,75 +1356,91 @@ class DownloadWorker(QThread):
                 matched_file_to_item[f] = matched
                 matched_item_indices.add(matched["index"])
 
+        # Pass B & C: Normalized title / primary title match
         self._match_files_by_title(local_files, playlist_items, matched_file_to_item, matched_item_indices)
 
         orphans = [f for f in local_files if f not in matched_file_to_item]
         missing_items = [item for item in playlist_items if item["index"] not in matched_item_indices]
         self.logEmitted.emit(
             "info",
-            f"[server] Match summary: {len(matched_file_to_item)} matched, {len(orphans)} unlisted, {len(missing_items)} to fetch from server.",
+            f"[server] Match summary: {len(matched_file_to_item)} matched, {len(orphans)} unlisted, {len(missing_items)} to copy from server.",
         )
 
-        # Prune unlisted local files (Trash first)
-        for orphan in orphans:
-            if self._is_cancelled:
-                raise DownloadCancelled("Server sync cancelled during pruning.")
-            try:
-                if QFile.moveToTrash(str(orphan)):
-                    self.logEmitted.emit("warning", f"[server:prune] Moved unlisted file to Trash: {orphan.name}")
+        # Prune unlisted local files only when Sync mode is enabled (Trash first)
+        pruned_count = 0
+        if prune_unlisted:
+            for orphan in orphans:
+                if self._is_cancelled:
+                    raise DownloadCancelled("Server sync cancelled during pruning.")
+                try:
+                    if QFile.moveToTrash(str(orphan)):
+                        self.logEmitted.emit("warning", f"[server:prune] Moved unlisted file to Trash: {orphan.name}")
+                    else:
+                        orphan.unlink()
+                        self.logEmitted.emit("warning", f"[server:prune] Deleted unlisted local file: {orphan.name}")
+                    pruned_count += 1
+                except Exception as e:
+                    self.logEmitted.emit("error", f"[server:prune] Could not remove {orphan.name}: {e}")
+
+        # Two-pass collision-safe renaming / re-indexing
+        renamed_count = 0
+        if rename_matched:
+            rename_plan: list[tuple[Path, Path, str]] = []
+            planned_targets: set[str] = set()
+            for f, item in matched_file_to_item.items():
+                sf_name = str(item["server_file"].get("name") or "")
+                if sf_name and Path(sf_name).suffix.lower() == f.suffix.lower():
+                    target_filename = sf_name
                 else:
-                    orphan.unlink()
-                    self.logEmitted.emit("warning", f"[server:prune] Deleted unlisted local file: {orphan.name}")
-            except Exception as e:
-                self.logEmitted.emit("error", f"[server:prune] Could not remove {orphan.name}: {e}")
+                    clean_name = re.sub(r"^\d+\s*[-._\s]*", "", f.stem)
+                    clean_name_no_id = re.sub(r"\s*\[[a-zA-Z0-9_-]{11}\]\s*$", "", clean_name)
+                    title_part = f"{clean_name_no_id} [{item['id']}]" if item["id"] else clean_name_no_id
+                    target_filename = f"{item['index']:02d} - {title_part}{f.suffix}"
+                if f.name != target_filename and target_filename.lower() not in planned_targets:
+                    planned_targets.add(target_filename.lower())
+                    rename_plan.append((f, f.parent / target_filename, f.name))
 
-        # Two-pass collision-safe re-indexing
-        rename_plan: list[tuple[Path, Path, str]] = []
-        for f, item in matched_file_to_item.items():
-            sf_name = str(item["server_file"].get("name") or "")
-            if sf_name and Path(sf_name).suffix.lower() == f.suffix.lower():
-                target_filename = sf_name
-            else:
-                clean_name = re.sub(r"^\d+\s*[-._\s]*", "", f.stem)
-                clean_name_no_id = re.sub(r"\s*\[[a-zA-Z0-9_-]{11}\]\s*$", "", clean_name)
-                title_part = f"{clean_name_no_id} [{item['id']}]" if item["id"] else clean_name_no_id
-                target_filename = f"{item['index']:02d} - {title_part}{f.suffix}"
-            if f.name != target_filename:
-                rename_plan.append((f, f.parent / target_filename, f.name))
-
-        if rename_plan:
-            temp_renames: list[tuple[Path, Path, Path]] = []
-            completed_pass2: list[tuple[Path, Path]] = []
-            try:
-                for current_file, final_target, _ in rename_plan:
-                    if self._is_cancelled:
-                        raise DownloadCancelled("Server sync cancelled during re-indexing.")
-                    tmp_path = current_file.parent / f"__tmp_sync_{uuid.uuid4().hex[:8]}_{current_file.name}"
-                    current_file.rename(tmp_path)
-                    temp_renames.append((tmp_path, final_target, current_file))
-                for tmp_path, final_target, orig_file in temp_renames:
-                    if self._is_cancelled:
-                        raise DownloadCancelled("Server sync cancelled during re-indexing.")
-                    tmp_path.rename(final_target)
-                    completed_pass2.append((final_target, tmp_path))
-                    self.logEmitted.emit("info", f"[server:rename] {orig_file.name} -> {final_target.name}")
-            except Exception:
-                for final_target, tmp_path in reversed(completed_pass2):
-                    if final_target.exists() and not tmp_path.exists():
-                        try:
-                            final_target.rename(tmp_path)
-                        except Exception:
-                            pass
-                for tmp_path, _, orig_file in reversed(temp_renames):
-                    if tmp_path.exists() and not orig_file.exists():
-                        try:
-                            tmp_path.rename(orig_file)
-                        except Exception:
-                            pass
-                raise
+            if rename_plan:
+                with self._rename_lock:
+                    temp_renames: list[tuple[Path, Path, Path]] = []
+                    completed_pass2: list[tuple[Path, Path]] = []
+                    try:
+                        for current_file, final_target, _ in rename_plan:
+                            if self._is_cancelled:
+                                raise DownloadCancelled("Server sync cancelled during re-indexing.")
+                            tmp_path = current_file.parent / f"__tmp_sync_{uuid.uuid4().hex[:8]}_{current_file.name}"
+                            current_file.rename(tmp_path)
+                            temp_renames.append((tmp_path, final_target, current_file))
+                        for tmp_path, final_target, orig_file in temp_renames:
+                            if self._is_cancelled:
+                                raise DownloadCancelled("Server sync cancelled during re-indexing.")
+                            tmp_path.rename(final_target)
+                            completed_pass2.append((final_target, tmp_path))
+                            renamed_count += 1
+                            self.logEmitted.emit("info", f"[server:rename] {orig_file.name} -> {final_target.name}")
+                    except Exception:
+                        for final_target, tmp_path in reversed(completed_pass2):
+                            if final_target.exists() and not tmp_path.exists():
+                                try:
+                                    final_target.rename(tmp_path)
+                                except Exception:
+                                    pass
+                        for tmp_path, _, orig_file in reversed(temp_renames):
+                            if tmp_path.exists() and not orig_file.exists():
+                                try:
+                                    tmp_path.rename(orig_file)
+                                except Exception:
+                                    pass
+                        raise
 
         if not missing_items:
-            msg = "Playlist is already up to date with server."
+            extras = []
+            if renamed_count:
+                extras.append(f"renamed {renamed_count}")
+            if pruned_count:
+                extras.append(f"pruned {pruned_count}")
+            suffix = f" ({', '.join(extras)})" if extras else ""
+            msg = f"Up to date with server{suffix}."
             self.logEmitted.emit("info", f"[server] {msg}")
             self.progressUpdated.emit(100.0, "", "00:00", msg)
             self.downloadFinished.emit(True, msg, str(dest_path))
@@ -1347,7 +1456,7 @@ class DownloadWorker(QThread):
             remote_path = str(sf.get("path") or "")
             target_name = str(sf.get("name") or f"{item['index']:02d} - {item['title']}{sf.get('ext', '.mp3')}")
             dest_file = dest_path / target_name
-            self.logEmitted.emit("info", f"[server] Fetching ({pos}/{total_missing}): {target_name}")
+            self.logEmitted.emit("info", f"[server] Copying ({pos}/{total_missing}): {target_name}")
 
             def _prog(pct: float, spd: str, eta: str, _pos: int = pos) -> None:
                 overall = ((_pos - 1) + (pct / 100.0)) / total_missing * 100.0
@@ -1369,11 +1478,96 @@ class DownloadWorker(QThread):
                     raise DownloadCancelled("Server sync cancelled.")
                 raise
 
-        msg = f"Synced from server! {copied} track(s) copied over LAN."
+        extras = []
+        if renamed_count:
+            extras.append(f"renamed {renamed_count}")
+        if pruned_count:
+            extras.append(f"pruned {pruned_count}")
+        suffix = f" ({', '.join(extras)})" if extras else ""
+        msg = f"Copied {copied} track(s) from server{suffix}."
         self.logEmitted.emit("info", f"[server] {msg}")
         self.progressUpdated.emit(100.0, "", "00:00", msg)
         self.downloadFinished.emit(True, msg, str(dest_path))
         return True
+
+    def _try_sync_from_server_playlist(
+        self,
+        dest_path: Path,
+        matched_pl: dict[str, Any],
+        DownloadCancelled: type[BaseException],
+    ) -> bool:
+        """
+        Sync local folder directly from a matched server playlist over LAN without
+        querying YouTube at all. Returns True if handled completely by the server.
+        """
+        raw_files = [
+            f for f in (matched_pl.get("files") or [])
+            if is_server_file_compatible(str(f.get("ext") or Path(str(f.get("name") or "")).suffix), self.format_choice)
+        ]
+        if not raw_files:
+            return False
+        pl_name = str(matched_pl.get("name") or "Playlist")
+        return self._sync_files_from_server(
+            dest_path=dest_path,
+            source_name=pl_name,
+            raw_files=raw_files,
+            DownloadCancelled=DownloadCancelled,
+            prune_unlisted=self.sync_mode,
+            rename_matched=(self.sync_mode or self.number_playlist),
+        )
+
+    def _run_direct_server_copy(
+        self,
+        dest_path: Path,
+        DownloadCancelled: type[BaseException],
+    ) -> None:
+        """
+        Copy/sync directly from a selected LAN server playlist or folder without
+        requiring a URL or invoking yt-dlp.
+        """
+        if not self.server_url:
+            raise RuntimeError("No LAN server URL configured. Press Ctrl+, to set your server.")
+
+        self.progressUpdated.emit(2.0, "-- MB/s", "--:--", "Fetching file list from server…")
+        source_name = "Server"
+        raw_files: list[dict[str, Any]] = []
+
+        if self.server_playlist is not None:
+            source_name = str(self.server_playlist.get("name") or "Server Playlist")
+            pl_id = str(self.server_playlist.get("id") or "")
+            pl_dir = str(self.server_playlist.get("output_dir") or "")
+            # Refresh playlist files from server so newly synced tracks are included
+            fresh_lib = query_server_library(self.server_url, "", token=self.server_token, timeout=4.0)
+            if fresh_lib and isinstance(fresh_lib.get("playlists"), list):
+                for cand in fresh_lib["playlists"]:
+                    if (pl_id and cand.get("id") == pl_id) or (pl_dir and cand.get("output_dir") == pl_dir):
+                        raw_files = list(cand.get("files") or [])
+                        source_name = str(cand.get("name") or source_name)
+                        break
+            if not raw_files:
+                raw_files = list(self.server_playlist.get("files") or [])
+            if not raw_files and pl_dir:
+                listing = query_server_directory(self.server_url, pl_dir, token=self.server_token, timeout=4.0)
+                if listing:
+                    raw_files = list(listing.get("files") or [])
+        elif self.server_folder:
+            listing = query_server_directory(self.server_url, self.server_folder, token=self.server_token, timeout=4.0)
+            if listing is None:
+                raise RuntimeError(f"Could not read server folder: {self.server_folder}")
+            source_name = Path(str(listing.get("path") or self.server_folder)).name or self.server_folder
+            raw_files = list(listing.get("files") or [])
+
+        if not raw_files:
+            raise RuntimeError(f"No media files found in '{source_name}' on server.")
+
+        self._sync_files_from_server(
+            dest_path=dest_path,
+            source_name=source_name,
+            raw_files=raw_files,
+            DownloadCancelled=DownloadCancelled,
+            prune_unlisted=self.sync_mode,
+            rename_matched=(self.sync_mode or self.number_playlist),
+        )
 
     def _run_sync(
         self,
@@ -1856,8 +2050,16 @@ class DownloadWorker(QThread):
             return
 
         logger = YtDlpQtLogger(self.logEmitted)
-        DownloadCancelled: type[BaseException] = RuntimeError
+
+        class _DirectServerCancelled(Exception):
+            pass
+
+        DownloadCancelled: type[BaseException] = _DirectServerCancelled
         try:
+            if not self.url and (self.server_playlist is not None or self.server_folder):
+                self._run_direct_server_copy(dest_path, _DirectServerCancelled)
+                return
+
             yt_dlp, DownloadCancelled = _get_yt_dlp()
             ytdlp_ver = getattr(getattr(yt_dlp, "version", None), "__version__", "unknown")
             js_names = ", ".join(detect_js_runtimes().keys()) or "none"
@@ -1870,12 +2072,12 @@ class DownloadWorker(QThread):
         except BaseException as e:
             if isinstance(e, DownloadCancelled):
                 self.logEmitted.emit("warning", f"[cancelled] {e}")
-                self.downloadFinished.emit(False, "Download cancelled by user.", "")
+                self.downloadFinished.emit(False, "Operation cancelled by user.", "")
             elif isinstance(e, Exception):
                 err_msg = str(e)
                 self.logEmitted.emit("error", f"[error] {err_msg}")
                 self._emit_cookie_hint_if_needed([err_msg, *logger.errors])
-                self.downloadFinished.emit(False, f"Download failed: {err_msg}", "")
+                self.downloadFinished.emit(False, f"Failed: {err_msg}", "")
             else:
                 raise
 
@@ -1898,6 +2100,10 @@ class YtDownloaderWindow(QMainWindow):
         self._has_ffmpeg = True
         self._last_clipboard_url = ""
         self._url_completed = False
+        self._url_visible = True
+        self._saved_server_source_key = ""
+        self._server_sources_loaded = False
+        self._library_loader: ServerLibraryLoader | None = None
 
         self._active_worker: DownloadWorker | None = None
         self._last_completed_target: str = ""
@@ -1924,6 +2130,10 @@ class YtDownloaderWindow(QMainWindow):
         # Clipboard detection setup
         self._setup_clipboard_monitor()
 
+        # If a LAN server is configured, load server playlists & folders in background
+        if normalize_server_base_url(self.txt_server.text()):
+            self.refresh_server_library(silent=True)
+
     # -----------------------------------------------------------------------
     # UI Construction (Pure Flat Canvas, Zero Buttons, Zero Headers)
     # -----------------------------------------------------------------------
@@ -1935,10 +2145,21 @@ class YtDownloaderWindow(QMainWindow):
         root_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
         # -------------------------------------------------------------------
-        # Input 1: Media URL (No header, no placeholder, no buttons)
+        # Input 1: Server Source Selector (Primary when LAN server configured)
+        # -------------------------------------------------------------------
+        self.combo_server_source = QComboBox(root)
+        self.combo_server_source.setFixedHeight(34)
+        self.combo_server_source.setToolTip("Select a server playlist or folder to copy/sync (Ctrl+R refresh, Ctrl+U URL)")
+        self.combo_server_source.currentIndexChanged.connect(self._on_server_source_changed)
+        self.combo_server_source.hide()
+        root_layout.addWidget(self.combo_server_source)
+
+        # -------------------------------------------------------------------
+        # Input 1b: Optional Media URL (Ctrl+U to toggle when server is set)
         # -------------------------------------------------------------------
         self.txt_url = QLineEdit(root)
         self.txt_url.setFixedHeight(34)
+        self.txt_url.setPlaceholderText("Optional media URL (Ctrl+U to toggle, Enter to download)")
         self.txt_url.textChanged.connect(self._on_url_input_changed)
         self.txt_url.returnPressed.connect(self.start_download)
         root_layout.addWidget(self.txt_url)
@@ -2140,6 +2361,7 @@ class YtDownloaderWindow(QMainWindow):
         font_meta = QFont(mono_family, 10)
         font_mono_console = QFont(mono_family, 11)
 
+        self.combo_server_source.setFont(font_ui)
         self.txt_url.setFont(font_ui)
         self.lbl_url_validation.setFont(font_meta)
         self.txt_path.setFont(font_ui)
@@ -2368,6 +2590,8 @@ class YtDownloaderWindow(QMainWindow):
         if saved_token:
             self.txt_server_token.setText(saved_token)
 
+        self._saved_server_source_key = state.get("last_server_source", "").strip()
+
         saved_browser = state.get("cookies_browser", "").strip() or os.environ.get("YTDLP_COOKIES_BROWSER", "").strip() or "auto"
         self._set_cookies_browser_value(saved_browser)
 
@@ -2375,11 +2599,28 @@ class YtDownloaderWindow(QMainWindow):
         if saved_cookies_file:
             self.txt_cookies_file.setText(saved_cookies_file)
 
+        # When a LAN server is configured, default to Server Copy mode (URL bar optional/collapsed)
+        has_server = bool(normalize_server_base_url(self.txt_server.text()))
+        self._url_visible = not has_server
+        if has_server:
+            self._populate_server_sources([], None, online=False, loading=True)
+        self._sync_url_and_source_visibility()
+
+    def _current_server_source_key(self) -> str:
+        data = self.combo_server_source.currentData()
+        if isinstance(data, dict):
+            return str(data.get("key") or "")
+        return ""
+
     def _save_last_download_state(self, url: str, output_dir: str, format_choice: str) -> None:
+        existing = load_app_state(self._config_path)
+        cleaned_url = clean_url(url) if url else existing.get("last_url", "")
+        src_key = self._current_server_source_key() or self._saved_server_source_key or existing.get("last_server_source", "")
         state = {
             "last_output_dir": output_dir.strip(),
-            "last_url": clean_url(url),
+            "last_url": cleaned_url,
             "last_format": format_choice.strip(),
+            "last_server_source": src_key,
             "server_url": normalize_server_base_url(self.txt_server.text()),
             "server_token": self.txt_server_token.text().strip(),
             "cookies_browser": self._selected_cookies_browser(),
@@ -2391,6 +2632,7 @@ class YtDownloaderWindow(QMainWindow):
         self._save_server_config(source="cookies")
 
     def _save_server_config(self, source: str = "all") -> None:
+        prev_server = load_app_state(self._config_path).get("server_url", "").strip()
         normalized = normalize_server_base_url(self.txt_server.text())
         if self.txt_server.text().strip() != normalized:
             self.txt_server.blockSignals(True)
@@ -2405,6 +2647,17 @@ class YtDownloaderWindow(QMainWindow):
         existing["cookies_browser"] = cookies_browser
         existing["cookies_file"] = cookies_file
         save_app_state(self._config_path, existing)
+
+        if source != "cookies":
+            if normalized:
+                if not prev_server:
+                    self._url_visible = False
+                self._sync_url_and_source_visibility()
+                self.refresh_server_library(silent=True)
+            else:
+                self._server_sources_loaded = False
+                self._url_visible = True
+                self._sync_url_and_source_visibility()
 
         if source == "cookies":
             if cookies_file:
@@ -2428,7 +2681,183 @@ class YtDownloaderWindow(QMainWindow):
             self.show_transient_status("configure server & cookies (Esc to close)")
         else:
             self._save_server_config()
+            if self._url_visible:
+                self.txt_url.setFocus()
+            elif self.combo_server_source.isVisible():
+                self.combo_server_source.setFocus()
+
+    # -----------------------------------------------------------------------
+    # Server Source Discovery & Optional URL Bar (Ctrl+R / Ctrl+U)
+    # -----------------------------------------------------------------------
+    def _has_server_configured(self) -> bool:
+        return bool(normalize_server_base_url(self.txt_server.text()))
+
+    def _sync_url_and_source_visibility(self) -> None:
+        has_server = self._has_server_configured()
+        self.combo_server_source.setVisible(has_server)
+        if not has_server:
+            self._url_visible = True
+        self.txt_url.setVisible(self._url_visible)
+        if not self._url_visible and self.lbl_url_validation.isVisible():
+            self.lbl_url_validation.hide()
+        self._adjust_window_height()
+
+    def toggle_url_bar(self, show: bool | None = None) -> None:
+        has_server = self._has_server_configured()
+        target = (not self._url_visible) if show is None else bool(show)
+        if not has_server:
+            target = True
+        self._url_visible = target
+        self._sync_url_and_source_visibility()
+        if self._url_visible:
             self.txt_url.setFocus()
+            self.txt_url.selectAll()
+            self._check_clipboard_for_url(force=True)
+            self.show_transient_status("URL mode (Enter to download, Ctrl+U to hide)")
+        else:
+            data = self.combo_server_source.currentData()
+            if isinstance(data, dict) and data.get("kind") == "url" and self.combo_server_source.count() > 1:
+                self.combo_server_source.blockSignals(True)
+                self.combo_server_source.setCurrentIndex(0)
+                self.combo_server_source.blockSignals(False)
+            if self.combo_server_source.isVisible():
+                self.combo_server_source.setFocus()
+            self.show_transient_status("server copy mode (Enter to copy/sync)")
+
+    def refresh_server_library(self, silent: bool = False) -> None:
+        server_url = normalize_server_base_url(self.txt_server.text())
+        if not server_url:
+            if not silent:
+                self.show_transient_status("no server configured (Ctrl+, to set)")
+            return
+        if self._library_loader is not None and self._library_loader.isRunning():
+            return
+        if not silent:
+            self.show_transient_status("refreshing server library…")
+        loader = ServerLibraryLoader(server_url, self.txt_server_token.text(), parent=self)
+        self._library_loader = loader
+        loader.libraryLoaded.connect(lambda payload, s=silent: self._on_server_library_loaded(payload, silent=s))
+        loader.finished.connect(lambda l=loader: self._on_library_loader_finished(l))
+        loader.finished.connect(loader.deleteLater)
+        loader.start()
+
+    def _on_library_loader_finished(self, loader: ServerLibraryLoader) -> None:
+        if self._library_loader is loader:
+            self._library_loader = None
+
+    def _on_server_library_loaded(self, payload: dict[str, Any], silent: bool = False) -> None:
+        if payload.get("server_url") != normalize_server_base_url(self.txt_server.text()):
+            return
+        ok = bool(payload.get("ok"))
+        playlists = list(payload.get("playlists") or [])
+        root_dir = payload.get("root_dir") if isinstance(payload.get("root_dir"), dict) else None
+        self._server_sources_loaded = ok
+        self._populate_server_sources(playlists, root_dir, online=ok, loading=False)
+        if not silent:
+            if ok:
+                self.show_transient_status(f"server loaded ({len(playlists)} playlist(s))")
+            else:
+                self.show_transient_status("server unreachable (Ctrl+U to use URL)")
+
+    def _populate_server_sources(
+        self,
+        playlists: list[dict[str, Any]],
+        root_dir: dict[str, Any] | None,
+        online: bool,
+        loading: bool = False,
+    ) -> None:
+        prev_key = self._current_server_source_key() or self._saved_server_source_key
+        self.combo_server_source.blockSignals(True)
+        self.combo_server_source.clear()
+
+        seen_dirs: set[str] = set()
+        for pl in playlists:
+            pl_name = str(pl.get("name") or Path(str(pl.get("output_dir") or "Playlist")).name or "Playlist")
+            pl_files = pl.get("files") or []
+            pl_dir = str(pl.get("output_dir") or "").rstrip("/")
+            if pl_dir:
+                seen_dirs.add(pl_dir)
+            pl_key = f"playlist:{pl.get('id') or pl_name}"
+            self.combo_server_source.addItem(
+                f"Server · {pl_name} ({len(pl_files)} tracks)",
+                {"kind": "playlist", "key": pl_key, "playlist": pl, "name": pl_name},
+            )
+
+        if root_dir:
+            root_path = str(root_dir.get("path") or "").rstrip("/")
+            root_files = root_dir.get("files") or []
+            if root_path and root_files and root_path not in seen_dirs:
+                root_name = Path(root_path).name or "Server Root"
+                seen_dirs.add(root_path)
+                self.combo_server_source.addItem(
+                    f"Server folder · {root_name} ({len(root_files)} files)",
+                    {"kind": "folder", "key": f"folder:{root_path}", "path": root_path, "name": root_name},
+                )
+            for d in root_dir.get("dirs") or []:
+                d_path = str(d.get("path") or "").rstrip("/")
+                d_name = str(d.get("name") or Path(d_path).name)
+                if not d_path or d_path in seen_dirs:
+                    continue
+                seen_dirs.add(d_path)
+                self.combo_server_source.addItem(
+                    f"Server folder · {d_name}",
+                    {"kind": "folder", "key": f"folder:{d_path}", "path": d_path, "name": d_name},
+                )
+
+        if self.combo_server_source.count() == 0:
+            if loading:
+                self.combo_server_source.addItem(
+                    "Server · connecting… (Ctrl+U for URL)",
+                    {"kind": "placeholder", "key": "placeholder"},
+                )
+            elif not online:
+                self.combo_server_source.addItem(
+                    "Server offline (Ctrl+R retry · Ctrl+U URL)",
+                    {"kind": "placeholder", "key": "placeholder"},
+                )
+
+        self.combo_server_source.addItem(
+            "From Internet URL…  (Ctrl+U)",
+            {"kind": "url", "key": "url"},
+        )
+
+        # Restore previously selected server source when available
+        restored_idx = -1
+        if prev_key and prev_key != "placeholder":
+            for i in range(self.combo_server_source.count()):
+                item_data = self.combo_server_source.itemData(i)
+                if isinstance(item_data, dict) and item_data.get("key") == prev_key:
+                    restored_idx = i
+                    break
+        if restored_idx >= 0:
+            self.combo_server_source.setCurrentIndex(restored_idx)
+        else:
+            self.combo_server_source.setCurrentIndex(0)
+        self.combo_server_source.blockSignals(False)
+
+        cur = self.combo_server_source.currentData()
+        if isinstance(cur, dict) and cur.get("kind") == "url":
+            self._url_visible = True
+            self._sync_url_and_source_visibility()
+
+    def _on_server_source_changed(self, _idx: int) -> None:
+        data = self.combo_server_source.currentData()
+        if not isinstance(data, dict):
+            return
+        kind = data.get("kind")
+        key = str(data.get("key") or "")
+        if kind == "url":
+            self._url_visible = True
+            self._sync_url_and_source_visibility()
+            self.txt_url.setFocus()
+            self.txt_url.selectAll()
+            self.show_transient_status("URL mode (Enter to download)")
+        elif kind in ("playlist", "folder"):
+            self._saved_server_source_key = key
+            if self._url_visible:
+                self._url_visible = False
+                self._sync_url_and_source_visibility()
+            self.show_transient_status(f"source: {data.get('name', 'server')} (Enter to copy/sync)")
 
     def _setup_clipboard_monitor(self) -> None:
         clipboard = QApplication.clipboard()
@@ -2438,13 +2867,17 @@ class YtDownloaderWindow(QMainWindow):
             # text so stale clipboard links do not overwrite the restored URL on launch.
             if self.txt_url.text().strip():
                 self._last_clipboard_url = clean_url(clipboard.text())
-        # Check immediately on launch (only populates if URL field is empty)
-        self._check_clipboard_for_url()
+        # Only auto-populate on launch when URL bar is active
+        if self._url_visible:
+            self._check_clipboard_for_url()
 
     def _on_clipboard_changed(self) -> None:
-        self._check_clipboard_for_url()
+        if self._url_visible:
+            self._check_clipboard_for_url()
 
-    def _check_clipboard_for_url(self) -> None:
+    def _check_clipboard_for_url(self, force: bool = False) -> None:
+        if not self._url_visible and not force:
+            return
         clipboard = QApplication.clipboard()
         if clipboard is None:
             return
@@ -2551,6 +2984,9 @@ class YtDownloaderWindow(QMainWindow):
     def start_download(self) -> None:
         if self._active_worker and self._active_worker.isRunning():
             return
+        source_view = self.combo_server_source.view()
+        if source_view is not None and source_view.isVisible():
+            return
         combo_view = self.combo_format.view()
         if combo_view is not None and combo_view.isVisible():
             return
@@ -2558,35 +2994,54 @@ class YtDownloaderWindow(QMainWindow):
         if cookies_view is not None and cookies_view.isVisible():
             return
 
-        if not self._validate_input_url():
-            return
-
-        url = clean_url(self.txt_url.text())
         raw_dest = self.txt_path.text().strip()
         if not raw_dest:
             self.lbl_url_validation.setText("Please select an output destination directory.")
             self.lbl_url_validation.show()
             return
         dest_dir = str(Path(raw_dest).expanduser())
-
         fmt_choice = self.combo_format.currentText()
-        if fmt_choice in FFMPEG_TRANSCODE_FORMATS and not self._has_ffmpeg:
-            self.lbl_url_validation.setText(
-                f"FFmpeg is required for '{fmt_choice}'. Select 'Best Audio (Native / No Re-encode)'."
-            )
-            self.lbl_url_validation.show()
-            return
-
         dl_playlist = self.chk_playlist.isChecked()
         num_playlist = self.chk_numbering.isChecked()
         sync_mode = self.chk_sync.isChecked()
+
+        # Decide whether we are doing a direct LAN server copy (no URL needed) or URL download
+        src_data = self.combo_server_source.currentData() if self._has_server_configured() else None
+        use_url_mode = self._url_visible or not self._has_server_configured() or (
+            isinstance(src_data, dict) and src_data.get("kind") == "url"
+        )
+
+        url = ""
+        server_playlist: dict[str, Any] | None = None
+        server_folder = ""
+
+        if use_url_mode:
+            if not self._validate_input_url():
+                return
+            url = clean_url(self.txt_url.text())
+            if fmt_choice in FFMPEG_TRANSCODE_FORMATS and not self._has_ffmpeg:
+                self.lbl_url_validation.setText(
+                    f"FFmpeg is required for '{fmt_choice}'. Select 'Best Audio (Native / No Re-encode)'."
+                )
+                self.lbl_url_validation.show()
+                return
+        else:
+            if isinstance(src_data, dict) and src_data.get("kind") == "playlist":
+                server_playlist = src_data.get("playlist")
+            elif isinstance(src_data, dict) and src_data.get("kind") == "folder":
+                server_folder = str(src_data.get("path") or "")
+            else:
+                self.refresh_server_library(silent=False)
+                self.show_transient_status("no server source selected (Ctrl+R refresh · Ctrl+U URL)")
+                return
+            self.lbl_url_validation.hide()
 
         # UI state transitions
         self._transient_timer.stop()
         self._transient_status = ""
         self.progress_bar.setValue(0)
         self.lbl_progress_percent.setText("0.0%")
-        self.lbl_progress_status.setText("Connecting…")
+        self.lbl_progress_status.setText("Connecting to server…" if not url else "Connecting…")
         self.lbl_progress_speed.setText("-- MB/s")
         self.lbl_progress_eta.setText("ETA: --:--")
 
@@ -2605,6 +3060,8 @@ class YtDownloaderWindow(QMainWindow):
             server_token=self.txt_server_token.text(),
             cookies_browser=self._selected_cookies_browser(),
             cookies_file=self.txt_cookies_file.text(),
+            server_playlist=server_playlist,
+            server_folder=server_folder,
             parent=self,
         )
         self._active_worker = worker
@@ -2622,7 +3079,7 @@ class YtDownloaderWindow(QMainWindow):
 
     def cancel_download(self) -> None:
         if self._active_worker and self._active_worker.isRunning():
-            self.lbl_progress_status.setText("Cancelling download…")
+            self.lbl_progress_status.setText("Cancelling…")
             self._active_worker.cancel()
 
     def _on_worker_progress(self, percent: float, speed_str: str, eta_str: str, status_msg: str) -> None:
@@ -2665,8 +3122,10 @@ class YtDownloaderWindow(QMainWindow):
             saved_fmt = worker.format_choice if worker is not None else self.combo_format.currentText()
             self._save_last_download_state(saved_url, saved_dir, saved_fmt)
 
-            self._url_completed = True
-            self.txt_url.selectAll()
+            if saved_url:
+                self._url_completed = True
+                if self._url_visible:
+                    self.txt_url.selectAll()
             self.progress_bar.setValue(1000)
             self.lbl_progress_percent.setText("100.0%")
             self._idle_status_text = f"✓ {message}"
@@ -2694,10 +3153,12 @@ class YtDownloaderWindow(QMainWindow):
 
     def _adjust_window_height(self) -> None:
         target_h = 260
+        if self._has_server_configured() and self._url_visible:
+            target_h += 46
         if self._server_expanded:
             target_h += 76
         if self._help_expanded:
-            target_h += 130
+            target_h += 148
         if self._logs_expanded:
             target_h += 230
         if self.height() < target_h or not (self._help_expanded or self._logs_expanded or self._server_expanded):
@@ -2741,6 +3202,8 @@ class YtDownloaderWindow(QMainWindow):
         bind("F1", self.toggle_shortcuts_help)
         bind("Escape", self._handle_escape)
 
+        bind("Ctrl+U", self.toggle_url_bar)
+        bind("Ctrl+R", lambda: self.refresh_server_library(silent=False))
         bind("Ctrl+B", self.browse_destination)
         bind("Ctrl+Shift+B", self.browse_cookies_file)
         bind("Ctrl+O", self.open_destination_folder)
@@ -2766,10 +3229,13 @@ class YtDownloaderWindow(QMainWindow):
                     self.toggle_server_config()
                 a0.accept()
                 return
+            source_view = self.combo_server_source.view()
             combo_view = self.combo_format.view()
             cookies_view = self.combo_cookies_browser.view()
-            if (combo_view is None or not combo_view.isVisible()) and (
-                cookies_view is None or not cookies_view.isVisible()
+            if (
+                (source_view is None or not source_view.isVisible())
+                and (combo_view is None or not combo_view.isVisible())
+                and (cookies_view is None or not cookies_view.isVisible())
             ):
                 self.start_download()
                 a0.accept()
@@ -2789,6 +3255,9 @@ class YtDownloaderWindow(QMainWindow):
         if self._active_worker and self._active_worker.isRunning():
             self.cancel_download()
             return
+        if self._has_server_configured() and self._url_visible:
+            self.toggle_url_bar(show=False)
+            return
         self.close()
 
     def changeEvent(self, a0: QEvent | None) -> None:
@@ -2797,6 +3266,15 @@ class YtDownloaderWindow(QMainWindow):
         super().changeEvent(a0)
 
     def closeEvent(self, a0: QCloseEvent | None) -> None:
+        loader = self._library_loader
+        if loader is not None and loader.isRunning():
+            try:
+                loader.libraryLoaded.disconnect()
+            except Exception:
+                pass
+            if not loader.wait(1000):
+                loader.terminate()
+                loader.wait(300)
         worker = self._active_worker
         if worker is not None and worker.isRunning():
             worker.cancel()

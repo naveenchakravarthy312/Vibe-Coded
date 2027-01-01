@@ -10,6 +10,9 @@ import com.vibecoding.ytdownloader.data.LogEntry
 import com.vibecoding.ytdownloader.data.ManagedPlaylist
 import com.vibecoding.ytdownloader.data.PhoneSyncProgress
 import com.vibecoding.ytdownloader.data.ServerApiClient
+import com.vibecoding.ytdownloader.data.ServerDirectoryListing
+import com.vibecoding.ytdownloader.data.ServerMediaFile
+import com.vibecoding.ytdownloader.data.ServerPlaylistLibrary
 import com.vibecoding.ytdownloader.data.ServerState
 import com.vibecoding.ytdownloader.data.SettingsRepository
 import com.vibecoding.ytdownloader.sync.LocalPhoneSyncEngine
@@ -31,6 +34,12 @@ data class YtUiState(
     val connected: Boolean = false,
     val connectionLabel: String = "not configured",
     val serverState: ServerState = ServerState(),
+    val serverPlaylists: List<ServerPlaylistLibrary> = emptyList(),
+    val libraryLoading: Boolean = false,
+    val serverBrowser: ServerDirectoryListing? = null,
+    val serverBrowserLoading: Boolean = false,
+    val pruneOnCopy: Boolean = true,
+    val urlSectionExpanded: Boolean = false,
     val logs: List<LogEntry> = emptyList(),
     val phoneSync: PhoneSyncProgress = PhoneSyncProgress(),
     val urlInput: String = "",
@@ -55,6 +64,7 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
     private val phoneSyncCancelled = AtomicBoolean(false)
     private var activeServerKey: Pair<String, String> = "" to ""
     private var inputsHydrated = false
+    private var wasServerRunning = false
 
     init {
         viewModelScope.launch {
@@ -84,7 +94,13 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
     private fun restartServerConnection(serverUrl: String, token: String) {
         sseJob?.cancel()
         if (serverUrl.isBlank()) {
-            _uiState.update { it.copy(connected = false, connectionLabel = "set server") }
+            _uiState.update {
+                it.copy(
+                    connected = false,
+                    connectionLabel = "set server",
+                    serverPlaylists = emptyList(),
+                )
+            }
             return
         }
         sseJob = viewModelScope.launch {
@@ -103,10 +119,16 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
                                     logs = snap.logs.takeLast(500),
                                 )
                             }
+                            refreshServerLibrary(silent = true)
                         },
                         onState = { st ->
+                            val justFinished = wasServerRunning && !st.running
+                            wasServerRunning = st.running
                             applyServerState(st)
                             _uiState.update { it.copy(connected = true, connectionLabel = "online") }
+                            if (justFinished) {
+                                refreshServerLibrary(silent = true)
+                            }
                         },
                         onLog = { entry ->
                             _uiState.update { cur ->
@@ -160,6 +182,16 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
     // -----------------------------------------------------------------------
     // Input & Preferences Mutators
     // -----------------------------------------------------------------------
+    fun onPruneOnCopyToggle(enabled: Boolean) {
+        _uiState.update { it.copy(pruneOnCopy = enabled) }
+    }
+
+    fun toggleUrlSection(expanded: Boolean? = null) {
+        _uiState.update { cur ->
+            cur.copy(urlSectionExpanded = expanded ?: !cur.urlSectionExpanded)
+        }
+    }
+
     fun onUrlChange(value: String) {
         _uiState.update { cur ->
             val autoPl = value.contains("list=") || value.contains("/playlist")
@@ -174,6 +206,7 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
         val urlMatch = Regex("https?://\\S+").find(shared)?.value?.trim() ?: shared.trim()
         if (urlMatch.startsWith("http://") || urlMatch.startsWith("https://")) {
             onUrlChange(urlMatch)
+            _uiState.update { it.copy(urlSectionExpanded = true) }
             notify("Loaded shared URL")
         }
     }
@@ -297,6 +330,226 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
     }
 
     // -----------------------------------------------------------------------
+    // Server Library & Folder Browsing (Primary Copy-from-Server Workflow)
+    // -----------------------------------------------------------------------
+    fun refreshServerLibrary(silent: Boolean = false) {
+        val st = _uiState.value
+        val base = st.prefs.serverUrl
+        if (base.isBlank()) {
+            if (!silent) notify("Configure your server URL in Settings first")
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(libraryLoading = true) }
+            runCatching {
+                api.fetchLibrary(base, st.prefs.serverToken)
+            }.onSuccess { lib ->
+                _uiState.update {
+                    it.copy(
+                        serverPlaylists = lib.playlists,
+                        libraryLoading = false,
+                    )
+                }
+            }.onFailure { err ->
+                _uiState.update { it.copy(libraryLoading = false) }
+                if (!silent) notify(err.message ?: "Failed to load server library")
+            }
+        }
+    }
+
+    fun browseServerDirectory(dirPath: String = "") {
+        val st = _uiState.value
+        val base = st.prefs.serverUrl
+        if (base.isBlank()) {
+            notify("Configure your server URL in Settings first")
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update { it.copy(serverBrowserLoading = true) }
+            runCatching {
+                api.fetchDirectory(base, st.prefs.serverToken, dirPath)
+            }.onSuccess { listing ->
+                _uiState.update {
+                    it.copy(
+                        serverBrowser = listing,
+                        serverBrowserLoading = false,
+                    )
+                }
+            }.onFailure { err ->
+                _uiState.update { it.copy(serverBrowserLoading = false) }
+                notify(err.message ?: "Failed to open server folder")
+            }
+        }
+    }
+
+    fun closeServerBrowser() {
+        _uiState.update { it.copy(serverBrowser = null, serverBrowserLoading = false) }
+    }
+
+    fun copyServerPlaylistToPhone(playlist: ServerPlaylistLibrary) {
+        val st = _uiState.value
+        if (st.prefs.serverUrl.isBlank()) {
+            notify("Configure your server URL in Settings first")
+            return
+        }
+        if (st.prefs.localFolderUri.isBlank()) {
+            notify("Pick a phone folder first")
+            return
+        }
+        if (playlist.files.isEmpty()) {
+            if (playlist.url.isNotBlank()) {
+                runServerFirstPhoneSync(
+                    url = playlist.url,
+                    formatChoice = playlist.formatChoice,
+                    serverDest = playlist.outputDir,
+                    pruneRemoved = st.pruneOnCopy,
+                    playlistId = playlist.id.ifBlank { null },
+                )
+            } else {
+                notify("No files found in '${playlist.name}' on server")
+            }
+            return
+        }
+        launchDirectServerCopy(
+            filesProvider = { playlist.files },
+            pruneRemoved = st.pruneOnCopy,
+            initialStatus = "Scanning '${playlist.name}' (${playlist.files.size} tracks)…",
+        )
+    }
+
+    fun copyServerFolderToPhone(dirPath: String, preloadedFiles: List<ServerMediaFile>? = null) {
+        val st = _uiState.value
+        if (st.prefs.serverUrl.isBlank()) {
+            notify("Configure your server URL in Settings first")
+            return
+        }
+        if (st.prefs.localFolderUri.isBlank()) {
+            notify("Pick a phone folder first")
+            return
+        }
+        val base = st.prefs.serverUrl
+        val token = st.prefs.serverToken
+        val label = dirPath.trimEnd('/').substringAfterLast('/').ifBlank { "server folder" }
+        launchDirectServerCopy(
+            filesProvider = {
+                preloadedFiles ?: api.fetchDirectory(base, token, dirPath).files
+            },
+            pruneRemoved = st.pruneOnCopy,
+            initialStatus = "Scanning '$label' on server…",
+        )
+    }
+
+    fun copySingleServerFileToPhone(serverFile: ServerMediaFile) {
+        val st = _uiState.value
+        if (st.prefs.serverUrl.isBlank()) {
+            notify("Configure your server URL in Settings first")
+            return
+        }
+        if (st.prefs.localFolderUri.isBlank()) {
+            notify("Pick a phone folder first")
+            return
+        }
+        if (phoneSyncJob?.isActive == true) {
+            notify("Phone sync already in progress")
+            return
+        }
+        val base = st.prefs.serverUrl
+        val token = st.prefs.serverToken
+        val treeUri = Uri.parse(st.prefs.localFolderUri)
+
+        phoneSyncCancelled.set(false)
+        phoneSyncJob = viewModelScope.launch {
+            _uiState.update {
+                it.copy(phoneSync = PhoneSyncProgress(active = true, percent = 0f, status = "Copying ${serverFile.name}…"))
+            }
+            try {
+                val summary = phoneSyncEngine.copySingleFileToFolder(
+                    baseUrl = base,
+                    token = token,
+                    treeUri = treeUri,
+                    serverFile = serverFile,
+                    isCancelled = { phoneSyncCancelled.get() },
+                    onStatus = { pct, spd, msg ->
+                        _uiState.update {
+                            it.copy(phoneSync = PhoneSyncProgress(active = true, percent = pct, speed = spd, status = msg))
+                        }
+                    },
+                )
+                _uiState.update {
+                    it.copy(phoneSync = PhoneSyncProgress(active = false, percent = 100f, status = summary))
+                }
+                notify(summary)
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (e: Exception) {
+                val msg = e.message ?: "Copy failed"
+                _uiState.update {
+                    it.copy(phoneSync = PhoneSyncProgress(active = false, percent = 0f, status = msg, isError = true))
+                }
+                notify(msg)
+            }
+        }
+    }
+
+    private fun launchDirectServerCopy(
+        filesProvider: suspend () -> List<ServerMediaFile>,
+        pruneRemoved: Boolean,
+        initialStatus: String,
+    ) {
+        if (phoneSyncJob?.isActive == true) {
+            notify("Phone sync already in progress")
+            return
+        }
+        val st = _uiState.value
+        val base = st.prefs.serverUrl
+        val token = st.prefs.serverToken
+        val treeUri = Uri.parse(st.prefs.localFolderUri)
+
+        phoneSyncCancelled.set(false)
+        phoneSyncJob = viewModelScope.launch {
+            _uiState.update {
+                it.copy(phoneSync = PhoneSyncProgress(active = true, percent = 0f, status = initialStatus))
+            }
+            try {
+                val files = filesProvider()
+                if (files.isEmpty()) {
+                    val msg = "No media files found in this server source"
+                    _uiState.update {
+                        it.copy(phoneSync = PhoneSyncProgress(active = false, percent = 0f, status = msg, isError = true))
+                    }
+                    notify(msg)
+                    return@launch
+                }
+                val summary = phoneSyncEngine.syncFilesToFolder(
+                    baseUrl = base,
+                    token = token,
+                    treeUri = treeUri,
+                    serverFiles = files,
+                    pruneRemoved = pruneRemoved,
+                    isCancelled = { phoneSyncCancelled.get() },
+                    onStatus = { pct, spd, msg ->
+                        _uiState.update {
+                            it.copy(phoneSync = PhoneSyncProgress(active = true, percent = pct, speed = spd, status = msg))
+                        }
+                    },
+                )
+                _uiState.update {
+                    it.copy(phoneSync = PhoneSyncProgress(active = false, percent = 100f, status = summary))
+                }
+                notify(summary)
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (e: Exception) {
+                val msg = e.message ?: "Copy from server failed"
+                _uiState.update {
+                    it.copy(phoneSync = PhoneSyncProgress(active = false, percent = 0f, status = msg, isError = true))
+                }
+                notify(msg)
+            }
+        }
+    }
+
+    // -----------------------------------------------------------------------
     // Server-First Sync to Phone (Checks Server Before Fetching from YT)
     // -----------------------------------------------------------------------
     fun cancelPhoneSync() {
@@ -314,12 +567,12 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
             return
         }
         if (st.prefs.localFolderUri.isBlank()) {
-            notify("Pick a phone folder in Settings first")
+            notify("Pick a phone folder first")
             return
         }
         val url = st.urlInput.trim()
         if (url.isBlank()) {
-            notify("Enter a media or playlist URL")
+            notify("Pick a server playlist/folder or enter a URL")
             return
         }
         runServerFirstPhoneSync(
@@ -338,7 +591,16 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
             return
         }
         if (st.prefs.localFolderUri.isBlank()) {
-            notify("Pick a phone folder in Settings first")
+            notify("Pick a phone folder first")
+            return
+        }
+        val matchedLib = st.serverPlaylists.firstOrNull { it.id == playlist.id && it.files.isNotEmpty() }
+        if (matchedLib != null) {
+            launchDirectServerCopy(
+                filesProvider = { matchedLib.files },
+                pruneRemoved = playlist.pruneRemoved,
+                initialStatus = "Syncing '${playlist.name}' from server…",
+            )
             return
         }
         runServerFirstPhoneSync(
@@ -602,7 +864,10 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
                         enabled = enabled,
                     )
                 }
-            }.onSuccess { notify(it) }.onFailure { notify(it.message ?: "Failed to save playlist") }
+            }.onSuccess {
+                notify(it)
+                refreshServerLibrary(silent = true)
+            }.onFailure { notify(it.message ?: "Failed to save playlist") }
         }
     }
 
@@ -626,7 +891,10 @@ class YtDownloaderViewModel(application: Application) : AndroidViewModel(applica
         if (st.prefs.serverUrl.isBlank()) return
         viewModelScope.launch {
             runCatching { api.deleteManagedPlaylist(st.prefs.serverUrl, st.prefs.serverToken, playlist.id) }
-                .onSuccess { notify(it) }
+                .onSuccess {
+                    notify(it)
+                    refreshServerLibrary(silent = true)
+                }
                 .onFailure { notify(it.message ?: "Delete failed") }
         }
     }

@@ -62,6 +62,66 @@ class ServerApiClient {
             )
         }
 
+    suspend fun fetchDirectory(
+        baseUrl: String,
+        token: String,
+        dirPath: String = "",
+    ): ServerDirectoryListing = withContext(Dispatchers.IO) {
+        val qs = if (dirPath.isNotBlank()) {
+            "?path=${URLEncoder.encode(dirPath.trim(), "UTF-8")}"
+        } else {
+            ""
+        }
+        val json = requestJson(baseUrl, "/api/fs$qs", "GET", token = token)
+        val curPath = json.optString("path", dirPath)
+        val parentPath = if (json.has("parent") && !json.isNull("parent")) {
+            json.optString("parent", "").ifBlank { null }
+        } else {
+            null
+        }
+        val dirsArr = json.optJSONArray("dirs") ?: JSONArray()
+        val dirs = buildList {
+            for (i in 0 until dirsArr.length()) {
+                val d = dirsArr.optJSONObject(i) ?: continue
+                val p = d.optString("path", "")
+                val n = d.optString("name", "")
+                if (p.isNotBlank()) add(ServerDirEntry(name = n.ifBlank { p.substringAfterLast('/') }, path = p))
+            }
+        }
+        val filesArr = json.optJSONArray("files") ?: JSONArray()
+        val files = buildList {
+            for (i in 0 until filesArr.length()) {
+                val f = filesArr.optJSONObject(i) ?: continue
+                val p = f.optString("path", "")
+                val n = f.optString("name", "")
+                if (p.isBlank() || n.isBlank()) continue
+                val vid = f.optString("video_id", "").ifBlank { f.optString("track_id", "") }
+                add(
+                    ServerMediaFile(
+                        name = n,
+                        path = p,
+                        dir = f.optString("dir", curPath),
+                        title = f.optString("title", n),
+                        videoId = vid,
+                        index = if (f.has("index") && !f.isNull("index")) f.optInt("index") else null,
+                        ext = f.optString("ext", "").ifBlank {
+                            val dot = n.lastIndexOf('.')
+                            if (dot > 0) n.substring(dot).lowercase() else ""
+                        },
+                        size = f.optLong("size", 0L),
+                        mtime = f.optLong("mtime", 0L),
+                    )
+                )
+            }
+        }
+        ServerDirectoryListing(
+            path = curPath,
+            parent = parentPath,
+            dirs = dirs,
+            files = files,
+        )
+    }
+
     suspend fun startServerDownload(
         baseUrl: String,
         token: String,

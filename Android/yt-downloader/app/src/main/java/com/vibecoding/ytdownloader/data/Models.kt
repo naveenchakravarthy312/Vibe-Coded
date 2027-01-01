@@ -97,3 +97,15 @@ data class PhoneSyncProgress(
     val status: String = "",
     val isError: Boolean = false,
 )
+
+data class ServerDirEntry(
+    val name: String,
+    val path: String,
+)
+
+data class ServerDirectoryListing(
+    val path: String,
+    val parent: String?,
+    val dirs: List<ServerDirEntry>,
+    val files: List<ServerMediaFile>,
+)
