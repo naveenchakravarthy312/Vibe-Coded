@@ -9,11 +9,12 @@ User=prodesk
 Group=prodesk
 WorkingDirectory=/home/prodesk/prodesk-relay
 StateDirectory=prodesk-relay
-ExecStart=/usr/bin/python3 /home/prodesk/prodesk-relay/server.py --host 0.0.0.0 --port 8083 --data-dir /var/lib/prodesk-relay
+ExecStart=/usr/bin/python3 /home/prodesk/prodesk-relay/server.py --host 0.0.0.0 --port 8083 --data-dir /var/lib/prodesk-relay --sync-dir /home/prodesk/shared/sync
 Environment=PYTHONUNBUFFERED=1
 Environment=RELAY_RETENTION_DAYS=14
 Environment=RELAY_DONE_RETENTION_HOURS=24
 Environment=RELAY_MAX_UPLOAD_MB=50
+Environment=RELAY_SYNC_POLL_SECONDS=5
 Environment=RELAY_YTDLP_URL=http://192.168.2.66:8082
 # Optional: enable shared LAN token auth
 # Environment=RELAY_TOKEN=change-me
@@ -30,6 +31,8 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=read-only
 ReadWritePaths=/var/lib/prodesk-relay
+# To allow `POST /api/sync/upload` (used by `relay_agent.py seed-vscode`), uncomment:
+# ReadWritePaths=/var/lib/prodesk-relay /home/prodesk/shared/sync
 
 [Install]
 WantedBy=multi-user.target

@@ -30,6 +30,9 @@
           <button id="tab-screentime" class="tab" type="button" role="tab" aria-selected="false" data-tab="screentime">
             Screen Time
           </button>
+          <button id="tab-sync" class="tab" type="button" role="tab" aria-selected="false" data-tab="sync">
+            Sync
+          </button>
         </nav>
       </div>
 
@@ -219,6 +222,32 @@
         </div>
       </div>
     </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: SYNC (Server-authoritative Wallpaper & VS Code Sync)         -->
+    <!-- =================================================================== -->
+    <section id="view-sync" class="workspace view-sync hidden" role="tabpanel">
+      <div class="pane pane-full">
+        <div class="st-toolbar">
+          <div class="list-title-group">
+            <h2 class="pane-title">Desktop Sync</h2>
+            <span id="sync-subtitle" class="pane-subtitle">Wallpaper &amp; VS Code source of truth</span>
+          </div>
+          <div class="st-controls">
+            <button id="btn-sync-refresh" type="button" class="btn btn-sm">Refresh</button>
+          </div>
+        </div>
+        <div id="sync-body" class="sync-body">
+          <div class="sync-grid">
+            <div id="sync-wallpaper-card" class="sync-card"></div>
+            <div id="sync-vscode-card" class="sync-card"></div>
+          </div>
+          <div class="sync-hint">
+            Drop files into <code>smb://192.168.2.66/shared/sync/</code> or File Browser (<code>:8081</code>), or run <code>relay_agent.py seed-vscode</code>. Changes broadcast over SSE immediately. Keep tokens and API keys out of synced <code>settings.json</code>.
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- Toast Stack -->
@@ -384,7 +413,7 @@
           <div><dt>Ctrl + Enter</dt><dd>Send drop from composer</dd></div>
           <div><dt>Ctrl + V</dt><dd>Paste text or screenshot image anywhere in Inbox</dd></div>
           <div><dt>/</dt><dd>Jump to History search</dd></div>
-          <div><dt>1 / 2 / 3 / 4</dt><dd>Switch tabs (Inbox / History / Devices / Screen Time)</dd></div>
+          <div><dt>1 / 2 / 3 / 4 / 5</dt><dd>Switch tabs (Inbox / History / Devices / Screen Time / Sync)</dd></div>
           <div><dt>Esc</dt><dd>Close modal</dd></div>
           <div><dt>?</dt><dd>Show this help</dd></div>
         </dl>

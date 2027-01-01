@@ -407,6 +407,203 @@ class ScreenTimeSyncTests(unittest.TestCase):
             self.assertEqual(dry_json["device_name"], "hphouse")
             self.assertNotIn("TOP_SECRET", buf.getvalue())
 
+    def test_alias_canonicalization_and_steam_names(self) -> None:
+        id1, name1 = agent.normalize_vibewatch_app("steam_app_225540", "steam_app_225540")
+        self.assertEqual((id1, name1), ("just-cause-3", "Just Cause 3"))
+
+        id2, name2 = agent.normalize_vibewatch_app("zen-bin", "zen")
+        id3, name3 = agent.normalize_vibewatch_app("zen", "zen")
+        self.assertEqual((id2, name2), ("zen-browser", "Zen Browser"))
+        self.assertEqual((id3, name3), ("zen-browser", "Zen Browser"))
+
+        id4, name4 = agent.normalize_vibewatch_app("python3", "minimal-music-player")
+        self.assertEqual((id4, name4), ("minimal-music-player", "Minimal Music Player"))
+
+        id5, name5 = agent.normalize_vibewatch_app("python3", "python3")
+        self.assertEqual((id5, name5), ("python", "Python"))
+
+
+class DesktopSyncTests(unittest.TestCase):
+    def test_jsonc_strip_and_settings_merge_preserves_ignored_keys(self) -> None:
+        local = """{
+            // local comment
+            "editor.fontSize": 12,
+            "python.defaultInterpreterPath": "/opt/local/bin/python3",
+            "terminal.integrated.defaultProfile.linux": "zsh",
+        }"""
+        remote = """{
+            /* server theme */
+            "workbench.colorTheme": "Matte Dark",
+            "editor.fontSize": 14,
+            "python.defaultInterpreterPath": "/usr/bin/python3",
+            "url": "https://example.com//not-a-comment"
+        }"""
+        merged_str = agent.merge_vscode_settings(
+            local,
+            remote,
+            ["python.defaultInterpreterPath", "terminal.integrated.defaultProfile.linux"],
+        )
+        merged = json.loads(merged_str)
+        self.assertEqual(merged["workbench.colorTheme"], "Matte Dark")
+        self.assertEqual(merged["editor.fontSize"], 14)
+        self.assertEqual(merged["url"], "https://example.com//not-a-comment")
+        self.assertEqual(merged["python.defaultInterpreterPath"], "/opt/local/bin/python3")
+        self.assertEqual(merged["terminal.integrated.defaultProfile.linux"], "zsh")
+
+    def test_extensions_diff_vsix_wallpaper_dedup_dryrun_and_seed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            vs_dir = tdir / "Code" / "User"
+            vs_dir.mkdir(parents=True)
+            (vs_dir / "settings.json").write_text(
+                json.dumps({"editor.fontSize": 11, "python.defaultInterpreterPath": "/my/py"}),
+                encoding="utf-8",
+            )
+            (vs_dir / "snippets").mkdir()
+            (vs_dir / "snippets" / "py.json").write_text('{"p":{"prefix":"p","body":["pass"]}}', encoding="utf-8")
+
+            wall_dir = tdir / "wall"
+            cache_dir = tdir / "vsix-cache"
+            tracker = agent.SyncStateTracker(tdir / "sync_state.json")
+
+            files: dict[str, bytes] = {
+                "wallpaper/current.jpg": b"fake-jpeg-data",
+                "vscode/settings.json": b'{"workbench.colorTheme":"Dark","python.defaultInterpreterPath":"/srv/py"}\n',
+                "vscode/extensions.txt": b"# comment\nMS-Python.Python\nesbenp.prettier-vscode\n",
+                "vscode/vsix/custom.vsix": b"vsix-v1",
+            }
+            manifest = {
+                "enabled": True,
+                "revision": 1,
+                "wallpaper": {"path": "wallpaper/current.jpg", "sha256": "wall-h1", "size": 14},
+                "vscode": {
+                    "settings": {"path": "vscode/settings.json", "sha256": "set-h1", "size": 70},
+                    "keybindings": None,
+                    "snippets": [],
+                    "extensions_list": {"path": "vscode/extensions.txt", "sha256": "ext-h1", "size": 48},
+                    "vsix": [{"path": "vscode/vsix/custom.vsix", "sha256": "vsix-h1", "size": 7}],
+                },
+            }
+
+            uploaded: list[tuple[str, bytes]] = []
+
+            class FakeClient:
+                def get_sync_manifest(self) -> dict:
+                    return manifest
+
+                def download_sync_file(self, rel_path: str) -> bytes:
+                    return files[rel_path]
+
+                def upload_sync_file(self, rel_path: str, data: bytes, _ctype: str | None = None) -> dict:
+                    uploaded.append((rel_path, data))
+                    return {"ok": True, "path": rel_path}
+
+            calls: list[list[str]] = []
+
+            class FakeProc:
+                def __init__(self, rc: int = 0, out: str = "") -> None:
+                    self.returncode = rc
+                    self.stdout = out
+                    self.stderr = ""
+
+            def fake_runner(argv: list[str], **_kwargs):
+                calls.append(list(argv))
+                if "--list-extensions" in argv:
+                    return FakeProc(0, "ms-python.python\nextra.ext\n")
+                return FakeProc(0, "")
+
+            cfg = agent.AgentConfig(
+                desktop_sync_enabled=True,
+                vscode_uninstall_removed=False,
+                wallpaper_dir=str(wall_dir),
+            )
+
+            # Dry-run makes zero local writes or subprocess mutations (only --list-extensions)
+            dry = agent.sync_desktop_once(
+                cfg,
+                FakeClient(),  # type: ignore[arg-type]
+                state_tracker=tracker,
+                vscode_user_dir=vs_dir,
+                vsix_cache_dir=cache_dir,
+                vscode_bin_override="/usr/bin/code",
+                dry_run=True,
+                runner=fake_runner,
+                which_fn=lambda name: f"/usr/bin/{name}",
+                system_name="Linux",
+            )
+            self.assertFalse((wall_dir / "current.jpg").exists())
+            self.assertFalse((vs_dir / "settings.json.bak").exists())
+            self.assertTrue(all("--install-extension" not in c and "plasma-apply-wallpaperimage" not in c[0] for c in calls))
+            self.assertTrue(any("prettier-vscode" in a for a in dry["applied"]))
+            self.assertFalse(any("uninstall" in a for a in dry["applied"]))
+            calls.clear()
+
+            # Real apply on Linux
+            res = agent.sync_desktop_once(
+                cfg,
+                FakeClient(),  # type: ignore[arg-type]
+                state_tracker=tracker,
+                vscode_user_dir=vs_dir,
+                vsix_cache_dir=cache_dir,
+                vscode_bin_override="/usr/bin/code",
+                runner=fake_runner,
+                which_fn=lambda name: f"/usr/bin/{name}",
+                system_name="Linux",
+            )
+            self.assertEqual(res["errors"], [])
+            self.assertTrue((vs_dir / "settings.json.bak").is_file())
+            updated_settings = json.loads((vs_dir / "settings.json").read_text(encoding="utf-8"))
+            self.assertEqual(updated_settings["workbench.colorTheme"], "Dark")
+            self.assertEqual(updated_settings["python.defaultInterpreterPath"], "/my/py")
+            # Wallpaper called KDE command safely
+            self.assertTrue(any(c[0].endswith("plasma-apply-wallpaperimage") for c in calls))
+            # Extensions installed only missing (not extra.ext)
+            self.assertIn(["/usr/bin/code", "--install-extension", "esbenp.prettier-vscode"], calls)
+            self.assertFalse(any("--uninstall-extension" in c for c in calls))
+            # VSIX installed with --force
+            self.assertTrue(any("--force" in c and c[1] == "--install-extension" for c in calls))
+
+            # Second run with identical hashes skips EVERYTHING (zero subprocess calls)
+            calls.clear()
+            res2 = agent.sync_desktop_once(
+                cfg,
+                FakeClient(),  # type: ignore[arg-type]
+                state_tracker=tracker,
+                vscode_user_dir=vs_dir,
+                vsix_cache_dir=cache_dir,
+                vscode_bin_override="/usr/bin/code",
+                runner=fake_runner,
+                which_fn=lambda name: f"/usr/bin/{name}",
+                system_name="Linux",
+            )
+            self.assertEqual(res2["applied"], [])
+            self.assertEqual(calls, [])
+
+            # macOS wallpaper apply uses osascript with safe argv
+            ok_mac, _ = agent.apply_wallpaper(
+                wall_dir / "current.jpg",
+                system_name="Darwin",
+                runner=fake_runner,
+            )
+            self.assertTrue(ok_mac)
+            self.assertEqual(calls[-1][0], "osascript")
+            self.assertIn("System Events", calls[-1][2])
+
+            # seed-vscode strips ignored settings before upload
+            seed_res = agent.seed_vscode(
+                cfg,
+                FakeClient(),  # type: ignore[arg-type]
+                vscode_user_dir=vs_dir,
+                vscode_bin_override="/usr/bin/code",
+                runner=fake_runner,
+            )
+            self.assertEqual(seed_res["errors"], [])
+            up_map = {p: d for p, d in uploaded}
+            self.assertIn("vscode/settings.json", up_map)
+            self.assertNotIn("defaultInterpreterPath", up_map["vscode/settings.json"].decode("utf-8"))
+            self.assertIn("vscode/snippets/py.json", up_map)
+            self.assertIn("vscode/extensions.txt", up_map)
+
 
 if __name__ == "__main__":
     unittest.main()

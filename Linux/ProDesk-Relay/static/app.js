@@ -41,6 +41,8 @@
     stDevice: "",
     stData: null,
     stDebounceTimer: null,
+    syncData: null,
+    syncDebounceTimer: null,
   };
 
   // -------------------------------------------------------------------
@@ -333,6 +335,17 @@
           state.stData = null;
         }
       }, 600);
+    });
+
+    es.addEventListener("sync_updated", () => {
+      if (state.syncDebounceTimer) clearTimeout(state.syncDebounceTimer);
+      state.syncDebounceTimer = setTimeout(() => {
+        if (state.activeTab === "sync") {
+          fetchDesktopSync(true);
+        } else {
+          state.syncData = null;
+        }
+      }, 300);
     });
 
     es.onerror = async () => {
@@ -1417,11 +1430,118 @@
   }
 
   // -------------------------------------------------------------------
+  // Desktop Sync Tab
+  // -------------------------------------------------------------------
+  async function fetchDesktopSync(silent = false, forceRefresh = false) {
+    try {
+      const qs = forceRefresh ? "?refresh=1" : "";
+      const data = await apiFetch(`/api/sync/manifest${qs}`);
+      state.syncData = data;
+      renderDesktopSync();
+    } catch (err) {
+      if (!silent) showToast(`Sync status failed: ${err.message}`, "error");
+    }
+  }
+
+  function _syncFileRow(label, entry) {
+    if (!entry) {
+      return el("div", { className: "sync-row" }, [
+        el("span", { className: "sync-row-name", textContent: label }),
+        el("span", { className: "sync-row-meta", textContent: "missing" }),
+      ]);
+    }
+    const shortHash = String(entry.sha256 || "").slice(0, 8);
+    return el("div", { className: "sync-row" }, [
+      el("span", { className: "sync-row-name", textContent: label }),
+      el("span", { className: "sync-row-meta", textContent: `${formatBytes(entry.size || 0)} · ${shortHash}` }),
+    ]);
+  }
+
+  function renderDesktopSync() {
+    const sub = $("sync-subtitle");
+    const wallCard = $("sync-wallpaper-card");
+    const vsCard = $("sync-vscode-card");
+    if (!wallCard || !vsCard) return;
+    wallCard.replaceChildren();
+    vsCard.replaceChildren();
+
+    const data = state.syncData;
+    if (!data) {
+      sub.textContent = "Loading sync manifest…";
+      wallCard.appendChild(el("div", { className: "empty-state", textContent: "Loading…" }));
+      vsCard.appendChild(el("div", { className: "empty-state", textContent: "Loading…" }));
+      return;
+    }
+
+    const revText = `rev ${data.revision || 0}`;
+    const updText = data.updated_at ? new Date(data.updated_at).toLocaleString() : "never";
+    sub.textContent = data.enabled
+      ? `${revText} · updated ${updText}${data.sync_dir_exists ? "" : " · sync folder not found"}`
+      : "Disabled on server";
+
+    // Wallpaper card
+    wallCard.appendChild(el("div", { className: "sync-card-head" }, [
+      el("h3", { className: "sync-card-title", textContent: "Wallpaper" }),
+      el("span", { className: "sync-row-meta", textContent: data.wallpaper ? formatBytes(data.wallpaper.size || 0) : "none" }),
+    ]));
+
+    if (data.wallpaper && data.wallpaper.path) {
+      const tok = state.token ? `&token=${encodeURIComponent(state.token)}` : "";
+      const hashParam = encodeURIComponent(String(data.wallpaper.sha256 || "").slice(0, 12));
+      const imgUrl = `/api/sync/file/${data.wallpaper.path.split("/").map(encodeURIComponent).join("/")}?v=${hashParam}${tok}`;
+      wallCard.appendChild(el("img", {
+        className: "sync-wall-preview",
+        src: imgUrl,
+        alt: data.wallpaper.path,
+        loading: "lazy",
+      }));
+      wallCard.appendChild(_syncFileRow(data.wallpaper.path, data.wallpaper));
+    } else {
+      wallCard.appendChild(el("div", { className: "empty-state", textContent: "No wallpaper in sync/wallpaper/." }));
+    }
+
+    // VS Code card
+    const vs = data.vscode || {};
+    const snippets = Array.isArray(vs.snippets) ? vs.snippets : [];
+    const vsix = Array.isArray(vs.vsix) ? vs.vsix : [];
+
+    vsCard.appendChild(el("div", { className: "sync-card-head" }, [
+      el("h3", { className: "sync-card-title", textContent: "VS Code" }),
+      el("span", { className: "sync-row-meta", textContent: revText }),
+    ]));
+
+    const rows = el("div", { className: "sync-rows" });
+    rows.appendChild(_syncFileRow("settings.json", vs.settings));
+    rows.appendChild(_syncFileRow("keybindings.json", vs.keybindings));
+    rows.appendChild(_syncFileRow("extensions.txt", vs.extensions_list));
+    rows.appendChild(el("div", { className: "sync-row" }, [
+      el("span", { className: "sync-row-name", textContent: "snippets/" }),
+      el("span", { className: "sync-row-meta", textContent: `${snippets.length} file${snippets.length === 1 ? "" : "s"}` }),
+    ]));
+    rows.appendChild(el("div", { className: "sync-row" }, [
+      el("span", { className: "sync-row-name", textContent: "vsix/" }),
+      el("span", { className: "sync-row-meta", textContent: `${vsix.length} package${vsix.length === 1 ? "" : "s"}` }),
+    ]));
+    vsCard.appendChild(rows);
+
+    if (snippets.length > 0 || vsix.length > 0) {
+      const chips = el("div", { className: "sync-chip-list" });
+      for (const s of snippets) {
+        chips.appendChild(el("span", { className: "st-dev-badge", textContent: String(s.path || "").split("/").pop() }));
+      }
+      for (const v of vsix) {
+        chips.appendChild(el("span", { className: "st-dev-badge", textContent: String(v.path || "").split("/").pop() }));
+      }
+      vsCard.appendChild(chips);
+    }
+  }
+
+  // -------------------------------------------------------------------
   // Tabs
   // -------------------------------------------------------------------
   function switchTab(tab) {
     state.activeTab = tab;
-    for (const name of ["inbox", "history", "devices", "screentime"]) {
+    for (const name of ["inbox", "history", "devices", "screentime", "sync"]) {
       const btn = $(`tab-${name}`);
       const view = $(`view-${name}`);
       const active = name === tab;
@@ -1434,6 +1554,9 @@
     } else if (tab === "screentime") {
       renderScreenTime();
       fetchScreenTime(false);
+    } else if (tab === "sync") {
+      renderDesktopSync();
+      fetchDesktopSync(false);
     }
   }
 
@@ -1706,8 +1829,15 @@
         switchTab("devices");
       } else if (ev.key === "4") {
         switchTab("screentime");
+      } else if (ev.key === "5") {
+        switchTab("sync");
       }
     });
+
+    const syncRefreshBtn = $("btn-sync-refresh");
+    if (syncRefreshBtn) {
+      syncRefreshBtn.addEventListener("click", () => fetchDesktopSync(false, true));
+    }
 
     // Refresh relative timestamps once per minute (pure UI timer, zero network/disk)
     setInterval(() => {

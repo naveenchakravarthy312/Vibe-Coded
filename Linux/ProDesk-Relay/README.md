@@ -143,16 +143,46 @@ Point a KDE shortcut, cron job, or Android Share-Sheet app (e.g. *HTTP Shortcuts
 | `Ctrl + Enter` | Send drop from composer |
 | `Ctrl + V` | Paste text or screenshot image anywhere in **Inbox** |
 | `/` | Jump to **History** search |
-| `1` / `2` / `3` | Switch tabs (**Inbox** / **History** / **Devices**) |
+| `1` / `2` / `3` / `4` / `5` | Switch tabs (**Inbox** / **History** / **Devices** / **Screen Time** / **Sync**) |
 | `Esc` | Close open modal |
 | `?` | Show shortcut help |
+
+---
+
+## Desktop Sync (VS Code & Wallpaper)
+
+Server-authoritative sync watches `--sync-dir` (default `/home/prodesk/shared/sync`) every `--sync-poll-seconds` (`5s`) using stat-only scans (zero disk writes when idle; SHA-256 recomputed only when size/mtime changes):
+
+```text
+/home/prodesk/shared/sync/
+├── wallpaper/
+│   └── current.jpg          # (or .png/.jpeg/.webp; newest image picked if no current.*)
+└── vscode/
+    ├── settings.json        # Theme, font, editor settings (NO tokens or API keys!)
+    ├── keybindings.json     # Optional
+    ├── snippets/            # Optional (*.json, *.code-snippets)
+    ├── extensions.txt       # Marketplace extension IDs (# comments allowed)
+    └── vsix/                # Local *.vsix extensions (auto-installed with --force)
+```
+
+- **Endpoints:** `GET /api/sync/manifest`, `GET /api/sync/file/<rel_path>`, `POST /api/sync/upload` (respects `RELAY_TOKEN` auth).
+- **SSE Event:** `sync_updated` broadcasts `{ revision, changed_paths, updated_at }` over `/api/events`.
+- **Systemd hardening note:** `prodesk-relay.service` sets `ProtectHome=read-only`, so `server.py` can read `/home/prodesk/shared/sync` immediately. To enable `POST /api/sync/upload` (for `relay_agent.py seed-vscode`), uncomment `ReadWritePaths=/var/lib/prodesk-relay /home/prodesk/shared/sync` in `prodesk-relay.service` (or upload files over SMB `smb://192.168.2.66/shared/sync/` / File Browser `:8081`).
+- **Agent CLI:**
+  ```bash
+  python3 agent/relay_agent.py sync-desktop --dry-run
+  python3 agent/relay_agent.py seed-vscode --dry-run
+  ```
+  Enable automatic sync in `~/.config/prodesk-relay-agent/config.json` by setting `"desktop_sync_enabled": true`.
+- **Security reminder:** Do **not** store tokens, passwords, or API keys in `shared/sync/vscode/settings.json` because `/home/prodesk/shared` is accessible on the home LAN.
 
 ---
 
 ## Tests
 
 ```bash
-python3 -m py_compile server.py
+python3 -m py_compile server.py agent/relay_agent.py
 node --check static/app.js
 python3 test_relay.py
+python3 -m unittest agent/test_agent.py
 ```

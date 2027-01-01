@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import base64
 import binascii
+import hashlib
 import hmac
 import ipaddress
 import json
@@ -41,18 +42,28 @@ from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
-VERSION = "1.0.0"
+VERSION = "1.2.0"
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 DEFAULT_DATA_DIR = Path("/var/lib/prodesk-relay")
+DEFAULT_SYNC_DIR = Path("/home/prodesk/shared/sync")
+DEFAULT_SYNC_POLL_SECONDS = 5.0
 DEFAULT_PORT = 8083
 DEFAULT_RETENTION_DAYS = 14
 DEFAULT_DONE_RETENTION_HOURS = 24
 DEFAULT_MAX_UPLOAD_MB = 50
 DEFAULT_PROBE_INTERVAL_SECONDS = 45
 DEFAULT_YTDLP_URL = "http://192.168.2.66:8082"
+
+SYNC_JSON_MAX_BYTES = 2 * 1024 * 1024
+SYNC_BINARY_MAX_BYTES = 100 * 1024 * 1024
+SYNC_IMAGE_EXTS = frozenset({".jpg", ".jpeg", ".png", ".webp"})
+SYNC_SNIPPET_EXTS = frozenset({".json", ".code-snippets"})
+SYNC_IGNORED_NAMES = frozenset({"thumbs.db", "desktop.ini"})
+SYNC_IGNORED_SUFFIXES = (".tmp", ".part", ".swp", ".bak")
+SYNC_SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")
 
 SHARED_DEVICE_ID = "shared"
 SHARED_DEVICE_NAME = "Any / Shared"
@@ -1547,23 +1558,163 @@ class RelayStore:
             if 0 <= hr < 24:
                 hourly[hr] = int(r["secs"] or 0)
 
-        # Merge top apps across selected scope (group by normalized app_name + category)
+        # Merge top apps across selected scope (normalize known IDs/aliases for legacy rows too)
+        canonical_map: dict[str, tuple[str, str, str]] = {
+            # Linux / Steam / Desktop
+            "zen": ("Zen Browser", "Browsing", "#826cb6"),
+            "zen-bin": ("Zen Browser", "Browsing", "#826cb6"),
+            "chrome": ("Google Chrome", "Browsing", "#826cb6"),
+            "google-chrome": ("Google Chrome", "Browsing", "#826cb6"),
+            "firefox": ("Firefox", "Browsing", "#826cb6"),
+            "antigravity": ("Antigravity", "Coding", "#88C0D0"),
+            "code": ("VS Code", "Coding", "#88C0D0"),
+            "github-desktop": ("GitHub Desktop", "Coding", "#88C0D0"),
+            "tigerjython-core-tigerjython": ("TigerJython", "Coding", "#88C0D0"),
+            "konsole": ("Konsole", "Terminal", "#98C379"),
+            "aces": ("War Thunder", "Gaming", "#D08770"),
+            "war thunder": ("War Thunder", "Gaming", "#D08770"),
+            "steam_app_236390": ("War Thunder", "Gaming", "#D08770"),
+            "steam_app_225540": ("Just Cause 3", "Gaming", "#D08770"),
+            "steam_app_517630": ("Just Cause 4", "Gaming", "#D08770"),
+            "steam_app_621830": ("WRC 7", "Gaming", "#D08770"),
+            "wrc 7": ("WRC 7", "Gaming", "#D08770"),
+            "steam_app_1172620": ("Sea of Thieves", "Gaming", "#D08770"),
+            "steam_app_1222680": ("Need for Speed Heat", "Gaming", "#D08770"),
+            "steam_app_1273400": ("ConSim", "Gaming", "#D08770"),
+            "steam_app_2060160": ("The Farmer Was Replaced", "Gaming", "#D08770"),
+            "steam_app_227300": ("Euro Truck Simulator 2", "Gaming", "#D08770"),
+            "steam_app_2357570": ("Overwatch", "Gaming", "#D08770"),
+            "steam_app_284160": ("BeamNG.drive", "Gaming", "#D08770"),
+            "===>>> beamngma": ("BeamNG.drive", "Gaming", "#D08770"),
+            "steam_app_3240220": ("GTA V", "Gaming", "#D08770"),
+            "steam_app_3606890": ("Upload Labs", "Gaming", "#D08770"),
+            "upload labs": ("Upload Labs", "Gaming", "#D08770"),
+            "upload labs.x86": ("Upload Labs", "Gaming", "#D08770"),
+            "steam": ("Steam", "Gaming", "#D08770"),
+            "steamwebhelper": ("Steam", "Gaming", "#D08770"),
+            "heroic": ("Heroic Games Launcher", "Gaming", "#D08770"),
+            "prismrun": ("Prism Launcher", "Gaming", "#D08770"),
+            "eaappofflineins": ("EA App Installer", "Gaming", "#D08770"),
+            "eaappinstaller.": ("EA App Installer", "Gaming", "#D08770"),
+            "obsidian": ("Obsidian", "Productivity", "#81A1C1"),
+            "wordcraft": ("WordCraft", "Productivity", "#81A1C1"),
+            "virtualbox": ("VirtualBox", "Productivity", "#81A1C1"),
+            "virtualboxvm": ("VirtualBox", "Productivity", "#81A1C1"),
+            "virtualbox machine": ("VirtualBox", "Productivity", "#81A1C1"),
+            "virtualbox manager": ("VirtualBox", "Productivity", "#81A1C1"),
+            "dolphin": ("Dolphin", "System", "#6C7086"),
+            "okular": ("Okular", "Productivity", "#81A1C1"),
+            "gwenview": ("Gwenview", "Media", "#EBCB8B"),
+            "spectacle": ("Spectacle", "Media", "#EBCB8B"),
+            "koko": ("Koko", "Media", "#EBCB8B"),
+            "kfind": ("KFind", "System", "#6C7086"),
+            "scrcpy": ("scrcpy", "System", "#6C7086"),
+            "remmina": ("Remmina", "System", "#6C7086"),
+            "kdeconnect-app": ("KDE Connect", "System", "#6C7086"),
+            "systemsettings": ("System Settings", "System", "#6C7086"),
+            "plasma-systemmo": ("System Monitor", "System", "#6C7086"),
+            "plasmashell": ("KDE Plasma", "System", "#6C7086"),
+            "krunner": ("KRunner", "System", "#6C7086"),
+            "xdg-desktop-por": ("Desktop Portal", "System", "#6C7086"),
+            "polkit-kde-auth": ("PolicyKit Prompt", "System", "#6C7086"),
+            "gcr-prompter": ("Password Prompt", "System", "#6C7086"),
+            "ksecretd": ("KDE Wallet", "System", "#6C7086"),
+            "kiod6": ("KDE IO Daemon", "System", "#6C7086"),
+            "composer@2.1-se": ("Waydroid", "System", "#6C7086"),
+            "waydroid": ("Waydroid", "System", "#6C7086"),
+            "python": ("Python", "Coding", "#88C0D0"),
+            "python3": ("Python", "Coding", "#88C0D0"),
+            "ksplashqml": ("KDE Splash", "System", "#6C7086"),
+            "vc_redist.x64.e": ("Visual C++ Redistributable", "System", "#6C7086"),
+            "vc_redist.x86.e": ("Visual C++ Redistributable", "System", "#6C7086"),
+            "deckcraft": ("DeckCraft", "Productivity", "#81A1C1"),
+            "emoji-selector": ("Emoji Selector", "System", "#6C7086"),
+            "whatsie": ("Whatsie", "Social", "#B48EAD"),
+            "thunderbird": ("Thunderbird", "Social", "#B48EAD"),
+            # Android
+            "com.zhiliaoapp.musically": ("TikTok", "Social", "#B48EAD"),
+            "com.ss.android.ugc.trill": ("TikTok", "Social", "#B48EAD"),
+            "com.whatsapp": ("WhatsApp", "Social", "#B48EAD"),
+            "com.snapchat.android": ("Snapchat", "Social", "#B48EAD"),
+            "com.instagram.android": ("Instagram", "Social", "#B48EAD"),
+            "com.discord": ("Discord", "Social", "#B48EAD"),
+            "com.google.android.gm": ("Gmail", "Social", "#B48EAD"),
+            "com.google.android.youtube": ("YouTube", "Media", "#EBCB8B"),
+            "app.revanced.android.youtube": ("YouTube ReVanced", "Media", "#EBCB8B"),
+            "com.google.android.apps.youtube.music": ("YouTube Music", "Media", "#EBCB8B"),
+            "app.revanced.android.apps.youtube.music": ("YT Music ReVanced", "Media", "#EBCB8B"),
+            "eu.kanade.tachiyomi.sy": ("TachiyomiSY", "Media", "#EBCB8B"),
+            "eu.kanade.tachiyomi": ("Tachiyomi", "Media", "#EBCB8B"),
+            "org.mozilla.firefox": ("Firefox", "Browsing", "#826cb6"),
+            "com.google.android.googlequicksearchbox": ("Google", "Browsing", "#826cb6"),
+            "com.google.android.apps.maps": ("Google Maps", "Productivity", "#81A1C1"),
+            "com.google.android.apps.photos": ("Google Photos", "Media", "#EBCB8B"),
+            "com.google.android.apps.nbu.files": ("Files by Google", "System", "#6C7086"),
+            "com.google.android.documentsui": ("Files", "System", "#6C7086"),
+            "com.google.android.photopicker": ("Photo Picker", "Media", "#EBCB8B"),
+            "com.sec.android.gallery3d": ("Gallery", "Media", "#EBCB8B"),
+            "com.miui.gallery": ("Gallery", "Media", "#EBCB8B"),
+            "com.sec.android.app.myfiles": ("My Files", "System", "#6C7086"),
+            "com.sec.android.app.camera": ("Camera", "Media", "#EBCB8B"),
+            "com.android.camera": ("Camera", "Media", "#EBCB8B"),
+            "com.sec.android.app.shealth": ("Samsung Health", "Productivity", "#81A1C1"),
+            "com.samsung.android.goodlock": ("Good Lock", "System", "#6C7086"),
+            "com.samsung.android.calendar": ("Calendar", "Productivity", "#81A1C1"),
+            "com.samsung.android.app.reminder": ("Reminder", "Productivity", "#81A1C1"),
+            "com.samsung.android.app.sharelive": ("Quick Share", "System", "#6C7086"),
+            "com.samsung.android.lool": ("Device Care", "System", "#6C7086"),
+            "com.samsung.android.qstuner": ("QuickStar", "System", "#6C7086"),
+            "com.samsung.android.game.gamehome": ("Gaming Hub", "Gaming", "#D08770"),
+            "com.deepl.mobiletranslator": ("DeepL", "Productivity", "#81A1C1"),
+            "com.fluidtouch.noteshelf3": ("Noteshelf 3", "Productivity", "#81A1C1"),
+            "com.duolingo": ("Duolingo", "Productivity", "#81A1C1"),
+            "com.chess": ("Chess.com", "Gaming", "#D08770"),
+            "org.kde.kdeconnect_tp": ("KDE Connect", "System", "#6C7086"),
+            "com.bshg.homeconnect.android.release": ("Home Connect", "System", "#6C7086"),
+            "de.commerzbanking.mobil": ("Commerzbank", "Productivity", "#81A1C1"),
+            "at.paysafecard.android": ("paysafecard", "Productivity", "#81A1C1"),
+            "com.grupet.web.app": ("Grupet", "System", "#6C7086"),
+            "com.wtmp.svdsoftware": ("WTMP", "System", "#6C7086"),
+            "co.uk.mrwebb.wakeonlan": ("Wake On Lan", "System", "#6C7086"),
+            "com.android.vending": ("Play Store", "System", "#6C7086"),
+            "com.android.settings": ("Settings", "System", "#6C7086"),
+            "com.miui.securitycenter": ("Security", "System", "#6C7086"),
+            "com.vibecoding.musicplayer": ("Minimal Music Player", "Media", "#EBCB8B"),
+            "com.vibecoding.ytdownloader": ("YT-Downloader", "Media", "#EBCB8B"),
+            "com.vibecoding.vibestore": ("VibeStore", "System", "#6C7086"),
+            "com.vibecoding.prodeskrelay": ("ProDesk Relay", "System", "#6C7086"),
+            "com.aistudio.fx991dex.k7m4qr": ("fx-991DE X", "Productivity", "#81A1C1"),
+            "com.aistudio.deskterm.qrvm": ("DeskTerm", "Terminal", "#98C379"),
+            "com.aistudio.vibehabits.zrkpx": ("VibeHabits", "Productivity", "#81A1C1"),
+            "com.aistudio.omnicalc.vxbqzn": ("OmniCalc", "Productivity", "#81A1C1"),
+            "com.aistudio.wrc7timer.qvlmzk": ("Rally Timer", "Gaming", "#D08770"),
+            "com.aistudio.scratchpad.nqzvbt": ("Scratchpad", "Productivity", "#81A1C1"),
+        }
+
         apps_merged: dict[str, dict[str, Any]] = {}
         cat_totals: dict[str, dict[str, Any]] = {}
         for r in app_rows:
             dname = str(r["device_name"])
-            app_name = str(r["app_name"] or r["app_id"])
+            raw_id = str(r["app_id"] or "")
+            app_name = str(r["app_name"] or raw_id)
             category = str(r["category"] or "Uncategorized")
             color = str(r["color"] or "#6C7086")
             secs = int(r["seconds"] or 0)
             if secs <= 0:
                 continue
 
+            canon = canonical_map.get(raw_id.lower()) or canonical_map.get(app_name.lower())
+            if canon is not None:
+                app_name = canon[0]
+                if category == "Uncategorized":
+                    category = canon[1]
+                    color = canon[2]
+
             merge_key = app_name.lower()
             entry = apps_merged.get(merge_key)
             if entry is None:
                 entry = {
-                    "app_id": str(r["app_id"]),
+                    "app_id": raw_id,
                     "app_name": app_name,
                     "category": category,
                     "color": color,
@@ -1640,6 +1791,423 @@ class RelayStore:
         }
 
 
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        while True:
+            chunk = f.read(1024 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _sync_mime_for_path(path: Path) -> str:
+    ext = path.suffix.lower()
+    if ext == ".json" or ext == ".code-snippets":
+        return "application/json; charset=utf-8"
+    if ext == ".txt":
+        return "text/plain; charset=utf-8"
+    if ext == ".vsix":
+        return "application/octet-stream"
+    if ext in (".jpg", ".jpeg"):
+        return "image/jpeg"
+    if ext == ".png":
+        return "image/png"
+    if ext == ".webp":
+        return "image/webp"
+    mime, _ = mimetypes.guess_type(str(path))
+    return mime or "application/octet-stream"
+
+
+def _is_ignored_sync_name(name: str) -> bool:
+    if not name or name.startswith("."):
+        return True
+    low = name.lower()
+    if low in SYNC_IGNORED_NAMES:
+        return True
+    return low.endswith(SYNC_IGNORED_SUFFIXES)
+
+
+def _sync_max_bytes_for_rel(rel_path: str) -> int:
+    low = rel_path.lower()
+    if low.startswith("wallpaper/") or low.startswith("vscode/vsix/"):
+        return SYNC_BINARY_MAX_BYTES
+    return SYNC_JSON_MAX_BYTES
+
+
+def validate_sync_upload_path(rel_path: str) -> str:
+    """Validate and normalize a whitelisted upload path relative to sync_root."""
+    raw = (rel_path or "").strip().lstrip("/")
+    if not raw or "\x00" in raw or "\\" in raw:
+        raise ValueError("Invalid sync path.")
+    parts = raw.split("/")
+    if any(p in ("", ".", "..") or _is_ignored_sync_name(p) for p in parts):
+        raise ValueError("Disallowed sync path segment.")
+
+    # Wallpaper: wallpaper/<safe_name>.(jpg|jpeg|png|webp)
+    if len(parts) == 2 and parts[0] == "wallpaper":
+        fname = parts[1]
+        if not SYNC_SAFE_NAME_RE.fullmatch(fname):
+            raise ValueError("Invalid wallpaper filename.")
+        if Path(fname).suffix.lower() not in SYNC_IMAGE_EXTS:
+            raise ValueError("Wallpaper must be .jpg, .jpeg, .png, or .webp.")
+        return f"wallpaper/{fname}"
+
+    # VS Code root files
+    if raw in ("vscode/settings.json", "vscode/keybindings.json", "vscode/extensions.txt"):
+        return raw
+
+    # VS Code snippets: vscode/snippets/<safe_name>.(json|code-snippets)
+    if len(parts) == 3 and parts[0] == "vscode" and parts[1] == "snippets":
+        fname = parts[2]
+        if not SYNC_SAFE_NAME_RE.fullmatch(fname):
+            raise ValueError("Invalid snippet filename.")
+        if Path(fname).suffix.lower() not in SYNC_SNIPPET_EXTS:
+            raise ValueError("Snippets must be .json or .code-snippets.")
+        return f"vscode/snippets/{fname}"
+
+    # VS Code local VSIX: vscode/vsix/<safe_name>.vsix
+    if len(parts) == 3 and parts[0] == "vscode" and parts[1] == "vsix":
+        fname = parts[2]
+        if not SYNC_SAFE_NAME_RE.fullmatch(fname):
+            raise ValueError("Invalid VSIX filename.")
+        if Path(fname).suffix.lower() != ".vsix":
+            raise ValueError("Extension package must be .vsix.")
+        return f"vscode/vsix/{fname}"
+
+    raise ValueError(f"Path not allowed for desktop sync upload: {raw}")
+
+
+class DesktopSyncWatcher:
+    """Spinning-HDD friendly watcher for server-authoritative VS Code & wallpaper sync."""
+
+    def __init__(
+        self,
+        sync_dir: Path | None,
+        poll_seconds: float = DEFAULT_SYNC_POLL_SECONDS,
+        publish_fn: Callable[[str, dict[str, Any]], None] | None = None,
+        enable_thread: bool = True,
+    ) -> None:
+        self.sync_dir = sync_dir.expanduser() if sync_dir else None
+        self.poll_seconds = max(0.25, float(poll_seconds or DEFAULT_SYNC_POLL_SECONDS))
+        self._publish_fn = publish_fn
+        self._lock = threading.Lock()
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        # rel_path -> (size, mtime_ns, sha256)
+        self._stat_cache: dict[str, tuple[int, int, str]] = {}
+        self._last_sig: dict[str, str] = {}
+        self._revision = 0
+        self._updated_at: str | None = None
+        self._manifest: dict[str, Any] = self._empty_manifest()
+        # Initial scan (quiet — no SSE clients yet)
+        self.refresh(broadcast=False)
+        if enable_thread and self.sync_dir is not None:
+            self.start()
+
+    def _empty_manifest(self) -> dict[str, Any]:
+        return {
+            "enabled": self.sync_dir is not None,
+            "sync_dir_exists": False,
+            "revision": self._revision,
+            "updated_at": self._updated_at,
+            "wallpaper": None,
+            "vscode": {
+                "settings": None,
+                "keybindings": None,
+                "snippets": [],
+                "extensions_list": None,
+                "vsix": [],
+            },
+        }
+
+    def start(self) -> None:
+        if self._thread is not None or self.sync_dir is None:
+            return
+        self._thread = threading.Thread(target=self._loop, name="relay-sync-watch", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+
+    def _loop(self) -> None:
+        while not self._stop.wait(timeout=self.poll_seconds):
+            try:
+                self.refresh(broadcast=True)
+            except Exception as e:
+                print(f"[sync] watch error: {e}", file=sys.stderr, flush=True)
+
+    def _build_entry(self, root: Path, rel_path: str, candidate: Path, max_bytes: int) -> dict[str, Any] | None:
+        try:
+            resolved = candidate.resolve()
+            if not resolved.is_relative_to(root):
+                return None
+            st = resolved.stat()
+        except OSError:
+            return None
+        if not candidate.is_file() or not resolved.is_file():
+            return None
+        if st.st_size > max_bytes:
+            return None
+        cached = self._stat_cache.get(rel_path)
+        if cached and cached[0] == st.st_size and cached[1] == st.st_mtime_ns:
+            digest = cached[2]
+        else:
+            try:
+                digest = _sha256_file(resolved)
+            except OSError:
+                return None
+            self._stat_cache[rel_path] = (st.st_size, st.st_mtime_ns, digest)
+        return {
+            "path": rel_path,
+            "sha256": digest,
+            "size": st.st_size,
+            "mtime_ns": st.st_mtime_ns,
+        }
+
+    def _scan_dir_files(self, subdir: Path) -> list[os.DirEntry[str]]:
+        entries: list[os.DirEntry[str]] = []
+        try:
+            with os.scandir(subdir) as it:
+                for entry in it:
+                    if _is_ignored_sync_name(entry.name):
+                        continue
+                    try:
+                        if entry.is_file(follow_symlinks=True):
+                            entries.append(entry)
+                    except OSError:
+                        continue
+        except OSError:
+            return []
+        entries.sort(key=lambda e: e.name.lower())
+        return entries
+
+    def refresh(self, *, broadcast: bool = True) -> dict[str, Any]:
+        with self._lock:
+            if self.sync_dir is None:
+                self._manifest = self._empty_manifest()
+                return self._copy_manifest()
+
+            try:
+                root = self.sync_dir.resolve()
+                root_exists = root.is_dir()
+            except OSError:
+                root_exists = False
+                root = self.sync_dir
+
+            seen_rel_paths: set[str] = set()
+            cur_sig: dict[str, str] = {}
+
+            wallpaper_entry: dict[str, Any] | None = None
+            settings_entry: dict[str, Any] | None = None
+            keybindings_entry: dict[str, Any] | None = None
+            extensions_entry: dict[str, Any] | None = None
+            snippets_entries: list[dict[str, Any]] = []
+            vsix_entries: list[dict[str, Any]] = []
+
+            if root_exists:
+                # 1. Wallpaper: prefer current.<ext>, else newest supported image
+                wall_dir = root / "wallpaper"
+                wall_candidates = [
+                    e for e in self._scan_dir_files(wall_dir)
+                    if Path(e.name).suffix.lower() in SYNC_IMAGE_EXTS
+                ]
+                chosen_wall: os.DirEntry[str] | None = None
+                for e in wall_candidates:
+                    if Path(e.name).stem.lower() == "current":
+                        chosen_wall = e
+                        break
+                if chosen_wall is None and wall_candidates:
+                    def _mtime_key(de: os.DirEntry[str]) -> int:
+                        try:
+                            return de.stat(follow_symlinks=True).st_mtime_ns
+                        except OSError:
+                            return 0
+                    chosen_wall = max(wall_candidates, key=_mtime_key)
+                if chosen_wall is not None:
+                    rel = f"wallpaper/{chosen_wall.name}"
+                    ent = self._build_entry(root, rel, Path(chosen_wall.path), SYNC_BINARY_MAX_BYTES)
+                    if ent:
+                        wallpaper_entry = ent
+                        seen_rel_paths.add(rel)
+                        cur_sig[rel] = ent["sha256"]
+
+                # 2. VS Code root files
+                vscode_dir = root / "vscode"
+                for fname, target_slot in (
+                    ("settings.json", "settings"),
+                    ("keybindings.json", "keybindings"),
+                    ("extensions.txt", "extensions"),
+                ):
+                    rel = f"vscode/{fname}"
+                    ent = self._build_entry(root, rel, vscode_dir / fname, SYNC_JSON_MAX_BYTES)
+                    if ent:
+                        seen_rel_paths.add(rel)
+                        cur_sig[rel] = ent["sha256"]
+                        if target_slot == "settings":
+                            settings_entry = ent
+                        elif target_slot == "keybindings":
+                            keybindings_entry = ent
+                        else:
+                            extensions_entry = ent
+
+                # 3. VS Code snippets
+                for e in self._scan_dir_files(vscode_dir / "snippets"):
+                    if Path(e.name).suffix.lower() not in SYNC_SNIPPET_EXTS:
+                        continue
+                    rel = f"vscode/snippets/{e.name}"
+                    ent = self._build_entry(root, rel, Path(e.path), SYNC_JSON_MAX_BYTES)
+                    if ent:
+                        snippets_entries.append(ent)
+                        seen_rel_paths.add(rel)
+                        cur_sig[rel] = ent["sha256"]
+
+                # 4. VS Code local VSIX extensions
+                for e in self._scan_dir_files(vscode_dir / "vsix"):
+                    if Path(e.name).suffix.lower() != ".vsix":
+                        continue
+                    rel = f"vscode/vsix/{e.name}"
+                    ent = self._build_entry(root, rel, Path(e.path), SYNC_BINARY_MAX_BYTES)
+                    if ent:
+                        vsix_entries.append(ent)
+                        seen_rel_paths.add(rel)
+                        cur_sig[rel] = ent["sha256"]
+
+            # Prune removed paths from stat cache
+            for stale in list(self._stat_cache.keys()):
+                if stale not in seen_rel_paths:
+                    self._stat_cache.pop(stale, None)
+
+            changed_paths = sorted(
+                {k for k in set(cur_sig) | set(self._last_sig) if cur_sig.get(k) != self._last_sig.get(k)}
+            )
+            if changed_paths:
+                self._revision += 1
+                self._updated_at = iso_utc(utc_now())
+                self._last_sig = cur_sig
+
+            self._manifest = {
+                "enabled": True,
+                "sync_dir_exists": root_exists,
+                "revision": self._revision,
+                "updated_at": self._updated_at,
+                "wallpaper": wallpaper_entry,
+                "vscode": {
+                    "settings": settings_entry,
+                    "keybindings": keybindings_entry,
+                    "snippets": snippets_entries,
+                    "extensions_list": extensions_entry,
+                    "vsix": vsix_entries,
+                },
+            }
+            event_payload = (
+                {
+                    "revision": self._revision,
+                    "changed_paths": changed_paths,
+                    "updated_at": self._updated_at,
+                }
+                if (broadcast and changed_paths and self._publish_fn is not None)
+                else None
+            )
+            manifest_copy = self._copy_manifest()
+
+        if event_payload is not None and self._publish_fn is not None:
+            self._publish_fn("sync_updated", event_payload)
+        return manifest_copy
+
+    def _copy_manifest(self) -> dict[str, Any]:
+        return json.loads(json.dumps(self._manifest))
+
+    def get_manifest(self) -> dict[str, Any]:
+        with self._lock:
+            return self._copy_manifest()
+
+    def resolve_file(self, rel_path: str) -> tuple[Path, str, int, str]:
+        """Safely resolve a file inside sync_root. Returns (abs_path, sha256, size, content_type)."""
+        if self.sync_dir is None:
+            raise FileNotFoundError("Desktop sync is disabled.")
+        raw = (rel_path or "").strip().lstrip("/")
+        if not raw or "\x00" in raw or "\\" in raw:
+            raise PermissionError("Invalid sync file path.")
+        parts = raw.split("/")
+        if any(p in ("", ".", "..") or _is_ignored_sync_name(p) for p in parts):
+            raise PermissionError("Forbidden sync file path.")
+
+        # Check confinement against resolved sync_root (blocks escaping symlinks too)
+        root = self.sync_dir.resolve()
+        if not root.is_dir():
+            raise FileNotFoundError("Sync directory not found.")
+        candidate = root.joinpath(*parts)
+        try:
+            resolved = candidate.resolve()
+        except OSError as e:
+            raise FileNotFoundError("File not found.") from e
+        if not resolved.is_relative_to(root):
+            raise PermissionError("Path traversal blocked.")
+        if not resolved.is_file():
+            raise FileNotFoundError("File not found.")
+
+        max_bytes = _sync_max_bytes_for_rel(raw)
+        st = resolved.stat()
+        if st.st_size > max_bytes:
+            raise PayloadTooLargeError("Sync file exceeds size limit.")
+
+        with self._lock:
+            cached = self._stat_cache.get(raw)
+            if cached and cached[0] == st.st_size and cached[1] == st.st_mtime_ns:
+                digest = cached[2]
+            else:
+                digest = _sha256_file(resolved)
+                self._stat_cache[raw] = (st.st_size, st.st_mtime_ns, digest)
+
+        return resolved, digest, st.st_size, _sync_mime_for_path(resolved)
+
+    def save_upload(self, rel_path: str, data: bytes) -> dict[str, Any]:
+        if self.sync_dir is None:
+            raise PermissionError("Desktop sync is disabled on this server.")
+        safe_rel = validate_sync_upload_path(rel_path)
+        max_bytes = _sync_max_bytes_for_rel(safe_rel)
+        if len(data) > max_bytes:
+            raise PayloadTooLargeError(f"Upload exceeds limit of {max_bytes // (1024 * 1024)} MB.")
+
+        # Validate JSON files early to prevent breaking clients with truncated/bad JSON
+        if safe_rel in ("vscode/settings.json", "vscode/keybindings.json") or safe_rel.startswith("vscode/snippets/"):
+            try:
+                data.decode("utf-8")
+            except UnicodeDecodeError as e:
+                raise ValueError("JSON/snippet files must be valid UTF-8.") from e
+
+        root = self.sync_dir.resolve()
+        target = root.joinpath(*safe_rel.split("/"))
+        if target.is_symlink():
+            if not target.resolve().is_relative_to(root):
+                raise PermissionError("Target symlink escapes sync directory.")
+
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            resolved_parent = target.parent.resolve()
+            if not resolved_parent.is_relative_to(root):
+                raise PermissionError("Target directory escapes sync directory.")
+            tmp_path = resolved_parent / f".{target.name}.{secrets.token_hex(4)}.tmp"
+            try:
+                tmp_path.write_bytes(data)
+                os.replace(tmp_path, target)
+            except Exception:
+                try:
+                    tmp_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                raise
+        except OSError as e:
+            raise PermissionError(
+                f"Sync directory is not writable ({e}). If using systemd, add {self.sync_dir} to ReadWritePaths=."
+            ) from e
+
+        manifest = self.refresh(broadcast=True)
+        return {"path": safe_rel, "size": len(data), "revision": manifest["revision"], "updated_at": manifest["updated_at"]}
+
+
 class RelayHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
@@ -1650,13 +2218,17 @@ class RelayHTTPServer(ThreadingHTTPServer):
         handler_cls: type[BaseHTTPRequestHandler],
         store: RelayStore,
         auth_token: str = "",
+        sync_watcher: DesktopSyncWatcher | None = None,
     ) -> None:
         super().__init__(server_address, handler_cls)
         self.store = store
         self.auth_token = auth_token
+        self.sync_watcher = sync_watcher
 
     def server_close(self) -> None:
         try:
+            if self.sync_watcher is not None:
+                self.sync_watcher.stop()
             self.store.shutdown()
         finally:
             super().server_close()
@@ -1676,6 +2248,10 @@ class RelayRequestHandler(BaseHTTPRequestHandler):
     @property
     def auth_token(self) -> str:
         return self.server.auth_token  # type: ignore[attr-defined]
+
+    @property
+    def sync_watcher(self) -> DesktopSyncWatcher | None:
+        return self.server.sync_watcher  # type: ignore[attr-defined]
 
     # -------------------------------------------------------------------
     # Auth & IO Helpers
@@ -1831,6 +2407,49 @@ class RelayRequestHandler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
             pass
 
+    def _handle_sync_file_download(self, rel_path: str) -> None:
+        if self.sync_watcher is None:
+            self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Desktop sync is disabled."})
+            return
+        try:
+            file_path, sha256, file_size, file_mime = self.sync_watcher.resolve_file(rel_path)
+        except PermissionError as e:
+            self._send_json(HTTPStatus.FORBIDDEN, {"ok": False, "error": str(e)})
+            return
+        except FileNotFoundError as e:
+            self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": str(e)})
+            return
+        except PayloadTooLargeError as e:
+            self._send_json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"ok": False, "error": str(e)})
+            return
+
+        etag = f'"{sha256}"'
+        inm = (self.headers.get("If-None-Match") or "").strip()
+        if inm and (inm == etag or inm == sha256):
+            self.send_response(HTTPStatus.NOT_MODIFIED)
+            self.send_header("ETag", etag)
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            return
+
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", file_mime or "application/octet-stream")
+        self.send_header("Content-Length", str(file_size))
+        self.send_header("ETag", etag)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+
+        try:
+            with file_path.open("rb") as f:
+                while True:
+                    chunk = f.read(65536)
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            pass
+
     # -------------------------------------------------------------------
     # HTTP Routing
     # -------------------------------------------------------------------
@@ -1929,6 +2548,28 @@ class RelayRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.OK, {"ok": True, **report})
             except ValueError as e:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(e)})
+            return
+
+        if path == "/api/sync/manifest":
+            if self.sync_watcher is None:
+                self._send_json(HTTPStatus.OK, {
+                    "ok": True,
+                    "enabled": False,
+                    "sync_dir_exists": False,
+                    "revision": 0,
+                    "updated_at": None,
+                    "wallpaper": None,
+                    "vscode": {"settings": None, "keybindings": None, "snippets": [], "extensions_list": None, "vsix": []},
+                })
+                return
+            refresh = (query.get("refresh") or ["0"])[0].lower() in ("1", "true", "yes")
+            manifest = self.sync_watcher.refresh(broadcast=True) if refresh else self.sync_watcher.get_manifest()
+            self._send_json(HTTPStatus.OK, {"ok": True, **manifest})
+            return
+
+        if path.startswith("/api/sync/file/"):
+            rel_raw = urllib.parse.unquote(path[len("/api/sync/file/"):])
+            self._handle_sync_file_download(rel_raw)
             return
 
         self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Not found"})
@@ -2068,8 +2709,44 @@ class RelayRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.OK, {"ok": True, **result})
                 return
 
+            # Desktop Sync upload: /api/sync/upload (multipart or JSON)
+            if path == "/api/sync/upload":
+                if self.sync_watcher is None:
+                    self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": "Desktop sync is disabled."})
+                    return
+                ctype = (self.headers.get("Content-Type") or "").strip()
+                if ctype.lower().startswith("multipart/form-data"):
+                    raw = self._read_body_bytes(SYNC_BINARY_MAX_BYTES + 1024 * 1024)
+                    fields, uploaded = parse_multipart_form(ctype, raw)
+                    rel_path = str(fields.get("path") or "").strip()
+                    if uploaded is None:
+                        raise ValueError("Missing uploaded file.")
+                    result = self.sync_watcher.save_upload(rel_path, uploaded["data"])
+                    self._send_json(HTTPStatus.OK, {"ok": True, **result})
+                    return
+                max_json = int(SYNC_BINARY_MAX_BYTES * 1.4) + 512 * 1024
+                body = self._read_json_body(max_bytes=max_json)
+                rel_path = str(body.get("path") or "").strip()
+                b64_data = body.get("data_base64")
+                if b64_data is not None:
+                    raw_b64 = str(b64_data).strip()
+                    try:
+                        data_bytes = base64.b64decode(raw_b64, validate=True)
+                    except (binascii.Error, ValueError) as e:
+                        raise ValueError("Invalid base64 data.") from e
+                elif "content" in body:
+                    data_bytes = str(body.get("content") or "").encode("utf-8")
+                else:
+                    raise ValueError("Provide 'content' or 'data_base64'.")
+                result = self.sync_watcher.save_upload(rel_path, data_bytes)
+                self._send_json(HTTPStatus.OK, {"ok": True, **result})
+                return
+
         except PayloadTooLargeError as e:
             self._send_json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"ok": False, "error": str(e)})
+            return
+        except PermissionError as e:
+            self._send_json(HTTPStatus.FORBIDDEN, {"ok": False, "error": str(e)})
             return
         except KeyError as e:
             self._send_json(HTTPStatus.NOT_FOUND, {"ok": False, "error": str(e).strip("'")})
@@ -2224,6 +2901,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=float(os.environ.get("RELAY_PROBE_INTERVAL", str(DEFAULT_PROBE_INTERVAL_SECONDS))),
         help=f"Cached reachability probe interval in seconds (default: {DEFAULT_PROBE_INTERVAL_SECONDS}).",
     )
+    parser.add_argument(
+        "--sync-dir",
+        default=os.environ.get("RELAY_SYNC_DIR", str(DEFAULT_SYNC_DIR)),
+        help=f"Directory for Desktop Sync wallpaper & VS Code files (default: {DEFAULT_SYNC_DIR}; pass '' to disable).",
+    )
+    parser.add_argument(
+        "--sync-poll-seconds",
+        type=float,
+        default=float(os.environ.get("RELAY_SYNC_POLL_SECONDS", str(DEFAULT_SYNC_POLL_SECONDS))),
+        help=f"Desktop Sync stat-only poll interval in seconds (default: {DEFAULT_SYNC_POLL_SECONDS}).",
+    )
     return parser.parse_args(argv)
 
 
@@ -2238,6 +2926,8 @@ def create_server(
     ytdlp_url: str = DEFAULT_YTDLP_URL,
     ytdlp_token: str = "",
     probe_interval: float = DEFAULT_PROBE_INTERVAL_SECONDS,
+    sync_dir: Path | None = DEFAULT_SYNC_DIR,
+    sync_poll_seconds: float = DEFAULT_SYNC_POLL_SECONDS,
     enable_background_threads: bool = True,
 ) -> RelayHTTPServer:
     store = RelayStore(
@@ -2250,11 +2940,24 @@ def create_server(
         probe_interval=probe_interval,
         enable_background_threads=enable_background_threads,
     )
-    return RelayHTTPServer((host, port), RelayRequestHandler, store, auth_token=auth_token)
+    sync_watcher = DesktopSyncWatcher(
+        sync_dir=sync_dir,
+        poll_seconds=sync_poll_seconds,
+        publish_fn=store.publish,
+        enable_thread=enable_background_threads,
+    )
+    return RelayHTTPServer(
+        (host, port),
+        RelayRequestHandler,
+        store,
+        auth_token=auth_token,
+        sync_watcher=sync_watcher,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    sync_dir_arg = (args.sync_dir or "").strip()
     server = create_server(
         host=args.host,
         port=args.port,
@@ -2266,6 +2969,8 @@ def main(argv: list[str] | None = None) -> int:
         ytdlp_url=args.ytdlp_url,
         ytdlp_token=args.ytdlp_token,
         probe_interval=args.probe_interval,
+        sync_dir=Path(sync_dir_arg) if sync_dir_arg else None,
+        sync_poll_seconds=args.sync_poll_seconds,
     )
 
     def _shutdown_handler(signum: int, _frame: Any) -> None:
@@ -2282,6 +2987,8 @@ def main(argv: list[str] | None = None) -> int:
         for ip in get_lan_addresses():
             print(f"  Network:  http://{ip}:{actual_port}", flush=True)
     print(f"  Data dir: {server.store.data_dir}", flush=True)
+    if sync_dir_arg:
+        print(f"  Sync dir: {sync_dir_arg} (poll {args.sync_poll_seconds:g}s)", flush=True)
     if args.ytdlp_url:
         print(f"  YT-DLP:   {args.ytdlp_url}", flush=True)
     if args.token:

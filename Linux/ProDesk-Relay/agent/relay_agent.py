@@ -45,10 +45,15 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Callable
 
-VERSION = "1.0.0"
+VERSION = "1.2.0"
 DEFAULT_SERVER_URL = "http://192.168.2.66:8083"
 SHARED_DEVICE_NAME = "Any / Shared"
 MAX_NOTIFIED_IDS = 500
+DEFAULT_VSCODE_IGNORED_SETTINGS: list[str] = [
+    "terminal.integrated.defaultProfile.linux",
+    "terminal.integrated.defaultProfile.osx",
+    "python.defaultInterpreterPath",
+]
 YOUTUBE_HOSTS = frozenset({
     "youtube.com",
     "www.youtube.com",
@@ -85,6 +90,29 @@ def default_state_path() -> Path:
     return Path.home() / ".local" / "state" / "prodesk-relay-agent" / "state.json"
 
 
+def default_sync_state_path() -> Path:
+    system = platform.system()
+    if system == "Windows":
+        base = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
+        return base / "ProDeskRelay" / "sync_state.json"
+    if system == "Darwin":
+        return Path.home() / "Library" / "Application Support" / "ProDeskRelay" / "sync_state.json"
+    xdg = os.environ.get("XDG_DATA_HOME")
+    if xdg:
+        return Path(xdg) / "prodesk-relay-agent" / "sync_state.json"
+    return Path.home() / ".local" / "share" / "prodesk-relay-agent" / "sync_state.json"
+
+
+def default_wallpaper_dir() -> str:
+    system = platform.system()
+    if system == "Darwin":
+        return str(Path.home() / "Library" / "Application Support" / "ProDeskRelay" / "wallpaper")
+    if system == "Windows":
+        base = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
+        return str(base / "ProDeskRelay" / "wallpaper")
+    return str(Path.home() / ".local" / "share" / "prodesk-relay-agent" / "wallpaper")
+
+
 def default_download_dir() -> str:
     return str(Path.home() / "Downloads" / "ProDeskRelay")
 
@@ -112,6 +140,17 @@ class AgentConfig:
     vibewatch_db_path: str = "~/.local/share/vibewatch/activity.db"
     vibewatch_categories_path: str = "~/.config/vibewatch/categories.json"
     macos_poll_state_path: str = "~/Library/Application Support/ProDeskRelay/macos_poll.json"
+    desktop_sync_enabled: bool = False
+    sync_wallpaper: bool = True
+    sync_vscode_settings: bool = True
+    sync_vscode_keybindings: bool = True
+    sync_vscode_snippets: bool = True
+    sync_vscode_extensions: bool = True
+    sync_vscode_vsix: bool = True
+    vscode_uninstall_removed: bool = False
+    vscode_ignored_settings: list[str] = field(default_factory=lambda: list(DEFAULT_VSCODE_IGNORED_SETTINGS))
+    vscode_bin: str = "auto"
+    wallpaper_dir: str = field(default_factory=default_wallpaper_dir)
 
     def normalized(self) -> "AgentConfig":
         url = (self.server_url or DEFAULT_SERVER_URL).strip().rstrip("/")
@@ -139,6 +178,20 @@ class AgentConfig:
         self.vibewatch_db_path = (self.vibewatch_db_path or "~/.local/share/vibewatch/activity.db").strip()
         self.vibewatch_categories_path = (self.vibewatch_categories_path or "~/.config/vibewatch/categories.json").strip()
         self.macos_poll_state_path = (self.macos_poll_state_path or "~/Library/Application Support/ProDeskRelay/macos_poll.json").strip()
+        self.desktop_sync_enabled = bool(self.desktop_sync_enabled)
+        self.sync_wallpaper = bool(self.sync_wallpaper)
+        self.sync_vscode_settings = bool(self.sync_vscode_settings)
+        self.sync_vscode_keybindings = bool(self.sync_vscode_keybindings)
+        self.sync_vscode_snippets = bool(self.sync_vscode_snippets)
+        self.sync_vscode_extensions = bool(self.sync_vscode_extensions)
+        self.sync_vscode_vsix = bool(self.sync_vscode_vsix)
+        self.vscode_uninstall_removed = bool(self.vscode_uninstall_removed)
+        if isinstance(self.vscode_ignored_settings, list):
+            self.vscode_ignored_settings = [str(k).strip() for k in self.vscode_ignored_settings if str(k).strip()]
+        else:
+            self.vscode_ignored_settings = list(DEFAULT_VSCODE_IGNORED_SETTINGS)
+        self.vscode_bin = (self.vscode_bin or "auto").strip()
+        self.wallpaper_dir = str(Path(self.wallpaper_dir or default_wallpaper_dir()).expanduser())
         return self
 
 
@@ -738,6 +791,47 @@ class RelayClient:
     def post_screentime(self, payload: dict[str, Any]) -> dict[str, Any]:
         return self._request_json("POST", "/api/screentime", payload)
 
+    def get_sync_manifest(self) -> dict[str, Any]:
+        return self._request_json("GET", "/api/sync/manifest")
+
+    def download_sync_file(self, rel_path: str) -> bytes:
+        encoded = "/".join(urllib.parse.quote(p) for p in rel_path.lstrip("/").split("/"))
+        url = f"{self.server_url}/api/sync/file/{encoded}"
+        req = urllib.request.Request(url, headers=self._headers(), method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=max(30.0, self.timeout)) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as e:
+            raw = e.read().decode("utf-8", errors="replace")
+            try:
+                msg = json.loads(raw).get("error") or raw
+            except Exception:
+                msg = raw or str(e)
+            raise RuntimeError(f"HTTP {e.code}: {msg}") from e
+
+    def upload_sync_file(self, rel_path: str, data: bytes, content_type: str | None = None) -> dict[str, Any]:
+        fname = Path(rel_path).name
+        ctype = content_type or mimetypes.guess_type(fname)[0] or "application/octet-stream"
+        body, hdr_ctype = build_multipart_body({"path": rel_path}, "file", fname, data, ctype)
+        url = f"{self.server_url}/api/sync/upload"
+        req = urllib.request.Request(
+            url,
+            data=body,
+            headers=self._headers({"Content-Type": hdr_ctype, "Content-Length": str(len(body))}),
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=max(60.0, self.timeout)) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+                return json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as e:
+            raw = e.read().decode("utf-8", errors="replace")
+            try:
+                msg = json.loads(raw).get("error") or raw
+            except Exception:
+                msg = raw or str(e)
+            raise RuntimeError(f"HTTP {e.code}: {msg}") from e
+
     def open_sse(self, timeout: float = 45.0) -> Any:
         url = f"{self.server_url}/api/events"
         req = urllib.request.Request(url, headers=self._headers({"Accept": "text/event-stream"}))
@@ -750,17 +844,120 @@ class RelayClient:
 APPLE_COCOA_EPOCH_OFFSET = 978307200.0
 DEFAULT_CATEGORY_COLOR = "#6C7086"
 
-# Matches Linux/VibeWatch/vibewatch_core.py FRIENDLY_APP_ALIASES
+# Comprehensive friendly display names (also augmented dynamically from Steam appmanifests & .desktop files)
 VIBEWATCH_FRIENDLY_ALIASES: dict[str, str] = {
+    # Steam games & Proton launchers
     "aces": "War Thunder",
+    "dagor": "War Thunder",
     "steam_app_236390": "War Thunder",
-    "steam_app_1172620": "Sea of Thieves",
+    "steam_app_225540": "Just Cause 3",
     "steam_app_517630": "Just Cause 4",
     "steam_app_621830": "WRC 7",
-    "steam_app_2357570": "Overwatch",
+    "steam_app_1172620": "Sea of Thieves",
+    "steam_app_1222680": "Need for Speed Heat",
     "steam_app_1273400": "ConSim",
+    "steam_app_2060160": "The Farmer Was Replaced",
+    "steam_app_227300": "Euro Truck Simulator 2",
+    "steam_app_2357570": "Overwatch",
+    "steam_app_284160": "BeamNG.drive",
     "steam_app_3240220": "GTA V",
+    "steam_app_3606890": "Upload Labs",
+    "steam_app_0": "Steam Game",
+    "steam": "Steam",
+    "steamwebhelper": "Steam",
+    "heroic": "Heroic Games Launcher",
+    "===>>> beamngma": "BeamNG.drive",
+    "beamng.drive": "BeamNG.drive",
+    "upload labs": "Upload Labs",
+    "upload labs.x86": "Upload Labs",
+    "prismrun": "Prism Launcher",
+    "prismlauncher": "Prism Launcher",
+    "eaappofflineins": "EA App Installer",
+    "eaappinstaller.": "EA App Installer",
+    "eaappinstaller": "EA App Installer",
+    # Browsers & Communication
+    "zen": "Zen Browser",
+    "zen-bin": "Zen Browser",
+    "firefox": "Firefox",
+    "chrome": "Google Chrome",
+    "google-chrome": "Google Chrome",
+    "chromium": "Chromium",
+    "brave": "Brave",
+    "brave-browser": "Brave",
+    "whatsie": "Whatsie",
+    "thunderbird": "Thunderbird",
+    "discord": "Discord",
+    # Coding & Terminals
+    "antigravity": "Antigravity",
+    "agy": "Antigravity",
+    "code": "VS Code",
+    "cursor": "Cursor",
+    "konsole": "Konsole",
+    "ghostty": "Ghostty",
+    "kitty": "Kitty",
+    "alacritty": "Alacritty",
+    "github-desktop": "GitHub Desktop",
+    "tigerjython-core-tigerjython": "TigerJython",
+    # Productivity & Utilities
+    "obsidian": "Obsidian",
+    "wordcraft": "WordCraft",
+    "virtualbox": "VirtualBox",
+    "virtualboxvm": "VirtualBox",
+    "virtualbox machine": "VirtualBox",
+    "virtualbox manager": "VirtualBox",
+    "scrcpy": "scrcpy",
+    "remmina": "Remmina",
+    "dolphin": "Dolphin",
+    "okular": "Okular",
+    "gwenview": "Gwenview",
+    "spectacle": "Spectacle",
+    "koko": "Koko",
+    "kfind": "KFind",
+    "kdeconnect-app": "KDE Connect",
+    "systemsettings": "System Settings",
+    "plasma-systemmo": "System Monitor",
+    "plasma-systemmonitor": "System Monitor",
+    "plasmashell": "KDE Plasma",
+    "krunner": "KRunner",
+    "albert": "Albert",
+    "ksystemlog": "KSystemLog",
+    "xdg-desktop-por": "Desktop Portal",
+    "polkit-kde-auth": "PolicyKit Prompt",
+    "gcr-prompter": "Password Prompt",
+    "ksecretd": "KDE Wallet",
+    "kiod6": "KDE IO Daemon",
+    "composer@2.1-se": "Waydroid",
+    "waydroid": "Waydroid",
+    "emulator": "Android Emulator",
+    "minimal-music-player": "Minimal Music Player",
+    "vibemail": "VibeMail",
+    "vibewatch": "VibeWatch",
+    "viberoutines": "VibeRoutines",
+    "vibe-store": "VibeStore",
+    "vibe-rally-sync": "Rally Sync",
+    "omnicalc": "OmniCalc",
+    "megapad": "MegaPad",
+    "ephemeral_pad": "Scratchpad",
+    "prodesk-relay": "ProDesk Relay",
+    "python": "Python",
+    "python3": "Python",
+    "ksplashqml": "KDE Splash",
+    "vc_redist.x64.e": "Visual C++ Redistributable",
+    "vc_redist.x86.e": "Visual C++ Redistributable",
+    "deckcraft": "DeckCraft",
+    "emoji-selector": "Emoji Selector",
 }
+
+FALLBACK_CATEGORY_MAP: list[tuple[str, str, re.Pattern[str]]] = [
+    ("Gaming", "#D08770", re.compile(r"wrc 7|just cause|need for speed|farmer was replaced|upload labs|euro truck|overwatch|sea of thieves|beamng|war thunder|gta v|minecraft|prism launcher|consim|steam|ea app|heroic|gaming|chess\.com", re.IGNORECASE)),
+    ("Coding", "#88C0D0", re.compile(r"antigravity|vs code|github desktop|tigerjython|cursor|pycharm|android studio|qtcreator|nvim|\bpython\b", re.IGNORECASE)),
+    ("Browsing", "#826cb6", re.compile(r"zen browser|firefox|google chrome|chromium|brave|safari", re.IGNORECASE)),
+    ("Terminal", "#98C379", re.compile(r"konsole|ghostty|kitty|alacritty|terminal|iterm|deskterm", re.IGNORECASE)),
+    ("Social", "#B48EAD", re.compile(r"whatsie|whatsapp|tiktok|snapchat|instagram|discord|thunderbird|gmail|signal|telegram", re.IGNORECASE)),
+    ("Media", "#EBCB8B", re.compile(r"vlc|mpv|elisa|spotify|youtube|minimal music player|yt-downloader|gallery|photos|camera|gwenview|koko|spectacle|tachiyomi", re.IGNORECASE)),
+    ("Productivity", "#81A1C1", re.compile(r"obsidian|wordcraft|deckcraft|virtualbox|okular|deepl|noteshelf|calendar|reminder|duolingo|calculator|omnicalc|fx-991|vibehabits|scratchpad|megapad|vibenote|libreoffice", re.IGNORECASE)),
+    ("System", "#6C7086", re.compile(r"dolphin|system settings|system monitor|kde plasma|kde splash|krunner|kfind|emoji selector|visual c\+\+|albert|ksystemlog|desktop portal|policykit|password prompt|kde wallet|kde io|kde connect|scrcpy|remmina|waydroid|emulator|vibestore|viberoutines|vibewatch|rally sync|prodesk relay|files|settings|security", re.IGNORECASE)),
+]
 
 DEFAULT_VIBEWATCH_CATEGORIES: list[tuple[str, str, re.Pattern[str]]] = [
     ("Coding", "#88C0D0", re.compile(r"code|antigravity|agy|cursor|nvim|lazygit|pycharm|android-studio|qtcreator", re.IGNORECASE)),
@@ -772,6 +969,113 @@ DEFAULT_VIBEWATCH_CATEGORIES: list[tuple[str, str, re.Pattern[str]]] = [
 ]
 
 _macos_fda_warned = False
+_discovered_steam_cache: dict[str, str] | None = None
+_discovered_desktop_cache: dict[str, str] | None = None
+
+
+def discover_steam_app_names() -> dict[str, str]:
+    """Scan installed Steam library folders for appmanifest_*.acf to map steam_app_<id> -> game title."""
+    global _discovered_steam_cache
+    if _discovered_steam_cache is not None:
+        return _discovered_steam_cache
+    mapping: dict[str, str] = {}
+    roots: list[Path] = [
+        Path.home() / ".local" / "share" / "Steam" / "steamapps",
+        Path.home() / ".steam" / "steam" / "steamapps",
+        Path("/mnt/512GB/SteamLibrary/steamapps"),
+    ]
+    for vdf in (
+        Path.home() / ".local" / "share" / "Steam" / "steamapps" / "libraryfolders.vdf",
+        Path.home() / ".steam" / "steam" / "steamapps" / "libraryfolders.vdf",
+    ):
+        if vdf.is_file():
+            try:
+                for m in re.findall(r'"path"\s+"([^"]+)"', vdf.read_text(encoding="utf-8", errors="ignore")):
+                    roots.append(Path(m) / "steamapps")
+            except OSError:
+                pass
+    seen_dirs: set[Path] = set()
+    for root in roots:
+        if not root.is_dir() or root in seen_dirs:
+            continue
+        seen_dirs.add(root)
+        for mf in root.glob("appmanifest_*.acf"):
+            try:
+                txt = mf.read_text(encoding="utf-8", errors="ignore")
+                aid = re.search(r'"appid"\s+"(\d+)"', txt)
+                nm = re.search(r'"name"\s+"([^"]+)"', txt)
+                if aid and nm:
+                    clean_name = nm.group(1).strip().rstrip("™®").replace("™", "").replace("®", "").strip()
+                    if clean_name:
+                        mapping[f"steam_app_{aid.group(1)}"] = clean_name
+            except OSError:
+                continue
+    _discovered_steam_cache = mapping
+    return mapping
+
+
+def discover_desktop_app_names() -> dict[str, str]:
+    """Scan Linux .desktop entries to resolve binary / StartupWMClass -> display Name."""
+    global _discovered_desktop_cache
+    if _discovered_desktop_cache is not None:
+        return _discovered_desktop_cache
+    mapping: dict[str, str] = {}
+    if platform.system() != "Linux":
+        _discovered_desktop_cache = mapping
+        return mapping
+    dirs = [
+        Path.home() / ".local" / "share" / "applications",
+        Path("/usr/share/applications"),
+        Path("/var/lib/flatpak/exports/share/applications"),
+        Path.home() / ".local" / "share" / "flatpak" / "exports" / "share" / "applications",
+    ]
+    for d in dirs:
+        if not d.is_dir():
+            continue
+        for df in d.glob("*.desktop"):
+            try:
+                txt = df.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            in_entry = False
+            name = ""
+            wm = ""
+            exec_bin = ""
+            for line in txt.splitlines():
+                s = line.strip()
+                if s.startswith("["):
+                    in_entry = (s == "[Desktop Entry]")
+                    continue
+                if not in_entry:
+                    continue
+                if s.startswith("Name=") and not name:
+                    name = s[5:].strip()
+                elif s.startswith("StartupWMClass=") and not wm:
+                    wm = s[15:].strip()
+                elif s.startswith("Exec=") and not exec_bin:
+                    raw_exec = s[5:].strip().split()
+                    if raw_exec:
+                        tok = raw_exec[0].strip('"').strip("'")
+                        if tok == "env" and len(raw_exec) > 1:
+                            for part in raw_exec[1:]:
+                                if "=" not in part and not part.startswith("-"):
+                                    tok = part
+                                    break
+                        exec_bin = Path(tok).name
+            if not name:
+                continue
+            if wm:
+                mapping.setdefault(wm.lower(), name)
+                if "." in wm:
+                    mapping.setdefault(wm.split(".")[-1].lower(), name)
+            if exec_bin and exec_bin.lower() not in {"python", "python3", "sh", "bash", "env", "flatpak"}:
+                mapping.setdefault(exec_bin.lower(), name)
+            stem = df.stem.lower()
+            mapping.setdefault(stem, name)
+            if "." in stem:
+                mapping.setdefault(stem.split(".")[-1], name)
+    _discovered_desktop_cache = mapping
+    return mapping
 
 
 def load_category_rules(categories_path: Path | None) -> list[tuple[str, str, re.Pattern[str]]]:
@@ -814,17 +1118,61 @@ def categorize_app(
 ) -> tuple[str, str]:
     hay = f"{app_id} {app_name}"
     for name, color, pat in rules:
+        if name.lower() == "uncategorized":
+            continue
+        if pat.search(hay):
+            return name, color
+    for name, color, pat in FALLBACK_CATEGORY_MAP:
         if pat.search(hay):
             return name, color
     return "Uncategorized", DEFAULT_CATEGORY_COLOR
 
 
 def normalize_vibewatch_app(app_binary: str, wm_class: str = "") -> tuple[str, str]:
-    """Normalize VibeWatch binary/wm_class into (app_id, friendly_app_name) without reading window_title."""
-    raw = (app_binary or "").strip() or (wm_class or "").strip() or "desktop"
-    app_id = raw
+    """Normalize VibeWatch binary/wm_class into canonical (app_id, friendly_app_name) without reading window_title."""
+    raw_bin = (app_binary or "").strip()
+    raw_wm = (wm_class or "").strip()
+    steam_map = discover_steam_app_names()
+    desktop_map = discover_desktop_app_names()
 
-    if not raw.lower().endswith(".exe") and not raw.startswith("steam_app_"):
+    # Check if binary OR wm_class references a Steam game ID first
+    for candidate in (raw_bin, raw_wm):
+        m = re.search(r"(steam_app_\d+)", candidate, re.IGNORECASE)
+        if m:
+            sid = m.group(1).lower()
+            name = VIBEWATCH_FRIENDLY_ALIASES.get(sid) or steam_map.get(sid)
+            if name:
+                return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or sid, name
+
+    # Unwrap generic interpreters/launchers using wm_class (e.g., python3 + minimal-music-player, java + PrismLauncher)
+    if raw_bin.lower() in {"python", "python3", "java", "composer@2.1-se", "wayland-app", ""} and raw_wm:
+        wm_low = raw_wm.lower()
+        if "minecraft" in wm_low:
+            return "minecraft", "Minecraft"
+        if wm_low.startswith("waydroid."):
+            return "waydroid", "Waydroid"
+        if "prism" in wm_low:
+            return "prism-launcher", "Prism Launcher"
+        if wm_low in VIBEWATCH_FRIENDLY_ALIASES:
+            nm = VIBEWATCH_FRIENDLY_ALIASES[wm_low]
+            return re.sub(r"[^a-z0-9]+", "-", nm.lower()).strip("-"), nm
+        if wm_low in desktop_map:
+            nm = desktop_map[wm_low]
+            return re.sub(r"[^a-z0-9]+", "-", nm.lower()).strip("-"), nm
+        tail = raw_wm.split(".")[-1].strip() if "." in raw_wm else raw_wm
+        if tail.lower() in VIBEWATCH_FRIENDLY_ALIASES:
+            nm = VIBEWATCH_FRIENDLY_ALIASES[tail.lower()]
+            return re.sub(r"[^a-z0-9]+", "-", nm.lower()).strip("-"), nm
+
+    raw = raw_bin or raw_wm or "desktop"
+    if raw.lower().startswith("minecraft"):
+        return "minecraft", "Minecraft"
+    if "war thunder" in raw.lower() or "war thunder" in raw_wm.lower():
+        return "war-thunder", "War Thunder"
+    if "beamng" in raw.lower() or "beamng" in raw_wm.lower():
+        return "beamng-drive", "BeamNG.drive"
+
+    if not raw.lower().endswith(".exe") and not raw.lower().startswith("steam_app_"):
         parts = raw.split(".")
         if len(parts) >= 3 or (
             len(parts) == 2 and parts[0].lower() in {"org", "com", "net", "io", "dev", "app", "de", "uk", "fr", "me"}
@@ -835,13 +1183,22 @@ def normalize_vibewatch_app(app_binary: str, wm_class: str = "") -> tuple[str, s
 
     lower = raw.lower()
     if lower in VIBEWATCH_FRIENDLY_ALIASES:
-        return app_id, VIBEWATCH_FRIENDLY_ALIASES[lower]
+        nm = VIBEWATCH_FRIENDLY_ALIASES[lower]
+        return re.sub(r"[^a-z0-9]+", "-", nm.lower()).strip("-") or lower, nm
     if lower.endswith(".exe"):
         stem = raw[:-4]
-        return app_id, VIBEWATCH_FRIENDLY_ALIASES.get(stem.lower(), stem)
-    if lower in {"aces", "dagor"} or "war thunder" in lower:
-        return app_id, "War Thunder"
-    return app_id, raw
+        nm = VIBEWATCH_FRIENDLY_ALIASES.get(stem.lower(), stem)
+        return re.sub(r"[^a-z0-9]+", "-", nm.lower()).strip("-") or lower, nm
+    if lower in steam_map:
+        nm = steam_map[lower]
+        return re.sub(r"[^a-z0-9]+", "-", nm.lower()).strip("-") or lower, nm
+    if lower in desktop_map:
+        nm = desktop_map[lower]
+        return re.sub(r"[^a-z0-9]+", "-", nm.lower()).strip("-") or lower, nm
+    if raw_wm and raw_wm.lower() in desktop_map:
+        nm = desktop_map[raw_wm.lower()]
+        return re.sub(r"[^a-z0-9]+", "-", nm.lower()).strip("-") or lower, nm
+    return lower, raw
 
 
 def _local_midnight_ts(d: date) -> float:
@@ -1291,6 +1648,550 @@ def iter_sse_events(stream: Any) -> Any:
 
 
 # ---------------------------------------------------------------------------
+# Desktop Sync Engine (Server-authoritative Wallpaper & VS Code Sync)
+# ---------------------------------------------------------------------------
+class SyncStateTracker:
+    """Persist applied SHA-256 digests so unchanged files are never re-downloaded or re-applied."""
+
+    def __init__(self, path: Path | None = None) -> None:
+        self.path = (path or default_sync_state_path()).expanduser()
+        self._lock = threading.Lock()
+        self.applied: dict[str, str] = {}
+        self._load()
+
+    def _load(self) -> None:
+        if not self.path.is_file():
+            return
+        try:
+            raw = json.loads(self.path.read_text(encoding="utf-8"))
+            if isinstance(raw, dict) and isinstance(raw.get("applied"), dict):
+                self.applied = {str(k): str(v) for k, v in raw["applied"].items()}
+        except (OSError, ValueError):
+            self.applied = {}
+
+    def get(self, key: str) -> str:
+        with self._lock:
+            return self.applied.get(key, "")
+
+    def set(self, key: str, sha256: str) -> None:
+        with self._lock:
+            self.applied[key] = sha256
+            self._save_locked()
+
+    def set_many(self, updates: dict[str, str]) -> None:
+        if not updates:
+            return
+        with self._lock:
+            self.applied.update(updates)
+            self._save_locked()
+
+    def _save_locked(self) -> None:
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.path.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps({"applied": self.applied}, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            tmp.replace(self.path)
+        except OSError:
+            pass
+
+
+def strip_jsonc_comments(text: str) -> str:
+    """Strip // and /* */ comments and trailing commas from JSONC without corrupting strings."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    in_str = False
+    escaped = False
+    while i < n:
+        ch = text[i]
+        if in_str:
+            out.append(ch)
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            i += 2
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            i += 2
+            while i + 1 < n and not (text[i] == "*" and text[i + 1] == "/"):
+                i += 1
+            i += 2
+            continue
+        out.append(ch)
+        i += 1
+    cleaned = "".join(out)
+    # Remove trailing commas before } or ] outside strings
+    res: list[str] = []
+    i = 0
+    m = len(cleaned)
+    in_str = False
+    escaped = False
+    while i < m:
+        ch = cleaned[i]
+        if in_str:
+            res.append(ch)
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            res.append(ch)
+            i += 1
+            continue
+        if ch == ",":
+            j = i + 1
+            while j < m and cleaned[j] in " \t\r\n":
+                j += 1
+            if j < m and cleaned[j] in "}]":
+                i += 1
+                continue
+        res.append(ch)
+        i += 1
+    return "".join(res)
+
+
+def parse_jsonc_object(text: str) -> dict[str, Any]:
+    raw = text.strip()
+    if not raw:
+        return {}
+    data = json.loads(strip_jsonc_comments(raw))
+    if not isinstance(data, dict):
+        raise ValueError("VS Code settings.json must be a JSON object.")
+    return data
+
+
+def merge_vscode_settings(local_text: str | None, remote_text: str, ignored_keys: list[str]) -> str:
+    """Merge server settings while preserving local values for `ignored_keys`."""
+    ignored_set = {k.strip() for k in (ignored_keys or []) if k and k.strip()}
+    remote_obj = parse_jsonc_object(remote_text)
+    if not ignored_set:
+        return remote_text
+
+    local_obj: dict[str, Any] = {}
+    if local_text and local_text.strip():
+        try:
+            local_obj = parse_jsonc_object(local_text)
+        except Exception:
+            local_obj = {}
+
+    has_ignored_in_either = any(k in remote_obj or k in local_obj for k in ignored_set)
+    if not has_ignored_in_either:
+        return remote_text
+
+    merged: dict[str, Any] = {}
+    for k, v in remote_obj.items():
+        if k in ignored_set:
+            continue
+        merged[k] = v
+    for k in ignored_set:
+        if k in local_obj:
+            merged[k] = local_obj[k]
+    return json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
+
+
+def strip_ignored_settings(local_text: str, ignored_keys: list[str]) -> str:
+    """Strip machine-specific keys before uploading settings.json via seed-vscode."""
+    ignored_set = {k.strip() for k in (ignored_keys or []) if k and k.strip()}
+    obj = parse_jsonc_object(local_text)
+    filtered = {k: v for k, v in obj.items() if k not in ignored_set}
+    return json.dumps(filtered, indent=2, ensure_ascii=False) + "\n"
+
+
+def parse_extensions_list(text: str) -> list[str]:
+    seen: set[str] = set()
+    out: list[str] = []
+    for line in (text or "").splitlines():
+        stripped = line.split("#", 1)[0].strip()
+        if not stripped:
+            continue
+        low = stripped.lower()
+        if low in seen:
+            continue
+        seen.add(low)
+        out.append(stripped)
+    return out
+
+
+def write_file_atomic_with_backup(dest: Path, data: bytes, *, backup_once: bool = True) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.is_file():
+        bak = dest.with_name(dest.name + ".bak")
+        if not backup_once or not bak.exists():
+            try:
+                shutil.copy2(dest, bak)
+            except OSError:
+                pass
+    tmp = dest.with_name(f".{dest.name}.{secrets.token_hex(4)}.tmp")
+    try:
+        tmp.write_bytes(data)
+        os.replace(tmp, dest)
+    except Exception:
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+
+
+def detect_vscode_user_dir() -> Path:
+    system = platform.system()
+    if system == "Darwin":
+        return Path.home() / "Library" / "Application Support" / "Code" / "User"
+    if system == "Windows":
+        base = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
+        return base / "Code" / "User"
+    xdg = os.environ.get("XDG_CONFIG_HOME")
+    if xdg:
+        return Path(xdg) / "Code" / "User"
+    return Path.home() / ".config" / "Code" / "User"
+
+
+def detect_vscode_bin(configured: str = "auto") -> str | None:
+    val = (configured or "auto").strip()
+    if val and val.lower() != "auto":
+        found = shutil.which(val)
+        return found or (val if Path(val).is_file() else None)
+    found = shutil.which("code")
+    if found:
+        return found
+    if platform.system() == "Darwin":
+        mac_bin = Path("/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code")
+        if mac_bin.is_file():
+            return str(mac_bin)
+    return None
+
+
+def apply_wallpaper(
+    abs_path: Path,
+    *,
+    system_name: str | None = None,
+    runner: Callable[..., Any] = subprocess.run,
+    which_fn: Callable[[str], str | None] = shutil.which,
+) -> tuple[bool, str]:
+    sys_name = system_name or platform.system()
+    path_str = str(abs_path.resolve())
+    if sys_name == "Linux":
+        tool = which_fn("plasma-apply-wallpaperimage")
+        if not tool:
+            return False, "plasma-apply-wallpaperimage not found on PATH"
+        res = runner([tool, path_str], check=False, capture_output=True, text=True, timeout=15)
+        if res.returncode != 0:
+            err = (res.stderr or res.stdout or "").strip()
+            return False, f"plasma-apply-wallpaperimage failed: {err or res.returncode}"
+        return True, f"applied via plasma-apply-wallpaperimage"
+    if sys_name == "Darwin":
+        escaped = path_str.replace("\\", "\\\\").replace('"', '\\"')
+        script = f'tell application "System Events" to tell every desktop to set picture to POSIX file "{escaped}"'
+        res = runner(["osascript", "-e", script], check=False, capture_output=True, text=True, timeout=15)
+        if res.returncode != 0:
+            err = (res.stderr or res.stdout or "").strip()
+            return False, f"osascript wallpaper failed: {err or res.returncode}"
+        return True, "applied via osascript"
+    return False, f"unsupported OS for wallpaper apply: {sys_name}"
+
+
+def sync_desktop_once(
+    cfg: AgentConfig,
+    client: RelayClient,
+    *,
+    state_tracker: SyncStateTracker | None = None,
+    vscode_user_dir: Path | None = None,
+    vsix_cache_dir: Path | None = None,
+    vscode_bin_override: str | None = None,
+    dry_run: bool = False,
+    runner: Callable[..., Any] = subprocess.run,
+    which_fn: Callable[[str], str | None] = shutil.which,
+    system_name: str | None = None,
+) -> dict[str, Any]:
+    """Compare server sync manifest against local applied hashes and apply only changes."""
+    tracker = state_tracker or SyncStateTracker()
+    user_dir = (vscode_user_dir or detect_vscode_user_dir()).expanduser()
+    wall_dir = Path(cfg.wallpaper_dir or default_wallpaper_dir()).expanduser()
+    cache_dir = (vsix_cache_dir or (default_sync_state_path().parent / "vsix-cache")).expanduser()
+
+    manifest = client.get_sync_manifest()
+    applied: list[str] = []
+    skipped: list[str] = []
+    errors: list[str] = []
+    state_updates: dict[str, str] = {}
+
+    if not manifest.get("enabled", True):
+        return {
+            "revision": manifest.get("revision", 0),
+            "applied": applied,
+            "skipped": ["desktop sync disabled on server"],
+            "errors": errors,
+        }
+
+    # 1. Wallpaper
+    wall = manifest.get("wallpaper")
+    if cfg.sync_wallpaper and isinstance(wall, dict) and wall.get("path") and wall.get("sha256"):
+        rel = str(wall["path"])
+        sha = str(wall["sha256"])
+        if tracker.get("wallpaper") == sha:
+            skipped.append(rel)
+        elif dry_run:
+            applied.append(f"would apply wallpaper ({Path(rel).name})")
+        else:
+            try:
+                data = client.download_sync_file(rel)
+                dest = wall_dir / Path(rel).name
+                wall_dir.mkdir(parents=True, exist_ok=True)
+                tmp = dest.with_name(f".{dest.name}.{secrets.token_hex(4)}.tmp")
+                tmp.write_bytes(data)
+                os.replace(tmp, dest)
+                ok, msg = apply_wallpaper(dest, system_name=system_name, runner=runner, which_fn=which_fn)
+                if ok:
+                    applied.append("wallpaper")
+                    state_updates["wallpaper"] = sha
+                else:
+                    errors.append(f"wallpaper: {msg}")
+            except Exception as e:
+                errors.append(f"wallpaper: {e}")
+
+    vs = manifest.get("vscode") or {}
+
+    # 2. VS Code settings.json
+    settings_ent = vs.get("settings")
+    if cfg.sync_vscode_settings and isinstance(settings_ent, dict) and settings_ent.get("path") and settings_ent.get("sha256"):
+        rel = str(settings_ent["path"])
+        sha = str(settings_ent["sha256"])
+        if tracker.get(rel) == sha:
+            skipped.append(rel)
+        elif dry_run:
+            applied.append("would update settings.json")
+        else:
+            try:
+                remote_text = client.download_sync_file(rel).decode("utf-8")
+                dest = user_dir / "settings.json"
+                local_text = dest.read_text(encoding="utf-8") if dest.is_file() else None
+                merged = merge_vscode_settings(local_text, remote_text, cfg.vscode_ignored_settings)
+                write_file_atomic_with_backup(dest, merged.encode("utf-8"))
+                applied.append("settings.json")
+                state_updates[rel] = sha
+            except Exception as e:
+                errors.append(f"settings.json: {e}")
+
+    # 3. VS Code keybindings.json
+    kb_ent = vs.get("keybindings")
+    if cfg.sync_vscode_keybindings and isinstance(kb_ent, dict) and kb_ent.get("path") and kb_ent.get("sha256"):
+        rel = str(kb_ent["path"])
+        sha = str(kb_ent["sha256"])
+        if tracker.get(rel) == sha:
+            skipped.append(rel)
+        elif dry_run:
+            applied.append("would update keybindings.json")
+        else:
+            try:
+                data = client.download_sync_file(rel)
+                parse_jsonc_object(data.decode("utf-8")) if data.strip().startswith(b"{") else json.loads(strip_jsonc_comments(data.decode("utf-8")))
+                write_file_atomic_with_backup(user_dir / "keybindings.json", data)
+                applied.append("keybindings.json")
+                state_updates[rel] = sha
+            except Exception as e:
+                errors.append(f"keybindings.json: {e}")
+
+    # 4. VS Code snippets/
+    if cfg.sync_vscode_snippets:
+        for snip in list(vs.get("snippets") or []):
+            if not isinstance(snip, dict) or not snip.get("path") or not snip.get("sha256"):
+                continue
+            rel = str(snip["path"])
+            sha = str(snip["sha256"])
+            fname = Path(rel).name
+            if tracker.get(rel) == sha:
+                skipped.append(rel)
+            elif dry_run:
+                applied.append(f"would update snippet {fname}")
+            else:
+                try:
+                    data = client.download_sync_file(rel)
+                    write_file_atomic_with_backup(user_dir / "snippets" / fname, data)
+                    applied.append(f"snippet {fname}")
+                    state_updates[rel] = sha
+                except Exception as e:
+                    errors.append(f"snippet {fname}: {e}")
+
+    # Locate `code` CLI only if needed for extensions or VSIX
+    need_code = (
+        (cfg.sync_vscode_extensions and isinstance(vs.get("extensions_list"), dict))
+        or (cfg.sync_vscode_vsix and bool(vs.get("vsix")))
+    )
+    code_bin: str | None = None
+    if need_code:
+        code_bin = vscode_bin_override if vscode_bin_override is not None else detect_vscode_bin(cfg.vscode_bin)
+
+    # 5. VS Code Marketplace extensions
+    ext_ent = vs.get("extensions_list")
+    if cfg.sync_vscode_extensions and isinstance(ext_ent, dict) and ext_ent.get("path") and ext_ent.get("sha256"):
+        rel = str(ext_ent["path"])
+        sha = str(ext_ent["sha256"])
+        if tracker.get(rel) == sha:
+            skipped.append(rel)
+        elif not code_bin:
+            errors.append("extensions.txt: VS Code `code` CLI not found")
+        else:
+            try:
+                text = client.download_sync_file(rel).decode("utf-8")
+                desired = parse_extensions_list(text)
+                desired_low = {e.lower(): e for e in desired}
+                ls_res = runner([code_bin, "--list-extensions"], check=False, capture_output=True, text=True, timeout=30)
+                if ls_res.returncode != 0:
+                    raise RuntimeError((ls_res.stderr or ls_res.stdout or "list-extensions failed").strip())
+                installed = parse_extensions_list(ls_res.stdout or "")
+                installed_low = {e.lower(): e for e in installed}
+
+                to_install = [orig for low, orig in desired_low.items() if low not in installed_low]
+                to_uninstall = (
+                    [orig for low, orig in installed_low.items() if low not in desired_low]
+                    if cfg.vscode_uninstall_removed
+                    else []
+                )
+
+                if dry_run:
+                    if to_install:
+                        applied.append(f"would install {len(to_install)} extension(s): {', '.join(to_install)}")
+                    if to_uninstall:
+                        applied.append(f"would uninstall {len(to_uninstall)} extension(s): {', '.join(to_uninstall)}")
+                    if not to_install and not to_uninstall:
+                        skipped.append(rel)
+                else:
+                    ext_errors = 0
+                    for ext_id in to_install:
+                        r = runner([code_bin, "--install-extension", ext_id], check=False, capture_output=True, text=True, timeout=180)
+                        if r.returncode != 0:
+                            ext_errors += 1
+                            errors.append(f"install {ext_id}: {(r.stderr or r.stdout or r.returncode).strip() if isinstance(r.stderr or r.stdout, str) else r.returncode}")
+                    for ext_id in to_uninstall:
+                        r = runner([code_bin, "--uninstall-extension", ext_id], check=False, capture_output=True, text=True, timeout=60)
+                        if r.returncode != 0:
+                            ext_errors += 1
+                            errors.append(f"uninstall {ext_id}: {(r.stderr or r.stdout or r.returncode).strip() if isinstance(r.stderr or r.stdout, str) else r.returncode}")
+                    if to_install:
+                        applied.append(f"{len(to_install)} extension{'s' if len(to_install) != 1 else ''}")
+                    if to_uninstall:
+                        applied.append(f"removed {len(to_uninstall)} extension{'s' if len(to_uninstall) != 1 else ''}")
+                    if ext_errors == 0:
+                        state_updates[rel] = sha
+            except Exception as e:
+                errors.append(f"extensions.txt: {e}")
+
+    # 6. VS Code local VSIX extensions
+    if cfg.sync_vscode_vsix:
+        for vsix in list(vs.get("vsix") or []):
+            if not isinstance(vsix, dict) or not vsix.get("path") or not vsix.get("sha256"):
+                continue
+            rel = str(vsix["path"])
+            sha = str(vsix["sha256"])
+            fname = Path(rel).name
+            if tracker.get(rel) == sha:
+                skipped.append(rel)
+            elif dry_run:
+                applied.append(f"would install vsix {fname} (--force)")
+            elif not code_bin:
+                errors.append(f"vsix {fname}: VS Code `code` CLI not found")
+            else:
+                try:
+                    data = client.download_sync_file(rel)
+                    cache_dir.mkdir(parents=True, exist_ok=True)
+                    dest = cache_dir / fname
+                    tmp = dest.with_name(f".{dest.name}.{secrets.token_hex(4)}.tmp")
+                    tmp.write_bytes(data)
+                    os.replace(tmp, dest)
+                    r = runner(
+                        [code_bin, "--install-extension", str(dest.resolve()), "--force"],
+                        check=False,
+                        capture_output=True,
+                        text=True,
+                        timeout=120,
+                    )
+                    if r.returncode != 0:
+                        raise RuntimeError(str(r.stderr or r.stdout or r.returncode).strip())
+                    applied.append(f"vsix {fname}")
+                    state_updates[rel] = sha
+                except Exception as e:
+                    errors.append(f"vsix {fname}: {e}")
+
+    if not dry_run and state_updates:
+        tracker.set_many(state_updates)
+
+    return {
+        "revision": manifest.get("revision", 0),
+        "applied": applied,
+        "skipped": skipped,
+        "errors": errors,
+    }
+
+
+def seed_vscode(
+    cfg: AgentConfig,
+    client: RelayClient,
+    *,
+    vscode_user_dir: Path | None = None,
+    vscode_bin_override: str | None = None,
+    dry_run: bool = False,
+    runner: Callable[..., Any] = subprocess.run,
+) -> dict[str, Any]:
+    """Snapshot local VS Code config & extensions and upload them to /api/sync/upload."""
+    user_dir = (vscode_user_dir or detect_vscode_user_dir()).expanduser()
+    code_bin = vscode_bin_override if vscode_bin_override is not None else detect_vscode_bin(cfg.vscode_bin)
+
+    uploads: list[tuple[str, bytes, str]] = []
+    settings_path = user_dir / "settings.json"
+    if settings_path.is_file():
+        cleaned = strip_ignored_settings(settings_path.read_text(encoding="utf-8"), cfg.vscode_ignored_settings)
+        uploads.append(("vscode/settings.json", cleaned.encode("utf-8"), "application/json"))
+
+    kb_path = user_dir / "keybindings.json"
+    if kb_path.is_file():
+        uploads.append(("vscode/keybindings.json", kb_path.read_bytes(), "application/json"))
+
+    snippets_dir = user_dir / "snippets"
+    if snippets_dir.is_dir():
+        for p in sorted(snippets_dir.iterdir(), key=lambda x: x.name.lower()):
+            if p.is_file() and p.suffix.lower() in (".json", ".code-snippets") and not p.name.startswith("."):
+                uploads.append((f"vscode/snippets/{p.name}", p.read_bytes(), "application/json"))
+
+    if code_bin:
+        res = runner([code_bin, "--list-extensions"], check=False, capture_output=True, text=True, timeout=30)
+        if res.returncode == 0 and (res.stdout or "").strip():
+            exts = parse_extensions_list(res.stdout)
+            ext_text = "\n".join(sorted(exts, key=str.lower)) + "\n"
+            uploads.append(("vscode/extensions.txt", ext_text.encode("utf-8"), "text/plain"))
+
+    if dry_run:
+        return {"uploaded": [u[0] for u in uploads], "dry_run": True, "errors": []}
+
+    uploaded: list[str] = []
+    errors: list[str] = []
+    for rel, data, ctype in uploads:
+        try:
+            client.upload_sync_file(rel, data, ctype)
+            uploaded.append(rel)
+        except Exception as e:
+            errors.append(f"{rel}: {e}")
+    return {"uploaded": uploaded, "dry_run": False, "errors": errors}
+
+
+# ---------------------------------------------------------------------------
 # Daemon
 # ---------------------------------------------------------------------------
 class RelayAgent:
@@ -1468,11 +2369,33 @@ class RelayAgent:
                     last_err_log = now
             self._stop.wait(timeout=interval)
 
+    def _desktop_sync_loop(self) -> None:
+        while not self._stop.is_set():
+            triggered = self._desktop_sync_event.wait(timeout=5.0)
+            if not triggered or self._stop.is_set():
+                continue
+            self._desktop_sync_event.clear()
+            try:
+                res = sync_desktop_once(self.cfg, self.client)
+                applied = res.get("applied") or []
+                errs = res.get("errors") or []
+                if applied:
+                    summary = f"Synced {', '.join(applied[:5])}"
+                    if len(applied) > 5:
+                        summary += f" (+{len(applied) - 5} more)"
+                    print(f"[sync] {summary}", flush=True)
+                    self.notifier("ProDesk Relay", summary)
+                for err in errs:
+                    print(f"[sync] {err}", file=sys.stderr, flush=True)
+            except Exception as e:
+                print(f"[sync] desktop sync failed: {e}", file=sys.stderr, flush=True)
+
     def run_forever(self) -> int:
         print(
             f"ProDesk Relay Agent v{VERSION} ({self.cfg.device_name}) -> {self.cfg.server_url}",
             flush=True,
         )
+        self._desktop_sync_event = threading.Event()
         if self.cfg.auto_push_clipboard:
             print("  Clipboard auto-push: ENABLED -> Any / Shared", flush=True)
             threading.Thread(target=self._clipboard_loop, name="relay-clipboard", daemon=True).start()
@@ -1482,6 +2405,9 @@ class RelayAgent:
                 flush=True,
             )
             threading.Thread(target=self._screentime_loop, name="relay-screentime", daemon=True).start()
+        if self.cfg.desktop_sync_enabled:
+            print("  Desktop sync:        ENABLED (wallpaper + VS Code)", flush=True)
+            threading.Thread(target=self._desktop_sync_loop, name="relay-desktop-sync", daemon=True).start()
 
         attempt = 0
         last_err_log = 0.0
@@ -1495,6 +2421,8 @@ class RelayAgent:
                         self.catchup_unread(is_startup=is_startup)
                     except Exception as e:
                         print(f"[catchup] {e}", file=sys.stderr, flush=True)
+                    if self.cfg.desktop_sync_enabled:
+                        self._desktop_sync_event.set()
 
                     for ev_name, payload in iter_sse_events(stream):
                         if self._stop.is_set():
@@ -1503,6 +2431,8 @@ class RelayAgent:
                             item = payload.get("item")
                             if isinstance(item, dict):
                                 self.handle_incoming_item(item, silent=False)
+                        elif ev_name == "sync_updated" and self.cfg.desktop_sync_enabled:
+                            self._desktop_sync_event.set()
             except Exception as e:
                 if self._stop.is_set():
                     break
@@ -1568,6 +2498,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_st = sub.add_parser("sync-screentime", help="Aggregate and upload Screen Time snapshots.")
     p_st.add_argument("--days", type=int, default=None, help="Lookback days (default: config screentime_lookback_days).")
     p_st.add_argument("--dry-run", action="store_true", help="Print JSON payload without uploading.")
+
+    p_ds = sub.add_parser("sync-desktop", help="Apply pending wallpaper & VS Code changes from the server.")
+    p_ds.add_argument("--dry-run", action="store_true", help="Preview changes without modifying local files or running VS Code.")
+
+    p_seed = sub.add_parser("seed-vscode", help="Upload this machine's VS Code settings, snippets, and extension list to the server.")
+    p_seed.add_argument("--dry-run", action="store_true", help="List files that would be uploaded without modifying the server.")
 
     return parser
 
@@ -1655,6 +2591,38 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         print(f"Synced {len(res['uploaded_dates'])} day(s) via {res['source']}: {', '.join(res['uploaded_dates'])}")
         return 0
+
+    if args.command == "sync-desktop":
+        res = sync_desktop_once(cfg, client, dry_run=args.dry_run)
+        applied = res.get("applied") or []
+        skipped = res.get("skipped") or []
+        errors = res.get("errors") or []
+        print(f"Desktop sync (rev {res.get('revision', 0)}):")
+        if applied:
+            for a in applied:
+                print(f"  + {a}")
+        else:
+            print("  (up to date)")
+        if skipped and args.dry_run:
+            for s in skipped:
+                print(f"  = {s}")
+        for err in errors:
+            print(f"  ! {err}", file=sys.stderr)
+        return 1 if errors else 0
+
+    if args.command == "seed-vscode":
+        res = seed_vscode(cfg, client, dry_run=args.dry_run)
+        uploaded = res.get("uploaded") or []
+        errors = res.get("errors") or []
+        prefix = "Would upload" if res.get("dry_run") else "Uploaded"
+        if uploaded:
+            for u in uploaded:
+                print(f"  {prefix}: {u}")
+        else:
+            print("  No VS Code files found to upload.")
+        for err in errors:
+            print(f"  ! {err}", file=sys.stderr)
+        return 1 if errors else 0
 
     return 1
 

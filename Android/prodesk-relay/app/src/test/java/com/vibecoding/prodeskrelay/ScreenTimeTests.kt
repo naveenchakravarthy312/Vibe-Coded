@@ -108,4 +108,49 @@ class ScreenTimeTests {
         assertTrue(formatDuration(45) == "< 1m")
         assertTrue(formatDuration(0) == "0m")
     }
+
+    @Test
+    fun overlappingActivitiesLockUnlockAndLauncherExclusion() {
+        val zone = ZoneOffset.UTC
+        fun ts(h: Int, m: Int, s: Int = 0): Long =
+            LocalDateTime.of(2027, 1, 1, h, m, s).toInstant(zone).toEpochMilli()
+
+        val events = listOf(
+            // WhatsApp: ActivityA resumes, user taps a chat (ActivityB resumes BEFORE ActivityA pauses!)
+            UsageEventSample("com.whatsapp", ts(10, 0, 0), ScreenTimeAggregator.TYPE_ACTIVITY_RESUMED, "HomeActivity"),
+            UsageEventSample("com.whatsapp", ts(10, 5, 0), ScreenTimeAggregator.TYPE_ACTIVITY_RESUMED, "ConversationActivity"),
+            UsageEventSample("com.whatsapp", ts(10, 5, 1), ScreenTimeAggregator.TYPE_ACTIVITY_PAUSED, "HomeActivity"),
+            // Lock screen at 10:20, unlock straight back into ConversationActivity at 10:30 (no re-RESUMED!)
+            UsageEventSample("android", ts(10, 20, 0), ScreenTimeAggregator.TYPE_SCREEN_NON_INTERACTIVE),
+            UsageEventSample("android", ts(10, 20, 0), ScreenTimeAggregator.TYPE_KEYGUARD_SHOWN),
+            UsageEventSample("android", ts(10, 30, 0), ScreenTimeAggregator.TYPE_SCREEN_INTERACTIVE),
+            UsageEventSample("android", ts(10, 30, 0), ScreenTimeAggregator.TYPE_KEYGUARD_HIDDEN),
+            // User leaves to home launcher at 10:40 (launcher must be excluded from total)
+            UsageEventSample("com.sec.android.app.launcher", ts(10, 40, 0), ScreenTimeAggregator.TYPE_ACTIVITY_RESUMED, "Launcher"),
+            UsageEventSample("com.whatsapp", ts(10, 40, 1), ScreenTimeAggregator.TYPE_ACTIVITY_PAUSED, "ConversationActivity"),
+            // Missed KEYGUARD_HIDDEN recovery: real app resumes while keyguard flag was still set
+            UsageEventSample("android", ts(10, 50, 0), ScreenTimeAggregator.TYPE_KEYGUARD_SHOWN),
+            UsageEventSample("eu.kanade.tachiyomi.sy", ts(11, 0, 0), ScreenTimeAggregator.TYPE_ACTIVITY_RESUMED, "ReaderActivity"),
+            UsageEventSample("eu.kanade.tachiyomi.sy", ts(11, 21, 0), ScreenTimeAggregator.TYPE_ACTIVITY_PAUSED, "ReaderActivity"),
+        )
+
+        val days = ScreenTimeAggregator.aggregate(
+            events = events,
+            endDate = LocalDate.of(2027, 1, 1),
+            lookbackDays = 1,
+            zone = zone,
+            nowMs = ts(12, 0, 0),
+        )
+        val today = days[0]
+        // WhatsApp: 20m (10:00-10:20) + 10m (10:30-10:40) = 30m (1800s)
+        // TachiyomiSY: 21m (11:00-11:21) = 1260s
+        // Total: 51m (3060s), launcher excluded!
+        assertEquals(3060, today.totalSeconds)
+        assertEquals(2, today.apps.size)
+        assertEquals("WhatsApp", today.apps[0].appName)
+        assertEquals("Social", today.apps[0].category)
+        assertEquals(1800, today.apps[0].seconds)
+        assertEquals("TachiyomiSY", today.apps[1].appName)
+        assertEquals(1260, today.apps[1].seconds)
+    }
 }

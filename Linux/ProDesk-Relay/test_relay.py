@@ -468,7 +468,7 @@ class RelayServerTests(unittest.TestCase):
                         "afk_seconds": 0,
                         "hourly": [0] * 10 + [900] + [0] * 9 + [900] + [0] * 3,
                         "apps": [
-                            {"app_id": "org.mozilla.firefox", "app_name": "Zen", "category": "Browsing", "color": "#826cb6", "seconds": 1800},
+                            {"app_id": "zen", "app_name": "Zen", "category": "Browsing", "color": "#826cb6", "seconds": 1800},
                         ],
                     }
                 ],
@@ -480,7 +480,7 @@ class RelayServerTests(unittest.TestCase):
             self.assertEqual(agg_all["total_seconds"], 5400)
             self.assertEqual(len(agg_all["devices"]), 2)
             self.assertEqual(agg_all["hourly"][10], 2700)
-            zen = next(a for a in agg_all["apps"] if a["app_name"] == "Zen")
+            zen = next(a for a in agg_all["apps"] if a["app_name"] == "Zen Browser")
             self.assertEqual(zen["seconds"], 4200)
             self.assertEqual(zen["by_device"]["hphouse"], 2400)
             self.assertEqual(zen["by_device"]["Redmi Note 13"], 1800)
@@ -563,13 +563,157 @@ class RelayTokenAuthTests(unittest.TestCase):
         # Missing & wrong token rejected
         self.assertEqual(self._status("/api/items"), 401)
         self.assertEqual(self._status("/api/screentime"), 401)
+        self.assertEqual(self._status("/api/sync/manifest"), 401)
+        self.assertEqual(self._status("/api/sync/file/vscode/settings.json"), 401)
         self.assertEqual(self._status("/api/items", {"Authorization": "Bearer wrong"}), 401)
 
         # Valid tokens accepted across all three mechanisms
         self.assertEqual(self._status("/api/items", {"Authorization": "Bearer super-secret-lan-token"}), 200)
         self.assertEqual(self._status("/api/screentime", {"Authorization": "Bearer super-secret-lan-token"}), 200)
+        self.assertEqual(self._status("/api/sync/manifest", {"Authorization": "Bearer super-secret-lan-token"}), 200)
         self.assertEqual(self._status("/api/items", {"X-Auth-Token": "super-secret-lan-token"}), 200)
         self.assertEqual(self._status("/api/items?token=super-secret-lan-token"), 200)
+
+
+class DesktopSyncServerTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.sync_dir = Path(self.tmp.name) / "sync"
+        self.srv = relay.create_server(
+            host="127.0.0.1",
+            port=0,
+            data_dir=Path(self.tmp.name) / "data",
+            sync_dir=self.sync_dir,
+            sync_poll_seconds=0.5,
+            enable_background_threads=False,
+        )
+        self.base = f"http://127.0.0.1:{self.srv.server_address[1]}"
+        self.thread = threading.Thread(target=self.srv.serve_forever, daemon=True)
+        self.thread.start()
+
+    def tearDown(self) -> None:
+        self.srv.shutdown()
+        self.srv.server_close()
+        self.thread.join(timeout=3)
+        self.tmp.cleanup()
+
+    def _get(self, path: str, headers: dict[str, str] | None = None) -> tuple[int, bytes, dict[str, str]]:
+        req = urllib.request.Request(f"{self.base}{path}", headers=headers or {})
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                return resp.status, resp.read(), {k.lower(): v for k, v in resp.headers.items()}
+        except urllib.error.HTTPError as e:
+            return e.code, e.read(), {k.lower(): v for k, v in e.headers.items()}
+
+    def _post_json(self, path: str, body: dict) -> tuple[int, dict]:
+        data = json.dumps(body).encode("utf-8")
+        req = urllib.request.Request(
+            f"{self.base}{path}",
+            data=data,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                return resp.status, json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read().decode("utf-8"))
+
+    def test_manifest_watch_etag_traversal_symlinks_and_upload(self) -> None:
+        # Missing sync_dir handled gracefully
+        st, raw, _ = self._get("/api/sync/manifest")
+        self.assertEqual(st, 200)
+        m0 = json.loads(raw.decode("utf-8"))
+        self.assertTrue(m0["enabled"])
+        self.assertFalse(m0["sync_dir_exists"])
+        self.assertEqual(m0["revision"], 0)
+
+        sub_q = self.srv.store.subscribe()
+        try:
+            # Create wallpaper + VS Code files + ignored dotfiles/temp files
+            (self.sync_dir / "wallpaper").mkdir(parents=True)
+            (self.sync_dir / "vscode" / "snippets").mkdir(parents=True)
+            (self.sync_dir / "vscode" / "vsix").mkdir(parents=True)
+            (self.sync_dir / "wallpaper" / "old.jpg").write_bytes(b"old-img")
+            (self.sync_dir / "wallpaper" / "current.png").write_bytes(b"png-bytes")
+            (self.sync_dir / "wallpaper" / ".hidden.png").write_bytes(b"nope")
+            (self.sync_dir / "wallpaper" / "copy.png.tmp").write_bytes(b"nope")
+            (self.sync_dir / "vscode" / "settings.json").write_text('{"workbench.colorTheme": "Dark"}\n', encoding="utf-8")
+            (self.sync_dir / "vscode" / "snippets" / "py.json").write_text('{"p": {"prefix": "p", "body": ["print()"]}}\n', encoding="utf-8")
+            (self.sync_dir / "vscode" / "extensions.txt").write_text("# comment\nms-python.python\n", encoding="utf-8")
+            (self.sync_dir / "vscode" / "vsix" / "demo.vsix").write_bytes(b"vsix-v1")
+
+            # Escaping symlink must be ignored & blocked
+            outside = Path(self.tmp.name) / "secret.txt"
+            outside.write_text("TOP_SECRET", encoding="utf-8")
+            esc_link = self.sync_dir / "vscode" / "snippets" / "escape.json"
+            esc_link.symlink_to(outside)
+
+            # Refresh bumps revision 0 -> 1 and emits sync_updated
+            assert self.srv.sync_watcher is not None
+            m1 = self.srv.sync_watcher.refresh(broadcast=True)
+            self.assertEqual(m1["revision"], 1)
+            self.assertEqual(m1["wallpaper"]["path"], "wallpaper/current.png")
+            self.assertEqual([s["path"] for s in m1["vscode"]["snippets"]], ["vscode/snippets/py.json"])
+            self.assertEqual(m1["vscode"]["vsix"][0]["path"], "vscode/vsix/demo.vsix")
+
+            ev_name, ev_data = sub_q.get(timeout=2.0)
+            self.assertEqual(ev_name, "sync_updated")
+            self.assertEqual(ev_data["revision"], 1)
+
+            # Unchanged scan must NOT bump revision or emit SSE
+            m_same = self.srv.sync_watcher.refresh(broadcast=True)
+            self.assertEqual(m_same["revision"], 1)
+            self.assertTrue(sub_q.empty())
+
+            # File download serves ETag & nosniff & handles If-None-Match 304
+            st, body, hdrs = self._get("/api/sync/file/vscode/settings.json")
+            self.assertEqual(st, 200)
+            self.assertIn(b"Dark", body)
+            self.assertEqual(hdrs.get("x-content-type-options"), "nosniff")
+            etag = hdrs.get("etag")
+            self.assertTrue(etag)
+            st304, _, _ = self._get("/api/sync/file/vscode/settings.json", {"If-None-Match": etag})
+            self.assertEqual(st304, 304)
+
+            # Path traversal, dotfiles, .tmp, and escaping symlink are blocked
+            self.assertIn(self._get("/api/sync/file/%2e%2e/secret.txt")[0], (403, 404))
+            self.assertEqual(self._get("/api/sync/file/wallpaper/.hidden.png")[0], 403)
+            self.assertEqual(self._get("/api/sync/file/wallpaper/copy.png.tmp")[0], 403)
+            self.assertEqual(self._get("/api/sync/file/vscode/snippets/escape.json")[0], 403)
+
+            # Modify file -> revision bumps to 2
+            (self.sync_dir / "vscode" / "vsix" / "demo.vsix").write_bytes(b"vsix-v2-longer")
+            m2 = self.srv.sync_watcher.refresh(broadcast=True)
+            self.assertEqual(m2["revision"], 2)
+            ev_name, ev_data = sub_q.get(timeout=2.0)
+            self.assertEqual(ev_name, "sync_updated")
+            self.assertIn("vscode/vsix/demo.vsix", ev_data["changed_paths"])
+
+            # Delete file -> revision bumps to 3
+            (self.sync_dir / "vscode" / "vsix" / "demo.vsix").unlink()
+            m3 = self.srv.sync_watcher.refresh(broadcast=True)
+            self.assertEqual(m3["revision"], 3)
+            self.assertEqual(m3["vscode"]["vsix"], [])
+            ev_name, _ = sub_q.get(timeout=2.0)
+            self.assertEqual(ev_name, "sync_updated")
+
+            # POST /api/sync/upload writes atomically & bumps revision to 4
+            st_up, res_up = self._post_json("/api/sync/upload", {
+                "path": "vscode/keybindings.json",
+                "content": "[]\n",
+            })
+            self.assertEqual(st_up, 200)
+            self.assertEqual(res_up["revision"], 4)
+            self.assertEqual((self.sync_dir / "vscode" / "keybindings.json").read_text(encoding="utf-8"), "[]\n")
+
+            # Disallowed upload paths rejected
+            st_bad, _ = self._post_json("/api/sync/upload", {"path": "../evil.sh", "content": "x"})
+            self.assertEqual(st_bad, 400)
+            st_bad2, _ = self._post_json("/api/sync/upload", {"path": "vscode/script.sh", "content": "x"})
+            self.assertEqual(st_bad2, 400)
+        finally:
+            self.srv.store.unsubscribe(sub_q)
 
 
 if __name__ == "__main__":
