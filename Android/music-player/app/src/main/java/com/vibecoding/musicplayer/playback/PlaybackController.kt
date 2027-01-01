@@ -10,10 +10,14 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.PowerManager
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.vibecoding.musicplayer.data.PlaybackSnapshot
 import com.vibecoding.musicplayer.data.PlayerFormatting
 import com.vibecoding.musicplayer.data.RepeatMode
+import com.vibecoding.musicplayer.data.SleepTimerMath
+import com.vibecoding.musicplayer.data.SleepTimerMode
+import com.vibecoding.musicplayer.data.SleepTimerState
 import com.vibecoding.musicplayer.data.Track
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -140,6 +144,7 @@ class PlaybackController private constructor(private val appContext: Context) {
     var onSessionChanged: (() -> Unit)? = null
     var onTrackError: ((String) -> Unit)? = null
     var onPlaybackEvent: ((String) -> Unit)? = null
+    var onSleepTimerExpired: (() -> Unit)? = null
 
     private var mediaPlayer: MediaPlayer? = null
     private var prepared = false
@@ -152,6 +157,9 @@ class PlaybackController private constructor(private val appContext: Context) {
     private var shufflePos: Int = -1
 
     private var positionJob: Job? = null
+    private var sleepTimerJob: Job? = null
+    private var focusVolume: Float = 1.0f
+    private var sleepFadeVolume: Float = 1.0f
     private var hasAudioFocus = false
     private var resumeOnFocusGain = false
     private var noisyReceiverRegistered = false
@@ -166,7 +174,8 @@ class PlaybackController private constructor(private val appContext: Context) {
             when (focusChange) {
                 AudioManager.AUDIOFOCUS_GAIN -> {
                     hasAudioFocus = true
-                    runCatching { mediaPlayer?.setVolume(1.0f, 1.0f) }
+                    focusVolume = 1.0f
+                    applyEffectiveVolume()
                     if (resumeOnFocusGain) {
                         resumeOnFocusGain = false
                         play()
@@ -185,7 +194,8 @@ class PlaybackController private constructor(private val appContext: Context) {
                     }
                 }
                 AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-                    runCatching { mediaPlayer?.setVolume(0.25f, 0.25f) }
+                    focusVolume = 0.25f
+                    applyEffectiveVolume()
                 }
             }
         }
@@ -454,6 +464,7 @@ class PlaybackController private constructor(private val appContext: Context) {
                     durationMs = finalDur,
                     hasError = false,
                 )
+                applyEffectiveVolume()
                 player.start()
                 startPositionPolling()
                 onSessionChanged?.invoke()
@@ -554,6 +565,7 @@ class PlaybackController private constructor(private val appContext: Context) {
     }
 
     fun stop() {
+        cancelSleepTimer()
         val cur = _state.value
         releasePlayer()
         abandonAudioFocus()
@@ -680,8 +692,185 @@ class PlaybackController private constructor(private val appContext: Context) {
         onPlaybackEvent?.invoke("repeat")
     }
 
+    fun setSleepTimerMinutes(minutes: Int) {
+        val clamped = minutes.coerceIn(1, SleepTimerMath.MAX_CUSTOM_MINUTES)
+        val durationMs = clamped * 60_000L
+        val target = SystemClock.elapsedRealtime() + durationMs
+        val fadeEnabled = _state.value.sleepTimer.fadeOutEnabled
+        sleepFadeVolume = 1.0f
+        applyEffectiveVolume()
+        _state.value = _state.value.copy(
+            sleepTimer = SleepTimerState(
+                mode = SleepTimerMode.COUNTDOWN,
+                remainingMs = durationMs,
+                targetElapsedRealtimeMs = target,
+                fadeOutEnabled = fadeEnabled,
+            )
+        )
+        startSleepTimerLoop()
+    }
+
+    fun extendSleepTimerMinutes(deltaMinutes: Int) {
+        if (deltaMinutes <= 0) return
+        val curTimer = _state.value.sleepTimer
+        val deltaMs = deltaMinutes * 60_000L
+        val now = SystemClock.elapsedRealtime()
+        val baseTarget = if (curTimer.mode == SleepTimerMode.COUNTDOWN && curTimer.targetElapsedRealtimeMs > now) {
+            curTimer.targetElapsedRealtimeMs
+        } else {
+            now
+        }
+        val maxMs = SleepTimerMath.MAX_CUSTOM_MINUTES * 60_000L
+        val newRemaining = ((baseTarget - now) + deltaMs).coerceAtMost(maxMs)
+        val newTarget = now + newRemaining
+        sleepFadeVolume = SleepTimerMath.computeFadeVolume(newRemaining, curTimer.fadeOutEnabled)
+        applyEffectiveVolume()
+        _state.value = _state.value.copy(
+            sleepTimer = SleepTimerState(
+                mode = SleepTimerMode.COUNTDOWN,
+                remainingMs = newRemaining,
+                targetElapsedRealtimeMs = newTarget,
+                fadeOutEnabled = curTimer.fadeOutEnabled,
+            )
+        )
+        startSleepTimerLoop()
+    }
+
+    fun setSleepTimerEndOfTrack() {
+        sleepTimerJob?.cancel()
+        sleepTimerJob = null
+        sleepFadeVolume = 1.0f
+        applyEffectiveVolume()
+        val fadeEnabled = _state.value.sleepTimer.fadeOutEnabled
+        _state.value = _state.value.copy(
+            sleepTimer = SleepTimerState(
+                mode = SleepTimerMode.END_OF_TRACK,
+                remainingMs = 0L,
+                targetElapsedRealtimeMs = 0L,
+                fadeOutEnabled = fadeEnabled,
+            )
+        )
+    }
+
+    fun setSleepTimerFadeOut(enabled: Boolean) {
+        val curTimer = _state.value.sleepTimer
+        if (curTimer.fadeOutEnabled == enabled) return
+        val updated = curTimer.copy(fadeOutEnabled = enabled)
+        _state.value = _state.value.copy(sleepTimer = updated)
+        sleepFadeVolume = if (updated.mode == SleepTimerMode.COUNTDOWN) {
+            SleepTimerMath.computeFadeVolume(updated.remainingMs, enabled)
+        } else {
+            1.0f
+        }
+        applyEffectiveVolume()
+    }
+
+    fun cancelSleepTimer() {
+        sleepTimerJob?.cancel()
+        sleepTimerJob = null
+        sleepFadeVolume = 1.0f
+        applyEffectiveVolume()
+        val curTimer = _state.value.sleepTimer
+        if (curTimer.mode != SleepTimerMode.OFF || curTimer.remainingMs != 0L) {
+            _state.value = _state.value.copy(
+                sleepTimer = SleepTimerState(
+                    mode = SleepTimerMode.OFF,
+                    remainingMs = 0L,
+                    targetElapsedRealtimeMs = 0L,
+                    fadeOutEnabled = curTimer.fadeOutEnabled,
+                )
+            )
+        }
+    }
+
+    private fun startSleepTimerLoop() {
+        sleepTimerJob?.cancel()
+        sleepTimerJob = scope.launch {
+            while (isActive) {
+                val snap = _state.value
+                val timer = snap.sleepTimer
+                if (timer.mode != SleepTimerMode.COUNTDOWN) break
+
+                val remaining = SleepTimerMath.computeRemainingMs(
+                    targetElapsedRealtimeMs = timer.targetElapsedRealtimeMs,
+                    nowElapsedRealtimeMs = SystemClock.elapsedRealtime(),
+                )
+
+                if (remaining <= 0L) {
+                    onSleepTimerCountdownFinished()
+                    break
+                }
+
+                sleepFadeVolume = SleepTimerMath.computeFadeVolume(
+                    remainingMs = remaining,
+                    fadeOutEnabled = timer.fadeOutEnabled,
+                )
+                applyEffectiveVolume()
+
+                if (timer.remainingMs != remaining) {
+                    _state.value = _state.value.copy(
+                        sleepTimer = timer.copy(remainingMs = remaining)
+                    )
+                }
+
+                val stepDelay = if (remaining <= SleepTimerMath.FADE_WINDOW_MS) 250L else 500L
+                delay(stepDelay)
+            }
+        }
+    }
+
+    private fun onSleepTimerCountdownFinished() {
+        sleepTimerJob = null
+        val fadeEnabled = _state.value.sleepTimer.fadeOutEnabled
+        _state.value = _state.value.copy(
+            sleepTimer = SleepTimerState(
+                mode = SleepTimerMode.OFF,
+                remainingMs = 0L,
+                targetElapsedRealtimeMs = 0L,
+                fadeOutEnabled = fadeEnabled,
+            )
+        )
+        if (_state.value.isPlaying || preparing) {
+            pause(abandonFocus = true)
+        } else {
+            abandonAudioFocus()
+        }
+        sleepFadeVolume = 1.0f
+        applyEffectiveVolume()
+        onSleepTimerExpired?.invoke()
+    }
+
+    private fun applyEffectiveVolume() {
+        val effective = minOf(focusVolume, sleepFadeVolume).coerceIn(0f, 1f)
+        runCatching { mediaPlayer?.setVolume(effective, effective) }
+    }
+
     private fun handleTrackCompletion() {
         stopPositionPolling()
+        val cur = _state.value
+        if (cur.sleepTimer.mode == SleepTimerMode.END_OF_TRACK) {
+            val fadeEnabled = cur.sleepTimer.fadeOutEnabled
+            releasePlayer()
+            abandonAudioFocus()
+            loadedTrackUri = null
+            pendingSeekMs = 0L
+            sleepFadeVolume = 1.0f
+            _state.value = cur.copy(
+                isPlaying = false,
+                isPaused = true,
+                positionMs = 0L,
+                sleepTimer = SleepTimerState(
+                    mode = SleepTimerMode.OFF,
+                    remainingMs = 0L,
+                    targetElapsedRealtimeMs = 0L,
+                    fadeOutEnabled = fadeEnabled,
+                ),
+            )
+            onSessionChanged?.invoke()
+            onPlaybackEvent?.invoke("pause")
+            onSleepTimerExpired?.invoke()
+            return
+        }
         nextTrack(manual = false)
     }
 

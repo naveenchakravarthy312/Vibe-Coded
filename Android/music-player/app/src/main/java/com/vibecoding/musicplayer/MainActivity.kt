@@ -254,6 +254,10 @@ class MainActivity : ComponentActivity() {
                     viewModel.togglePlaylistVisible()
                     return true
                 }
+                KeyEvent.KEYCODE_T -> {
+                    viewModel.openSheet(ActiveSheet.SLEEP_TIMER)
+                    return true
+                }
                 KeyEvent.KEYCODE_L, KeyEvent.KEYCODE_SLASH -> {
                     viewModel.openSheet(ActiveSheet.SWITCHER)
                     return true

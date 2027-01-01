@@ -89,6 +89,44 @@ data class PlayerPreferences(
     }
 }
 
+enum class SleepTimerMode {
+    OFF,
+    COUNTDOWN,
+    END_OF_TRACK,
+}
+
+@Immutable
+data class SleepTimerState(
+    val mode: SleepTimerMode = SleepTimerMode.OFF,
+    val remainingMs: Long = 0L,
+    val targetElapsedRealtimeMs: Long = 0L,
+    val fadeOutEnabled: Boolean = true,
+) {
+    val isActive: Boolean get() = mode != SleepTimerMode.OFF
+}
+
+object SleepTimerMath {
+    const val FADE_WINDOW_MS: Long = 10_000L
+    const val MIN_FADE_VOLUME: Float = 0.05f
+    const val MAX_CUSTOM_MINUTES: Int = 480
+
+    fun computeRemainingMs(targetElapsedRealtimeMs: Long, nowElapsedRealtimeMs: Long): Long {
+        if (targetElapsedRealtimeMs <= 0L) return 0L
+        return (targetElapsedRealtimeMs - nowElapsedRealtimeMs).coerceAtLeast(0L)
+    }
+
+    fun computeFadeVolume(
+        remainingMs: Long,
+        fadeOutEnabled: Boolean,
+        fadeWindowMs: Long = FADE_WINDOW_MS,
+    ): Float {
+        if (!fadeOutEnabled || fadeWindowMs <= 0L || remainingMs >= fadeWindowMs) return 1.0f
+        if (remainingMs <= 0L) return MIN_FADE_VOLUME
+        val ratio = remainingMs.toFloat() / fadeWindowMs.toFloat()
+        return (MIN_FADE_VOLUME + (1.0f - MIN_FADE_VOLUME) * ratio).coerceIn(MIN_FADE_VOLUME, 1.0f)
+    }
+}
+
 @Immutable
 data class PlaybackSnapshot(
     val tracks: List<Track> = emptyList(),
@@ -100,6 +138,7 @@ data class PlaybackSnapshot(
     val shuffle: Boolean = false,
     val repeatMode: RepeatMode = RepeatMode.OFF,
     val hasError: Boolean = false,
+    val sleepTimer: SleepTimerState = SleepTimerState(),
 ) {
     val currentTrack: Track?
         get() = tracks.getOrNull(currentIndex)
@@ -138,6 +177,18 @@ object PlayerFormatting {
         val minutes = totalSeconds / 60L
         val seconds = totalSeconds % 60L
         return String.format(Locale.US, "%02d:%02d", minutes, seconds)
+    }
+
+    fun formatSleepCountdown(ms: Long): String {
+        val totalSeconds = ((ms.coerceAtLeast(0L) + 999L) / 1000L)
+        val hours = totalSeconds / 3600L
+        val minutes = (totalSeconds % 3600L) / 60L
+        val seconds = totalSeconds % 60L
+        return if (hours > 0L) {
+            String.format(Locale.US, "%d:%02d:%02d", hours, minutes, seconds)
+        } else {
+            String.format(Locale.US, "%02d:%02d", minutes, seconds)
+        }
     }
 
     fun formatTimestamp(epochMs: Long): String {

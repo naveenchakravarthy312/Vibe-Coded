@@ -174,4 +174,43 @@ class MusicPlayerLogicTest {
         assertEquals(AppThemeMode.SYSTEM, AppThemeMode.LIGHT.next())
         assertEquals(AppThemeMode.DARK, AppThemeMode.SYSTEM.next())
     }
+
+    @Test
+    fun sleepTimerCountdownFormattingAndFadeMath() {
+        assertEquals("00:00", PlayerFormatting.formatSleepCountdown(0L))
+        assertEquals("00:01", PlayerFormatting.formatSleepCountdown(1L))
+        assertEquals("05:00", PlayerFormatting.formatSleepCountdown(300_000L))
+        assertEquals("1:00:00", PlayerFormatting.formatSleepCountdown(3_600_000L))
+        assertEquals("1:30:05", PlayerFormatting.formatSleepCountdown(5_405_000L))
+
+        assertEquals(
+            12_000L,
+            com.vibecoding.musicplayer.data.SleepTimerMath.computeRemainingMs(20_000L, 8_000L),
+        )
+        assertEquals(
+            0L,
+            com.vibecoding.musicplayer.data.SleepTimerMath.computeRemainingMs(5_000L, 8_000L),
+        )
+
+        // Above fade window or fade disabled stays full volume
+        assertEquals(
+            1.0f,
+            com.vibecoding.musicplayer.data.SleepTimerMath.computeFadeVolume(15_000L, fadeOutEnabled = true),
+            0.0001f,
+        )
+        assertEquals(
+            1.0f,
+            com.vibecoding.musicplayer.data.SleepTimerMath.computeFadeVolume(2_000L, fadeOutEnabled = false),
+            0.0001f,
+        )
+        // Midpoint of 10s fade window tapers smoothly
+        val mid = com.vibecoding.musicplayer.data.SleepTimerMath.computeFadeVolume(5_000L, fadeOutEnabled = true)
+        assertEquals(0.525f, mid, 0.001f)
+        // Floor at 0ms
+        assertEquals(
+            com.vibecoding.musicplayer.data.SleepTimerMath.MIN_FADE_VOLUME,
+            com.vibecoding.musicplayer.data.SleepTimerMath.computeFadeVolume(0L, fadeOutEnabled = true),
+            0.0001f,
+        )
+    }
 }

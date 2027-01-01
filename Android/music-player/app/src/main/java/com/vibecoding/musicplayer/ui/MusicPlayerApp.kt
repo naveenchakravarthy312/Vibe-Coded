@@ -29,11 +29,13 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -85,6 +87,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -94,6 +97,9 @@ import com.vibecoding.musicplayer.data.PlayerFormatting
 import com.vibecoding.musicplayer.data.PlayerPreferences
 import com.vibecoding.musicplayer.data.RepeatMode
 import com.vibecoding.musicplayer.data.SavedPlaylist
+import com.vibecoding.musicplayer.data.SleepTimerMath
+import com.vibecoding.musicplayer.data.SleepTimerMode
+import com.vibecoding.musicplayer.data.SleepTimerState
 import com.vibecoding.musicplayer.data.Track
 import com.vibecoding.musicplayer.handoff.HandoffDecider
 import com.vibecoding.musicplayer.handoff.RemotePlaybackState
@@ -145,10 +151,12 @@ fun MusicPlayerApp(
                 modified = state.playlistModified,
                 hasTracks = hasTracks,
                 showPlaylist = state.prefs.showPlaylist,
+                sleepTimer = playback.sleepTimer,
                 onOpenPlaylists = { viewModel.openSheet(ActiveSheet.PLAYLISTS) },
                 onOpenSources = { viewModel.openSheet(ActiveSheet.SOURCES) },
                 onOpenSwitcher = { viewModel.openSheet(ActiveSheet.SWITCHER) },
                 onTogglePlaylist = { viewModel.togglePlaylistVisible() },
+                onOpenSleepTimer = { viewModel.openSheet(ActiveSheet.SLEEP_TIMER) },
                 onOpenSettings = { viewModel.openSheet(ActiveSheet.SETTINGS) },
             )
 
@@ -357,6 +365,25 @@ fun MusicPlayerApp(
             }
         }
 
+        ActiveSheet.SLEEP_TIMER -> {
+            ModalBottomSheet(
+                onDismissRequest = { viewModel.closeSheet() },
+                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                containerColor = palette.surface,
+                contentColor = palette.fg,
+            ) {
+                SleepTimerSheet(
+                    sleepTimer = playback.sleepTimer,
+                    hasTracks = hasTracks,
+                    onStartMinutes = { viewModel.startSleepTimer(it) },
+                    onExtendMinutes = { viewModel.extendSleepTimer(it) },
+                    onStartEndOfTrack = { viewModel.startSleepTimerEndOfTrack() },
+                    onToggleFadeOut = { viewModel.setSleepTimerFadeOut(it) },
+                    onCancel = { viewModel.cancelSleepTimer() },
+                )
+            }
+        }
+
         ActiveSheet.SETTINGS -> {
             ModalBottomSheet(
                 onDismissRequest = { viewModel.closeSheet() },
@@ -400,10 +427,12 @@ private fun TopMinimalStrip(
     modified: Boolean,
     hasTracks: Boolean,
     showPlaylist: Boolean,
+    sleepTimer: SleepTimerState,
     onOpenPlaylists: () -> Unit,
     onOpenSources: () -> Unit,
     onOpenSwitcher: () -> Unit,
     onTogglePlaylist: () -> Unit,
+    onOpenSleepTimer: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val palette = LocalPlayerPalette.current
@@ -431,6 +460,44 @@ private fun TopMinimalStrip(
                 .clickable(onClick = onOpenPlaylists)
                 .padding(vertical = 8.dp, horizontal = 2.dp),
         )
+        if (sleepTimer.isActive) {
+            val badgeText = when (sleepTimer.mode) {
+                SleepTimerMode.COUNTDOWN -> PlayerFormatting.formatSleepCountdown(sleepTimer.remainingMs)
+                SleepTimerMode.END_OF_TRACK -> "end"
+                SleepTimerMode.OFF -> ""
+            }
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(palette.selBg)
+                    .clickable(onClick = onOpenSleepTimer)
+                    .padding(horizontal = 7.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Bedtime,
+                    contentDescription = "Sleep timer active",
+                    tint = palette.selFg,
+                    modifier = Modifier.size(13.dp),
+                )
+                Text(
+                    text = badgeText,
+                    fontFamily = JetBrainsMono,
+                    fontSize = 10.5.sp,
+                    color = palette.selFg,
+                    style = TextStyle(fontFeatureSettings = "tnum"),
+                )
+            }
+            Spacer(modifier = Modifier.width(2.dp))
+        } else {
+            MinimalIconAction(
+                icon = Icons.Rounded.Bedtime,
+                contentDescription = "Sleep timer",
+                tint = palette.secondary,
+                onClick = onOpenSleepTimer,
+            )
+        }
         MinimalIconAction(
             icon = Icons.Rounded.FolderOpen,
             contentDescription = "Open music sources",
@@ -1068,6 +1135,11 @@ private fun BottomTelemetryBar(
             if (pb.repeatMode != RepeatMode.OFF) {
                 append(" · repeat ${pb.repeatMode.label.lowercase()}")
             }
+            when (pb.sleepTimer.mode) {
+                SleepTimerMode.COUNTDOWN -> append(" · sleep ${PlayerFormatting.formatSleepCountdown(pb.sleepTimer.remainingMs)}")
+                SleepTimerMode.END_OF_TRACK -> append(" · sleep end")
+                SleepTimerMode.OFF -> Unit
+            }
         }
     }
 
@@ -1577,6 +1649,268 @@ private fun HandoffWhisperBar(
 }
 
 // ---------------------------------------------------------------------------
+// Sheet 3b: Sleep Timer
+// ---------------------------------------------------------------------------
+@Composable
+private fun SleepTimerSheet(
+    sleepTimer: SleepTimerState,
+    hasTracks: Boolean,
+    onStartMinutes: (Int) -> Unit,
+    onExtendMinutes: (Int) -> Unit,
+    onStartEndOfTrack: () -> Unit,
+    onToggleFadeOut: (Boolean) -> Unit,
+    onCancel: () -> Unit,
+) {
+    val palette = LocalPlayerPalette.current
+    var customMinutesText by remember { mutableStateOf("") }
+    val customMinutes = customMinutesText.toIntOrNull()?.takeIf { it in 1..SleepTimerMath.MAX_CUSTOM_MINUTES }
+
+    val statusText = when (sleepTimer.mode) {
+        SleepTimerMode.COUNTDOWN -> PlayerFormatting.formatSleepCountdown(sleepTimer.remainingMs)
+        SleepTimerMode.END_OF_TRACK -> "end of track"
+        SleepTimerMode.OFF -> "off"
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp)
+            .padding(bottom = 28.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = "sleep timer",
+                fontFamily = JetBrainsMono,
+                fontSize = 12.sp,
+                color = palette.meta,
+            )
+            Text(
+                text = statusText,
+                fontFamily = JetBrainsMono,
+                fontWeight = if (sleepTimer.isActive) FontWeight.SemiBold else FontWeight.Normal,
+                fontSize = 12.sp,
+                color = if (sleepTimer.isActive) palette.fg else palette.meta,
+                style = TextStyle(fontFeatureSettings = "tnum"),
+            )
+        }
+
+        if (sleepTimer.isActive) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(palette.surfaceVariant)
+                        .clickable { onExtendMinutes(5) }
+                        .padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "+5m",
+                        fontFamily = JetBrainsMono,
+                        fontSize = 12.sp,
+                        color = palette.fg,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(palette.surfaceVariant)
+                        .clickable { onExtendMinutes(15) }
+                        .padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "+15m",
+                        fontFamily = JetBrainsMono,
+                        fontSize = 12.sp,
+                        color = palette.fg,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(palette.surfaceVariant)
+                        .clickable(onClick = onCancel)
+                        .padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "Cancel",
+                        fontFamily = JetBrainsMono,
+                        fontSize = 12.sp,
+                        color = palette.error,
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        val presetRows = listOf(
+            listOf(5, 10, 15, 30),
+            listOf(45, 60, 90, 120),
+        )
+        for (row in presetRows) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (mins in row) {
+                    val label = if (mins >= 60 && mins % 60 == 0) "${mins / 60}h" else "${mins}m"
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(palette.surfaceVariant)
+                            .clickable { onStartMinutes(mins) }
+                            .padding(vertical = 11.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = label,
+                            fontFamily = JetBrainsMono,
+                            fontSize = 12.sp,
+                            color = palette.fg,
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
+        if (hasTracks) {
+            val endSelected = sleepTimer.mode == SleepTimerMode.END_OF_TRACK
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(if (endSelected) palette.selBg else palette.surfaceVariant)
+                    .clickable(onClick = onStartEndOfTrack)
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "End of current track",
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = if (endSelected) palette.selFg else palette.fg,
+                    )
+                    Text(
+                        text = "pause automatically when this song finishes",
+                        fontFamily = JetBrainsMono,
+                        fontSize = 11.sp,
+                        color = if (endSelected) palette.selFg.copy(alpha = 0.8f) else palette.meta,
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Rounded.Bedtime,
+                    contentDescription = null,
+                    tint = if (endSelected) palette.selFg else palette.secondary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
+        // Custom duration input
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(palette.surfaceVariant)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                if (customMinutesText.isEmpty()) {
+                    Text(
+                        text = "custom minutes (1–480)",
+                        fontFamily = JetBrainsMono,
+                        fontSize = 12.sp,
+                        color = palette.meta,
+                    )
+                }
+                BasicTextField(
+                    value = customMinutesText,
+                    onValueChange = { raw ->
+                        customMinutesText = raw.filter { it.isDigit() }.take(3)
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    textStyle = TextStyle(
+                        fontFamily = JetBrainsMono,
+                        fontSize = 12.sp,
+                        color = palette.fg,
+                    ),
+                    cursorBrush = SolidColor(palette.fg),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(if (customMinutes != null) palette.selBg else palette.surfaceVariant)
+                    .clickable(enabled = customMinutes != null) {
+                        customMinutes?.let { onStartMinutes(it) }
+                    }
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    text = "Set",
+                    fontFamily = JetBrainsMono,
+                    fontSize = 12.sp,
+                    color = if (customMinutes != null) palette.selFg else palette.meta,
+                )
+            }
+        }
+
+        HorizontalDivider(
+            modifier = Modifier.padding(vertical = 16.dp),
+            thickness = 1.dp,
+            color = palette.border,
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = "Fade out audio", fontSize = 13.5.sp, color = palette.fg)
+                Text(
+                    text = "gentle 10s volume fade before pausing",
+                    fontFamily = JetBrainsMono,
+                    fontSize = 11.sp,
+                    color = palette.meta,
+                )
+            }
+            SegmentedChip(
+                label = if (sleepTimer.fadeOutEnabled) "On" else "Off",
+                selected = sleepTimer.fadeOutEnabled,
+                onClick = { onToggleFadeOut(!sleepTimer.fadeOutEnabled) },
+            )
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Sheet 4: Appearance, Cross-Device Handoff & Keyboard Shortcuts
 // ---------------------------------------------------------------------------
 @Composable
@@ -1796,6 +2130,7 @@ private fun AppearanceSettingsSheet(
             "N / P / ↑ / ↓" to "Next / Previous track",
             "S / R" to "Shuffle / Cycle repeat",
             "H" to "Hide / Show playlist table",
+            "T" to "Sleep timer",
             "Ctrl+H" to "Continue handoff from device",
             "L or /" to "Search queue switcher",
             "Ctrl+L" to "Saved playlists library",

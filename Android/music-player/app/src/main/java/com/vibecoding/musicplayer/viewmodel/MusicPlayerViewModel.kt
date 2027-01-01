@@ -42,6 +42,7 @@ enum class ActiveSheet {
     SWITCHER,
     PLAYLISTS,
     SOURCES,
+    SLEEP_TIMER,
     SETTINGS,
 }
 
@@ -151,6 +152,7 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         controller.onSessionChanged = { scheduleSessionSave() }
         controller.onTrackError = { msg -> showStatus(msg) }
         controller.onPlaybackEvent = { event -> handleControllerPlaybackEvent(event) }
+        controller.onSleepTimerExpired = { showStatus("sleep timer paused") }
 
         viewModelScope.launch {
             settings.ensureDeviceId()
@@ -591,6 +593,38 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
         controller.setRepeatMode(next)
         viewModelScope.launch { settings.setRepeatMode(next) }
         showStatus("repeat ${next.label.lowercase()}")
+    }
+
+    // -----------------------------------------------------------------------
+    // Sleep Timer Controls
+    // -----------------------------------------------------------------------
+    fun startSleepTimer(minutes: Int) {
+        val clamped = minutes.coerceIn(1, com.vibecoding.musicplayer.data.SleepTimerMath.MAX_CUSTOM_MINUTES)
+        controller.setSleepTimerMinutes(clamped)
+        closeSheet()
+        showStatus("sleep timer ${clamped}m")
+    }
+
+    fun extendSleepTimer(deltaMinutes: Int) {
+        if (deltaMinutes <= 0) return
+        controller.extendSleepTimerMinutes(deltaMinutes)
+        showStatus("sleep timer +${deltaMinutes}m")
+    }
+
+    fun startSleepTimerEndOfTrack() {
+        controller.setSleepTimerEndOfTrack()
+        closeSheet()
+        showStatus("sleep after track")
+    }
+
+    fun setSleepTimerFadeOut(enabled: Boolean) {
+        controller.setSleepTimerFadeOut(enabled)
+        showStatus(if (enabled) "sleep fade on" else "sleep fade off")
+    }
+
+    fun cancelSleepTimer() {
+        controller.cancelSleepTimer()
+        showStatus("sleep timer off")
     }
 
     // -----------------------------------------------------------------------
