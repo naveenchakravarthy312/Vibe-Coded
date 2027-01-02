@@ -44,6 +44,7 @@ Ultra-minimalist, zero-chrome, keyboard-driven offline music player for **macOS*
 | `S` | Toggle Shuffle mode |
 | `R` | Cycle Repeat mode (`Off` → `All` → `One`) |
 | `H` | Show / hide the 4-column aligned playlist table on the main canvas |
+| `T` | Open zero-chrome Sleep Timer overlay (`5m`–`2h` presets, custom `1`–`480m`, end of current track, `+5m`/`+15m`, cancel, 10s fade-out toggle) |
 
 ### Playlists & Files
 | Shortcut | Action |
