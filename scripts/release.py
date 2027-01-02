@@ -255,6 +255,14 @@ RECIPES: dict[str, BuildRecipe] = {
         icon_rel="icon.png",
         bundle_fonts=True,
     ),
+    "yt-downloader-macos": BuildRecipe(
+        entry_id="yt-downloader-macos",
+        entrypoint="yt_downloader.py",
+        mac_bundle_name="YT-Downloader.app",
+        mac_exec_name="YTDownloader",
+        icon_rel="icon.png",
+        bundle_fonts=True,
+    ),
     # Windows
     "notepad-windows": BuildRecipe(
         entry_id="notepad-windows",

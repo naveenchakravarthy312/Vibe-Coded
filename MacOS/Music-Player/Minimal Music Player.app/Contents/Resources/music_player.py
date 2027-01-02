@@ -212,11 +212,6 @@ DEFAULT_VOLUME_PCT = 85
 
 REPEAT_MODES: tuple[str, ...] = ("Off", "All", "One")
 
-SLEEP_FADE_WINDOW_MS = 10_000
-SLEEP_MIN_FADE_SCALE = 0.05
-SLEEP_MAX_MINUTES = 480
-SLEEP_PRESETS_MIN: tuple[int, ...] = (5, 10, 15, 30, 45, 60, 90, 120)
-
 SHORTCUT_TABLE: list[tuple[str, str]] = [
     ("play / pause", "space / f8 (media play)"),
     ("seek ±5s / ±15s", "left / right  (shift ±15s)"),
@@ -227,7 +222,6 @@ SHORTCUT_TABLE: list[tuple[str, str]] = [
     ("toggle shuffle", "s"),
     ("cycle repeat", "r  (off -> all -> one)"),
     ("toggle playlist", "h"),
-    ("sleep timer", "t  (presets · custom min · end · fade)"),
     ("open folder", "o / cmd+o"),
     ("open .m3u/.m3u8", "cmd+shift+o"),
     ("append files", "a / cmd+a"),
@@ -306,32 +300,6 @@ def format_mm_ss(ms: int) -> str:
     minutes = total_seconds // 60
     seconds = total_seconds % 60
     return f"{minutes:02d}:{seconds:02d}"
-
-
-def format_sleep_countdown(ms: int) -> str:
-    """Format sleep timer remaining milliseconds as MM:SS or H:MM:SS (rounding up whole seconds)."""
-    total_seconds = max(0, (int(ms) + 999) // 1000) if ms > 0 else 0
-    hours = total_seconds // 3600
-    minutes = (total_seconds % 3600) // 60
-    seconds = total_seconds % 60
-    if hours > 0:
-        return f"{hours}:{minutes:02d}:{seconds:02d}"
-    return f"{minutes:02d}:{seconds:02d}"
-
-
-def compute_sleep_fade_scale(
-    remaining_ms: int,
-    fade_enabled: bool,
-    fade_window_ms: int = SLEEP_FADE_WINDOW_MS,
-) -> float:
-    """Return linear volume multiplier in [SLEEP_MIN_FADE_SCALE, 1.0] for sleep fade-out."""
-    if not fade_enabled or fade_window_ms <= 0 or remaining_ms >= fade_window_ms:
-        return 1.0
-    if remaining_ms <= 0:
-        return SLEEP_MIN_FADE_SCALE
-    ratio = float(remaining_ms) / float(fade_window_ms)
-    scale = SLEEP_MIN_FADE_SCALE + (1.0 - SLEEP_MIN_FADE_SCALE) * ratio
-    return max(SLEEP_MIN_FADE_SCALE, min(1.0, scale))
 
 
 def format_timestamp(epoch_ms: int) -> str:
@@ -910,9 +878,6 @@ class GlobalMediaKeyListener(QObject):
             msg_long = ctypes.CFUNCTYPE(
                 ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p
             )(("objc_msgSend", objc))
-            msg_short = ctypes.CFUNCTYPE(
-                ctypes.c_short, ctypes.c_void_p, ctypes.c_void_p
-            )(("objc_msgSend", objc))
 
             ns_pool_cls = objc.objc_getClass(b"NSAutoreleasePool")
             sel_alloc = objc.sel_registerName(b"alloc")
@@ -955,7 +920,7 @@ class GlobalMediaKeyListener(QObject):
                             pool = msg_id(msg_id(ns_pool_cls, sel_alloc), sel_init)
                         ns_ev = msg_id_ptr(ns_event_cls, sel_with_cg, event_ref)
                         if ns_ev:
-                            subtype = int(msg_short(ns_ev, sel_subtype))
+                            subtype = int(msg_long(ns_ev, sel_subtype))
                             data1 = int(msg_long(ns_ev, sel_data1))
                             action = decode_macos_nx_media_event(subtype, data1)
                             if action is not None:
@@ -1036,12 +1001,6 @@ class MacOSRemoteCommandService(QObject):
         self.registered = False
         self._callbacks: list[Any] = []
         self._objc: Any = None
-        self._target_instance: int = 0
-        self._registered_commands: list[int] = []
-        self._sel_remove_target: int = 0
-        self._sel_set_enabled: int = 0
-        self._msg_void_bool: Any = None
-        self._msg_void_id: Any = None
         self._info_center: int | None = None
         self._sel_set_pb_state: int | None = None
         self._sel_set_now_playing: int | None = None
@@ -1117,8 +1076,6 @@ class MacOSRemoteCommandService(QObject):
             )(("objc_msgSend", objc))
             self._msg_id = msg_id
             self._msg_void = msg_void
-            self._msg_void_bool = msg_void_bool
-            self._msg_void_id = self._msg_set_info
             self._msg_id_cstr = ctypes.CFUNCTYPE(
                 ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_char_p
             )(("objc_msgSend", objc))
@@ -1169,7 +1126,6 @@ class MacOSRemoteCommandService(QObject):
                 msg_id(target_cls, objc.sel_registerName(b"alloc")),
                 objc.sel_registerName(b"init"),
             )
-            self._target_instance = int(target_instance or 0)
 
             cc_cls = objc.objc_getClass(b"MPRemoteCommandCenter")
             shared_cc = msg_id(cc_cls, objc.sel_registerName(b"sharedCommandCenter"))
@@ -1178,8 +1134,6 @@ class MacOSRemoteCommandService(QObject):
 
             sel_set_enabled = objc.sel_registerName(b"setEnabled:")
             sel_add_target = objc.sel_registerName(b"addTarget:action:")
-            self._sel_set_enabled = int(sel_set_enabled or 0)
-            self._sel_remove_target = int(objc.sel_registerName(b"removeTarget:") or 0)
 
             for sel_bytes, _action_name, cmd_prop in bindings:
                 cmd_obj = msg_id(shared_cc, objc.sel_registerName(cmd_prop))
@@ -1191,7 +1145,6 @@ class MacOSRemoteCommandService(QObject):
                         target_instance,
                         objc.sel_registerName(sel_bytes),
                     )
-                    self._registered_commands.append(int(cmd_obj))
 
             ic_cls = objc.objc_getClass(b"MPNowPlayingInfoCenter")
             if ic_cls:
@@ -1339,36 +1292,6 @@ class MacOSRemoteCommandService(QObject):
                     self._msg_void(pool, self._sel_drain)
                 except Exception:
                     pass
-
-    def stop(self) -> None:
-        """Unregister remote command targets and clear Now Playing metadata."""
-        if not self.registered:
-            return
-        self.registered = False
-        try:
-            if (
-                self._target_instance
-                and self._sel_remove_target
-                and self._msg_void_id is not None
-            ):
-                for cmd_obj in self._registered_commands:
-                    if cmd_obj:
-                        self._msg_void_id(
-                            cmd_obj, self._sel_remove_target, self._target_instance
-                        )
-                        if self._sel_set_enabled and self._msg_void_bool is not None:
-                            self._msg_void_bool(cmd_obj, self._sel_set_enabled, False)
-            if (
-                self._info_center
-                and self._sel_set_now_playing
-                and self._msg_set_info is not None
-            ):
-                self._msg_set_info(self._info_center, self._sel_set_now_playing, None)
-        except Exception:
-            pass
-        self._registered_commands.clear()
-        self._target_instance = 0
-        self._callbacks.clear()
 
 
 # ---------------------------------------------------------------------------
@@ -2605,316 +2528,6 @@ class ShortcutsHelpOverlay(QWidget):
             )
 
 
-class SleepTimerOverlay(QWidget):
-    """
-    Zero-chrome, keyboard-first Sleep Timer overlay (T).
-    Type custom minutes (1-480) + Return, or pick presets / end-of-track /
-    +5m / +15m / cancel / fade-out toggle with Up/Down + Return (or click).
-    """
-
-    def __init__(
-        self,
-        on_start_minutes,
-        on_extend_minutes,
-        on_start_end_of_track,
-        on_toggle_fade,
-        on_cancel,
-        on_close,
-        parent: QWidget | None = None,
-    ) -> None:
-        super().__init__(parent)
-        self.setMouseTracking(True)
-        self._on_start_minutes = on_start_minutes
-        self._on_extend_minutes = on_extend_minutes
-        self._on_start_end_of_track = on_start_end_of_track
-        self._on_toggle_fade = on_toggle_fade
-        self._on_cancel = on_cancel
-        self._on_close = on_close
-
-        self._mode: str = "off"
-        self._remaining_ms: int = 0
-        self._fade_enabled: bool = True
-        self._has_tracks: bool = False
-        self._items: list[tuple[str, str, str, Any]] = []
-        self._row_widgets: list[ClickableLabel] = []
-        self._selected_pos: int = 0
-        self._palette: dict[str, str] = PALETTE_DARK
-        self._row_font: QFont = QFont()
-        self._meta_font: QFont = QFont()
-
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(PADDING_PX, PADDING_PX, PADDING_PX, PADDING_PX)
-        layout.setSpacing(6)
-
-        prompt_row = QHBoxLayout()
-        prompt_row.setContentsMargins(0, 0, 0, 6)
-        prompt_row.setSpacing(0)
-
-        self.lbl_key = QLabel(f"{'sleep timer':<15}", self)
-        self.lbl_key.setTextFormat(Qt.TextFormat.PlainText)
-        self.lbl_key.setMouseTracking(True)
-        prompt_row.addWidget(self.lbl_key)
-
-        self.minutes_input = QLineEdit(self)
-        self.minutes_input.setFrame(False)
-        self.minutes_input.setPlaceholderText("minutes (1–480) or select below…")
-        self.minutes_input.textChanged.connect(self._on_input_changed)
-        self.minutes_input.installEventFilter(self)
-        prompt_row.addWidget(self.minutes_input, 1)
-
-        self.status_badge = QLabel("off", self)
-        self.status_badge.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        self.status_badge.setTextFormat(Qt.TextFormat.PlainText)
-        self.status_badge.setMouseTracking(True)
-        prompt_row.addWidget(self.status_badge)
-        layout.addLayout(prompt_row)
-
-        self.scroll = QScrollArea(self)
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.scroll.setMouseTracking(True)
-
-        self.list_container = QWidget(self.scroll)
-        self.list_container.setMouseTracking(True)
-        self.list_layout = QVBoxLayout(self.list_container)
-        self.list_layout.setContentsMargins(0, 0, 0, 0)
-        self.list_layout.setSpacing(2)
-        self.list_layout.addStretch(1)
-        self.scroll.setWidget(self.list_container)
-        layout.addWidget(self.scroll, 1)
-
-        self.footer_label = QLabel("", self)
-        self.footer_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        self.footer_label.setTextFormat(Qt.TextFormat.PlainText)
-        self.footer_label.setMouseTracking(True)
-        layout.addWidget(self.footer_label)
-
-    def open_view(
-        self,
-        *,
-        mode: str,
-        remaining_ms: int,
-        fade_enabled: bool,
-        has_tracks: bool,
-    ) -> None:
-        self._mode = mode
-        self._remaining_ms = remaining_ms
-        self._fade_enabled = fade_enabled
-        self._has_tracks = has_tracks
-        self.minutes_input.blockSignals(True)
-        self.minutes_input.clear()
-        self.minutes_input.blockSignals(False)
-        self._selected_pos = 0
-        self._rebuild_rows()
-        self.minutes_input.setFocus()
-
-    def sync_state(
-        self,
-        *,
-        mode: str,
-        remaining_ms: int,
-        fade_enabled: bool,
-        has_tracks: bool,
-    ) -> None:
-        structure_changed = (
-            (mode != "off") != (self._mode != "off")
-            or mode != self._mode
-            or fade_enabled != self._fade_enabled
-            or has_tracks != self._has_tracks
-        )
-        self._mode = mode
-        self._remaining_ms = remaining_ms
-        self._fade_enabled = fade_enabled
-        self._has_tracks = has_tracks
-        self._update_status_labels()
-        if structure_changed:
-            self._rebuild_rows()
-
-    def _on_input_changed(self) -> None:
-        self._selected_pos = 0
-        self._rebuild_rows()
-
-    def _update_status_labels(self) -> None:
-        if self._mode == "countdown":
-            badge = format_sleep_countdown(self._remaining_ms)
-        elif self._mode == "end_of_track":
-            badge = "end of track"
-        else:
-            badge = "off"
-        self.status_badge.setText(badge)
-        fade_str = "fade 10s on" if self._fade_enabled else "fade off"
-        self.footer_label.setText(f"{badge} · {fade_str}")
-
-    def _build_items(self) -> list[tuple[str, str, str, Any]]:
-        raw = self.minutes_input.text().strip()
-        items: list[tuple[str, str, str, Any]] = []
-
-        if raw.isdigit():
-            mins = int(raw)
-            if 1 <= mins <= SLEEP_MAX_MINUTES:
-                items.append(("custom", f"set timer · {mins} min", f"{mins}m", mins))
-
-        if self._mode != "off":
-            items.append(("extend", "extend timer · +5 min", "+5m", 5))
-            items.append(("extend", "extend timer · +15 min", "+15m", 15))
-            items.append(("cancel", "cancel sleep timer", "off", None))
-
-        for mins in SLEEP_PRESETS_MIN:
-            if mins >= 60 and mins % 60 == 0:
-                hrs = mins // 60
-                label = f"{hrs} hour" if hrs == 1 else f"{hrs} hours"
-                short = f"{hrs}h"
-            else:
-                label = f"{mins} minutes"
-                short = f"{mins}m"
-            items.append(("preset", label, short, mins))
-
-        if self._has_tracks:
-            suffix = "active" if self._mode == "end_of_track" else "track"
-            items.append(("end_of_track", "end of current track", suffix, None))
-
-        fade_val = "on" if self._fade_enabled else "off"
-        items.append(("fade", "fade out audio (10s)", fade_val, None))
-
-        if raw and not raw.isdigit():
-            q = raw.lower()
-            items = [it for it in items if q in it[1].lower() or q in it[2].lower()]
-
-        return items
-
-    def _rebuild_rows(self) -> None:
-        while self.list_layout.count() > 0:
-            item = self.list_layout.takeAt(0)
-            w = item.widget() if item is not None else None
-            if w is not None:
-                w.deleteLater()
-        self._row_widgets.clear()
-
-        self._items = self._build_items()
-        if self._items:
-            self._selected_pos = max(0, min(self._selected_pos, len(self._items) - 1))
-        else:
-            self._selected_pos = 0
-
-        for pos, (_kind, label, tag, _payload) in enumerate(self._items):
-            text = f"  {label:<32}  {tag}"
-            row = ClickableLabel(text, self.list_container)
-            row.setFont(self._meta_font)
-            row.setTextFormat(Qt.TextFormat.PlainText)
-            row.setMouseTracking(True)
-            row.clicked.connect(lambda p=pos: self._activate_pos(p))
-            self.list_layout.addWidget(row)
-            self._row_widgets.append(row)
-
-        self.list_layout.addStretch(1)
-        self._update_status_labels()
-        self._refresh_selection_styles()
-
-    def _refresh_selection_styles(self) -> None:
-        pal = self._palette
-        for pos, row in enumerate(self._row_widgets):
-            kind = self._items[pos][0]
-            if pos == self._selected_pos:
-                row.setStyleSheet(
-                    f"background-color: {pal['sel_bg']}; color: {pal['sel_fg']}; "
-                    f"padding: 4px 6px; border: none;"
-                )
-            else:
-                fg = pal["fg"] if kind in ("custom", "preset", "extend") else pal["meta"]
-                row.setStyleSheet(
-                    f"background: transparent; color: {fg}; padding: 4px 6px; border: none;"
-                )
-        if 0 <= self._selected_pos < len(self._row_widgets):
-            self.scroll.ensureWidgetVisible(self._row_widgets[self._selected_pos], 0, 18)
-
-    def move_selection(self, delta: int) -> None:
-        if not self._items:
-            return
-        self._selected_pos = (self._selected_pos + delta) % len(self._items)
-        self._refresh_selection_styles()
-
-    def activate_selected(self) -> None:
-        if not self._items:
-            return
-        self._activate_pos(self._selected_pos)
-
-    def _activate_pos(self, pos: int) -> None:
-        if not (0 <= pos < len(self._items)):
-            return
-        self._selected_pos = pos
-        kind, _label, _tag, payload = self._items[pos]
-        if kind in ("custom", "preset"):
-            self._on_start_minutes(int(payload))
-        elif kind == "extend":
-            self._on_extend_minutes(int(payload))
-        elif kind == "end_of_track":
-            self._on_start_end_of_track()
-        elif kind == "fade":
-            self._on_toggle_fade()
-        elif kind == "cancel":
-            self._on_cancel()
-
-    def eventFilter(self, a0: Any, a1: Any) -> bool:
-        if a0 is self.minutes_input and a1 is not None and a1.type() == QEvent.Type.KeyPress:
-            key = a1.key()
-            mods = a1.modifiers()
-            cmd = has_cmd(mods)
-            if not cmd:
-                if key == Qt.Key.Key_Down:
-                    self.move_selection(1)
-                    return True
-                if key == Qt.Key.Key_Up:
-                    self.move_selection(-1)
-                    return True
-                if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-                    self.activate_selected()
-                    return True
-                if key == Qt.Key.Key_Escape:
-                    self._on_close()
-                    return True
-                if key == Qt.Key.Key_T and not self.minutes_input.text():
-                    self._on_close()
-                    return True
-        return super().eventFilter(a0, a1)
-
-    def apply_style(
-        self,
-        palette: dict[str, str],
-        row_font: QFont,
-        meta_font: QFont,
-    ) -> None:
-        self._palette = palette
-        self._row_font = row_font
-        self._meta_font = meta_font
-        self.setStyleSheet(f"background-color: {palette['canvas']}; border: none;")
-        self.scroll.setStyleSheet(f"background-color: {palette['canvas']}; border: none;")
-        self.list_container.setStyleSheet(f"background-color: {palette['canvas']}; border: none;")
-
-        self.lbl_key.setFont(meta_font)
-        self.lbl_key.setStyleSheet(
-            f"color: {palette['meta']}; background: transparent; border: none;"
-        )
-        self.minutes_input.setFont(meta_font)
-        self.minutes_input.setStyleSheet(
-            f"QLineEdit {{ background: transparent; color: {palette['fg']}; border: none; "
-            f"selection-background-color: {palette['sel_bg']}; "
-            f"selection-color: {palette['sel_fg']}; }}"
-        )
-        self.status_badge.setFont(meta_font)
-        self.status_badge.setStyleSheet(
-            f"color: {palette['fg']}; background: transparent; border: none;"
-        )
-        self.footer_label.setFont(meta_font)
-        self.footer_label.setStyleSheet(
-            f"color: {palette['meta']}; background: transparent; border: none;"
-        )
-        for row in self._row_widgets:
-            row.setFont(meta_font)
-        self._refresh_selection_styles()
-
-
 # ---------------------------------------------------------------------------
 # Main Application Window
 # ---------------------------------------------------------------------------
@@ -2928,7 +2541,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
     VIEW_SWITCHER = 1
     VIEW_PLAYLISTS = 2
     VIEW_HELP = 3
-    VIEW_SLEEP_TIMER = 4
 
     def __init__(
         self,
@@ -2989,13 +2601,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._show_playlist: bool = prefs.get("show_playlist", "1") != "0"
         self._telemetry_mode: int = 0
 
-        # Sleep timer state (uses monotonic clock; fade-out preference persisted)
-        self._sleep_mode: str = "off"  # "off" | "countdown" | "end_of_track"
-        self._sleep_target_monotonic: float = 0.0
-        self._sleep_remaining_ms: int = 0
-        self._sleep_fade_enabled: bool = prefs.get("sleep_fade_out", "1") != "0"
-        self._sleep_fade_scale: float = 1.0
-
         # Window chrome / drag-resize / trackpad pinch zoom state
         self._frameless = start_frameless
         self._was_frameless_before_fs = start_frameless
@@ -3013,7 +2618,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._shuffle_pos: int = -1
         self._error_flag: bool = False
         self._last_position_ms: int = 0
-        self._pending_seek_ms: int | None = None
         self._source_loaded: bool = False
         self._metadata_worker: MetadataWorker | None = None
 
@@ -3055,14 +2659,12 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._switcher_overlay: TrackSwitcherOverlay | None = None
         self._playlists_view: SavedPlaylistsView | None = None
         self._help_overlay: ShortcutsHelpOverlay | None = None
-        self._sleep_timer_overlay: SleepTimerOverlay | None = None
         self._style_cache: dict[str, Any] = {}
 
         self.stack.addWidget(self.player_canvas)    # 0: VIEW_PLAYER
         self.stack.addWidget(QWidget(self.stack))   # 1: VIEW_SWITCHER placeholder
         self.stack.addWidget(QWidget(self.stack))   # 2: VIEW_PLAYLISTS placeholder
         self.stack.addWidget(QWidget(self.stack))   # 3: VIEW_HELP placeholder
-        self.stack.addWidget(QWidget(self.stack))   # 4: VIEW_SLEEP_TIMER placeholder
 
         # Whisper-quiet bottom-right telemetry (never shows keybinding hints)
         self.telemetry_label = QLabel("", self)
@@ -3079,11 +2681,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._status_timer = QTimer(self)
         self._status_timer.setSingleShot(True)
         self._status_timer.timeout.connect(self._clear_transient_status)
-
-        # Sleep timer tick (only active during countdown; zero idle overhead)
-        self._sleep_timer = QTimer(self)
-        self._sleep_timer.setInterval(250)
-        self._sleep_timer.timeout.connect(self._on_sleep_timer_tick)
 
         # Debounced scalar playback preference persistence (avoids serializing session_tracks JSON)
         self._playback_prefs_timer = QTimer(self)
@@ -3189,28 +2786,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self._help_overlay = overlay
         return self._help_overlay
 
-    @property
-    def sleep_timer_overlay(self) -> SleepTimerOverlay:
-        if self._sleep_timer_overlay is None:
-            overlay = SleepTimerOverlay(
-                on_start_minutes=self.start_sleep_timer,
-                on_extend_minutes=self.extend_sleep_timer,
-                on_start_end_of_track=self.start_sleep_timer_end_of_track,
-                on_toggle_fade=self.toggle_sleep_fade_out,
-                on_cancel=self.cancel_sleep_timer,
-                on_close=self._return_to_player,
-                parent=self.stack,
-            )
-            if self._style_cache:
-                overlay.apply_style(
-                    self._style_cache["pal"],
-                    self._style_cache["list_font"],
-                    self._style_cache["timer_font"],
-                )
-            self._replace_stack_widget(self.VIEW_SLEEP_TIMER, overlay)
-            self._sleep_timer_overlay = overlay
-        return self._sleep_timer_overlay
-
     def _ensure_audio_engine(self) -> Any:
         if self._media_player is None:
             _QAudio, QAudioOutput, QMediaPlayer = _get_qt_multimedia()
@@ -3304,8 +2879,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
             self._playlists_view.apply_style(pal, list_font, timer_font)
         if self._help_overlay is not None:
             self._help_overlay.apply_style(pal, help_font, help_header_font)
-        if self._sleep_timer_overlay is not None:
-            self._sleep_timer_overlay.apply_style(pal, list_font, timer_font)
 
         self.telemetry_label.setFont(telemetry_font)
         self.telemetry_label.setStyleSheet(
@@ -3400,10 +2973,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
         repeat_mode = REPEAT_MODES[self._repeat_mode_idx]
         if repeat_mode != "Off":
             parts.append(f"repeat {repeat_mode.lower()}")
-        if self._sleep_mode == "countdown":
-            parts.append(f"sleep {format_sleep_countdown(self._sleep_remaining_ms)}")
-        elif self._sleep_mode == "end_of_track":
-            parts.append("sleep end")
         if self._telemetry_mode == 2:
             parts.append(f"{self._font_size}pt")
 
@@ -3443,7 +3012,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
                 "shuffle": "1" if self._shuffle else "0",
                 "repeat_mode_idx": str(self._repeat_mode_idx),
                 "last_folder": self._last_folder,
-                "sleep_fade_out": "1" if self._sleep_fade_enabled else "0",
             }
         )
 
@@ -3896,14 +3464,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
         elif self._current_index == target:
             self._current_index = track_index
 
-        if self._shuffle and self._shuffle_order:
-            self._shuffle_order = [
-                target if idx == track_index else (track_index if idx == target else idx)
-                for idx in self._shuffle_order
-            ]
-            if self._current_index in self._shuffle_order:
-                self._shuffle_pos = self._shuffle_order.index(self._current_index)
-
         self._playlist_modified = True
         self.player_canvas.sync_playlist(self._tracks, self._current_index, structure_changed=True)
         if self._switcher_overlay is not None:
@@ -4109,7 +3669,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._current_index = index
         self._error_flag = False
         self._last_position_ms = 0
-        self._pending_seek_ms = None
         self._ensure_track_metadata(index)
         track = self._tracks[index]
 
@@ -4198,7 +3757,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
             if self._media_player is not None:
                 self._media_player.stop()
             self._last_position_ms = 0
-            self._pending_seek_ms = None
             self.player_canvas.set_time(0, self._effective_duration_ms())
             self._update_telemetry()
             self._notify_now_playing()
@@ -4229,13 +3787,10 @@ class MinimalMusicPlayerWindow(QMainWindow):
             player = self._ensure_audio_engine()
             if not self._source_loaded:
                 track = self._tracks[self._current_index]
-                self._pending_seek_ms = (
-                    self._last_position_ms if self._last_position_ms > 0 else None
-                )
                 player.setSource(QUrl.fromLocalFile(str(track.path)))
                 self._source_loaded = True
-                if self._pending_seek_ms is not None:
-                    player.setPosition(self._pending_seek_ms)
+                if self._last_position_ms > 0:
+                    player.setPosition(self._last_position_ms)
             player.play()
         self._update_telemetry()
         self._notify_now_playing()
@@ -4249,8 +3804,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
             target = min(target, max(0, duration - 100))
         self._last_position_ms = target
         if self._media_player is not None and self._source_loaded:
-            if self._pending_seek_ms is not None:
-                self._pending_seek_ms = target
             self._media_player.setPosition(target)
         self.player_canvas.set_time(target, duration)
         self._notify_now_playing()
@@ -4379,8 +3932,7 @@ class MinimalMusicPlayerWindow(QMainWindow):
             QAudio.VolumeScale.LogarithmicVolumeScale,
             QAudio.VolumeScale.LinearVolumeScale,
         )
-        effective = max(0.0, min(1.0, float(linear) * self._sleep_fade_scale))
-        self._audio_output.setVolume(effective)
+        self._audio_output.setVolume(float(linear))
         self._audio_output.setMuted(self._muted)
 
     def toggle_shuffle(self) -> None:
@@ -4398,124 +3950,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
         self._repeat_mode_idx = (self._repeat_mode_idx + 1) % len(REPEAT_MODES)
         self._update_telemetry()
         self._schedule_playback_prefs_save()
-
-    # -----------------------------------------------------------------------
-    # Sleep Timer (Monotonic Countdown, End-of-Track, 10s Fade-Out)
-    # -----------------------------------------------------------------------
-    def _sync_sleep_overlay(self) -> None:
-        if self._sleep_timer_overlay is not None:
-            self._sleep_timer_overlay.sync_state(
-                mode=self._sleep_mode,
-                remaining_ms=self._sleep_remaining_ms,
-                fade_enabled=self._sleep_fade_enabled,
-                has_tracks=bool(self._tracks),
-            )
-
-    def start_sleep_timer(self, minutes: int) -> None:
-        clamped = max(1, min(SLEEP_MAX_MINUTES, int(minutes)))
-        duration_ms = clamped * 60_000
-        self._sleep_mode = "countdown"
-        self._sleep_remaining_ms = duration_ms
-        self._sleep_target_monotonic = time.monotonic() + (duration_ms / 1000.0)
-        self._sleep_fade_scale = 1.0
-        self._apply_audio_volume()
-        self._sleep_timer.start()
-        if self.stack.currentIndex() == self.VIEW_SLEEP_TIMER:
-            self._return_to_player()
-        self._sync_sleep_overlay()
-        self.show_status(f"sleep timer {clamped}m")
-
-    def extend_sleep_timer(self, delta_minutes: int) -> None:
-        if delta_minutes <= 0:
-            return
-        now = time.monotonic()
-        if self._sleep_mode == "countdown" and self._sleep_target_monotonic > now:
-            base_rem_ms = int((self._sleep_target_monotonic - now) * 1000.0)
-        else:
-            base_rem_ms = 0
-        max_ms = SLEEP_MAX_MINUTES * 60_000
-        new_rem_ms = min(max_ms, base_rem_ms + (delta_minutes * 60_000))
-        self._sleep_mode = "countdown"
-        self._sleep_remaining_ms = new_rem_ms
-        self._sleep_target_monotonic = now + (new_rem_ms / 1000.0)
-        self._sleep_fade_scale = compute_sleep_fade_scale(new_rem_ms, self._sleep_fade_enabled)
-        self._apply_audio_volume()
-        self._sleep_timer.start()
-        self._sync_sleep_overlay()
-        self.show_status(f"sleep timer +{delta_minutes}m")
-
-    def start_sleep_timer_end_of_track(self) -> None:
-        self._sleep_timer.stop()
-        self._sleep_mode = "end_of_track"
-        self._sleep_remaining_ms = 0
-        self._sleep_target_monotonic = 0.0
-        self._sleep_fade_scale = 1.0
-        self._apply_audio_volume()
-        if self.stack.currentIndex() == self.VIEW_SLEEP_TIMER:
-            self._return_to_player()
-        self._sync_sleep_overlay()
-        self.show_status("sleep after track")
-
-    def toggle_sleep_fade_out(self) -> None:
-        self._sleep_fade_enabled = not self._sleep_fade_enabled
-        if self._sleep_mode == "countdown":
-            self._sleep_fade_scale = compute_sleep_fade_scale(
-                self._sleep_remaining_ms, self._sleep_fade_enabled
-            )
-        else:
-            self._sleep_fade_scale = 1.0
-        self._apply_audio_volume()
-        self._schedule_playback_prefs_save()
-        self._sync_sleep_overlay()
-        self.show_status("sleep fade on" if self._sleep_fade_enabled else "sleep fade off")
-
-    def cancel_sleep_timer(self) -> None:
-        self._sleep_timer.stop()
-        was_active = self._sleep_mode != "off"
-        self._sleep_mode = "off"
-        self._sleep_remaining_ms = 0
-        self._sleep_target_monotonic = 0.0
-        self._sleep_fade_scale = 1.0
-        self._apply_audio_volume()
-        self._sync_sleep_overlay()
-        if was_active:
-            self.show_status("sleep timer off")
-        else:
-            self._update_telemetry()
-
-    def _on_sleep_timer_tick(self) -> None:
-        if self._sleep_mode != "countdown":
-            self._sleep_timer.stop()
-            return
-        remaining_ms = max(0, int((self._sleep_target_monotonic - time.monotonic()) * 1000.0))
-        if remaining_ms <= 0:
-            self._expire_sleep_timer()
-            return
-
-        prev_sec = (self._sleep_remaining_ms + 999) // 1000
-        self._sleep_remaining_ms = remaining_ms
-        new_scale = compute_sleep_fade_scale(remaining_ms, self._sleep_fade_enabled)
-        if abs(new_scale - self._sleep_fade_scale) > 0.002:
-            self._sleep_fade_scale = new_scale
-            self._apply_audio_volume()
-
-        new_sec = (remaining_ms + 999) // 1000
-        if new_sec != prev_sec:
-            self._update_telemetry()
-            self._sync_sleep_overlay()
-
-    def _expire_sleep_timer(self) -> None:
-        self._sleep_timer.stop()
-        self._sleep_mode = "off"
-        self._sleep_remaining_ms = 0
-        self._sleep_target_monotonic = 0.0
-        if self._media_player is not None and self._is_playing():
-            self._media_player.pause()
-        self._sleep_fade_scale = 1.0
-        self._apply_audio_volume()
-        self._sync_sleep_overlay()
-        self._notify_now_playing()
-        self.show_status("sleep timer paused")
 
     # -----------------------------------------------------------------------
     # Media Player Signals
@@ -4539,44 +3973,15 @@ class MinimalMusicPlayerWindow(QMainWindow):
 
     def _on_media_status_changed(self, status: Any) -> None:
         _, _, QMediaPlayer = _get_qt_multimedia()
-        if (
-            self._pending_seek_ms is not None
-            and self._media_player is not None
-            and status
-            in (
-                QMediaPlayer.MediaStatus.LoadedMedia,
-                QMediaPlayer.MediaStatus.BufferedMedia,
-            )
-        ):
-            target = self._pending_seek_ms
-            self._pending_seek_ms = None
-            self._media_player.setPosition(target)
-            self._last_position_ms = target
-            self.player_canvas.set_time(target, self._effective_duration_ms())
-        elif status == QMediaPlayer.MediaStatus.EndOfMedia:
-            if self._sleep_mode == "end_of_track":
-                self._sleep_mode = "off"
-                self._sleep_remaining_ms = 0
-                self._sleep_target_monotonic = 0.0
-                self._sleep_fade_scale = 1.0
-                self._last_position_ms = 0
-                if self._media_player is not None:
-                    self._media_player.stop()
-                self._apply_audio_volume()
-                self.player_canvas.set_time(0, self._effective_duration_ms())
-                self._sync_sleep_overlay()
-                self._notify_now_playing()
-                self.show_status("sleep timer paused")
-                return
+        if status == QMediaPlayer.MediaStatus.EndOfMedia:
             self.next_track(from_end_of_media=True)
 
     def _on_media_error(self, _error: Any, _error_string: str) -> None:
-        self._pending_seek_ms = None
         self._error_flag = True
         self._update_telemetry()
 
     # -----------------------------------------------------------------------
-    # Overlays (F1 Help, L / Track Switcher, Cmd+L Saved Playlists, T Sleep)
+    # Overlays (F1 Help, L / Track Switcher, Cmd+L Saved Playlists)
     # -----------------------------------------------------------------------
     def _return_to_player(self) -> None:
         self.stack.setCurrentIndex(self.VIEW_PLAYER)
@@ -4612,21 +4017,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
         else:
             self.playlists_view.open_view(self._active_playlist_id)
             self.stack.setCurrentIndex(self.VIEW_PLAYLISTS)
-            self._position_telemetry()
-
-    def toggle_sleep_timer(self) -> None:
-        if self._show_save_prompt:
-            self._close_save_prompt()
-        if self.stack.currentIndex() == self.VIEW_SLEEP_TIMER:
-            self._return_to_player()
-        else:
-            self.sleep_timer_overlay.open_view(
-                mode=self._sleep_mode,
-                remaining_ms=self._sleep_remaining_ms,
-                fade_enabled=self._sleep_fade_enabled,
-                has_tracks=bool(self._tracks),
-            )
-            self.stack.setCurrentIndex(self.VIEW_SLEEP_TIMER)
             self._position_telemetry()
 
     def _on_switcher_track_activated(self, index: int) -> None:
@@ -4892,27 +4282,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
             event.accept()
             return
 
-        if view == self.VIEW_SLEEP_TIMER:
-            if not cmd:
-                if key == Qt.Key.Key_Down:
-                    self.sleep_timer_overlay.move_selection(1)
-                    event.accept()
-                    return
-                if key == Qt.Key.Key_Up:
-                    self.sleep_timer_overlay.move_selection(-1)
-                    event.accept()
-                    return
-                if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-                    self.sleep_timer_overlay.activate_selected()
-                    event.accept()
-                    return
-                if key == Qt.Key.Key_T:
-                    self._return_to_player()
-                    event.accept()
-                    return
-            event.accept()
-            return
-
         # --- Root Playback Canvas Shortcuts ---
         if cmd and not shift:
             if key == Qt.Key.Key_A:
@@ -4988,10 +4357,6 @@ class MinimalMusicPlayerWindow(QMainWindow):
                 return
             if key == Qt.Key.Key_H:
                 self.toggle_playlist_visibility()
-                event.accept()
-                return
-            if key == Qt.Key.Key_T:
-                self.toggle_sleep_timer()
                 event.accept()
                 return
             if key == Qt.Key.Key_O:
@@ -5167,14 +4532,10 @@ class MinimalMusicPlayerWindow(QMainWindow):
             return
         self._has_closed = True
         self._status_timer.stop()
-        if hasattr(self, "_sleep_timer") and self._sleep_timer.isActive():
-            self._sleep_timer.stop()
         if hasattr(self, "_playback_prefs_timer") and self._playback_prefs_timer.isActive():
             self._playback_prefs_timer.stop()
         if hasattr(self, "global_media_keys"):
             self.global_media_keys.stop()
-        if hasattr(self, "macos_remote_service"):
-            self.macos_remote_service.stop()
         self._save_session_state()
         self._stop_metadata_worker()
         if self._media_player is not None:
@@ -5327,23 +4688,14 @@ class MinimalMusicPlayerApp(QApplication):
         super().__init__(argv)
         self.main_window: MinimalMusicPlayerWindow | None = None
         self._pending_open_paths: list[Path] = []
-        self._open_coalesce_timer = QTimer(self)
-        self._open_coalesce_timer.setSingleShot(True)
-        self._open_coalesce_timer.setInterval(75)
-        self._open_coalesce_timer.timeout.connect(self._flush_pending_open_paths)
         self.setAttribute(Qt.ApplicationAttribute.AA_DontUseNativeMenuBar, True)
 
     def bind_window(self, window: MinimalMusicPlayerWindow) -> None:
         self.main_window = window
         if self._pending_open_paths:
-            self._open_coalesce_timer.start()
-
-    def _flush_pending_open_paths(self) -> None:
-        if self.main_window is None or not self._pending_open_paths:
-            return
-        paths = list(self._pending_open_paths)
-        self._pending_open_paths.clear()
-        self.main_window.load_targets(paths, auto_play=True)
+            paths = list(self._pending_open_paths)
+            self._pending_open_paths.clear()
+            window.load_targets(paths, auto_play=True)
 
     def event(self, a0: Any) -> bool:
         ev = a0
@@ -5358,9 +4710,10 @@ class MinimalMusicPlayerApp(QApplication):
             if file_str:
                 path = Path(file_str).expanduser()
                 if path.exists():
-                    self._pending_open_paths.append(path)
                     if self.main_window is not None:
-                        self._open_coalesce_timer.start()
+                        self.main_window.load_targets([path], auto_play=True)
+                    else:
+                        self._pending_open_paths.append(path)
                     return True
         return super().event(ev)
 
@@ -5383,6 +4736,12 @@ def main(argv: list[str] | None = None) -> int:
     app.setWindowIcon(load_app_icon())
     app.setCursorFlashTime(1000)
 
+    def commit_data_noop(manager: Any) -> None:
+        manager.cancel()
+
+    app.commitDataRequest.connect(commit_data_noop)
+    app.saveStateRequest.connect(lambda manager: None)
+
     start_frameless = "--frameless" in args or "-f" in args
     targets = [
         Path(a)
@@ -5394,8 +4753,6 @@ def main(argv: list[str] | None = None) -> int:
         initial_targets=targets,
         start_frameless=start_frameless,
     )
-    app.commitDataRequest.connect(lambda _manager: window._save_session_state())
-    app.saveStateRequest.connect(lambda _manager: None)
     app.bind_window(window)
     window.show()
     return app.exec()
