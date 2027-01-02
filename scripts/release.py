@@ -239,7 +239,7 @@ RECIPES: dict[str, BuildRecipe] = {
         entrypoint="relay_app.py",
         mac_bundle_name="ProDesk Relay.app",
         mac_exec_name="prodesk-relay",
-        icon_rel="",
+        icon_rel="icon.png",
         extra_sources=(
             "Linux/ProDesk-Relay/app/relay_app.py",
             "Linux/ProDesk-Relay/app/clipboard_detect.py",
